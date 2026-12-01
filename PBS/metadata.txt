@@ -1,12 +1,12 @@
-[000]
+﻿[000]
 Home=0,0,0,0
 TrainerBattleBGM=Wild Battle - Regular.mp3
 WildVictoryME=Battle - Trainers.mp3
 TrainerVictoryME=Victory!.mp3
 SurfBGM=Victory!.mp3
-PlayerA=TRAINER_BOY,boy_walk,boy_bike,boy_surf,boy_run,boy_dive,fishing000,fishing000surf
-PlayerB=TRAINER_GIRL,girl_walk,girl_bike,girl_surf,girl_run,girl_dive,fishing001,fishing001surf
-PlayerC=TRAINER_NB,NB_walk,NB_bike,NB_surf,NB_run,NB_dive,fishing004,fishing004surf
+PlayerA=CHILDOFLIGHT,boy_walk,boy_bike,boy_surf,boy_run,boy_dive,fishing000,fishing000surf
+PlayerB=TRAINER_AEVIS,girl_walk,girl_bike,girl_surf,girl_run,girl_dive,fishing001,fishing001surf
+PlayerC=TRAINER_AEVIA,NB_walk,NB_bike,NB_surf,NB_run,NB_dive,fishing004,fishing004surf
 [003]
 # Maple Town
 Outdoor=true
@@ -24,3 +24,21 @@ Outdoor=true
 ShowArea=true
 Weather=Blizzard,100
 SnapEdges=true
+[014]
+# Route 1
+Outdoor=true
+ShowArea=true
+SnapEdges=true
+BattleBack=Grassy
+WildBattleBGM=Battle- Wild2.mp3
+TrainerBattleBGM=Battle- Trainers2.mp3
+WildVictoryME=Victory!.mp3
+TrainerVictoryME=Victory2.mp3
+[015]
+# Lum Town
+Outdoor=true
+ShowArea=true
+SnapEdges=true
+BattleBack=Water
+WildBattleBGM=Battle- Wild2.mp3
+TrainerBattleBGM=Battle- Trainers.mp3
