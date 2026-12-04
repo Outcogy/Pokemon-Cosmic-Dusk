@@ -25,14 +25,15 @@ class PBEvolution
   LevelFemale    = 23
   Location       = 24
   TradeSpecies   = 25
-  Custom1        = 26
+  BadInfluence   = 26
   Affection      = 27
   LevelRain      = 28
   LevelDay       = 29
   LevelNight     = 30
-  Custom6        = 31
+  BattleCrits    = 31
   Custom7        = 32
-  Custom8        = 33
+  GimmiCoin      = 33
+  HoldItem       = 34
 
   EVONAMES=["Unknown",
      "Happiness","HappinessDay","HappinessNight","Level","Trade",
@@ -40,8 +41,8 @@ class PBEvolution
      "Silcoon","Cascoon","Ninjask","Shedinja","Beauty",
      "ItemMale","ItemFemale","DayHoldItem","NightHoldItem","HasMove",
      "HasInParty","LevelMale","LevelFemale","Location","TradeSpecies",
-     "Custom1","Affection","LevelRain","LevelDay","LevelNight","Custom6","Custom7",
-     "Custom8"]
+     "BadInfluence","Affection","LevelRain","LevelDay","LevelNight","BattleCrits","Custom7",
+     "GimmiCoin","HoldItem"]
 
   # 0 = no parameter
   # 1 = Positive integer
@@ -55,7 +56,7 @@ class PBEvolution
      1,1,1,1,1,    # Silcoon, Cascoon, Ninjask, Shedinja, Beauty
      2,2,2,2,3,    # ItemMale, ItemFemale, DayHoldItem, NightHoldItem, HasMove
      4,1,1,1,4,    # HasInParty, LevelMale, LevelFemale, Location, TradeSpecies
-     1,1,1,1,1,1,2 # Custom 1-8
+     1,1,1,1,1,1,1,1,2 # BadInfluence to HoldItem
   ]
 end
 
@@ -676,9 +677,28 @@ class PokemonEvolutionScene
         end
       }
       @pokemon.item=0 if removeItem
+      oldform = @pokemon.form
+      oldspecies = @pokemon.species
       @pokemon.species=@newspecies
-      $Trainer.seen[@newspecies]=true
-      $Trainer.owned[@newspecies]=true
+
+      # Handle Mystic form evolution
+      if isConst?(oldspecies,PBSpecies,:SCATTERBUG) && oldform == 1
+        # Mystic Scatterbug (form 1) → Mystic Spewpa (form 1)
+        @pokemon.form = 1 if isConst?(@newspecies,PBSpecies,:SPEWPA)
+      elsif isConst?(oldspecies,PBSpecies,:SPEWPA) && oldform == 1
+        # Mystic Spewpa (form 1) → Mystic Vivillon (form 9)
+        @pokemon.form = 10 if isConst?(@newspecies,PBSpecies,:VIVILLON)
+      elsif isConst?(oldspecies,PBSpecies,:BURMY) && oldform == 3
+        # Mystic Burmy (form 3) → Mystic Mothim/Wormadam
+        if isConst?(@newspecies,PBSpecies,:MOTHIM)
+          @pokemon.form = 1  # Mystic Mothim is form 1
+        elsif isConst?(@newspecies,PBSpecies,:WORMADAM)
+          @pokemon.form = 3  # Mystic Wormadam is form 3
+        end
+      end
+
+      $Trainer.setSeen(@newspecies)
+      $Trainer.setOwned(@newspecies)
       pbSeenForm(@pokemon)
       @pokemon.name=newspeciesname if @pokemon.name==oldspeciesname
       @pokemon.calcStats
@@ -687,6 +707,8 @@ class PokemonEvolutionScene
       shedinjamoves=@pokemon.moves.clone      
       for i in movelist
         if i[0]==0 || (i[0]==@pokemon.level && @pokemon.level!=1)     # Learned a new move
+          @pokemon.firstmoves ||= []
+          @pokemon.firstmoves << i[1] unless @pokemon.firstmoves.include?(i[1])
           pbLearnMove(@pokemon,i[1],true)
         end
       end
@@ -704,8 +726,8 @@ class PokemonEvolutionScene
         newpokemon.calcStats
         newpokemon.heal
         $Trainer.party.push(newpokemon)
-        $Trainer.seen[createSpecies]=true
-        $Trainer.owned[createSpecies]=true
+        $Trainer.setSeen(createSpecies)
+        $Trainer.setOwned(createSpecies)
         pbSeenForm(newpokemon)
         $PokemonBag.pbDeleteItem(getConst(PBItems,:POKEBALL))
       end
@@ -717,12 +739,13 @@ end
 
 
 def pbMiniCheckEvolution(pokemon,evonib,level,poke)
-  marowakMaps=[14,71,62,85,90,95,102,112,113,155,158,321,357,358,359,360,362,368,396,400,401,403,404,408,434]
-  crabominableMaps=[146,150,168,165,171,174,178,181,189,217,269,338,339,340,341,343,344,345,346,366,395,479,480,481,482,483,485,486,490,491]
-  vikavoltMaps=[26,29,30,63,65,92,120,154,175,191,203,207,208,210,211,225,226,268,295,298,299,300,301,302,309,323,324,325,326,327,329,330,331,332,333,334,335,347,348,406,409,410,411,412,414,543]
-  yamaskMaps=[489,12,507,11,508]
-  mrmimeMaps=[75,146,150,165,171,174,178,181,269,470,471,479,480,481,482,483,485,486,490,491]
-  weezingMaps=[238,239,256,266,270,271,415]
+  marowakMaps=[117,121,122]
+  crabominableMaps=[]
+  vikavoltMaps=[]
+  yamaskMaps=[117,121,122]
+  mrmimeMaps=[]
+  weezingMaps=[]
+  eldegossMaps=[83,84,10,85,2,43,45,46,47,51,52,86,111,114,110,053,117,106,108,112,126,131,127,113,120,130,128,129,121,122,124,123,125,116]
   case evonib
     when PBEvolution::Happiness
       return poke if pokemon.happiness>=220
@@ -730,7 +753,7 @@ def pbMiniCheckEvolution(pokemon,evonib,level,poke)
       return poke if pokemon.happiness>=220 && PBDayNight.isDay?(pbGetTimeNow)
     when PBEvolution::HappinessNight
       return poke if pokemon.happiness>=220 && PBDayNight.isNight?(pbGetTimeNow)
-    when PBEvolution::Level 
+    when PBEvolution::Level
       case pokemon.species
         when 104            # Cubone -> Marowak forms
           if PBDayNight.isNight?(pbGetTimeNow) || marowakMaps.include?($game_map.map_id)
@@ -750,6 +773,12 @@ def pbMiniCheckEvolution(pokemon,evonib,level,poke)
           elsif PBDayNight.isNight?(pbGetTimeNow)
             pokemon.form=1
           elsif PBDayNight.isDay?(pbGetTimeNow)
+            pokemon.form=0
+          end
+        when 829            # Eldegoss -> Eldegoss forms
+          if eldegossMaps.include?($game_map.map_id)
+            pokemon.form=1
+          else
             pokemon.form=0
           end
       end            
@@ -776,6 +805,8 @@ def pbMiniCheckEvolution(pokemon,evonib,level,poke)
       return poke if pokemon.item==level && PBDayNight.isDay?(pbGetTimeNow)
     when PBEvolution::NightHoldItem
       return poke if pokemon.item==level && PBDayNight.isNight?(pbGetTimeNow)
+    when PBEvolution::HoldItem
+      return poke if pokemon.item==level
     when PBEvolution::HasMove
       for i in 0...4
         if pokemon.moves[i].id==level
@@ -810,7 +841,7 @@ def pbMiniCheckEvolution(pokemon,evonib,level,poke)
       return poke if $game_map.map_id==level
     when PBEvolution::TradeSpecies
       return -1
-    when PBEvolution::Custom1
+    when PBEvolution::BadInfluence
        for i in $Trainer.party
         return poke if !i.egg? && (i.type1==17 || i.type2==17) && pokemon.level>=level
       end
@@ -825,7 +856,7 @@ def pbMiniCheckEvolution(pokemon,evonib,level,poke)
       return poke if pokemon.level>=level && PBDayNight.isDay?(pbGetTimeNow)
     when PBEvolution::LevelNight
       return poke if pokemon.level>=level && PBDayNight.isNight?(pbGetTimeNow)
-    when PBEvolution::Custom6
+    when PBEvolution::BattleCrits
       # Add code for custom evolution type 6
       return poke if pokemon.critted==true
     when PBEvolution::Custom7
@@ -837,7 +868,7 @@ end
 
 def pbMiniCheckEvolutionItem(pokemon,evonib,level,poke,item)
   # Checks for when an item is used on the Pokémon (e.g. an evolution stone)
-  exeggutorMaps=[26,29,30,63,65,92,120,154,175,191,203,207,208,210,211,225,226,268,295,298,299,300,301,302,309,323,324,325,326,327,329,330,331,332,333,334,335,347,348,406,409,410,411,412,414,543]
+  exeggutorMaps=[]
   case evonib
     when PBEvolution::Item
       case pokemon.species
@@ -865,7 +896,7 @@ def pbMiniCheckEvolutionItem(pokemon,evonib,level,poke,item)
       return poke if level==item && pokemon.isMale?
     when PBEvolution::ItemFemale
       return poke if level==item && pokemon.isFemale?
-    when PBEvolution::Custom8
+    when PBEvolution::GimmiCoin
       return poke if level==item
   end
   return -1

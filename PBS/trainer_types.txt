@@ -1,0 +1,23 @@
+﻿# Generated from the legacy trainer type CSV.
+#####PROTAGONISTS#####
+#-------------------------------
+[TRAINER_MALE]
+LegacyTrainerTypeID = 0
+Name = PkMn Trainer
+BaseMoney = 100
+Gender = Male
+SkillLevel = 255
+#-------------------------------
+[TRAINER_GIRL]
+LegacyTrainerTypeID = 1
+Name = PkMn Trainer
+BaseMoney = 100
+Gender = Female
+SkillLevel = 255
+#-------------------------------
+[TRAINER_NB]
+LegacyTrainerTypeID = 2
+Name = PkMn Trainer
+BaseMoney = 100
+Gender = Mixed
+SkillLevel = 255

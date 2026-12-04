@@ -19,6 +19,8 @@ class PokeBattle_Pokemon
   attr_accessor(:item)        # Held item
   attr_accessor(:itemRecycle) # Consumed held item (used in battle only)
   attr_accessor(:itemInitial) # Resulting held item (used in battle only)
+  attr_accessor(:harvestBerry) # First berry consumed this turn (battle only)
+  attr_accessor(:harvestUsed) # Harvest used since last refresh (battle only)
   attr_accessor(:mail)        # Mail
   attr_accessor(:fused)       # The Pokémon fused into this one
   attr_accessor(:name)        # Nickname
@@ -26,6 +28,10 @@ class PokeBattle_Pokemon
   attr_accessor(:happiness)   # Current happiness
   attr_accessor(:status)      # Status problem (PBStatuses) 
   attr_accessor(:statusCount) # Sleep count/Toxic flag
+  attr_accessor(:beneficialStatus)
+  attr_accessor(:beneficialStatusData)
+  attr_accessor(:tributeDracoMove)
+  attr_accessor(:tributeDracoPP)
   attr_accessor(:eggsteps)    # Steps to hatch egg, 0 if Pokémon is not an egg
   attr_accessor(:moves)       # Moves (PBMove)
   attr_accessor(:premega)     # can mega evolve without mega stone
@@ -51,6 +57,7 @@ class PokeBattle_Pokemon
   attr_accessor(:natureflag)  # Forces a particular nature
   attr_accessor(:shinyflag)   # Forces the shininess (true/false)
   attr_accessor(:ribbons)     # Array of ribbons
+  attr_accessor(:abilityoverride) # Forces specific ability (necessary for boss effects)
   attr_accessor :cool,:beauty,:cute,:smart,:tough,:sheen # Contest stats
   attr_accessor(:critted)
   attr_accessor(:obhp)  
@@ -59,9 +66,33 @@ class PokeBattle_Pokemon
   attr_accessor(:obspe)  
   attr_accessor(:obspa)  
   attr_accessor(:obspd) 
+  attr_accessor(:berry_pouch_items)
+  attr_accessor(:gem_pouch_items)
+  attr_accessor(:mystic_gimmighoul_bonus)
 ################################################################################
 # Ownership, obtained information
 ################################################################################
+
+  def berry_pouch_items
+    @berry_pouch_items ||= []
+  end
+
+  def gem_pouch_items
+    @gem_pouch_items ||= []
+  end
+
+  def pouch_type_for_held
+    return :berry if isConst?(@item,PBItems,:BERRYPOUCH) && isConst?(@species,PBSpecies,:TROPIUS)
+    return :gem   if isConst?(@item,PBItems,:GEMPOUCH)   && isConst?(@species,PBSpecies,:PERSIAN)
+    return nil
+  end
+
+  def pouch_items_for_held
+    return berry_pouch_items if pouch_type_for_held==:berry
+    return gem_pouch_items   if pouch_type_for_held==:gem
+    return []
+  end
+
 # Returns the gender of this Pokémon's original trainer (2=unknown).
   def otgender
     @otgender=2 if !@otgender
@@ -215,6 +246,9 @@ class PokeBattle_Pokemon
 
 # Returns the ID of this Pokemon's ability.
   def ability
+    if abilityoverride && abilityoverride>0
+      return abilityoverride
+    end
     abil=abilityIndex
     ret1=$pkmn_dex[@species][12][0]
     ret2=$pkmn_dex[@species][12][1]
@@ -239,7 +273,33 @@ class PokeBattle_Pokemon
 # Returns the list of abilities this Pokémon can have.
   def getAbilityList
     abils=[]; ret=[[],[]]
-    dexdata=pbOpenDexData
+    # Check for form-specific ability list first
+    if defined?(MultipleForms)
+      formAbils = MultipleForms.call("abilityList",self)
+      if formAbils && formAbils.length > 0
+        for i in 0...formAbils.length
+          next if !formAbils[i] || formAbils[i]<=0
+          ret[0].push(formAbils[i]); ret[1].push(i)
+        end
+        return ret
+      end
+      # If there's an ability handler, test it with different abilityIndex values
+      if MultipleForms.hasFunction?(self,"ability") && @form && @form > 0
+        originalFlag = @abilityflag
+        foundAbils = []
+        for testIndex in [0, 1, 2]
+          @abilityflag = testIndex
+          testAbil = MultipleForms.call("ability",self)
+          if testAbil && testAbil > 0 && !foundAbils.include?(testAbil)
+            foundAbils.push(testAbil)
+            ret[0].push(testAbil); ret[1].push(testIndex)
+          end
+        end
+        @abilityflag = originalFlag
+        return ret if ret[0].length > 0
+      end
+    end
+    # Fall back to base species abilities
     abils.push($pkmn_dex[@species][12][0])
     abils.push($pkmn_dex[@species][12][1])
     abils.push($pkmn_dex[@species][17])
@@ -311,8 +371,8 @@ class PokeBattle_Pokemon
     @premega = true
   end  
   def isPreMega?
-    return false if !($Trainer.numbadges>=12 && $game_variables[200] == 2) && @premega==true
-    return true if ($Trainer.numbadges>=12 && $game_variables[200] == 2) && @premega==true
+    return false if !($Trainer.numbadges>=12 && $game_variables[:Difficulty_Mode] == 2) && @premega==true
+    return true if ($Trainer.numbadges>=12 && $game_variables[:Difficulty_Mode] == 2) && @premega==true
   end
 
 ################################################################################
@@ -337,7 +397,7 @@ class PokeBattle_Pokemon
     end
     time=1+(strain%4)
     @pokerus=time
-    @pokerus|=strain<<4
+    @pokerus|=strain << 4
   end
 
 # Resets the infection time for this Pokemon's Pokérus (even if cured).
@@ -346,7 +406,7 @@ class PokeBattle_Pokemon
     strain=@pokerus%16
     time=1+(strain%4)
     @pokerus=time
-    @pokerus|=strain<<4
+    @pokerus|=strain << 4
   end
 
 # Reduces the time remaining for this Pokemon's Pokérus (if infected).
@@ -403,6 +463,7 @@ class PokeBattle_Pokemon
     if move.is_a?(String) || move.is_a?(Symbol)
       move=getID(PBMoves,move)
     end
+    move=PBMove.current_id(move)
     return false if !move || move<=0
     for i in 0...4
       return true if @moves[i].id==move
@@ -413,7 +474,7 @@ class PokeBattle_Pokemon
 # Returns the list of moves this Pokémon can learn by levelling up.
   def getMoveList
     movelist=[]
-    $pkmn_moves = load_data("Data/attacksRS.rxdata") if !$pkmn_moves
+    $pkmn_moves = pbCachedData("Data/attacksRS.rxdata") if !$pkmn_moves
     for k in 0...$pkmn_moves[@species].length
       movelist.push([$pkmn_moves[@species][k][0],$pkmn_moves[@species][k][1]])
     end
@@ -423,7 +484,7 @@ class PokeBattle_Pokemon
 # Returns the list of this pokemon's possible eggmoves
   def getEggMoveList
     movelist=[]
-    $pkmn_egg = load_data("Data/eggEmerald.rxdata") if !$pkmn_egg
+    $pkmn_egg = pbCachedData("Data/eggEmerald.dat") if !$pkmn_egg
     moves = $pkmn_egg[pbGetBabySpecies(@species)]
     for i in moves
       movelist.push(i)
@@ -464,6 +525,7 @@ class PokeBattle_Pokemon
     if move.is_a?(String) || move.is_a?(Symbol)
       move=getID(PBMoves,move)
     end
+    move=PBMove.current_id(move)
     return if move<=0
     for i in 0...4
       if @moves[i].id==move
@@ -494,6 +556,7 @@ class PokeBattle_Pokemon
     if move.is_a?(String) || move.is_a?(Symbol)
       move=getID(PBMoves,move)
     end
+    move=PBMove.current_id(move)
     return if !move || move<=0
     newmoves=[]
     for i in 0...4
@@ -530,6 +593,7 @@ class PokeBattle_Pokemon
     for i in 0...4
       @firstmoves.push(@moves[i].id) if @moves[i].id>0
     end
+    applyMysticGimmighoulProgress($game_variables[695]) if $game_variables && mysticGimmighoul?
   end
 
   def isCompatibleWithMove?(move)
@@ -663,7 +727,6 @@ class PokeBattle_Pokemon
 
 # Returns the items this species can be found holding in the wild.
   def wildHoldItems
-    dexdata=pbOpenDexData
     itemcommon=$pkmn_dex[@species][18]
     itemuncommon=$pkmn_dex[@species][19]
     itemrare=$pkmn_dex[@species][20]
@@ -719,6 +782,7 @@ class PokeBattle_Pokemon
     if @hp==0
       @status=0
       @statusCount=0
+      clearBeneficialStatus
     end
   end
 
@@ -737,6 +801,11 @@ class PokeBattle_Pokemon
     return if egg?
     @status=0
     @statusCount=0
+  end
+
+  def clearBeneficialStatus
+    @beneficialStatus=nil
+    @beneficialStatusData=nil
   end
 
 # Heals all PP of this Pokémon.
@@ -827,6 +896,11 @@ class PokeBattle_Pokemon
     if isConst?(self.item,PBItems,:SOOTHEBELL) && gain>0
       gain=(gain*3.0/2).round
     end
+    if gain>0 && knowsMove?(:FRUSTRATION)
+      gain=0
+    elsif gain<0 && knowsMove?(:RETURN)
+      gain=0
+    end
     oldhappiness = @happiness
     @happiness+=gain
     @happiness=[[255,@happiness].min,0].max
@@ -839,12 +913,117 @@ class PokeBattle_Pokemon
     end
   end
 
+  def happinessText
+    case @happiness
+      when 0...50
+        return _INTL("It doesn't seem to like you much.")
+      when 50...100
+        return _INTL("It's not used to you yet.")
+      when 100...150
+        return _INTL("It's beginning to trust you.")
+      when 150...200
+        return _INTL("It's quite friendly.")
+      when 200...255
+        return _INTL("It seems to be very happy.")
+      else
+        return _INTL("It looks very happy. It must love you a lot.")
+    end
+  end
+
 ################################################################################
 # Stat calculations, Pokémon creation
 ################################################################################
 # Returns this Pokémon's base stats.  An array of six values.
   def baseStats
     return $pkmn_dex[@species][5]
+  end
+
+  #pk code
+  def evPool(at_level=level)
+    evpool=80+at_level*8
+    return [evpool,512].min
+  end
+
+  def evStatCap(at_level=level)
+    evcap=40+at_level*4
+    return [evcap,252].min
+  end
+
+  def initializeDefaultEVs
+    return if isEgg? || @ev.any?(&:nonzero?)
+    allocateEarnedEVs(evPool)
+    calcStats
+  end
+
+  def gainLevelEVs(previous_level)
+    allocateEarnedEVs(evPool - evPool(previous_level))
+  end
+
+  def allocateEarnedEVs(points)
+    evpool=evPool
+    evcap=evStatCap
+    evsum=@ev.sum
+    evunits=[points,evpool-evsum].min.div(4)
+    return if evunits<=0
+    stats=baseStats
+    first,second=(0...6).sort_by { |stat| [-stats[stat],stat] }.first(2)
+    first_space=[evcap-@ev[first],0].max.div(4)
+    second_space=[evcap-@ev[second],0].max.div(4)
+    first_gain=(evunits+1)/2
+    first_gain=evunits-second_space if evunits-first_gain>second_space
+    first_gain=first_space if first_gain>first_space
+    second_gain=[evunits-first_gain,second_space].min
+    @ev[first]+=first_gain*4
+    @ev[second]+=second_gain*4
+  end
+  private :allocateEarnedEVs
+
+  #pk code
+  MYSTIC_GIMMIGHOUL_PROGRESS_MOVES = [
+    :HEARTSTAMP, :IRONDEFENSE, :GYROBALL, :GRAVITY, :PURSUIT,
+    :REFLECT, :LIGHTSCREEN, :ZENHEADBUTT, :IRONHEAD, :MIRACLE,
+    :ALLYSWITCH, :HEALINGWISH, :PSYCHIC, :FLASHCANNON, :AGILITY,
+    :SELFDESTRUCT, :THUNDERBOLT, :FLAMETHROWER, :ICEBEAM, :HYPERBEAM
+  ].freeze
+
+  def mysticGimmighoul?
+    return @species == PBSpecies::GIMMIGHOUL && self.form == 1
+  end
+
+  def applyMysticGimmighoulProgress(variable_value)
+    return unless mysticGimmighoul?
+    variable_value = variable_value.to_i
+    desired_bonus = (variable_value / 3).floor
+    @mystic_gimmighoul_bonus ||= 0
+    if desired_bonus > @mystic_gimmighoul_bonus
+      @mystic_gimmighoul_bonus = desired_bonus
+      calcStats
+    end
+    desired_move_count = variable_value / 5
+    return if desired_move_count <= 0
+    @firstmoves ||= []
+    MYSTIC_GIMMIGHOUL_PROGRESS_MOVES.first(desired_move_count).each do |move|
+      move_id = getID(PBMoves, move)
+      next if !move_id || move_id <= 0
+      @firstmoves << move_id unless @firstmoves.include?(move_id)
+    end
+  end
+
+  def takeMysticGimmighoulMoveOffer(progress)
+    return nil if @species != PBSpecies::GIMMIGHOUL
+    offered = @mystic_gimmighoul_moves_offered || 0
+    count = [progress / 5, MYSTIC_GIMMIGHOUL_PROGRESS_MOVES.length].min
+    return nil if offered >= count || !mysticGimmighoul? || isEgg? || isShadow?
+
+    applyMysticGimmighoulProgress(progress)
+    while offered < count
+      move = getID(PBMoves, MYSTIC_GIMMIGHOUL_PROGRESS_MOVES[offered])
+      offered += 1
+      # A declined offer is still available from the Move Reminder.
+      @mystic_gimmighoul_moves_offered = offered
+      return move if move && move > 0 && !knowsMove?(move)
+    end
+    return nil
   end
 
 # Returns the maximum HP of this Pokémon.
@@ -866,8 +1045,13 @@ class PokeBattle_Pokemon
     nd5=(nature/5).floor
     nm5=(nature%5).floor
     if nd5!=nm5
-      pvalues[nd5]=110
-      pvalues[nm5]=90
+	  if isConst?(self.ability,PBAbilities,:MOODY)
+	    pvalues[nd5]=130
+        pvalues[nm5]=70
+	  else
+        pvalues[nd5]=110
+        pvalues[nm5]=90
+	  end
     end
     level=self.level
     bs=self.baseStats
@@ -880,6 +1064,10 @@ class PokeBattle_Pokemon
       else
         stats[i]=calcStat(base,level,@iv[i],@ev[i],pvalues[i-1],oiv[i])
       end
+    end
+    bonus = @mystic_gimmighoul_bonus || 0
+    if bonus > 0 && mysticGimmighoul?
+      stats = stats.map { |stat| stat + (bonus * 2) }
     end
     diff=@totalhp-@hp
     @totalhp=stats[0]
@@ -917,45 +1105,27 @@ class PokeBattle_Pokemon
     @species=species
     # Individual Values
     @personalID=rand(256)
-    @personalID|=rand(256)<<8
-    @personalID|=rand(256)<<16
-    @personalID|=rand(256)<<24
+    @personalID|=rand(256) << 8
+    @personalID|=rand(256) << 16
+    @personalID|=rand(256) << 24
     @hp=1
     @totalhp=1
     @ev=[0,0,0,0,0,0]
+    @berry_pouch_items=[]
+    @gem_pouch_items=[]
     @obhp=0
     @obatk=0
     @obdef=0    
     @obspe=0
     @obspa=0
     @obspd=0    
+    @mystic_gimmighoul_bonus=0
+    @harvestBerry=0
+    @harvestUsed=false
     @iv=[]
-    if !(group1==15 || group2==15)
-      @iv[0]=rand(32)
-      @iv[1]=rand(32)
-      @iv[2]=rand(32)
-      @iv[3]=rand(32)
-      @iv[4]=rand(32)
-      @iv[5]=rand(32)
-    else
-      stat1=rand(6)
-      stat2=rand(6)
-      stat3=rand(6)
-      while stat1==stat2 do stat2=rand(6)
-      end
-      while (stat1==stat3) || (stat2==stat3) do stat3=rand(6)
-      end
-      for i in 0..5
-        if i==stat1
-          @iv[i]=31
-        elsif i==stat2
-          @iv[i]=31
-        elsif i==stat3
-          @iv[i]=31
-        else      
-          @iv[i]=rand(32)
-        end
-      end
+    # All IVs default to 15
+    for i in 0..5
+      @iv[i]=15
     end
     if player
       @trainerID=player.id
@@ -973,6 +1143,10 @@ class PokeBattle_Pokemon
     @status=0
     @critted=false
     @statusCount=0
+    @beneficialStatus=nil
+    @beneficialStatusData=nil
+    @tributeDracoMove=0
+    @tributeDracoPP=nil
     @item=0
     @mail=nil
     @fused=nil
@@ -983,6 +1157,7 @@ class PokeBattle_Pokemon
     @poklevel = level
     calcStats
     @hp=@totalhp
+    @abilityoverride=0
     if $game_map
       @obtainMap=$game_map.map_id
       @obtainText=nil
@@ -996,7 +1171,7 @@ class PokeBattle_Pokemon
     @obtainMode=4 if $game_switches && $game_switches[FATEFUL_ENCOUNTER_SWITCH]
     @hatchedMap=0
     if withMoves
-      $pkmn_moves = load_data("Data/attacksRS.rxdata") if !$pkmn_moves
+      $pkmn_moves = pbCachedData("Data/attacksRS.rxdata") if !$pkmn_moves
       # Generating move list
       movelist=[]
       for k in 0...$pkmn_moves[species].length

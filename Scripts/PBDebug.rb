@@ -11,6 +11,7 @@ module PBDebug
       PBDebug.flush
     end
   end
+
   @@log=[]
   def PBDebug.flush
     #if $DEBUG && $INTERNAL && @@log.length>0

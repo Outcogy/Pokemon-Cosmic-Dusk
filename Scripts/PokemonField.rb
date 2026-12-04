@@ -350,6 +350,7 @@ module Events
   @@OnEndBattle=Event.new
   @@OnMapCreate=Event.new
   @@OnAction=Event.new
+  @@OnBossCreate=Event.new
 
 # Triggers when the player presses the Action button on the map.
   def self.onAction=(v)
@@ -500,6 +501,17 @@ module Events
     @@OnWildPokemonCreate
   end
 
+  # Triggers whenever a boss Pokémon is created
+# Parameters: 
+# e[0] - Boss being created
+  def self.onBossCreate=(v)
+    @@OnBossCreate=v
+  end
+
+  def self.onBossCreate
+    @@OnBossCreate
+  end
+
 # Triggers whenever an NPC trainer's Pokémon party is loaded
 # Parameters: 
 # e[0] - Trainer
@@ -573,6 +585,8 @@ class PBTerrain
   LeftConveyor    = 23
   RightConveyor   = 24
   UpConveyor      = 25
+  HeadbuttTree    = 26
+  Displacement    = HeadbuttTree
 end
 
 def pbIsBridge?(tag)
@@ -598,6 +612,20 @@ def pbIsWaterTag?(tag)
          tag==PBTerrain::WaterfallCrest ||
          tag==PBTerrain::Waterfall
 end
+
+def pbIsCalmWaterTag?(tag)
+  return tag==PBTerrain::Water ||
+         tag==PBTerrain::StillWater
+end
+
+def pbIsStillWaterTag?(tag)
+  return tag==PBTerrain::StillWater
+end
+
+def pbIsRoughWaterTag?(tag)
+  return tag==PBTerrain::DeepWater
+end
+
 
 def pbIsGrimeTag?(tag)
   return tag==PBTerrain::Grime
@@ -676,24 +704,229 @@ def pbNewBattleScene
 end
 
 def pbSceneStandby
-  if $scene && $scene.is_a?(Scene_Map)
-    $scene.disposeSpritesets
+  BitmapCache.with_retained_map_bitmaps do
+    if $scene.is_a?(Scene_Map)
+      $scene.disposeSpritesets
+    end
+    Graphics.frame_reset
+    BitmapCache.with_battle_bitmaps { yield }
+    if $scene.is_a?(Scene_Map)
+      $scene.createSpritesets
+    end
   end
-  GC.start
-  Graphics.frame_reset
-  yield
-  if $scene && $scene.is_a?(Scene_Map)
-    $scene.createSpritesets
+end
+
+def pbResolveVsGraphic(graphic,trainerid,trainerconstant,suffix="")
+  prefix = "Graphics/Transitions/vs#{graphic}"
+  path = pbResolveBitmap("#{prefix}#{trainerconstant}#{suffix}") if trainerconstant
+  return path || pbResolveBitmap("#{prefix}#{trainerid}#{suffix}")
+end
+
+def pbTrainerVsAnimation(viewport,trainerid,trainername)
+  return false if !$Trainer
+  trainerconstant = getConstantName(PBTrainers,trainerid) rescue nil
+  suffix = $game_variables[646] == 65 ? "_99" : ""
+  opponent_bar = pbResolveVsGraphic("Bar",trainerid,trainerconstant,suffix)
+  opponent_portrait = pbResolveVsGraphic("Trainer",trainerid,trainerconstant,suffix)
+  return false if !opponent_bar || !opponent_portrait
+
+  playerid = $Trainer.trainertype
+  playerconstant = getConstantName(PBTrainers,playerid) rescue nil
+  outfit = "_#{$Trainer.outfit}"
+  player_bar = pbResolveVsGraphic("Bar",playerid,playerconstant,outfit) ||
+               pbResolveVsGraphic("Bar",playerid,playerconstant)
+  player_portrait = pbResolveVsGraphic("Trainer",playerid,playerconstant,outfit) ||
+                    pbResolveVsGraphic("Trainer",playerid,playerconstant)
+  return false if !player_bar || !player_portrait
+
+  bitmaps = []
+  drawables = []
+  load_bitmap = proc do |path|
+    bitmap = BitmapCache.load_bitmap(path)
+    bitmaps.push(bitmap)
+    bitmap
+  end
+  make_sprite = proc do |view,bitmap|
+    sprite = Sprite.new(view)
+    drawables.push(sprite)
+    sprite.bitmap = bitmap
+    sprite
+  end
+
+  begin
+    # Prepare the art and text together so image decoding cannot interrupt the animation.
+    player_bar_bitmap = load_bitmap.call(player_bar)
+    opponent_bar_bitmap = load_bitmap.call(opponent_bar)
+    player_bitmap = load_bitmap.call(player_portrait)
+    trainer_bitmap = load_bitmap.call(opponent_portrait)
+    flash_bitmap = load_bitmap.call("Graphics/Transitions/vsFlash")
+    logo_bitmap = load_bitmap.call("Graphics/Transitions/vs")
+    names_bitmap = Bitmap.new(Graphics.width,Graphics.height)
+    bitmaps.push(names_bitmap)
+    pbSetSystemFont(names_bitmap)
+    textpos = [
+      [_INTL("{1}",$Trainer.name),Graphics.width/4,(Graphics.height/1.5)+10,2,
+        Color.new(248,248,248),Color.new(12*6,12*6,12*6)],
+      [_INTL("{1}",trainername),(Graphics.width/4)+(Graphics.width/2),(Graphics.height/1.5)+10,2,
+        Color.new(248,248,248),Color.new(12*6,12*6,12*6)]
+    ]
+    pbDrawTextPositions(names_bitmap,textpos)
+
+    viewplayer = Viewport.new(0,Graphics.height/3,Graphics.width/2,128)
+    drawables.push(viewplayer)
+    viewopp = Viewport.new(Graphics.width/2,Graphics.height/3,Graphics.width/2,128)
+    drawables.push(viewopp)
+    viewvs = Viewport.new(0,0,Graphics.width,Graphics.height)
+    drawables.push(viewvs)
+    viewplayer.z = viewport.z + 1
+    viewopp.z = viewport.z + 1
+    viewvs.z = viewport.z + 2
+
+    fade = make_sprite.call(viewport,flash_bitmap)
+    fade.tone = Tone.new(-255,-255,-255)
+    fade.opacity = 100
+    overlay = make_sprite.call(viewvs,names_bitmap)
+    overlay.visible = false
+    xoffset = (((Graphics.width/2)/10).round)*10
+    slide1 = make_sprite.call(viewplayer,player_bar_bitmap)
+    slide1.x = -xoffset
+    slide2 = make_sprite.call(viewopp,opponent_bar_bitmap)
+    slide2.x = xoffset
+    vs = make_sprite.call(viewvs,logo_bitmap)
+    vs.ox = logo_bitmap.width/2
+    vs.oy = logo_bitmap.height/2
+    vs.x = Graphics.width/2
+    vs.y = Graphics.height/1.5
+    vs.z = 1
+    vs.visible = false
+    flash = make_sprite.call(viewvs,flash_bitmap)
+    flash.z = 2
+    flash.opacity = 0
+
+    # Tile once, then scroll a cropped sprite. Keeping bars and portraits in
+    # the same sprite compositor makes their draw order explicit on all renderers.
+    make_bar = proc do |view,source|
+      width = view.rect.width
+      height = view.rect.height
+      strip_width = ((width + source.width - 1)/source.width + 1)*source.width
+      strip = Bitmap.new(strip_width,height)
+      bitmaps.push(strip)
+      (0...height).step(source.height) do |y|
+        (0...strip_width).step(source.width) do |x|
+          strip.blt(x,y,source,source.rect)
+        end
+      end
+      bar = make_sprite.call(view,strip)
+      bar.src_rect.set(0,0,width,height)
+      bar.z = 0
+      bar.visible = false
+      bar
+    end
+    bar1 = make_bar.call(viewplayer,player_bar_bitmap)
+    bar2 = make_bar.call(viewopp,opponent_bar_bitmap)
+    scroll_bars = proc do
+      bar1.src_rect.x = (bar1.src_rect.x - 16) % player_bar_bitmap.width
+      bar2.src_rect.x = (bar2.src_rect.x + 16) % opponent_bar_bitmap.width
+    end
+    player = make_sprite.call(viewplayer,player_bitmap)
+    player.z = 1
+    player.mirror = true if $game_switches[1235]
+    player.x = -xoffset
+    player.visible = false
+    trainer = make_sprite.call(viewopp,trainer_bitmap)
+    trainer.z = 1
+    trainer.x = xoffset
+    trainer.tone = Tone.new(-255,-255,-255)
+    trainer.visible = false
+
+    Graphics.frame_reset
+    10.times do
+      slide1.x += xoffset/10
+      slide2.x -= xoffset/10
+      pbWait(1)
+    end
+    pbSEPlay("PRSFX- Counter2.wav")
+    pbSEPlay("PRSFX- Flash.wav")
+    flash.opacity = 255
+    slide1.visible = false
+    slide2.visible = false
+    bar1.visible = true
+    bar2.visible = true
+    player.visible = true
+    trainer.visible = true
+    #pk code
+    28.times do
+      flash.opacity -= 51 if flash.opacity > 0
+      scroll_bars.call
+      pbWait(1)
+    end
+    11.times do
+      scroll_bars.call
+      player.x += xoffset/10
+      trainer.x -= xoffset/10
+      pbWait(1)
+    end
+    2.times do
+      scroll_bars.call
+      player.x -= xoffset/20
+      trainer.x += xoffset/20
+      pbWait(1)
+    end
+    #pk code
+    12.times do
+      scroll_bars.call
+      pbWait(1)
+    end
+    val = 2
+    flash.opacity = 255
+    vs.visible = true
+    trainer.tone = Tone.new(0,0,0)
+    overlay.visible = true
+    pbSEPlay("PRSFX- Slash.wav")
+    #pk code
+    77.times do
+      scroll_bars.call
+      flash.opacity -= 25.5 if flash.opacity > 0
+      vs.x += val
+      vs.y -= val
+      val = 2 if vs.x <= (Graphics.width/2)-2
+      val = -2 if vs.x >= (Graphics.width/2)+2
+      pbWait(1)
+    end
+    #pk code
+    33.times do
+      scroll_bars.call
+      vs.zoom_x += 6.0/33
+      vs.zoom_y += 6.0/33
+      pbWait(1)
+    end
+    flash.tone = Tone.new(-255,-255,-255)
+    #pk code
+    11.times do |frame|
+      scroll_bars.call
+      flash.opacity = 255*(frame+1)/11
+      pbWait(1)
+    end
+    viewport.color = Color.new(0,0,0,255)
+    return true
+  rescue StandardError => error
+    PBDebug.log("VS transition #{playerid} vs #{trainerid}: #{error.class}: #{error.message}") rescue nil
+    # Unavailable custom artwork falls back to the standard battle intro.
+    return false
+  ensure
+    drawables.reverse_each { |drawable| drawable.dispose }
+    bitmaps.reverse_each { |bitmap| bitmap.dispose }
   end
 end
 
 def pbBattleAnimation(battletype=0,bgm=nil,trainerid=-1,trainername="")
-#### SARDINES - v17 - START
-  $game_temp.in_battle = true
-#### SARDINES - v17 - END
+  battle_temp = $game_temp
+  was_in_battle = battle_temp.in_battle
+  battle_temp.in_battle = true
   handled=false
   viewport=Viewport.new(0,0,Graphics.width,Graphics.height)
   viewport.z=99999
+  Graphics.transition(0) #pk code
   # Set up audio
   playingBGS=nil
   playingBGM=nil
@@ -704,7 +937,7 @@ def pbBattleAnimation(battletype=0,bgm=nil,trainerid=-1,trainername="")
     $game_system.bgs_pause
   end
   pbMEFade(0.25)
-  pbWait(10)
+  pbWait(11) #pk code
   pbMEStop
   # Play battle music
   bgm = pbGetWildBattleBGM(0) if !bgm
@@ -713,23 +946,14 @@ def pbBattleAnimation(battletype=0,bgm=nil,trainerid=-1,trainername="")
   rescue
     pbBGMPlay(bgm)
   end
-# Fade to gray a few times.
-#  viewport.color=Color.new(17*8,17*8,17*8)
-#  3.times do
-#    viewport.color.alpha=0
-#    6.times do
-#      viewport.color.alpha+=30
-#      Graphics.update
-#      Input.update
-#      pbUpdateSceneMap
-#    end
-#    6.times do
-#      viewport.color.alpha-=30
-#      Graphics.update
-#      Input.update
-#      pbUpdateSceneMap
-#    end
-#  end
+  #pk code
+  if !$PokemonSystem&.photosensitivity
+    viewport.color=Color.new(136,136,136,0)
+    18.times do |frame|
+      viewport.color.alpha=180*[frame+1,17-frame].min/9
+      pbWait(1)
+    end
+  end
 
 # Take screenshot of game, for use in some animations
   #$game_temp.background_bitmap.dispose if $game_temp.background_bitmap
@@ -748,174 +972,10 @@ def pbBattleAnimation(battletype=0,bgm=nil,trainerid=-1,trainername="")
 # end
 #
 
-# Check for custom battle intro animations
-################################################################################
-# VS. animation, by Luka S.J.
-# Tweaked by Maruno.
-################################################################################
-  if trainerid>=0
-    opposite= 99
-    if $game_variables[646]==65 
-      tbargraphic = sprintf("Graphics/Transitions/vsBar%s_%d",getConstantName(PBTrainers,trainerid),opposite) rescue nil
-      tbargraphic = sprintf("Graphics/Transitions/vsBar%d_%d",trainerid,opposite) if !pbResolveBitmap(tbargraphic)
-      tgraphic    = sprintf("Graphics/Transitions/vsTrainer%s_%d",getConstantName(PBTrainers,trainerid),opposite) rescue nil
-      tgraphic    = sprintf("Graphics/Transitions/vsTrainer%d_%d",trainerid,opposite) if !pbResolveBitmap(tgraphic)
-    else
-      tbargraphic = sprintf("Graphics/Transitions/vsBar%s",getConstantName(PBTrainers,trainerid)) rescue nil
-      tbargraphic = sprintf("Graphics/Transitions/vsBar%d",trainerid) if !pbResolveBitmap(tbargraphic)
-      tgraphic    = sprintf("Graphics/Transitions/vsTrainer%s",getConstantName(PBTrainers,trainerid)) rescue nil
-      tgraphic    = sprintf("Graphics/Transitions/vsTrainer%d",trainerid) if !pbResolveBitmap(tgraphic)
-    end
-    begin
-    if pbResolveBitmap(tbargraphic) && pbResolveBitmap(tgraphic) && !$game_switches[145]
-      outfit = ($Trainer) ? $Trainer.outfit : 0
-      # Set up
-      viewplayer = Viewport.new(0,Graphics.height/3,Graphics.width/2,128)
-      viewplayer.z = viewport.z
-      viewopp = Viewport.new(Graphics.width/2,Graphics.height/3,Graphics.width/2,128)
-      viewopp.z = viewport.z
-      viewvs = Viewport.new(0,0,Graphics.width,Graphics.height)
-      viewvs.z = viewport.z
-      fade = Sprite.new(viewport)
-      fade.bitmap  = BitmapCache.load_bitmap("Graphics/Transitions/vsFlash")
-      fade.tone    = Tone.new(-255,-255,-255)
-      fade.opacity = 100
-      overlay = Sprite.new(viewport)
-      overlay.bitmap = Bitmap.new(Graphics.width,Graphics.height)
-      pbSetSystemFont(overlay.bitmap)
-      pbargraphic = sprintf("Graphics/Transitions/vsBar%s_%d",getConstantName(PBTrainers,$Trainer.trainertype),outfit) rescue nil
-      pbargraphic = sprintf("Graphics/Transitions/vsBar%d_%d",$Trainer.trainertype,outfit) if !pbResolveBitmap(pbargraphic)
-      if !pbResolveBitmap(pbargraphic)
-        pbargraphic = sprintf("Graphics/Transitions/vsBar%s",getConstantName(PBTrainers,$Trainer.trainertype)) rescue nil
-      end
-      pbargraphic = sprintf("Graphics/Transitions/vsBar%d",$Trainer.trainertype) if !pbResolveBitmap(pbargraphic)
-      xoffset = (((Graphics.width/2)/10).round)*10
-      bar1 = Sprite.new(viewplayer)
-      bar1.bitmap = BitmapCache.load_bitmap(pbargraphic)
-      bar1.x      = -xoffset
-      bar2 = Sprite.new(viewopp)
-      bar2.bitmap = BitmapCache.load_bitmap(tbargraphic)
-      bar2.x      = xoffset
-      vs = Sprite.new(viewvs)
-      vs.bitmap  = BitmapCache.load_bitmap("Graphics/Transitions/vs")
-      vs.ox      = vs.bitmap.width/2
-      vs.oy      = vs.bitmap.height/2
-      vs.x       = Graphics.width/2
-      vs.y       = Graphics.height/1.5
-      vs.visible = false
-      flash = Sprite.new(viewvs)
-      flash.bitmap = BitmapCache.load_bitmap("Graphics/Transitions/vsFlash")
-      flash.opacity = 0
-      # Animation
-      10.times do
-        bar1.x += xoffset/10
-        bar2.x -= xoffset/10
-        pbWait(1)
-      end
-      pbSEPlay("PRSFX- Counter2")
-      pbSEPlay("PRSFX- Flash")
-      flash.opacity = 255
-      bar1.dispose
-      bar2.dispose
-      bar1 = AnimatedPlane.new(viewplayer)
-      bar1.bitmap = BitmapCache.load_bitmap(pbargraphic)
-      bar2 = AnimatedPlane.new(viewopp)
-      bar2.bitmap = BitmapCache.load_bitmap(tbargraphic)
-      pgraphic = sprintf("Graphics/Transitions/vsTrainer%s_%d",getConstantName(PBTrainers,$Trainer.trainertype),outfit) rescue nil
-      pgraphic = sprintf("Graphics/Transitions/vsTrainer%d_%d",$Trainer.trainertype,outfit) if !pbResolveBitmap(pgraphic)
-      if !pbResolveBitmap(pgraphic)
-        pgraphic = sprintf("Graphics/Transitions/vsTrainer%s",getConstantName(PBTrainers,$Trainer.trainertype)) rescue nil
-      end
-      pgraphic = sprintf("Graphics/Transitions/vsTrainer%d",$Trainer.trainertype) if !pbResolveBitmap(pgraphic)
-      player = Sprite.new(viewplayer)
-      player.bitmap = BitmapCache.load_bitmap(pgraphic)
-      player.mirror = true if $game_switches[1235]
-      player.x      = -xoffset
-      trainer = Sprite.new(viewopp)
-      trainer.bitmap = BitmapCache.load_bitmap(tgraphic)
-      trainer.x      = xoffset
-      trainer.tone   = Tone.new(-255,-255,-255)
-      25.times do
-        flash.opacity -= 51 if flash.opacity>0
-        bar1.ox -= 16
-        bar2.ox += 16
-        pbWait(1)
-      end
-      11.times do
-        bar1.ox -= 16
-        bar2.ox += 16
-        player.x += xoffset/10
-        trainer.x -= xoffset/10
-        pbWait(1)
-      end
-      2.times do
-        bar1.ox -= 16
-        bar2.ox += 16
-        player.x -= xoffset/20
-        trainer.x += xoffset/20
-        pbWait(1)
-      end
-      10.times do
-        bar1.ox -= 16
-        bar2.ox += 16
-        pbWait(1)
-      end
-      val = 2
-      flash.opacity = 255
-      vs.visible = true
-      trainer.tone = Tone.new(0,0,0)
-      textpos=[
-         [_INTL("{1}",$Trainer.name),Graphics.width/4,(Graphics.height/1.5)+10,2,
-            Color.new(248,248,248),Color.new(12*6,12*6,12*6)],
-         [_INTL("{1}",trainername),(Graphics.width/4)+(Graphics.width/2),(Graphics.height/1.5)+10,2,
-            Color.new(248,248,248),Color.new(12*6,12*6,12*6)]
-      ]
-      pbDrawTextPositions(overlay.bitmap,textpos)
-      pbSEPlay("PRSFX- Slash")
-      70.times do
-        bar1.ox -= 16
-        bar2.ox += 16
-        flash.opacity -= 25.5 if flash.opacity>0
-        vs.x += val
-        vs.y -= val
-        val = 2 if vs.x<=(Graphics.width/2)-2
-        val = -2 if vs.x>=(Graphics.width/2)+2
-        pbWait(1)
-      end
-      30.times do
-        bar1.ox -= 16
-        bar2.ox += 16
-        vs.zoom_x += 0.2
-        vs.zoom_y += 0.2
-        pbWait(1)
-      end
-      flash.tone = Tone.new(-255,-255,-255)
-      10.times do
-        bar1.ox -= 16
-        bar2.ox += 16
-        flash.opacity += 25.5
-        pbWait(1)
-      end
-      # End
-      player.dispose
-      trainer.dispose
-      flash.dispose
-      vs.dispose
-      bar1.dispose
-      bar2.dispose
-      overlay.dispose
-      fade.dispose
-      viewvs.dispose
-      viewopp.dispose
-      viewplayer.dispose
-      viewport.color = Color.new(0,0,0,255)
-      handled=true
-    end
-    rescue
-    end
+  if trainerid >= 0 && !$game_switches[145]
+    handled = pbTrainerVsAnimation(viewport,trainerid,trainername)
   end
 
-  # End of VS. sequence script
   # Default battle intro animation
   if !handled
 #### SARDINES - v17 - START
@@ -953,57 +1013,36 @@ def pbBattleAnimation(battletype=0,bgm=nil,trainerid=-1,trainername="")
         anim = "FourBallBurst"
       end
     end
-    # Initial screen flashing
-    if location==2 || PBDayNight.isNight?
-      viewport.color = Color.new(0,0,0)         # Fade to black a few times
-    else
-      viewport.color = Color.new(255,255,255)   # Fade to white a few times
-    end
-    2.times do
-      viewport.color.alpha = 0
-      mult = 1
-      16.times do
-        viewport.color.alpha += 32*mult
-        mult *= -1 if viewport.color.alpha>=255 || viewport.color.alpha<=0
-        Graphics.update
-        pbUpdateSceneMap
-      end
-    end
     # Play main animation
     Graphics.freeze
-    Graphics.transition(Graphics.frame_rate*1.25,sprintf("Graphics/Transitions/%s",anim))
+    Graphics.transition(28,sprintf("Graphics/Transitions/%s",anim)) #pk code
     viewport.color = Color.new(0,0,0,255)   # Ensure screen is black
-    # Slight pause after animation before starting up the battle scene
-    5.times do
-      Graphics.update
-      Input.update
-      pbUpdateSceneMap
-    end
   end
 #### SARDINES - v17 - END
   pbPushFade
-  # Yield to the battle scene
-  yield if block_given?
-  # After the battle
-  pbPopFade
-  if $game_system && $game_system.is_a?(Game_System)
-    $game_system.bgm_resume(playingBGM)
-    $game_system.bgs_resume(playingBGS)
+  begin
+    yield if block_given?
+  ensure
+    pbPopFade
+    if $game_system && $game_system.is_a?(Game_System)
+      $game_system.bgm_resume(playingBGM)
+      $game_system.bgs_resume(playingBGS)
+    end
+    $PokemonGlobal.nextBattleBGM=nil
+    $PokemonGlobal.nextBattleME=nil
+    $PokemonGlobal.nextBattleBack=nil
+    $PokemonEncounters.clearStepCount
   end
-  $PokemonGlobal.nextBattleBGM=nil
-  $PokemonGlobal.nextBattleME=nil
-  $PokemonGlobal.nextBattleBack=nil
-  $PokemonEncounters.clearStepCount
   for j in 0..17
     viewport.color=Color.new(0,0,0,(17-j)*15)
     Graphics.update
     Input.update
     pbUpdateSceneMap
   end
-  viewport.dispose
-#### SARDINES - v17 - START
-  $game_temp.in_battle = false
-#### SARDINES - v17 - END
+  return false
+ensure
+  battle_temp.in_battle = was_in_battle if battle_temp
+  viewport.dispose if viewport && !viewport.disposed?
 end
 
 def pbPrepareBattle(battle)
@@ -1011,7 +1050,7 @@ def pbPrepareBattle(battle)
   when 1, 2, 6
     battle.weather=PBWeather::RAINDANCE
     battle.weatherduration=-1
-  when 3, 7
+  when 3, 7, 16
     battle.weather=PBWeather::HAIL
     battle.weatherduration=-1
   when 4
@@ -1024,8 +1063,8 @@ def pbPrepareBattle(battle)
     battle.weather=PBWeather::STRONGWINDS
     battle.weatherduration=-1
   end
-  if $game_switches[1409]==false
-    battle.shiftStyle=($PokemonSystem.battlestyle==0) 
+  if $game_switches[1493]==false
+    battle.shiftStyle=($PokemonSystem.battlestyle==1) 
   else
     battle.shiftStyle=false
   end
@@ -1061,6 +1100,22 @@ def pbGetEnvironment
 end
 
 def pbGenerateWildPokemon(species,level)
+  bossdata = $bosscache
+  bossspecies = species
+  if $game_variables[:Difficulty_Mode] == 1
+    bossspecies = ((species.to_s) +"_EASY").intern
+    bossspecies = species if !bossdata[bossspecies]
+  elsif $game_variables[:Difficulty_Mode] == 2
+    bossspecies = ((species.to_s) +"_INTENSE").intern
+    bossspecies = species if !bossdata[bossspecies]
+  elsif $game_variables[:Difficulty_Mode] == 0
+    bossspecies = ((species.to_s) +"_NORMAL").intern
+    bossspecies = species if !bossdata[bossspecies]
+  end
+  if bossdata[bossspecies]
+    Events.onBossCreate.trigger(nil,species)
+  end
+  return pbLoadWildBoss(bossspecies,bossdata) if bossdata[bossspecies]
   genwildpoke=PokeBattle_Pokemon.new(species,level,$Trainer)
   items=genwildpoke.wildHoldItems
   chances=[50,5,1]
@@ -1087,6 +1142,7 @@ def pbGenerateWildPokemon(species,level)
     genwildpoke.givePokerus
   end
   Events.onWildPokemonCreate.trigger(nil,genwildpoke)
+  genwildpoke.initializeDefaultEVs if !genwildpoke.isbossmon
   return genwildpoke
 end
 
@@ -1101,7 +1157,7 @@ def pbWildBattle(species,level,variable=nil,canescape=true,canlose=false)
     $PokemonGlobal.nextBattleBack=nil
     return true
   end
-  if species.is_a?(String) || species.is_a?(Symbol)
+  if species.is_a?(String) || (species.is_a?(Symbol) && !($bosscache[species]))
     species=getID(PBSpecies,species)
   end
   handled=[nil]
@@ -1145,6 +1201,8 @@ def pbWildBattle(species,level,variable=nil,canescape=true,canlose=false)
         i.form=0
       end
     end
+    # Refresh PP after battle
+    for i in $Trainer.party; i.healPP; end
     if $PokemonGlobal.partner
       pbHealAll
       for i in $PokemonGlobal.partner[3]
@@ -1181,10 +1239,7 @@ def pbWildBattle(species,level,variable=nil,canescape=true,canlose=false)
   Input.update
   pbSet(variable,decision)
   Events.onWildBattleEnd.trigger(nil,species,level,decision)
-  $game_switches[290]=false
-  $game_variables[704]=0
-  $game_variables[699]=0
-  $game_switches[1500]=false
+  bossHandler(decision, genwildpoke)
   if decision==4
     Achievements.incrementProgress("POKEMON_CAUGHT",1)
     if shinyMon
@@ -1204,6 +1259,9 @@ def pbWildBattleBoss(species,level,variable=nil,canescape=true,canlose=false)
     $PokemonGlobal.nextBattleME=nil
     $PokemonGlobal.nextBattleBack=nil
     return true
+  end
+  if species.is_a?(String) || (species.is_a?(Symbol) && !($bosscache[species]))
+    species=getID(PBSpecies,species)
   end
   currentlevels=[]
   for i in $Trainer.party
@@ -1244,6 +1302,7 @@ def pbWildBattleBoss(species,level,variable=nil,canescape=true,canlose=false)
     pbSceneStandby {
       decision=battle.pbStartBattle(canlose)
     }
+    pbSet(variable,decision)
     Achievements.incrementProgress("WILD_ENCOUNTERS",1)
     Achievements.incrementProgress("MOVES_USED",$game_variables[530])
     Achievements.incrementProgress("ITEMS_USED",$game_variables[536])
@@ -1260,6 +1319,8 @@ def pbWildBattleBoss(species,level,variable=nil,canescape=true,canlose=false)
         end
       end
     end
+    # Refresh PP after battle
+    for i in $Trainer.party; i.healPP; end
     if $PokemonGlobal.partner
       pbHealAll
       for i in $PokemonGlobal.partner[3]
@@ -1289,14 +1350,9 @@ def pbWildBattleBoss(species,level,variable=nil,canescape=true,canlose=false)
     end
     Events.onEndBattle.trigger(nil,decision)
   }
-  $game_switches[290]=false
-  $game_variables[704]=0
-  $game_variables[298]=0
-  $game_variables[704]=0
-  $game_variables[699]=0
-  $game_switches[1500]=false
   Input.update
   pbSet(variable,decision)
+  bossHandler(decision, genwildpoke)
   return (decision!=2 && decision!=5)
 end
 
@@ -1310,11 +1366,11 @@ def pbDoubleWildBattle(species1,level1,species2,level2,variable=nil,canescape=tr
     $PokemonGlobal.nextBattleME=nil
     $PokemonGlobal.nextBattleBack=nil
     return true
-  end
-  if species1.is_a?(String) || species1.is_a?(Symbol)
+  end 
+  if species1.is_a?(String) || (species1.is_a?(Symbol) && !($bosscache[species1]))
     species1=getID(PBSpecies,species1)
   end
-  if species2.is_a?(String) || species2.is_a?(Symbol)
+  if species2.is_a?(String) || (species2.is_a?(Symbol) && !($bosscache[species2]))
     species2=getID(PBSpecies,species2)
   end
   currentlevels=[]
@@ -1434,11 +1490,23 @@ def pbEvolutionCheck(currentlevels)
     if currentlevel && ((!currentlevel[1] || pokemon.level!=currentlevel[1]) || ((pokemon.species==83 && pokemon.form==1) ||  (pokemon.species==562 && pokemon.form==1)))
       newspecies=Kernel.pbCheckEvolution(pokemon)
       if newspecies>0
-        # Start evolution scene
-        evo=PokemonEvolutionScene.new
-        evo.pbStartScreen(pokemon,newspecies)
-        evo.pbEvolution
-        evo.pbEndScreen
+        if newspecies == PBSpecies::MAUSHOLD
+          pokemon.species=newspecies
+          $Trainer.setSeen(newspecies)
+          $Trainer.setOwned(newspecies)
+          pbSeenForm(pokemon)
+          pokemon.name=PBSpecies.getName(newspecies) if pokemon.name==PBSpecies.getName(pokemon.species)
+          pokemon.calcStats
+          # Check moves for new species
+          movelist=pokemon.getMoveList
+          Achievements.incrementProgress("EVOLVE_POKEMON",1)
+        else
+          # Start evolution scene
+          evo=PokemonEvolutionScene.new
+          evo.pbStartScreen(pokemon,newspecies)
+          evo.pbEvolution
+          evo.pbEndScreen
+        end
       end
     end
   end
@@ -1483,10 +1551,10 @@ def Kernel.pbPickup(pokemon)
      :NUGGET,
      :STRAWBIC,
      :NUGGET,
-     :RARECANDY,
      :BLUEMIC,
-     :RARECANDY,
      :BLUEMIC,
+     :EXPCANDYL,
+     :RARECANDY,
      :BIGNUGGET,
      :LEFTOVERS,
      :LUCKYEGG,
@@ -1522,6 +1590,10 @@ end
 class PokemonTemp
   attr_accessor :encounterType 
   attr_accessor :evolutionLevels
+
+  def playerCharsetCache
+    @playerCharsetCache ||= {}
+  end
 end
 
 
@@ -1834,6 +1906,7 @@ Events.onStepTakenFieldMovement+=proc{|sender,e|
 }
 
 def pbBattleOnStepTaken(repel=false)
+  return if $game_switches[75]
   return if $Trainer.ablePokemonCount==0
   encounterType = $PokemonEncounters.pbEncounterType
   return if encounterType<0
@@ -1876,17 +1949,22 @@ def Kernel.pbOnStepTaken(eventTriggered)
   end
 end
 
-# This method causes a lot of lag when the game is encrypted
 def pbGetPlayerCharset(meta,charset,trainer=nil)
   trainer=$Trainer if !trainer
   outfit=trainer ? trainer.outfit : 0
-  ret=meta[charset]
-  ret=meta[1] if !ret || ret==""
-#  if FileTest.image_exist?("Graphics/Characters/"+ret+"_"+outfit.to_s)
-  if pbResolveBitmap("Graphics/Characters/"+ret+"_"+outfit.to_s)
-    ret=ret+"_"+outfit.to_s
+  base=meta[charset]
+  base=meta[1] if !base || base==""
+  # Resolve outfit assets once during play, including debug playtests.
+  cache=$PokemonTemp.playerCharsetCache if $PokemonTemp && !$INEDITOR
+  if cache
+    key=[base,outfit]
+    cached=cache[key]
+    return cached if cached
   end
-  return ret
+  outfitCharset=base+"_"+outfit.to_s
+  resolved=pbResolveBitmap("Graphics/Characters/#{outfitCharset}") ? outfitCharset : base
+  cache[key]=resolved if cache
+  return resolved
 end
 
 def Kernel.pbUpdateVehicle
@@ -1896,6 +1974,8 @@ def Kernel.pbUpdateVehicle
       $game_player.character_name=pbGetPlayerCharset(meta,5) # Diving graphic
     elsif $PokemonGlobal.surfing
       $game_player.character_name=pbGetPlayerCharset(meta,3) # Surfing graphic
+    elsif $PokemonGlobal.respond_to?(:swimming) && $PokemonGlobal.swimming
+      $game_player.character_name=pbGetPlayerCharset(meta,3) # Swimming graphic
     elsif $PokemonGlobal.bicycle
       $game_player.character_name=pbGetPlayerCharset(meta,2) # Bicycle graphic
     elsif $PokemonGlobal.lavasurfing
@@ -1906,8 +1986,10 @@ def Kernel.pbUpdateVehicle
   end
 end
 
+
 def Kernel.pbCancelVehicles(destination=nil)
   $PokemonGlobal.surfing=false
+  $PokemonGlobal.swimming=false if $PokemonGlobal.respond_to?(:swimming)
   $game_switches[999]=false
   $PokemonGlobal.lavasurfing=false
   $PokemonGlobal.diving=false
@@ -1916,6 +1998,7 @@ def Kernel.pbCancelVehicles(destination=nil)
   end
   Kernel.pbUpdateVehicle
 end
+
 
 def pbCanUseBike?(mapid)
   return true if pbGetMetadata(mapid,MetadataBicycleAlways)
@@ -1927,7 +2010,7 @@ end
 def Kernel.pbMountBike
   return if $PokemonGlobal.bicycle
   if $game_switches[999]
-       Kernel.pbMessage(_INTL("You can't bike while riding on a Pokemon!"))
+       Kernel.pbMessage(_INTL("You can't bike while riding on a Pokémon!"))
   else
   $PokemonGlobal.bicycle=true
   Kernel.pbUpdateVehicle
@@ -2000,7 +2083,7 @@ def pbFishingEnd
 end
 
 def pbFishing(hasencounter,rodtype=1)
-  bitechance=20+(25*rodtype)   # 45, 70, 95
+  bitechance=100   # Always get a bite when hasencounter is true
   if $Trainer.party.length>0 && !$Trainer.party[0].isEgg?
     bitechance*=2 if isConst?($Trainer.party[0].ability,PBAbilities,:STICKYHOLD)
     bitechance*=2 if isConst?($Trainer.party[0].ability,PBAbilities,:SUCTIONCUPS)
@@ -2009,10 +2092,18 @@ def pbFishing(hasencounter,rodtype=1)
   oldpattern=$game_player.fullPattern
   pbFishingBegin
   msgwindow=Kernel.pbCreateMessageWindow
+  # If no encounter available, fail immediately
+  if !hasencounter
+    pbFishingEnd
+    $game_player.setDefaultCharName(nil,oldpattern)
+    Kernel.pbMessageDisplay(msgwindow,_INTL("Not even a nibble..."))
+    Kernel.pbDisposeMessageWindow(msgwindow)
+    return false
+  end
   loop do
     time=2+rand(10)
     message=""
-    time.times do 
+    time.times do
       message+=".  "
     end
     if pbWaitMessage(msgwindow,time)
@@ -2022,7 +2113,8 @@ def pbFishing(hasencounter,rodtype=1)
       Kernel.pbDisposeMessageWindow(msgwindow)
       return false
     end
-    if rand(100)<bitechance && hasencounter
+    # Always get a bite if hasencounter is true
+    if hasencounter
       frames=rand(21)+20
       if !pbWaitForInput(msgwindow,message+_INTL("\r\nOh! A bite!"),frames)
         pbFishingEnd
@@ -2038,12 +2130,6 @@ def pbFishing(hasencounter,rodtype=1)
         $game_player.setDefaultCharName(nil,oldpattern)
         return true
       end
-    else
-      pbFishingEnd
-      $game_player.setDefaultCharName(nil,oldpattern)
-      Kernel.pbMessageDisplay(msgwindow,_INTL("Not even a nibble..."))
-      Kernel.pbDisposeMessageWindow(msgwindow)
-      return false
     end
   end
   Kernel.pbDisposeMessageWindow(msgwindow)
@@ -2053,6 +2139,7 @@ end
 def pbWaitForInput(msgwindow,message,frames)
   return true if FISHINGAUTOHOOK
   Kernel.pbMessageDisplay(msgwindow,message,false)
+  frames *= 3 if $speed_up
   frames.times do
     Graphics.update
     Input.update
@@ -2092,7 +2179,7 @@ Events.onMapChanging+=proc {|sender,e|
   newmapID = e[0]
   newmap   = e[1]
   if newmapID>0
-    mapinfos = ($RPGVX) ? load_data("Data/MapInfos.rvdata") : load_data("Data/MapInfos.rxdata")
+    mapinfos = pbCachedRxData("Data/MapInfos")
     oldweather = pbGetMetadata($game_map.map_id,MetadataWeather)
     if $game_map.name!=mapinfos[newmapID].name
       $game_screen.weather(0,0,0) if oldweather
@@ -2113,7 +2200,7 @@ Events.onMapChange+=proc {|sender,e|
   $PokemonGlobal.visitedMaps[$game_map.map_id] = true
   $strengthUsed = false
   if oldid!=0 && oldid!=$game_map.map_id
-    mapinfos = ($RPGVX) ? load_data("Data/MapInfos.rvdata") : load_data("Data/MapInfos.rxdata")
+    mapinfos = pbCachedRxData("Data/MapInfos")
     weather = pbGetMetadata($game_map.map_id,MetadataWeather)
     if $game_map.name!=mapinfos[oldid].name
       $game_screen.weather(weather[0],8,20) if weather && rand(100)<weather[1]
@@ -2173,7 +2260,7 @@ Events.onMapSceneChange+=proc{|sender,e|
           nosignpost = true if NOSIGNPOSTS[2*i+1]==$PokemonGlobal.mapTrail[1] && NOSIGNPOSTS[2*i]==$game_map.map_id
           break if nosignpost
         end
-        mapinfos = $RPGVX ? load_data("Data/MapInfos.rvdata") : load_data("Data/MapInfos.rxdata")
+        mapinfos = pbCachedRxData("Data/MapInfos")
         oldmapname = mapinfos[$PokemonGlobal.mapTrail[1]].name
         nosignpost = true if $game_map.name==oldmapname
       end
@@ -2188,7 +2275,7 @@ Events.onMapSceneChange+=proc{|sender,e|
   end
 }
 
-def Kernel.pbStartOver(gameover=false)
+def Kernel.pbStartOver(gameover=false, shrine=false)
   if pbInBugContest?
     Kernel.pbBugContestStartOver
     return
@@ -2196,53 +2283,73 @@ def Kernel.pbStartOver(gameover=false)
 
   PokemonSelection.restore
   pbHealAll()
-  $game_variables[298]=0
-  $game_variables[708]=0
-  if $PokemonGlobal.pokecenterMapId && $PokemonGlobal.pokecenterMapId>=0
-    if gameover
-      Kernel.pbMessage(_INTL("\\w[]\\wm\\c[8]\\l[3]After the unfortunate defeat, {1} scurried to safety.",$Trainer.name))
-    else
-      Kernel.pbMessage(_INTL("\\w[]\\wm\\c[8]\\l[3]{1} scurried to safety, protecting the exhausted and fainted Pokémon from further harm.",$Trainer.name))
-    end
-    Kernel.pbCancelVehicles
-    pbRemoveDependencies()
-    $game_switches[STARTING_OVER_SWITCH]=true
-    $game_temp.player_new_map_id=$PokemonGlobal.pokecenterMapId
-    $game_temp.player_new_x=$PokemonGlobal.pokecenterX
-    $game_temp.player_new_y=$PokemonGlobal.pokecenterY
-    $game_temp.player_new_direction=$PokemonGlobal.pokecenterDirection
+  $game_variables[298] = 0
+  $game_variables[708] = 0
+
+  do_transfer = proc {
     $scene.transfer_player if $scene.is_a?(Scene_Map)
     $game_map.refresh
+  }
+
+  if $PokemonGlobal.pokecenterMapId && $PokemonGlobal.pokecenterMapId >= 0
+    if gameover || !shrine
+      Kernel.pbMessage(_INTL("\\w[]\\wm\\c[8]\\l[3]You must not give up yet, {1}.", $Trainer.name))
+    end
+
+    Kernel.pbCancelVehicles
+    pbRemoveDependencies()
+    $game_switches[STARTING_OVER_SWITCH] = true
+    $game_temp.player_new_map_id = $PokemonGlobal.pokecenterMapId
+    $game_temp.player_new_x = $PokemonGlobal.pokecenterX
+    $game_temp.player_new_y = $PokemonGlobal.pokecenterY
+    $game_temp.player_new_direction = $PokemonGlobal.pokecenterDirection
+
+    if shrine
+      pbFadeOutIn(20) { do_transfer.call }
+    else
+      do_transfer.call
+    end
+
   else
-    homedata=pbGetMetadata(0,MetadataHome)
-    if (homedata && !pbRxdataExists?(sprintf("Data/Map%03d",homedata[0])) )
+    homedata = pbGetMetadata(0, MetadataHome)
+    if homedata && !pbRxdataExists?(sprintf("Data/Map%03d", homedata[0]))
       if $DEBUG
-        Kernel.pbMessage(_ISPRINTF("Can't find the map 'Map{1:03d}' in the Data folder.  The game will resume at the player's position.",homedata[0]))
+        Kernel.pbMessage(_ISPRINTF(
+          "Can't find the map 'Map{1:03d}' in the Data folder. The game will resume at the player's position.",
+          homedata[0]
+        ))
       end
       pbHealAll()
       return
     end
-    if gameover
-      Kernel.pbMessage(_INTL("\\w[]\\wm\\c[8]\\l[3]After the unfortunate defeat, {1} scurried home.",$Trainer.name))
-    else
-      Kernel.pbMessage(_INTL("\\w[]\\wm\\c[8]\\l[3]{1} scurried home, protecting the exhausted and fainted Pokémon from further harm.",$Trainer.name))
+
+    if gameover || !shrine
+      Kernel.pbMessage(_INTL("\\w[]\\wm\\c[8]\\l[3]You must not give up yet, {1}.", $Trainer.name))
     end
+
     if homedata
       Kernel.pbCancelVehicles
       pbRemoveDependencies()
-      $game_switches[STARTING_OVER_SWITCH]=true
-      $game_temp.player_new_map_id=homedata[0]
-      $game_temp.player_new_x=homedata[1]
-      $game_temp.player_new_y=homedata[2]
-      $game_temp.player_new_direction=homedata[3]
-      $scene.transfer_player if $scene.is_a?(Scene_Map)
-      $game_map.refresh
+      $game_switches[STARTING_OVER_SWITCH] = true
+      $game_temp.player_new_map_id = homedata[0]
+      $game_temp.player_new_x = homedata[1]
+      $game_temp.player_new_y = homedata[2]
+      $game_temp.player_new_direction = homedata[3]
+
+      if shrine
+        pbFadeOutIn(20) { do_transfer.call }
+      else
+        do_transfer.call
+      end
     else
       pbHealAll()
     end
   end
+
   pbEraseEscapePoint
 end
+
+
 
 def pbCaveEntranceEx(exiting)
   sprite=BitmapSprite.new(Graphics.width,Graphics.height)
@@ -2669,6 +2776,15 @@ def Kernel.pbReceiveItem(item,quantity=1,plural=nil,silent=false)
     end
     return true
   else   # Can't add the item
+    if Kernel.pbConfirmMessage(_INTL("The Bag is full. Send the item to the PC instead?"))
+      $PokemonGlobal.pcItemStorage=PCItemStorage.new if !$PokemonGlobal.pcItemStorage
+      if $PokemonGlobal.pcItemStorage.pbStoreItem(item,quantity)
+        Kernel.pbMessage(_INTL("{1} sent the {2} to the PC storage.",$Trainer.name,itemname))
+        return true
+      else
+        Kernel.pbMessage(_INTL("There's no space left in the PC for that item."))
+      end
+    end
     return false
   end
 end
@@ -3278,9 +3394,7 @@ module InterpreterFieldMixin
   end
 
   def command_353
-    pbBGMFade(1.0)
-    pbBGSFade(1.0)
-    pbFadeOutIn(99999){ Kernel.pbStartOver(true) }
+    Kernel.pbReturnToLastPokemonCenter
   end
 
   def command_314

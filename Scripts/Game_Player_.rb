@@ -21,51 +21,31 @@ class Game_Player < Game_Character
   end
 
   def bush_depth
-    return 0 if @tile_id > 0 or @always_on_top
-    xbehind=(@direction==4) ? @x+1 : (@direction==6) ? @x-1 : @x
-    ybehind=(@direction==8) ? @y+1 : (@direction==2) ? @y-1 : @y
-    if !$game_map.valid?(@x,@y) || !$game_map.valid?(xbehind,ybehind)
-      return 0 if !$MapFactory
-      newhere=$MapFactory.getNewMap(@x,@y)
-      newbehind=$MapFactory.getNewMap(xbehind,ybehind)
-      if $game_map.valid?(@x,@y)
-        heremap=self.map; herex=@x; herey=@y
-      elsif newhere && newhere[0]
-        heremap=newhere[0]; herex=newhere[1]; herey=newhere[2]
-      else
-        return 0
-      end
-      if $game_map.valid?(xbehind,ybehind)
-        behindmap=self.map; behindx=xbehind; behindy=ybehind
-      elsif newbehind && newbehind[0]
-        behindmap=newbehind[0]; behindx=newbehind[1]; behindy=newbehind[2]
-      else
-        return 0
-      end
-      if @jump_count <= 0 and heremap.deepBush?(herex, herey) and
-                              behindmap.deepBush?(behindx, behindy)
-        return 32
-      elsif @jump_count <= 0 and heremap.bush?(herex, herey) and !moving?
-        return 12
-      else
-        return 0
-      end
-    else
-      return super
+    heremap=self.map
+    return 0 unless heremap
+    herex=@x
+    herey=@y
+    unless heremap.valid?(herex,herey)
+      connected=$MapFactory && $MapFactory.getNewMap(herex,herey)
+      return 0 unless connected && connected[0]
+      heremap,herex,herey=connected
     end
+
+    return bush_depth_at(heremap,herex,herey)
   end
 
   def pbHasDependentEvents?
-    return $PokemonGlobal.dependentEvents.length>0   
+    return $PokemonGlobal.dependentEvents.length>0
   end
 
-def move_down(turn_enabled = true)
+  def move_down(turn_enabled = true)
     if turn_enabled
       turn_down
     end
     if passable?(@x, @y, 2)
       return if pbLedge(0,1)
       return if pbEndSurf(0,1) || pbEndLavaSurf(0,1)
+      return if pbEndSwim(0,1)  # Handle swimming to land transition, block if destination blocked
       turn_down
       @y += 1
       $PokemonTemp.dependentEvents.pbMoveDependentEvents
@@ -86,6 +66,7 @@ def move_down(turn_enabled = true)
     if passable?(@x, @y, 4)
       return if pbLedge(-1,0)
       return if pbEndSurf(-1,0) || pbEndLavaSurf(-1,0)
+      return if pbEndSwim(-1,0)  # Handle swimming to land transition, block if destination blocked
       turn_left
       @x -= 1
       $PokemonTemp.dependentEvents.pbMoveDependentEvents
@@ -106,6 +87,7 @@ def move_down(turn_enabled = true)
     if passable?(@x, @y, 6)
       return if pbLedge(1,0)
       return if pbEndSurf(1,0) || pbEndLavaSurf(1,0)
+      return if pbEndSwim(1,0)  # Handle swimming to land transition, block if destination blocked
       turn_right
       @x += 1
       $PokemonTemp.dependentEvents.pbMoveDependentEvents
@@ -126,6 +108,7 @@ def move_down(turn_enabled = true)
     if passable?(@x, @y, 8)
       return if pbLedge(0,-1)
       return if pbEndSurf(0,-1) || pbEndLavaSurf(0,-1)
+      return if pbEndSwim(0,-1)  # Handle swimming to land transition, block if destination blocked
       turn_up
       @y -= 1
       $PokemonTemp.dependentEvents.pbMoveDependentEvents
@@ -146,7 +129,7 @@ def move_down(turn_enabled = true)
       return result
     end
     # All event loops
-    for event in $game_map.events.values
+    $game_map.events.each_value do |event|
       next if !event.name[/^Trainer\((\d+)\)$/]
       distance=$~[1].to_i
       # If event coordinates and triggers are consistent
@@ -167,7 +150,7 @@ def move_down(turn_enabled = true)
       return result
     end
     # All event loops
-    for event in $game_map.events.values
+    $game_map.events.each_value do |event|
       next if !event.name[/^Counter\((\d+)\)$/]
       distance=$~[1].to_i
       # If event coordinates and triggers are consistent
@@ -200,7 +183,7 @@ def move_down(turn_enabled = true)
     end
     new_x = @x + (@direction == 6 ? 1 : @direction == 4 ? -1 : 0)
     new_y = @y + (@direction == 2 ? 1 : @direction == 8 ? -1 : 0)
-    for event in $game_map.events.values
+    $game_map.events.each_value do |event|
       if event.x == new_x and event.y == new_y
         if not event.jumping? and not event.over_trigger?
           return event
@@ -210,7 +193,7 @@ def move_down(turn_enabled = true)
     if $game_map.counter?(new_x, new_y)
       new_x += (@direction == 6 ? 1 : @direction == 4 ? -1 : 0)
       new_y += (@direction == 2 ? 1 : @direction == 8 ? -1 : 0)
-      for event in $game_map.events.values
+      $game_map.events.each_value do |event|
         if event.x == new_x and event.y == new_y
           if not event.jumping? and not event.over_trigger?
             return event
@@ -236,17 +219,107 @@ def move_down(turn_enabled = true)
       # Impassable
       return false
     end
+
+    # Terrain tags
+    dest_tag = $game_map.terrain_tag(new_x, new_y)
+    here_tag = $game_map.terrain_tag(x, y) rescue nil
+
+    # Track if we were swimming (state changes should happen after movement succeeds)
+    was_swimming = $PokemonGlobal && $PokemonGlobal.respond_to?(:swimming) && $PokemonGlobal.swimming
+
+    # Rough water: must be surfing already
+    if pbIsRoughWaterTag?(dest_tag)
+      return false unless $PokemonGlobal && $PokemonGlobal.surfing
+      if !$game_map.valid?(new_x, new_y)
+        return false if !$MapFactory
+        return $MapFactory.isPassableFromEdge?(new_x, new_y)
+      end
+      return true if $DEBUG and Input.press?(Input::CTRL)
+      return super
+    end
+
+    # Still water: freely swimmable (no surfing required)
+    if pbIsStillWaterTag?(dest_tag)
+      # Respect both directions of tile collision and blocking events before
+      # changing the player's swimming or surfing state.
+      if !$game_map.valid?(new_x, new_y)
+        return false unless $MapFactory && $MapFactory.isPassableFromEdge?(new_x, new_y)
+      elsif !($DEBUG && Input.press?(Input::CTRL))
+        return false unless super
+      end
+      if pbHasDependentEvents?
+        if $PokemonGlobal && $PokemonGlobal.surfing
+          if $PokemonGlobal.respond_to?(:swimming) && $PokemonGlobal.swimming
+            $PokemonGlobal.swimming = false
+            Kernel.pbUpdateVehicle
+          end
+        else
+          # Show message only once per direction change (prevent spam)
+          if !@water_message_cooldown || @water_message_cooldown <= 0
+            Kernel.pbMessage(_INTL("You can't swim when you have someone with you."))
+            @water_message_cooldown = 30  # Cooldown for ~30 frames (0.5 seconds)
+          end
+          return false
+        end
+      end
+      # Transition from surfing to swimming when entering still water
+      if !$game_player.pbHasDependentEvents? && $PokemonGlobal && $PokemonGlobal.surfing && !$PokemonGlobal.diving
+        $PokemonGlobal.surfing = false
+        $game_map.autoplayAsCue  # Resume normal map BGM
+        if $PokemonGlobal.respond_to?(:swimming)
+          $PokemonGlobal.swimming = true
+        end
+        Kernel.pbUpdateVehicle
+      elsif !$game_player.pbHasDependentEvents? && $PokemonGlobal && !$PokemonGlobal.surfing && !$PokemonGlobal.diving && !$PokemonGlobal.lavasurfing
+        if $PokemonGlobal.respond_to?(:swimming)
+          $PokemonGlobal.swimming = true
+          Kernel.pbUpdateVehicle
+        end
+      end
+      return true
+    end
+
+    # Moving/regular water: requires surfing (not swimmable)
+    if dest_tag == PBTerrain::Water
+      return false unless $PokemonGlobal && $PokemonGlobal.surfing
+      if !$game_map.valid?(new_x, new_y)
+        return false if !$MapFactory
+        return $MapFactory.isPassableFromEdge?(new_x, new_y)
+      end
+      return true if $DEBUG and Input.press?(Input::CTRL)
+      return super
+    end
+
+    # Seamless transition from swimming to walking
+    # Allow walking from still water onto land without passability restrictions
+    if was_swimming && pbIsStillWaterTag?(here_tag) && !pbIsWaterTag?(dest_tag)
+      if !$game_map.valid?(new_x, new_y)
+        return false if !$MapFactory
+        return $MapFactory.isPassableFromEdge?(new_x, new_y)
+      end
+      return true if $DEBUG and Input.press?(Input::CTRL)
+      # Block landing on non-through character events even if swimming is passable
+      $game_map.events.each_value do |event|
+        next unless event.x == new_x && event.y == new_y
+        next if event.through
+        next if event.tile_id && event.tile_id > 0
+        return false if event.character_name.to_s.strip != ""
+      end
+      # Check if the destination tile itself is passable (ignoring direction from water)
+      return $game_map.passableStrict?(new_x, new_y, 0) rescue true
+    end
+
+    # Land and everything else: original behaviour
     if !$game_map.valid?(new_x, new_y)
       return false if !$MapFactory
       return $MapFactory.isPassableFromEdge?(new_x, new_y)
     end
-    # If debug mode is ON and ctrl key was pressed
     if $DEBUG and Input.press?(Input::CTRL)
-      # Passable
       return true
     end
     super
   end
+
   #-----------------------------------------------------------------------------
   # * Set Map Display Position to Center of Screen
   #-----------------------------------------------------------------------------
@@ -297,6 +370,15 @@ def move_down(turn_enabled = true)
     @opacity = 255
     @blend_type = 0
   end
+
+  # Empty event pages could still count as a trigger, including for encounter checks.
+  def azure_overlay_trigger?(x, y, triggers, over)
+    overlay = $game_map.azure_overlay_at(x, y)
+    return false unless overlay && triggers.include?(overlay["azure_event_trigger"])
+    return $game_map.passable?(x, y, 0) == over
+  end
+  private :azure_overlay_trigger?
+
   #-----------------------------------------------------------------------------
   # * Same Position Starting Determinant
   #-----------------------------------------------------------------------------
@@ -307,7 +389,7 @@ def move_down(turn_enabled = true)
       return result
     end
     # All event loops
-    for event in $game_map.events.values
+    $game_map.events.each_value do |event|
       # If event coordinates and triggers are consistent
       if event.x == @x and event.y == @y and triggers.include?(event.trigger)
         # If starting determinant is same position event (other than jumping)
@@ -317,7 +399,7 @@ def move_down(turn_enabled = true)
         end
       end
     end
-    return result
+    return result || azure_overlay_trigger?(@x, @y, triggers, true)
   end
   #-----------------------------------------------------------------------------
   # * Front Event Starting Determinant
@@ -332,7 +414,7 @@ def move_down(turn_enabled = true)
     new_x = @x + (@direction == 6 ? 1 : @direction == 4 ? -1 : 0)
     new_y = @y + (@direction == 2 ? 1 : @direction == 8 ? -1 : 0)
     # All event loops
-    for event in $game_map.events.values
+    $game_map.events.each_value do |event|
       # If event coordinates and triggers are consistent
       if event.x == new_x and event.y == new_y and
          triggers.include?(event.trigger)
@@ -343,6 +425,10 @@ def move_down(turn_enabled = true)
         end
       end
     end
+    if !result && triggers.include?(0) && Kernel.pbFacingTerrainTag==PBTerrain::Displacement
+      result=Kernel.pbDisplacementEncounter
+    end
+    result ||= azure_overlay_trigger?(new_x, new_y, triggers, false)
     # If fitting event is not found
     if result == false
       # If front tile is a counter
@@ -351,7 +437,7 @@ def move_down(turn_enabled = true)
         new_x += (@direction == 6 ? 1 : @direction == 4 ? -1 : 0)
         new_y += (@direction == 2 ? 1 : @direction == 8 ? -1 : 0)
         # All event loops
-        for event in $game_map.events.values
+        $game_map.events.each_value do |event|
           # If event coordinates and triggers are consistent
           if event.x == new_x and event.y == new_y and
              triggers.include?(event.trigger)
@@ -362,6 +448,7 @@ def move_down(turn_enabled = true)
             end
           end
         end
+        result ||= azure_overlay_trigger?(new_x, new_y, triggers, false)
       end
     end
     return result
@@ -376,7 +463,7 @@ def move_down(turn_enabled = true)
       return result
     end
     # All event loops
-    for event in $game_map.events.values
+    $game_map.events.each_value do |event|
       if event.name[/^Trainer\((\d+)\)$/]
         distance=$~[1].to_i
         next if !pbEventCanReachPlayer?(event,self,distance)
@@ -394,12 +481,14 @@ def move_down(turn_enabled = true)
         end
       end
     end
-    return result
+    return result || azure_overlay_trigger?(x, y, [1,2], false)
   end
   #-----------------------------------------------------------------------------
   # * Frame Update
   #-----------------------------------------------------------------------------
   def update
+    # Decrement water message cooldown
+    @water_message_cooldown -= 1 if @water_message_cooldown && @water_message_cooldown > 0
     # Remember whether or not moving in local variables
     last_moving = moving?
     # If moving, event running, move route forcing, and message window
@@ -421,6 +510,8 @@ def move_down(turn_enabled = true)
             move_up
         end
       elsif dir!=@lastdir
+        # Reset water message cooldown when direction changes
+        @water_message_cooldown = 0 if @water_message_cooldown
         case dir
           when 2
             turn_down

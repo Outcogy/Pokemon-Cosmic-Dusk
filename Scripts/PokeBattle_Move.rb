@@ -19,6 +19,7 @@ end
 
 class PokeBattle_Move
   attr_accessor(:id)
+  attr_accessor(:azureInquisitionBoost)
   attr_reader(:battle)
 # Changed from immutable to mutable to allow for Z-status moves
 # changed from: attr_reader(:name)
@@ -39,6 +40,9 @@ class PokeBattle_Move
   attr_accessor(:totalpp)
   attr_accessor(:zmove)
   attr_reader(:user)
+  attr_accessor :gem_item_used
+  attr_accessor(:battle_cry_boost)
+  attr_accessor :fertilize_boost, :natural_order_boost
 
   NOTYPE          = 0x01
   IGNOREPKMNTYPES = 0x02
@@ -46,6 +50,8 @@ class PokeBattle_Move
   NOCRITICAL      = 0x08
   NOREFLECT       = 0x10
   SELFCONFUSE     = 0x20
+
+  FIXEDDAMAGEFUNCTIONS=[0x6A,0x6B,0x6C,0x6D,0x6E,0x6F,0x70,0x73,0xE1].freeze #pk code
 
 ################################################################################
 # Creating a move
@@ -59,8 +65,7 @@ class PokeBattle_Move
     @basedamage  = $pkmn_move[@id][1]
     @type        = $pkmn_move[@id][2]
     @category    = $pkmn_move[@id][3]
-    @accuracy    = $pkmn_move[@id][4]
-    #@totalpp     = $pkmn_move[@id][5]
+    @accuracy    = @category==2 ? 0 : $pkmn_move[@id][4] #pk code
     @addlEffect  = $pkmn_move[@id][6]
     @target      = $pkmn_move[@id][7]
     @priority    = $pkmn_move[@id][8]
@@ -75,8 +80,8 @@ class PokeBattle_Move
 # object generated is a subclass of this one which depends on the move's
 # function code (found in the script section PokeBattle_MoveEffect).
   def PokeBattle_Move.pbFromPBMove(battle,move,user)
-    className="" if !move
-    className=sprintf("PokeBattle_Move_%03X",$pkmn_move[move.id][0]) if move
+    return nil if !move
+    className=sprintf("PokeBattle_Move_%03X",$pkmn_move[move.id][0])
     if Object.const_defined?(className)
       return Kernel.const_get(className).new(battle,move,user)
     else
@@ -106,10 +111,983 @@ class PokeBattle_Move
     end
     return true
   end
+  
+  #Tributes
+  def tribute_inscribed?(attacker)
+    return false if !attacker || !attacker.moves || !attacker.moves[0]
+    return attacker.moves[0] == self
+  end
+
+  def tribute_has?(attacker, item_sym)
+    return attacker && attacker.hasWorkingItem(item_sym) && tribute_inscribed?(attacker)
+  end
+
+  def tribute_attack?(attacker, item_sym=nil)
+    return false if !tribute_inscribed?(attacker) || @basedamage<=0
+    return true if item_sym.nil?
+    return attacker && attacker.hasWorkingItem(item_sym)
+  end
+
+  def tribute_status?(attacker, item_sym=nil)
+    return false if !tribute_inscribed?(attacker) || @basedamage>0
+    return true if item_sym.nil?
+    return attacker && attacker.hasWorkingItem(item_sym)
+  end
+
+  def heroic_tribute?(attacker, heroic_key)
+    return false if !attacker || !defined?(pbHeroicPokemon?)
+    return pbHeroicPokemon?(attacker, heroic_key)
+  end
+
+  def tribute_positive_stage_count(attacker)
+    return 0 if !attacker
+    total = 0
+    [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,
+     PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION].each do |stat|
+      stage = attacker.stages[stat]
+      total += stage if stage && stage>0
+    end
+    return total
+  end
+
+  def tribute_weather_type(attacker)
+    return nil if !attacker || !defined?(pbTributeWeatherType)
+    return pbTributeWeatherType(@battle)
+  end
+
+  def tribute_fresh_flame?(attacker,preview: false)
+    return false if !attacker
+    return true if attacker.turncount<=(preview ? 0 : 1)
+    return heroic_tribute?(attacker,:ARCANINE) &&
+      (attacker.effects[PBEffects::TributeFlameRefresh] || @tributeConsumesFlameRefresh)
+  end
+
+  def pbBeginTributeAttack(attacker)
+    @tributeConsumesFlameRefresh=false
+    return unless tribute_attack?(attacker,:FLAMETRIBUTE) && heroic_tribute?(attacker,:ARCANINE)
+    @tributeConsumesFlameRefresh=attacker.effects[PBEffects::TributeFlameRefresh]
+    attacker.effects[PBEffects::TributeFlameRefresh]=false
+  end
+
+  def pbEndTributeAttack
+    @tributeConsumesFlameRefresh=false
+  end
+
+  def pixie_tribute_power(attacker,opponent=nil)
+    return 0 if !tribute_status?(attacker,:PIXIETRIBUTE)
+    return 100 if heroic_tribute?(attacker,:DEDENNE)
+    return 80 if heroic_tribute?(attacker,:DACHSBUN)
+    return 70 if heroic_tribute?(attacker,:FLORGES) || heroic_tribute?(attacker,:TOGEKISS)
+    if heroic_tribute?(attacker,:COMFEY)
+      recipient=[0x0DF,0x162].include?(@function) && opponent ? opponent : attacker
+      healing=pbTributeHealingPreview(attacker,opponent,recipient)
+      healing=(healing*1.1).floor if attacker.hasWorkingAbility(:HEALER)
+      healing=healing*3/2 if recipient.pbOwnSide.effects[PBEffects::EtherealCloak]>0
+      healing/=2 if recipient.effects[PBEffects::Wounded]>0
+      healing=(healing*1.1).floor if recipient.hasWorkingAbility(:GLUTTONY)
+      available=[recipient.totalhp-recipient.hp,healing].min
+      return [[(available*120.0/[attacker.totalhp,1].max).round,20].max,120].min
+    end
+    return 20
+  end
+
+  def pbTributeHealingPreview(attacker,opponent,recipient)
+    maxhp=recipient.totalhp
+    case @function
+    when 0x0D5,0x0D6 then return (maxhp+1)/2
+    when 0x0D7 then return [9,29,31,34].include?($fefieldeffect) ? (maxhp+1)*3/4 : (maxhp+1)/2
+    when 0x0D8 then return pbWeatherHealingAmount(attacker)
+    when 0x0D9 then return maxhp
+    when 0x0DF then return attacker.hasWorkingAbility(:MEGALAUNCHER) ? (maxhp+1)*3/4 : (maxhp+1)/2
+    when 0x114
+      heal=attacker.effects[PBEffects::Stockpile]>0 ? maxhp*3/4 : maxhp/2
+      heal/=4 if attacker.effects[PBEffects::VoreCopy]
+      return $fefieldeffect==19 ? heal*3/2 : heal
+    when 0x162
+      enhanced=[2,31].include?($fefieldeffect) || ($fefieldeffect==33 && $fecounter>1)
+      return enhanced ? maxhp*2/3 : maxhp/2
+    when 0x169,0x251 then return maxhp/2
+    when 0x16C
+      enhanced=@battle.pbWeather==PBWeather::SANDSTORM || [12,20,46].include?($fefieldeffect)
+      return enhanced ? maxhp*66/100 : maxhp/2
+    when 0x172
+      amount=opponent ? pbRoughStat(opponent,PBStats::ATTACK) : 0
+      return $fefieldeffect==8 ? amount*13/10 : amount
+    when 0x187 then return [9,29].include?($fefieldeffect) ? (maxhp+1)/2 : (maxhp+1)/4
+    when 0x232 then return (maxhp+1)/4
+    when 0x24C
+      energized=[1,18].include?($fefieldeffect) || @battle.field.effects[PBEffects::ElectricTerrain]>0
+      return energized ? maxhp*2/3 : maxhp/2
+    when 0x26E
+      raining=@battle.pbWeather==PBWeather::RAINDANCE && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
+      return raining ? maxhp*2/3 : maxhp/2
+    when 0x298 then return maxhp*2/3
+    end
+    return pbHealingAmount(attacker) if respond_to?(:pbHealingAmount)
+    return 0
+  end
+
+  def pixie_replaces_effect?(attacker)
+    return tribute_status?(attacker,:PIXIETRIBUTE) && heroic_tribute?(attacker,:COMFEY)
+  end
+
+  def pbWeatherHealingAmount(attacker)
+    weather=@battle.pbWeather
+    return attacker.totalhp*2/3 if weather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
+    return attacker.totalhp/4 if weather!=PBWeather::SUNNYDAY && weather!=0
+    if [4,34,35,42].include?($fefieldeffect)
+      return @id==PBMoves::MOONLIGHT ? attacker.totalhp*3/4 : attacker.totalhp/4
+    end
+    return attacker.totalhp/2
+  end
+
+  def pixie_tribute_target(attacker)
+    return @target if pixie_tribute_power(attacker)<=0
+    case @target
+    when PBTargets::SingleNonUser,PBTargets::RandomOpposing,PBTargets::AllOpposing,
+         PBTargets::AllNonUsers,PBTargets::SingleOpposing,PBTargets::OppositeOpposing,
+         PBTargets::DragonDarts
+      return @target
+    else
+      return PBTargets::SingleNonUser
+    end
+  end
+
+  def pixie_secondary_target(attacker,opponent)
+    case @target
+    when PBTargets::User,PBTargets::UserSide,PBTargets::BothSides,PBTargets::NoTarget
+      return attacker
+    when PBTargets::Partner,PBTargets::UserOrPartner
+      partner=(attacker.pbPartner rescue nil)
+      return (partner && !partner.isFainted?) ? partner : attacker
+    else
+      return opponent
+    end
+  end
+
+  def spooky_tribute_active?(attacker)
+    return attacker && tribute_has?(attacker,:SPOOKYTRIBUTE)
+  end
+
+  def spooky_tribute_charging?(attacker)
+    return attacker && attacker.effects[PBEffects::SpookyTribute]==2
+  end
+
+  def spooky_tribute_striking?(attacker)
+    return attacker && attacker.effects[PBEffects::SpookyTribute]==3
+  end
+
+  def draco_tribute_stab?(attacker)
+    harsh=@battle.field.effects[PBEffects::HarshSunlight]
+    active=harsh==true || (harsh.is_a?(Numeric) && harsh>0)
+    return active && @battle.pbWeather==PBWeather::SUNNYDAY &&
+      tribute_attack?(attacker,:DRACOTRIBUTE) && heroic_tribute?(attacker,:DRUDDIGON)
+  end
+
+  def draco_tribute_uses_defense?(attacker)
+    return tribute_attack?(attacker,:DRACOTRIBUTE) && heroic_tribute?(attacker,:TURTONATOR)
+  end
+
+  def tribute_negative_stage_count(battler)
+    return 0 if !battler
+    total = 0
+    [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,
+     PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION].each do |stat|
+      stage = battler.stages[stat]
+      total += -stage if stage && stage<0
+    end
+    return total
+  end
+
+  # Shared final-matchup inversion used by the temporary Blue Shift field.
+  # Values use this engine's combined modifier scale (4 is neutral).
+  def azure_inverse_type_matchup(mod)
+    case mod
+    when 0 then return 8
+    when 1 then return 16
+    when 2 then return 8
+    when 4 then return 4
+    when 8 then return 2
+    when 16 then return 1
+    when 32 then return 0.5
+    when 0.5 then return 32
+    end
+    return mod
+  end
+
+  def tribute_force_switch(target,lowest_hp: false)
+    return false if !target || !@battle || target.isFainted?
+    return false if target.effects[PBEffects::Ingrain] || target.hasWorkingAbility(:SUCTIONCUPS)
+    party = @battle.pbParty(target.index)
+    return false if !party || party.length==0
+    choices = []
+    for i in 0...party.length
+      choices << i if @battle.pbCanSwitchLax?(target.index,i,false)
+    end
+    return false if choices.length==0
+    old_name = target.pbThis
+    newpoke = lowest_hp ? choices.min_by { |i| party[i].hp } : choices[@battle.pbRandom(choices.length)]
+    @battle.pbDisplay(_INTL("{1} was forced out!",old_name))
+    @battle.pbMessagesOnReplace(target.index,newpoke)
+    target.vanished = false
+    target.pbResetForm
+    @battle.pbReplace(target.index,newpoke,false)
+    @battle.pbOnActiveOne(target)
+    target.pbAbilitiesOnSwitchIn(true)
+    target.forcedSwitchEarlier=true
+    return true
+  end
+
+  def tribute_set_weather(weather, turns, heavy=false, harsh=false)
+    return if !@battle
+    @battle.weather = weather
+    @battle.weatherduration = turns
+    @battle.field.effects[PBEffects::HeavyRain] = heavy
+    @battle.field.effects[PBEffects::HarshSunlight] = harsh
+    case weather
+    when PBWeather::RAINDANCE
+      @battle.pbCommonAnimation("Rain",nil,nil)
+      if heavy
+        @battle.pbDisplay(_INTL("A heavy rain began to fall!"))
+      else
+        @battle.pbDisplay(_INTL("It started to rain!"))
+      end
+    when PBWeather::SUNNYDAY
+      @battle.pbCommonAnimation("Sunny",nil,nil)
+      if harsh
+        @battle.pbDisplay(_INTL("The sunlight turned extremely harsh!"))
+      else
+        @battle.pbDisplay(_INTL("The sunlight turned harsh!"))
+      end
+    when PBWeather::SANDSTORM
+      @battle.pbCommonAnimation("Sandstorm",nil,nil)
+      @battle.pbDisplay(_INTL("A sandstorm kicked up!"))
+    end
+  end
+
+  def tribute_set_terrain(effect, turns, message)
+    return if !@battle
+    current = @battle.field.effects[effect] || 0
+    @battle.field.effects[effect] = [current, turns].max
+    @battle.field.effects[PBEffects::Terrain] = [@battle.field.effects[PBEffects::Terrain] || 0, turns].max
+    @battle.pbDisplay(message)
+  end
+
+  def tribute_set_scorching_ground(side, turns)
+    return if !@battle || !side
+    current=side.effects[PBEffects::ScorchingGround] || 0
+    side.effects[PBEffects::ScorchingGround] = [current, turns].max
+    return if side.effects[PBEffects::ScorchingGround]==current
+    if side==@battle.sides[0]
+      @battle.pbDisplay(_INTL("The ground beneath your side was scorched!"))
+    else
+      @battle.pbDisplay(_INTL("The ground beneath the opposing side was scorched!"))
+    end
+  end
+
+  def tribute_drain_fraction(attacker)
+    fraction = 0.0
+    if tribute_attack?(attacker,:SPLASHTRIBUTE)
+      fraction = heroic_tribute?(attacker,:POLIWRATH) ? 0.75 : 0.25
+    end
+    if tribute_attack?(attacker,:FLAMETRIBUTE) && heroic_tribute?(attacker,:MAGMORTAR) &&
+       tribute_fresh_flame?(attacker)
+      fraction = [fraction,0.75].max
+    end
+    return fraction
+  end
+
+  def pbApplyTributeDrain(attacker,opponent,damage)
+    return 0 if !attacker || !opponent || damage<=0 || attacker.hp<=0
+    fraction = tribute_drain_fraction(attacker)
+    return 0 if fraction<=0
+    hpgain = (damage*fraction).floor
+    return 0 if hpgain<=0
+    return 0 if pbReverseDrain(attacker,opponent,hpgain)
+    restored = attacker.pbRecoverHP(hpgain,true)
+    @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis)) if restored>0
+    if restored>0 && tribute_attack?(attacker,:SPLASHTRIBUTE)
+      if heroic_tribute?(attacker,:SEAKING)
+        attacker.opposingLivingBattlers.each do |foe|
+          next if foe.isFainted?
+          foe.pbReduceHP(restored,true)
+          foe.pbFaint if foe.isFainted?
+        end
+      end
+      if heroic_tribute?(attacker,:LUMINEON)
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if ally.isFainted?
+          ally.pbRecoverHP(restored,true)
+        end
+      end
+    end
+    return restored
+  end
+
+  def pbReverseDrain(attacker,opponent,amount)
+    return false if !opponent.hasWorkingAbility(:LIQUIDOOZE,true) || opponent.moldbroken
+    return false if amount<=0
+    attacker.pbTakeLiquidOozeDamage(amount)
+    return true
+  end
+
+  def pbApplyTributeSelectionEffect(attacker,targets)
+    return false if !attacker || !tribute_inscribed?(attacker)
+    applied = false
+    if spooky_tribute_active?(attacker) && spooky_tribute_charging?(attacker)
+      foes=targets.select { |target| target && !target.isFainted? && target.pbIsOpposing?(attacker.index) }
+      if heroic_tribute?(attacker,:MISMAGIUS)
+        foes.each do |target|
+          next if target.effects[PBEffects::TributeSpookyPig]
+          new_trap=target.effects[PBEffects::MeanLook]<0
+          gas_ended=target.hasWorkingAbility(:NEUTRALIZINGGAS)
+          target.effects[PBEffects::TributeSpookyPig] = true
+          target.effects[PBEffects::TributeSpookyPigData] = {
+            :ability => target.ability,
+            :source  => new_trap ? attacker : nil
+          }
+          target.ability = PBAbilities::OWNTEMPO
+          target.effects[PBEffects::MeanLook] = attacker.index if new_trap
+          @battle.pbDisplay(_INTL("{1} was hexed into a pig!",target.pbThis))
+          @battle.pbNeutralizingGasEnded if gas_ended
+          target.pbAbilityCureCheck
+          applied = true
+        end
+      end
+      if heroic_tribute?(attacker,:SKELEDIRGE)
+        hpgain = (attacker.totalhp*0.3).floor
+        attacker.pbRecoverHP(hpgain,true)
+        applied = true
+      end
+      if heroic_tribute?(attacker,:DUSKNOIR)
+        foes.each do |target|
+          [PBStats::DEFENSE,PBStats::SPDEF].each do |stat|
+            previous=target.stages[stat]
+            target.pbReduceStat(stat,1,false,@id,attacker)
+            drained=previous-target.stages[stat]
+            next if drained<=0
+            attacker.pbIncreaseStat(stat,drained,false,@id,attacker)
+            applied = true
+          end
+        end
+      end
+      if heroic_tribute?(attacker,:DRIFBLIM) && attacker.status!=PBStatuses::BURN
+        attacker.pbBurn(attacker) if attacker.pbCanBurn?(false)
+        applied = true
+      end
+      if heroic_tribute?(attacker,:CLAYDOL_MYSTIC)
+        foes.each do |target|
+          next if !target.lastMoveUsed || target.lastMoveUsed<=0
+          next if !target.moves.any? { |move| move && move.id==target.lastMoveUsed }
+          next if target.effects[PBEffects::Disable]>0
+          target.effects[PBEffects::Disable]=4
+          target.effects[PBEffects::DisableMove]=target.lastMoveUsed
+          @battle.pbDisplay(_INTL("{1}'s last move was disabled!",target.pbThis))
+          applied = true
+        end
+      end
+    end
+    if tribute_status?(attacker,:ICICLETRIBUTE) && heroic_tribute?(attacker,:JYNX)
+      (targets || []).compact.uniq.each do |target|
+        next if target==attacker
+        applied = true if @battle.pbBlink(target)
+      end
+    end
+    if tribute_has?(attacker,:IRONTRIBUTE)
+      if heroic_tribute?(attacker,:MEOWSCARADA_MYSTIC)
+        targets.each do |target|
+          applied = true if target!=attacker && tribute_force_switch(target,lowest_hp: true)
+        end
+      end
+    end
+    if tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:SPIDOPS)
+      targets.each do |target|
+        applied = true if target!=attacker && tribute_force_switch(target)
+      end
+    end
+    return applied
+  end
+
+  def pbApplyTributeQueuedEffect(attacker)
+    return unless tribute_has?(attacker,:IRONTRIBUTE)
+    if heroic_tribute?(attacker,:EMPOLEON)
+      attacker.effects[PBEffects::TributeProtection]=0.5
+    end
+    if heroic_tribute?(attacker,:PROBOPASS) && attacker.effects[PBEffects::MagnetRise]==0
+      attacker.effects[PBEffects::MagnetRise]=5
+      @battle.pbDisplay(_INTL("{1} levitated with Magnet Rise!",attacker.pbThis))
+    end
+  end
+
+  # Apply tribute healing modifiers, including heroic effects.
+  def tribute_overheal?(attacker)
+    return tribute_has?(attacker,:MEADOWTRIBUTE) && heroic_tribute?(attacker,:BELLOSSOM)
+  end
+
+  def apply_tribute_healing(attacker, hpgain)
+    return hpgain if !attacker || hpgain <= 0
+
+    if tribute_has?(attacker, :MEADOWTRIBUTE)
+      mult = 1.3
+      harsh_sun=@battle.field.effects[PBEffects::HarshSunlight]
+      if heroic_tribute?(attacker,:TANGROWTH) && @battle.pbWeather==PBWeather::SUNNYDAY &&
+         (harsh_sun==true || (harsh_sun.is_a?(Numeric) && harsh_sun>0))
+        mult = 2.0
+      end
+      hpgain = (hpgain * mult).floor
+    end
+
+    return hpgain
+  end
+
+  def apply_tribute_attack_modifiers(attacker, atk, atkstage, damagemult, opponent=nil)
+    return [atk, atkstage, damagemult] if !tribute_inscribed?(attacker)
+
+    if tribute_attack?(attacker,:FISTTRIBUTE)
+      atk      = attacker.attack
+      atkstage = attacker.stages[PBStats::ATTACK]+3
+      boost = 1.2
+      boost = 1.5 if heroic_tribute?(attacker,:PASSIMIAN)
+      boost = 1.5 if heroic_tribute?(attacker,:UNFEZANT_MYSTIC) && attacker.gender==0
+      damagemult = (damagemult*boost).round
+    end
+    if tribute_attack?(attacker,:MINDTRIBUTE)
+      atk      = attacker.spatk
+      atkstage = attacker.stages[PBStats::SPATK]+3
+      boost = 1.2
+      boost = 1.5 if heroic_tribute?(attacker,:ORANGURU)
+      boost = 2.0 if heroic_tribute?(attacker,:HYPNO) && opponent && opponent.status==PBStatuses::SLEEP
+      boost = 1.5 if heroic_tribute?(attacker,:UNOWN) && attacker.form!=0
+      damagemult = (damagemult*boost).round
+    end
+    if tribute_attack?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:WYRDEER)
+      if attacker.attack >= attacker.spatk
+        atk      = attacker.attack
+        atkstage = attacker.stages[PBStats::ATTACK]+3
+      else
+        atk      = attacker.spatk
+        atkstage = attacker.stages[PBStats::SPATK]+3
+      end
+    end
+    if tribute_attack?(attacker,:EARTHTRIBUTE) && heroic_tribute?(attacker,:CLAYDOL)
+      atk      = attacker.spdef
+      atkstage = attacker.stages[PBStats::SPDEF]+3
+    end
+    if draco_tribute_uses_defense?(attacker)
+      atk      = attacker.defense
+      atkstage = attacker.stages[PBStats::DEFENSE]+3
+    end
+    if spooky_tribute_striking?(attacker) && spooky_tribute_active?(attacker)
+      damagemult = (damagemult*1.5).round
+    end
+
+    return [atk, atkstage, damagemult]
+  end
+
+  def tribute_base_damage(attacker,opponent,base_damage)
+    return base_damage unless tribute_attack?(attacker,:ZAPTRIBUTE) && heroic_tribute?(attacker,:ZEBSTRIKA)
+    ratio=(attacker.pbSpeed/[opponent.pbSpeed,1].max.to_f).floor
+    return [40,60,80,120,150][ratio.clamp(0,4)]
+  end
+
+  def tribute_bypasses_accuracy?(attacker)
+    return tribute_attack?(attacker,:INSECTTRIBUTE) || tribute_status?(attacker,:ICICLETRIBUTE) ||
+      (tribute_attack?(attacker,:FISTTRIBUTE) && heroic_tribute?(attacker,:UNFEZANT_MYSTIC) && attacker.gender==1) ||
+      (tribute_attack?(attacker,:MINDTRIBUTE) && heroic_tribute?(attacker,:VICTINI))
+  end
+
+  def tribute_guaranteed_critical?(attacker)
+    return (tribute_attack?(attacker,:MINDTRIBUTE) && heroic_tribute?(attacker,:VICTINI) && @addlEffect<=0) ||
+      (tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:ARMALDO))
+  end
+
+  def apply_tribute_defense_modifiers(attacker, opponent, defense, defstage)
+    return [defense, defstage] if !attacker || !opponent || !tribute_inscribed?(attacker)
+    if tribute_attack?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:WYRDEER)
+      if opponent.defense <= opponent.spdef
+        defense = opponent.defense
+        defstage = opponent.stages[PBStats::DEFENSE]+3
+      else
+        defense = opponent.spdef
+        defstage = opponent.stages[PBStats::SPDEF]+3
+      end
+    end
+    if tribute_attack?(attacker,:DREADTRIBUTE) && heroic_tribute?(attacker,:ABSOL)
+      pairs = [
+        [opponent.attack, opponent.stages[PBStats::ATTACK]+3],
+        [opponent.defense, opponent.stages[PBStats::DEFENSE]+3],
+        [opponent.speed, opponent.stages[PBStats::SPEED]+3],
+        [opponent.spatk, opponent.stages[PBStats::SPATK]+3],
+        [opponent.spdef, opponent.stages[PBStats::SPDEF]+3]
+      ]
+      chosen = pairs.min_by { |pair| pair[0] }
+      defense = chosen[0]
+      defstage = chosen[1]
+    end
+    return [defense, defstage]
+  end
+
+  def apply_tribute_damage_modifiers(attacker, opponent, finaldamagemult, preview: false)
+    return finaldamagemult if !tribute_inscribed?(attacker)
+
+    finaldamagemult = (finaldamagemult*1.2).round if tribute_attack?(attacker,:NULLTRIBUTE) #pk code
+    if tribute_attack?(attacker,:BLANKTRIBUTE)
+      blank_boost = heroic_tribute?(attacker,:HELIOLISK) ? 1.5 : 1.2
+      finaldamagemult = (finaldamagemult*blank_boost).round
+    end
+    if tribute_attack?(attacker,:FLAMETRIBUTE) && tribute_fresh_flame?(attacker,preview: preview)
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    if tribute_attack?(attacker,:ZAPTRIBUTE) && heroic_tribute?(attacker,:ELECTIVIRE) && @basedamage<=50
+      finaldamagemult = (finaldamagemult*2.0).round
+    end
+    if tribute_attack?(attacker,:ZAPTRIBUTE) && heroic_tribute?(attacker,:DEDENNE_MYSTIC)
+      finaldamagemult = (finaldamagemult*1.3).round
+    end
+    if tribute_attack?(attacker,:SKYTRIBUTE) && heroic_tribute?(attacker,:BRAVIARY) &&
+       @battle.instance_variable_defined?(:@tributeLastAllyFaintTurn)
+      last_faint_turns = @battle.instance_variable_get(:@tributeLastAllyFaintTurn)
+      side = attacker.index & 1
+      if last_faint_turns && last_faint_turns[side] == @battle.turncount-1
+        finaldamagemult = (finaldamagemult*2.0).round
+      end
+    end
+    if tribute_attack?(attacker,:EARTHTRIBUTE) && heroic_tribute?(attacker,:STUNFISK) && attacker.pbHasType?(:ELECTRIC)
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    if tribute_attack?(attacker,:EARTHTRIBUTE) && heroic_tribute?(attacker,:RAMPARDOS_MYSTIC) &&
+       opponent && (opponent.effects[PBEffects::MeanLook]>=0 || opponent.effects[PBEffects::MultiTurn]>0 ||
+       opponent.effects[PBEffects::JawLock] || opponent.effects[PBEffects::Octolock])
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    if tribute_attack?(attacker,:STONETRIBUTE) && heroic_tribute?(attacker,:SUDOWOODO)
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    if tribute_attack?(attacker,:FISTTRIBUTE) && heroic_tribute?(attacker,:QUAQUAVAL)
+      boosts = tribute_positive_stage_count(attacker)
+      finaldamagemult = (finaldamagemult*(1.1**boosts)).round if boosts>0
+    end
+    if tribute_attack?(attacker,:EARTHTRIBUTE) && heroic_tribute?(attacker,:SANDSLASH) &&
+       defined?(PBStuff::MOMENTUMMOVE) && PBStuff::MOMENTUMMOVE.include?(@id)
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    if tribute_attack?(attacker,:IRONTRIBUTE)
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    if tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:ARIADOS) &&
+       opponent && opponent.stages[PBStats::SPEED] < 0
+      finaldamagemult = (finaldamagemult*1.5).round
+    end
+    return finaldamagemult
+  end
+
+  def pbApplyTributeAdditionalEffect(attacker, opponent)
+    return false if !attacker || !opponent || opponent.damagestate.substitute
+    applied = false
+
+    if tribute_attack?(attacker,:MEADOWTRIBUTE)
+      if heroic_tribute?(attacker,:CRADILY) && opponent.effects[PBEffects::LeechSeed]<0
+        opponent.effects[PBEffects::LeechSeed] = attacker.index
+        @battle.pbDisplay(_INTL("{1} was seeded!",opponent.pbThis))
+        applied = true
+      end
+      if heroic_tribute?(attacker,:BASTIODON_MYSTIC) && !opponent.effects[PBEffects::Ingrain]
+        opponent.effects[PBEffects::Ingrain] = true
+        @battle.pbDisplay(_INTL("{1} was rooted in place!",opponent.pbThis))
+        applied = true
+      end
+    end
+
+    if tribute_attack?(attacker,:SPLASHTRIBUTE) && heroic_tribute?(attacker,:PHIONE)
+      if attacker.pbOwnSide.effects[PBEffects::MinusSignal] > 0
+        [PBStats::DEFENSE,PBStats::SPDEF].each do |stat|
+          previous=opponent.stages[stat]
+          opponent.pbReduceStat(stat,1,false,@id,attacker)
+          drained=previous-opponent.stages[stat]
+          next unless drained>0
+          attacker.pbIncreaseStat(stat,drained,false,@id,attacker)
+          applied=true
+        end
+      else
+        attacker.pbOwnSide.effects[PBEffects::PlusSignal] = 3
+        @battle.pbDisplay(_INTL("Plus energy gathered around {1}'s side!",attacker.pbThis(true)))
+        applied = true
+      end
+    end
+
+    if tribute_attack?(attacker,:FLAMETRIBUTE) && heroic_tribute?(attacker,:GOODRA_MYSTIC)
+      if opponent.pbCanBurn?(false)
+        opponent.pbBurn(attacker)
+        applied = true
+      end
+      if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+        attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker,true,false,false)
+        applied = true
+      end
+      tribute_set_scorching_ground(opponent.pbOwnSide,5)
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:FISTTRIBUTE) && heroic_tribute?(attacker,:HARIYAMA) &&
+       opponent.pbSpeed > attacker.pbSpeed && opponent.pbCanParalyze?(false)
+      opponent.pbParalyze(attacker)
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:MINDTRIBUTE) && heroic_tribute?(attacker,:MUSHARNA) &&
+       opponent.effects[PBEffects::Yawn] > 0 && opponent.pbCanSleep?(false,false,true)
+      opponent.effects[PBEffects::Yawn] = 0
+      opponent.pbSleepSelf(2)
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:ZAPTRIBUTE) && heroic_tribute?(attacker,:BOLTUND)
+      stat = attacker.attack <= attacker.spatk ? PBStats::ATTACK : PBStats::SPATK
+      if attacker.pbCanIncreaseStatStage?(stat,false)
+        attacker.pbIncreaseStat(stat,1,false,@id,attacker,true,false,false)
+        applied = true
+      end
+    end
+
+    if tribute_attack?(attacker,:STONETRIBUTE)
+      if opponent.pbCanCrush?(false)
+        opponent.pbCrush(attacker)
+        @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+        applied = true
+      end
+    end
+
+    if tribute_attack?(attacker,:SKYTRIBUTE)
+      if heroic_tribute?(attacker,:FEAROW) && attacker.hp==attacker.totalhp
+        opponent.effects[PBEffects::LockOn] = 2
+        opponent.effects[PBEffects::LockOnPos] = attacker.index
+        @battle.pbDisplay(_INTL("{1} was locked on!",opponent.pbThis))
+        applied = true
+      end
+      if heroic_tribute?(attacker,:LEDIAN) && opponent.isFainted?
+        if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+          attacker.pbIncreaseStat(PBStats::ATTACK,3,false,@id,attacker,true,false,false)
+          applied = true
+        end
+      end
+    end
+
+    applied = pbApplyDreadHeroicEffect(attacker,opponent) || applied
+
+    if tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:ARIADOS)
+      if !attacker.pbOpposingSide.effects[PBEffects::StickyWeb]
+        attacker.pbOpposingSide.effects[PBEffects::StickyWeb] = true
+        @battle.pbDisplay(_INTL("A sticky web was scattered beneath the opposing team!"))
+        applied = true
+      end
+    end
+
+    return applied
+  end
+
+  def pbApplyDreadHeroicEffect(attacker,opponent)
+    return false if !opponent || attacker==opponent || opponent.isFainted? || !tribute_has?(attacker,:DREADTRIBUTE)
+    case pbGetHeroicKey(attacker)
+    when :DRAPION
+      return false if tribute_negative_stage_count(opponent)==0
+      opponent.effects[PBEffects::MeanLook]=attacker.index if opponent.effects[PBEffects::MeanLook]<0
+      opponent.pbPoison(attacker) if opponent.pbCanPoison?(false)
+      return true
+    when :THIEVUL
+      lowered=[PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,
+               PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION].select { |stat| opponent.stages[stat]<0 }
+      lowered.each do |stat|
+        amount=-opponent.stages[stat]
+        opponent.stages[stat]=0
+        attacker.pbIncreaseStat(stat,amount,false,@id,attacker,true,false,false)
+      end
+      return !lowered.empty?
+    when :SKELEDIRGE_MYSTIC
+      stats={PBStats::ATTACK=>opponent.attack,PBStats::DEFENSE=>opponent.defense,
+             PBStats::SPEED=>opponent.speed,PBStats::SPATK=>opponent.spatk,PBStats::SPDEF=>opponent.spdef}
+      stat=stats.max_by { |_,value| value }[0]
+      return opponent.pbReduceStat(stat,1,false,@id,attacker,true,false,false)
+    end
+    return false
+  end
+
+  def pbTributeStatusContext(attacker)
+    item=[:ICICLETRIBUTE,:TOXICTRIBUTE].find { |tribute| tribute_status?(attacker,tribute) }
+    return nil if !item
+    heroic=pbGetHeroicKey(attacker)
+    durations=@battle.pbTributeDurationSnapshot if [:ARTICUNO,:CROBAT].include?(heroic)
+    return {item: item,heroic: heroic,durations: durations}
+  end
+
+  def pbApplyTributeAfterMove(attacker, targets, totaldamage=0, pre_stages=nil, status_context=nil, hit_targets: [])
+    return false if !attacker || !tribute_inscribed?(attacker)
+    applied = false
+    targets = (targets || []).compact.uniq
+
+    if tribute_has?(attacker,:MEADOWTRIBUTE) && heroic_tribute?(attacker,:SIMISAGE)
+      tribute_set_terrain(PBEffects::GrassyTerrain,2,_INTL("Grassy terrain spread across the field!"))
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:SPLASHTRIBUTE) && heroic_tribute?(attacker,:SIMIPOUR)
+      tribute_set_weather(PBWeather::RAINDANCE,2,true,false)
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:FLAMETRIBUTE)
+      if heroic_tribute?(attacker,:SIMISEAR)
+        tribute_set_weather(PBWeather::SUNNYDAY,2,false,true)
+        applied = true
+      end
+      if heroic_tribute?(attacker,:MOLTRES)
+        attacker.effects[PBEffects::TributeMoltresSwitch] = true
+        applied = true
+      end
+    end
+
+    if tribute_has?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:DUBWOOL)
+      applied = attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker) || applied
+    end
+
+    if tribute_attack?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:WIGGLYTUFF)
+      attacker.pbOwnSide.effects[PBEffects::Reflect] = [attacker.pbOwnSide.effects[PBEffects::Reflect],2].max
+      attacker.pbOwnSide.effects[PBEffects::LightScreen] = [attacker.pbOwnSide.effects[PBEffects::LightScreen],2].max
+      @battle.pbDisplay(_INTL("{1}'s side was protected by twin barriers!",attacker.pbThis))
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:FISTTRIBUTE) && heroic_tribute?(attacker,:QUAQUAVAL)
+      [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,
+       PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION].each do |stat|
+        attacker.stages[stat] = 0 if attacker.stages[stat] > 0
+      end
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:MINDTRIBUTE) && heroic_tribute?(attacker,:UNOWN) && attacker.form==0
+      attacker.form = 1
+      attacker.pbUpdate(false)
+      @battle.scene.pbChangePokemon(attacker,attacker.pokemon) if @battle.scene.respond_to?(:pbChangePokemon)
+      @battle.pbDisplay(_INTL("{1}'s glyphs shifted shape!",attacker.pbThis))
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:ZAPTRIBUTE) && heroic_tribute?(attacker,:ZAPDOS)
+      tribute_set_terrain(PBEffects::ElectricTerrain,2,_INTL("Electric terrain crackled across the field!"))
+      tribute_set_weather(PBWeather::RAINDANCE,2,true,false)
+      applied = true
+    end
+
+    if status_context && status_context[:item]==:ICICLETRIBUTE
+      heroic=status_context[:heroic]
+      if heroic==:DEWGONG
+        attacker.pbRecoverHP((attacker.totalhp/4).floor,true)
+        applied = true
+      end
+      if heroic==:QUAQUAVAL_MYSTIC
+        attacker.effects[PBEffects::TributeProtection] = 0.7
+        applied = true
+      end
+      if heroic==:ARTICUNO
+        applied = true if @battle.pbApplyTributeDurations(attacker,status_context[:durations])
+      end
+    end
+
+    if tribute_attack?(attacker,:STONETRIBUTE)
+      if heroic_tribute?(attacker,:RHYPERIOR)
+        attacker.pbOwnSide.effects[PBEffects::DuneDefense] = [attacker.pbOwnSide.effects[PBEffects::DuneDefense],2].max
+        @battle.pbDisplay(_INTL("{1}'s side was fortified by swirling dunes!",attacker.pbThis))
+        applied = true
+      end
+      if heroic_tribute?(attacker,:GOLEM) && !attacker.pbOpposingSide.effects[PBEffects::StealthRock]
+        attacker.pbOpposingSide.effects[PBEffects::StealthRock] = true
+        @battle.pbDisplay(_INTL("Pointed stones floated around the opposing team!"))
+        applied = true
+      end
+      if heroic_tribute?(attacker,:SUDOWOODO) && totaldamage>0 && !attacker.hasWorkingAbility(:ROCKHEAD)
+        recoil=attacker.pbAdjustAbilityRecoilCrashDamage([(totaldamage*0.3).floor,1].max)
+        attacker.pbReduceHP(recoil,true)
+        @battle.pbDisplay(_INTL("{1} was hurt by recoil!",attacker.pbThis))
+        applied = true
+      end
+    end
+
+    if tribute_attack?(attacker,:SKYTRIBUTE)
+      if heroic_tribute?(attacker,:DELIBIRD)
+        stacks = @battle.pbMovePriority(attacker,self)>0 ? 2 : 1
+        attacker.pbOpposingSide.effects[PBEffects::Presents] = [attacker.pbOpposingSide.effects[PBEffects::Presents] + stacks,3].min
+        @battle.pbDisplay(_INTL("Presents were scattered onto the opposing side!"))
+        applied = true
+      end
+      if heroic_tribute?(attacker,:UNFEZANT)
+        if attacker.gender==0 && attacker.hp==attacker.totalhp
+          attacker.pbOwnSide.effects[PBEffects::Tailwind] = [attacker.pbOwnSide.effects[PBEffects::Tailwind],2].max
+          @battle.pbDisplay(_INTL("A tailwind rose behind {1}'s side!",attacker.pbThis(true)))
+          applied = true
+        elsif attacker.gender==1
+          attacker.effects[PBEffects::TributeRoostBoost] = true
+          applied = true
+        end
+      end
+    end
+
+    if tribute_has?(attacker,:DREADTRIBUTE) && heroic_tribute?(attacker,:MEOWSCARADA) &&
+       @battle.pbCanChooseNonActive?(attacker.index)
+      attacker.userSwitch = true
+      applied = true
+    end
+
+    if tribute_attack?(attacker,:EARTHTRIBUTE)
+      if heroic_tribute?(attacker,:TORTERRA) && !hit_targets.empty?
+        attacker.pbRecoverHP((attacker.totalhp/4)*hit_targets.length,true)
+        applied = true
+      end
+      if heroic_tribute?(attacker,:STUNFISK) && attacker.pbHasType?(:ELECTRIC)
+        original = { :type1 => attacker.type1, :type2 => attacker.type2 }
+        attacker.effects[PBEffects::TributeTypeShift] = 2
+        attacker.effects[PBEffects::TributeTypeShiftData] = original
+        electric = getConst(PBTypes,:ELECTRIC) || PBTypes::ELECTRIC
+        qmarks = getConst(PBTypes,:QMARKS) || PBTypes::QMARKS
+        if attacker.type1 == electric
+          attacker.type1 = attacker.type2
+          attacker.type2 = qmarks
+        elsif attacker.type2 == electric
+          attacker.type2 = qmarks
+        end
+        applied = true
+      end
+    end
+
+    if tribute_attack?(attacker,:IRONTRIBUTE)
+      if heroic_tribute?(attacker,:BASTIODON) && attacker.effects[PBEffects::TributeDamageTaken] > 0
+        attacker.pbRecoverHP((attacker.effects[PBEffects::TributeDamageTaken]/2).floor,true)
+        applied = true
+      end
+      if heroic_tribute?(attacker,:ORTHWORM) && attacker.effects[PBEffects::TributeDamageTaken] > 0 &&
+         @battle.pbCanChooseNonActive?(attacker.index)
+        attacker.effects[PBEffects::TributeOrthwormShedHP] = attacker.effects[PBEffects::TributeDamageTaken]
+        attacker.userSwitch = true
+        applied = true
+      end
+    end
+
+    if status_context && status_context[:item]==:TOXICTRIBUTE
+      heroic=status_context[:heroic]
+      if heroic==:CROBAT
+        applied = true if @battle.pbApplyTributeDurations(attacker,status_context[:durations],7)
+      end
+      if heroic==:REVAVROOM
+        drops = tribute_negative_stage_count(attacker)
+        attacker.opposingLivingBattlers.each do |foe|
+          foe.pbReduceStat(PBStats::ACCURACY,drops,false,@id,attacker,true,false,false) if drops>0
+          foe.pbPoison(attacker,true) if foe.pbCanPoison?(false)
+        end
+        applied = true
+      end
+      if heroic==:TENTACRUEL && attacker.pbOpposingSide.effects[PBEffects::ToxicSpikes] < 2
+        attacker.pbOpposingSide.effects[PBEffects::ToxicSpikes] += 1
+        @battle.pbDisplay(_INTL("Poison barbs were scattered around the opposing team!"))
+        applied = true
+      end
+      if heroic==:MUK_MYSTIC
+        @battle.pbWithStatChangeSource([:item,PBItems::TOXICTRIBUTE]) do
+          targets.each do |target|
+            next if target.isFainted?
+            turn=@battle.turncount
+            target.effects[PBEffects::TributeMukMystic]={last_turn: turn,expires_turn: turn+3}
+            target.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,true,false,false)
+            target.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,true,false,false)
+            applied = true
+          end
+        end
+      end
+      if heroic==:MUK
+        @battle.pbScheduleTributeMukRevival(attacker.pokemon)
+      end
+      if attacker.hp>0
+        attacker.pbReduceHP(attacker.hp,true)
+        attacker.pbFaint
+        applied = true
+      end
+    end
+
+    if tribute_has?(attacker,:DRACOTRIBUTE)
+      if heroic_tribute?(attacker,:FLYGON) && @battle.pbWeather==PBWeather::SANDSTORM && @battle.weatherduration>0
+        @battle.weatherduration+=2
+        applied = true
+      end
+      if heroic_tribute?(attacker,:GOODRA)
+        original=attacker.effects[PBEffects::TributeTypeShiftData] || { :type1 => attacker.type1, :type2 => attacker.type2 }
+        move_type=pbType(@type,attacker,hit_targets.first || targets.first || attacker)
+        if move_type>=0 && !original.values.include?(move_type)
+          attacker.effects[PBEffects::TributeTypeShift] = 3
+          attacker.effects[PBEffects::TributeTypeShiftData] = original
+          attacker.type2 = move_type
+          applied = true
+        end
+      end
+    end
+
+    return applied
+  end
+
+  def pbPixieTributeEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return 0 if !opponent
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    damage = pbCalcDamage(attacker,opponent)
+    damage = pbReduceHPDamage(damage,attacker,opponent,hitnum)
+    pbEffectMessages(attacker,opponent)
+    unless pixie_replaces_effect?(attacker)
+      secondary_move=PokeBattle_Move.pbFromPBMove(@battle,PBMove.new(@id),attacker)
+      secondary_target=pixie_secondary_target(attacker,opponent)
+      secondary_move.pbEffect(attacker,secondary_target,hitnum,alltargets,false) if secondary_move
+    end
+    return damage
+  end
+
+  def pbHandleSpookyTributeCharge(attacker,showanimation=true)
+    return false if !spooky_tribute_charging?(attacker)
+    @battle.pbCommonAnimation("Shadow Force charging",attacker,nil) if showanimation
+    if !attacker.vanished && @battle.scene && @battle.scene.respond_to?(:pbVanishSprite)
+      @battle.scene.pbVanishSprite(attacker)
+    end
+    @battle.pbDisplay(_INTL("{1} vanished into the shadows!",attacker.pbThis))
+    return true
+  end
 
   def totalpp
     return @totalpp if @totalpp && @totalpp>0
     return @thismove.totalpp if @thismove
+  end
+
+  def priority
+    pri = @priority || 0
+    attacker = @user
+    return pri if !attacker || !tribute_inscribed?(attacker)
+    if tribute_attack?(attacker,:SKYTRIBUTE) && @basedamage>0 &&
+       !pbIsMultiHit && pbNumHits(attacker)<=1 && @basedamage<=60 &&
+       attacker.hp==attacker.totalhp
+      pri += 1
+    end
+    if tribute_status?(attacker,:ICICLETRIBUTE) && heroic_tribute?(attacker,:CRYOGONAL) &&
+       @battle.pbWeather==PBWeather::HAIL
+      pri = 99
+    end
+    if pixie_tribute_power(attacker)>0 && heroic_tribute?(attacker,:FLORGES) &&
+       (@battle.field.effects[PBEffects::GrassyTerrain]>0 || $fefieldeffect==2)
+      pri += 1
+    end
+    if tribute_attack?(attacker,:STONETRIBUTE) && heroic_tribute?(attacker,:RAMPARDOS) &&
+       !@battle.pbTributeOnceUsed?(attacker.pokemon,:stone_priority)
+      pri += 1
+    end
+    if tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:SPIDOPS) && pri>0
+      pri = 0
+    end
+    if tribute_has?(attacker,:IRONTRIBUTE)
+      pri = -99
+    end
+    return pri
   end
 
   def to_int
@@ -117,6 +1095,86 @@ class PokeBattle_Move
   end
 
   def pbType(type,attacker,opponent)
+    return pbAbilityConvertedType(pbTypeBeforeAbilityConversion(type,attacker,opponent),attacker)
+  end
+
+  def pbAbilityConvertedType(type,attacker)
+    return type if !attacker
+    if type==PBTypes::NORMAL
+      return PBTypes::STEEL if attacker.hasWorkingAbility(:LACERATE)
+      return PBTypes::FIRE if attacker.hasWorkingAbility(:IMMOLATE)
+      return PBTypes::FIGHTING if attacker.hasWorkingAbility(:BRUTALIZE)
+    elsif type==PBTypes::FLYING && attacker.hasWorkingAbility(:DIVINEWINDS)
+      return PBTypes::DRAGON
+    end
+    return type
+  end
+
+  attr_accessor :reverbEcho
+  attr_accessor :defense_curl_boost
+  attr_accessor :lock_on_boost
+  attr_accessor :azureAbilityCharge
+
+  def pbMoveDuration(attacker,turns)
+    return attacker.hasWorkingAbility(:PERPETUAL) ? 7 : turns
+  end
+
+  def pbAbilityMovePowerMultiplier(attacker)
+    if attacker.hasWorkingAbility(:PINPOINT) && PBStuff::PIERCINGMOVE.include?(id)
+      return 1.5
+    end
+    if attacker.hasWorkingAbility(:BEACON) && (PBStuff::LIGHTMOVE.include?(id) || PBStuff::BEAMMOVE.include?(id))
+      return 1.5
+    end
+    if attacker.hasWorkingAbility(:GRENADIER) &&
+       (PBStuff::BALLMOVE.include?(id) || PBStuff::BOMBMOVE.include?(id) || PBStuff::EXPLOSIVEMOVE.include?(id))
+      return 1.5
+    end
+    if attacker.hasWorkingAbility(:MEGALAUNCHER) &&
+       (PBStuff::AURAPULSEMOVE.include?(id) || PBStuff::CANNONMOVE.include?(id))
+      return 1.5
+    end
+    return 1.0
+  end
+
+  def pbImperviousMove?
+    return PBStuff::PUNCHINGMOVE.include?(id) || PBStuff::KICKINGMOVE.include?(id) || PBStuff::BITEMOVE.include?(id)
+  end
+
+  def pbCustomMoveImmunity(type,attacker,opponent)
+    return nil if opponent.moldbroken
+    return :impervious if opponent.hasWorkingAbility(:IMPERVIOUS) && pbImperviousMove?
+    if opponent.hasWorkingAbility(:HEATSINK) &&
+       (type==PBTypes::FIRE || FieldTypeChange(attacker,opponent,1,true)==PBTypes::FIRE)
+      return :heat_sink
+    end
+    return nil
+  end
+
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
+    if type>=0 && attacker
+      if tribute_has?(attacker, :BLANKTRIBUTE)
+        if heroic_tribute?(attacker,:HELIOLISK)
+          weather_type = tribute_weather_type(attacker)
+          type = weather_type || attacker.type1 || type
+        else
+          type = attacker.type1 || type
+        end
+      end
+      if tribute_attack?(attacker,:ZAPTRIBUTE) && heroic_tribute?(attacker,:DEDENNE_MYSTIC)
+        type = getConst(PBTypes,:ICE) || type
+      end
+      if pixie_tribute_power(attacker)>0
+        if heroic_tribute?(attacker,:DACHSBUN)
+          type = getConst(PBTypes,:FIRE) || type
+        else
+          type = attacker.type1 || type
+        end
+      end
+      if spooky_tribute_active?(attacker) && heroic_tribute?(attacker,:DRIFBLIM)
+        type = getConst(PBTypes,:FIRE) || type
+      end
+    end
     if type>=0 && attacker.hasWorkingAbility(:NORMALIZE)
       type=getConst(PBTypes,:NORMAL) || 0
     end
@@ -129,13 +1187,13 @@ class PokeBattle_Move
     end # Electrify
 #### KUROTSUNE - 024 - END
     case $fefieldeffect
-      when 13 # icy
-        if isConst?(type,PBTypes,:ROCK)
-          type=getConst(PBTypes,:ICE) || 0
-        end
       when 20 # ashen beach
         if id == PBMoves::STRENGTH
           type=getConst(PBTypes,:FIGHTING) || 0
+        end
+      when 23 # Cave Field
+        if id == PBMoves::TERRAINPULSE
+          type=getConst(PBTypes,:ROCK) || 0
         end
       when 26 # murkwater surface
         if (id == PBMoves::MUDSLAP || id == PBMoves::MUDBOMB ||
@@ -150,7 +1208,15 @@ class PokeBattle_Move
     return type
   end
 
+  #pk code
+  def pbIsStatus?
+    return @category==2
+  end
+
   def pbIsPhysical?(type)
+    if pixie_tribute_power(@user)>0
+      return @user.attack >= @user.spatk
+    end
     if USEMOVECATEGORY
       if $fefieldeffect == 24
         return (!PBTypes.isSpecialType?(type) && @category!=2)
@@ -163,6 +1229,9 @@ class PokeBattle_Move
   end
 
   def pbIsSpecial?(type)
+    if pixie_tribute_power(@user)>0
+      return @user.attack < @user.spatk
+    end
     if USEMOVECATEGORY
       if $fefieldeffect == 24
         return (PBTypes.isSpecialType?(type) && @category!=2)
@@ -174,93 +1243,96 @@ class PokeBattle_Move
     end
   end
 
+  attr_accessor :spread_target_count
+
+  def pbSpreadMove?(attacker)
+    return [PBTargets::AllOpposing,PBTargets::AllNonUsers].include?(attacker.pbTarget(self))
+  end
+
   def pbTargetsAll?(attacker)
-    if @target==PBTargets::AllOpposing 
-      # TODO: should apply even if partner faints during an attack
-      numtargets=0
-      numtargets+=1 if !attacker.pbOpposing1.isFainted?
-      numtargets+=1 if !attacker.pbOpposing2.isFainted?
-      return numtargets>1
-    elsif @target==PBTargets::AllNonUsers
-      # TODO: should apply even if partner faints during an attack
-      numtargets=0
-      numtargets+=1 if !attacker.pbOpposing1.isFainted?
-      numtargets+=1 if !attacker.pbOpposing2.isFainted?
-      numtargets+=1 if !attacker.pbPartner.isFainted?
-      return numtargets>1
+    targeting=attacker.pbTarget(self)
+    return false unless [PBTargets::AllOpposing,PBTargets::AllNonUsers].include?(targeting)
+    return spread_target_count>1 if spread_target_count
+    targets=attacker.opposingLivingBattlers
+    targets+=attacker.sameSideLivingBattlers(false) if targeting==PBTargets::AllNonUsers
+    return targets.count { |target| @battle.pbMoveCanTargetInTriple?(attacker,target,self) }>1
+  end
+
+  def pbScaleTargetDamage(damage,attacker,opponent)
+    spread=pbSpreadMove?(attacker)
+    if spread && (@battle.tripleBattle? || pbTargetsAll?(attacker))
+      full_power=(id==PBMoves::REFRACTINGSTRIKE && @battle.field.effects[PBEffects::HarshSunlight] &&
+                  @battle.pbWeather==PBWeather::SUNNYDAY)
+      unless full_power || (tribute_attack?(attacker,:EARTHTRIBUTE) && heroic_tribute?(attacker,:SANDSLASH))
+        if @battle.tripleBattle?
+          damage=(damage*0.5).round
+        elsif !attacker.hasWorkingItem(:KINGSROCK)
+          damage=(damage*0.75).round
+        end
+      end
+    elsif @battle.tripleBattle?
+      damage=(damage*@battle.pbTripleLaneDamageMultiplier(attacker,opponent,self)).round
     end
-    return false
+    if spread && opponent.hasWorkingAbility(:MAJESTY) && !opponent.moldbroken
+      damage=(damage*0.7).round
+    end
+    return damage
+  end
+
+  def pbWideGuardMultiplier(attacker,opponent)
+    return 0.5 if @basedamage>0 && opponent.pbOwnSide.effects[PBEffects::WideGuard]>0 &&
+      pbSpreadMove?(attacker)
+    return 1.0
+  end
+
+  def pbGravityDamageMultiplier(attacker,opponent)
+    return 1.0 if @battle.field.effects[PBEffects::Gravity]<=0
+    effective_priority=@battle.pbMovePriority(attacker,self,opponent)
+    multiplier=(PBStuff::SCALINGMOVE.include?(@id) || effective_priority>0) ? 0.5 : 1.0
+    if PBStuff::PINNINGMOVE.include?(@id) || effective_priority<0
+      multiplier*=(attacker.weight>opponent.weight ? 1.5 : 1.3)
+    end
+    return multiplier
+  end
+
+  def pbSortedOpposingTargets(attacker)
+    foes = attacker.opposingLivingBattlers
+    myPos = @battle.pbSidePosition(attacker.index)
+    foes.sort_by! { |battler| [(@battle.pbSidePosition(battler.index)-myPos).abs,battler.index] }
+    return foes
   end
 
   def pbDragonDartTargetting(attacker)
-    opp1 = attacker.pbOpposing1
-    opp2 = attacker.pbOpposing2
-    if opp2.isFainted?
-      return [opp1]
+    foes = pbSortedOpposingTargets(attacker)
+    return [] if foes.length==0
+    invulmoves = [0xC9,0xCA,0xCB,0xCC,0xCD,0xCE,0x23C]
+    valid = foes.find_all do |opp|
+      next false if opp.pbHasType?(:FAIRY)
+      next false if invulmoves.include?(opp.effects[PBEffects::TwoTurnAttack])
+      next false if defined?(pbSpookyTributeVanished?) && pbSpookyTributeVanished?(opp)
+      next false if opp.effects[PBEffects::SkyDrop]
+      next false if opp.effects[PBEffects::Protect] || opp.effects[PBEffects::SpikyShield] || opp.effects[PBEffects::BanefulBunker] ||
+                    opp.effects[PBEffects::KingsShield] || opp.effects[PBEffects::Obstruct] || opp.effects[PBEffects::Stormhold]
+      next false if opp.effects[PBEffects::Substitute]>0 || opp.effects[PBEffects::Disguise] || opp.effects[PBEffects::IceFace]
+      true
     end
-    if opp1.isFainted?
-      return [opp2]
-    end
-    if opp2.pbHasType?(:FAIRY) 
-      return [opp1]
-    end
-    if opp1.pbHasType?(:FAIRY) 
-      return [opp2]
-    end
-    invulmoves = [0xC9,0xCA,0xCB,0xCC,0xCD,0xCE]
-    if invulmoves.include?(opp2.effects[PBEffects::TwoTurnAttack])
-      return [opp1]
-    end
-    if invulmoves.include?(opp1.effects[PBEffects::TwoTurnAttack])
-      return [opp2]
-    end
-    if opp2.effects[PBEffects::SkyDrop]
-      return [opp1]
-    end
-    if opp1.effects[PBEffects::SkyDrop]
-      return [opp2]
-    end
-    if opp2.effects[PBEffects::Protect] || opp2.effects[PBEffects::SpikyShield] || opp2.effects[PBEffects::BanefulBunker] ||
-       opp2.effects[PBEffects::KingsShield] || opp2.effects[PBEffects::Obstruct]
-      return [opp1]
-    end
-    if opp1.effects[PBEffects::Protect] || opp1.effects[PBEffects::SpikyShield] || opp1.effects[PBEffects::BanefulBunker] ||
-       opp1.effects[PBEffects::KingsShield] || opp1.effects[PBEffects::Obstruct]
-      return [opp2]
-    end
-    if opp2.effects[PBEffects::Substitute]>0 || opp2.effects[PBEffects::Disguise] ||
-       opp2.effects[PBEffects::IceFace]
-      return [opp1]
-    end
-    if opp1.effects[PBEffects::Substitute]>0 || opp1.effects[PBEffects::Disguise] ||
-       opp1.effects[PBEffects::IceFace]
-      return [opp2]
-    end
-    return [opp1,opp2]
+    valid = [foes[0]] if valid.length==0
+    return [valid[0]] if valid.length==1
+    return [valid[0],valid[1]]
   end
   
   def pbThunderRaidTargetting(attacker)
-    opp1 = attacker.pbOpposing1
-    opp2 = attacker.pbOpposing2
-    if opp2.isFainted?
-      return [opp1]
+    foes = pbSortedOpposingTargets(attacker).select do |foe|
+      @battle.pbMoveCanTargetInTriple?(attacker,foe,self) &&
+        !foe.effects[PBEffects::Commander]
     end
-    if opp1.isFainted?
-      return [opp2]
-    end
-    if opp2.pbHasType?(:GROUND) 
-      return [opp1]
-    end
-    if opp1.pbHasType?(:GROUND) 
-      return [opp2]
-    end
+    return [] if foes.length==0
+    valid = foes.find_all { |opp| !opp.pbHasType?(:GROUND) }
+    valid = foes if valid.length==0
+    return [valid[0]] if valid.length==1
     targets = []
     for i in 1..5 do
-      if rand(2) == 0
-        targets.push(opp1)
-      else
-        targets.push(opp2)
-      end
+      targets.push(valid[@battle.pbRandom(valid.length)])
     end
     return targets
   end
@@ -273,11 +1345,43 @@ class PokeBattle_Move
     return false
   end
 
+  #pk code
+  def pbFixedDamageMove?
+    return FIXEDDAMAGEFUNCTIONS.include?(@function)
+  end
+
   def pbTwoTurnAttack(attacker,checking=false)
     return false
   end
 
+  def pbUsePowerHerb(attacker,checking)
+    return false if attacker.effects[PBEffects::TwoTurnAttack]!=0 || !attacker.hasWorkingItem(:POWERHERB)
+    return true if checking
+    return false unless attacker.pbUseConsumableHeldItem(repeat: true)
+    if attacker.item==PBItems::POWERHERB
+      @battle.pbDisplay(_INTL("{1} took a dose from its Power Herb!",attacker.pbThis))
+    else
+      @battle.pbDisplay(_INTL("{1} consumed its Power Herb!",attacker.pbThis))
+    end
+    return true
+  end
+
   def pbAdditionalEffect(attacker,opponent)
+  end
+
+  def pbApplyAdditionalEffects(attacker,opponent,chance)
+    pbAdditionalEffect(attacker,opponent) if @battle.pbRandom(100)<chance
+  end
+
+  def pbGravityPowerMultiplier(attacker,opponent)
+    return 1.0 if @battle.field.effects[PBEffects::Gravity]<=0
+    priority=@battle.pbMovePriority(attacker,self,opponent)
+    multiplier=1.0
+    if PBStuff::PINNINGMOVE.include?(id) || priority<0
+      multiplier=attacker.weight>opponent.weight ? 1.5 : 1.3
+    end
+    multiplier*=0.5 if PBStuff::SCALINGMOVE.include?(id) || priority>0
+    return multiplier
   end
 
   def pbCanUseWhileAsleep?
@@ -285,14 +1389,26 @@ class PokeBattle_Move
   end
 
   def isContactMove?
+    if @user
+      return false if isPunchingMove? && @user.hasWorkingItem(:PUNCHINGGLOVE)
+      return false if tribute_has?(@user,:EARTHTRIBUTE)
+      return false if tribute_attack?(@user,:FISTTRIBUTE) && heroic_tribute?(@user,:INFERNAPE)
+    end
     return (@flags&0x01)!=0 # flag a: Makes contact
   end
 
   def canProtectAgainst?
+    if @user
+      return false if tribute_attack?(@user,:INSECTTRIBUTE)
+      return false if tribute_status?(@user,:ICICLETRIBUTE)
+    end
     return (@flags&0x02)!=0 # flag b: Protect/Detect
   end
 
   def canMagicCoat?
+    if @user
+      return false if tribute_status?(@user,:ICICLETRIBUTE)
+    end
     return (@flags&0x04)!=0 # flag c: Magic Coat
   end
 
@@ -334,6 +1450,67 @@ class PokeBattle_Move
   
   def isBeamMove?
     return (@flags&0x2000)!=0 # flag n: Is a beam move
+  end
+
+  def isBulletproofMove?
+    return true if PBStuff::BALLMOVE.include?(id)
+    return true if PBStuff::BOMBMOVE.include?(id)
+    return true if PBStuff::CANNONMOVE.include?(id)
+    return false
+  end
+
+  def pbTelepathyBlocks?(attacker,opponent)
+    return false if @basedamage==0 || attacker==opponent || attacker.pbIsOpposing?(opponent.index)
+    return attacker.hasWorkingAbility(:TELEPATHY) || opponent.sameSideAbilityHolder(:TELEPATHY)
+  end
+
+  def pbRecoverMoveHP(user,target,amount,amplified: false)
+    healer=user.hasWorkingAbility(:HEALER)
+    if amount>0
+      amount=apply_tribute_healing(user,amount) unless amplified
+      target.effects[PBEffects::TributePendingShield]=true if tribute_overheal?(user)
+      recovered=target.pbRecoverHP(healer ? (amount*1.1).floor : amount,true)
+    end
+    target.pbCureStatus if healer && target.status>0 && target.effects[PBEffects::Spritz]!=1
+    return recovered || 0
+  end
+
+  def pbPreviewRecoverMoveHP(user,target,amount,amplified: false)
+    return 0 if amount.nil? || amount<=0 || target.hp>=target.totalhp
+    amount=apply_tribute_healing(user,amount) unless amplified
+    amount=(amount*1.1).floor if user.hasWorkingAbility(:HEALER)
+    amount=amount*3/2 if target.pbOwnSide.effects[PBEffects::EtherealCloak]>0
+    amount/=2 if target.effects[PBEffects::Wounded]>0
+    amount=(amount*1.1).floor if target.hasWorkingAbility(:GLUTTONY)
+    return [[amount,1].max,target.totalhp-target.hp].min
+  end
+
+  def pbBlockedBySubstitute?(attacker,opponent)
+    return false if !attacker || attacker.index==opponent.index || opponent.effects[PBEffects::Substitute]<=0
+    return !attacker.hasWorkingAbility(:INFILTRATOR) && !isSoundBased? && @id!=677 && $fefieldeffect!=14 &&
+      !(@function==0x21B && attacker.hp*2<=attacker.totalhp)
+  end
+
+  def pbCanHealMoveTarget?(user,target)
+    return target.hp<target.totalhp || tribute_overheal?(user) ||
+           (user.hasWorkingAbility(:HEALER) && target.status>0 && target.effects[PBEffects::Spritz]!=1)
+  end
+
+  def pbConsumeStockpile(attacker)
+    return if attacker.effects[PBEffects::Stockpile]<=0 || attacker.hasWorkingAbility(:ACCUMULATION)
+    [[PBStats::DEFENSE,PBEffects::StockpileDef],[PBStats::SPDEF,PBEffects::StockpileSpDef]].each do |stat,effect|
+      next if attacker.effects[effect]<=0
+      attacker.pbReduceStat(stat,1,false,@id,attacker)
+      attacker.effects[effect]-=1
+    end
+    attacker.effects[PBEffects::Stockpile]-=1
+    @battle.pbDisplay(_INTL("{1} used a stockpile!",attacker.pbThis))
+  end
+
+  def pbArmorTailBlocks?(attacker,opponent,first_turn=(attacker.turncount==1))
+    return false if attacker==opponent || !opponent.hasWorkingAbility(:ARMORTAIL) || opponent.moldbroken
+    return true if @battle.pbMovePriority(attacker,self,opponent,first_turn)>0
+    return method(:pbTwoTurnAttack).owner!=PokeBattle_Move
   end
 
 ################################################################################
@@ -379,27 +1556,26 @@ class PokeBattle_Move
     if isConst?(otype2,PBTypes,:FLYING) && opponent.effects[PBEffects::Roost]
       otype2=otype1
     end
-    if isConst?(otype1,PBTypes,:FIRE) && opponent.effects[PBEffects::BurnUp]
-      if isConst?(otype2,PBTypes,:FIRE)
-        otype1=getConst(PBTypes,:QMARKS) || 0
-      else
-        otype1=otype2
-      end
-    end
-    if isConst?(otype2,PBTypes,:FIRE) && opponent.effects[PBEffects::BurnUp]
-      otype2=otype1
-    end
     mod1=PBTypes.getEffectiveness(atype,otype1)
     mod2=(otype1==otype2) ? 2 : PBTypes.getEffectiveness(atype,otype2)
     if $fefieldeffect == 23 || id == PBMoves::THOUSANDARROWS
       mod1=2 if isConst?(otype1,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
       mod2=2 if isConst?(otype2,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
     end
+    if attacker && attacker.hasWorkingItem(:GIANTSBONE) &&
+       (id==PBMoves::BONECLUB || id==PBMoves::BONERUSH || id==PBMoves::BONEMERANG)
+      mod1=2 if mod1==0 && isConst?(atype,PBTypes,:GROUND)
+      mod2=2 if mod2==0 && isConst?(atype,PBTypes,:GROUND)
+    end
     if opponent.hasWorkingItem(:RINGTARGET)
       mod1=2 if mod1==0
       mod2=2 if mod2==0
     end
-    if attacker.hasWorkingAbility(:SCRAPPY) || !@battle.pbOwnedByPlayer?(attacker.index) && attacker.species==PBSpecies::SILVALLY || opponent.effects[PBEffects::Foresight] || (@battle.SilvallyCheck(opponent,PBTypes::NORMAL) rescue nil)
+    if attacker.hasWorkingAbility(:CORROSION) && isConst?(atype,PBTypes,:POISON)
+      mod1=2 if mod1==0
+      mod2=2 if mod2==0
+    end
+    if attacker.hasWorkingAbility(:SCRAPPY) || opponent.effects[PBEffects::Foresight] || (@battle.SilvallyCheck(opponent,PBTypes::NORMAL) rescue nil)
       mod1=2 if isConst?(otype1,PBTypes,:GHOST) &&
         (isConst?(atype,PBTypes,:NORMAL) || isConst?(atype,PBTypes,:FIGHTING))
       mod2=2 if isConst?(otype2,PBTypes,:GHOST) &&
@@ -449,15 +1625,35 @@ class PokeBattle_Move
       mod1=0 if isConst?(otype1,PBTypes,:GHOST) && isConst?(atype,PBTypes,(:FAIRY || :DARK || :STEEL))
       mod2=0 if isConst?(otype2,PBTypes,:GHOST) && isConst?(atype,PBTypes,(:FAIRY || :DARK || :STEEL))
     end
-    if (opponent.effects[PBEffects::Ingrain] || opponent.effects[PBEffects::SmackDown] || (@battle.field.effects[PBEffects::Gravity]>0 rescue nil)) 
+    if (opponent.effects[PBEffects::Ingrain] || opponent.effects[PBEffects::SmackDown]) 
       mod1=2 if isConst?(otype1,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
       mod2=2 if isConst?(otype2,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
+    elsif (@battle.field.effects[PBEffects::Gravity]>0 rescue nil)
+      gravmod = opponent.hasWorkingItem(:ANTIGRAVITYCORE) ? 0 : 2
+      mod1=gravmod if isConst?(otype1,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
+      mod2=gravmod if isConst?(otype2,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
     end
     if opponent.effects[PBEffects::MiracleEye]
       mod1=2 if isConst?(otype1,PBTypes,:DARK) && isConst?(atype,PBTypes,:PSYCHIC)
       mod2=2 if isConst?(otype2,PBTypes,:DARK) && isConst?(atype,PBTypes,:PSYCHIC)
     end
-    return mod1*mod2
+    if attacker && tribute_attack?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:DELCATTY)
+      mod1 = isConst?(otype1,PBTypes,:NORMAL) ? 2 : 4
+      mod2 = isConst?(otype2,PBTypes,:NORMAL) || otype2==PBTypes::QMARKS ? 2 : 4 if otype1!=otype2
+    end
+    if attacker && tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:LEAVANNY)
+      mod1 = mod1<=1 ? 4 : (mod1==2 ? 2 : 1)
+      mod2 = mod2<=1 ? 4 : (mod2==2 ? 2 : 1)
+    end
+    if @battle.pbCheckGlobalAbility(:HEADSTRONG)
+      mod1=2 if mod1==0
+      mod2=2 if mod2==0
+    end
+    typemod=mod1*mod2
+    if @battle && @battle.field.effects[PBEffects::BlueShift]>0
+      typemod=azure_inverse_type_matchup(typemod)
+    end
+    return typemod
   end
 
   def pbTypeModifierNonBattler(type,attacker,opponent)
@@ -520,61 +1716,155 @@ class PokeBattle_Move
       mod2=0 if isConst?(otype2,PBTypes,:GHOST) && isConst?(atype,PBTypes,(:FAIRY || :DARK || :STEEL))
     end   
     if @battle.field.effects[PBEffects::Gravity]>0
-      mod1=2 if isConst?(otype1,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
-      mod2=2 if isConst?(otype2,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
+      gravmod = isConst?(opponent.item,PBItems,:ANTIGRAVITYCORE) ? 0 : 2
+      mod1=gravmod if isConst?(otype1,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
+      mod2=gravmod if isConst?(otype2,PBTypes,:FLYING) && isConst?(atype,PBTypes,:GROUND)
     end
-    return mod1*mod2
+    if attacker && tribute_attack?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:DELCATTY)
+      mod1 = isConst?(otype1,PBTypes,:NORMAL) ? 2 : 4
+      mod2 = isConst?(otype2,PBTypes,:NORMAL) || otype2==PBTypes::QMARKS ? 2 : 4 if otype1!=otype2
+    end
+    if attacker && tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:LEAVANNY)
+      mod1 = mod1<=1 ? 4 : (mod1==2 ? 2 : 1)
+      mod2 = mod2<=1 ? 4 : (mod2==2 ? 2 : 1)
+    end
+    if @battle.pbCheckGlobalAbility(:HEADSTRONG)
+      mod1=2 if mod1==0
+      mod2=2 if mod2==0
+    end
+    typemod=mod1*mod2
+    if @battle && @battle.field.effects[PBEffects::BlueShift]>0
+      typemod=azure_inverse_type_matchup(typemod)
+    end
+    return typemod
   end
   
+  TYPE_ABSORB_ABILITIES={
+    PBAbilities::SAPSIPPER=>[:SAPSIPPER,PBTypes::GRASS,:offenses],
+    PBAbilities::STORMDRAIN=>[:STORMDRAIN,PBTypes::WATER,:offenses],
+    PBAbilities::LIGHTNINGROD=>[:LIGHTNINGROD,PBTypes::ELECTRIC,:offenses],
+    PBAbilities::JUSTIFIED=>[:JUSTIFIED,PBTypes::DARK,:offenses],
+    PBAbilities::MAGMAARMOR=>[:MAGMAARMOR,PBTypes::WATER,:defenses],
+    PBAbilities::PITCHBLACK=>[:PITCHBLACK,PBTypes::DARK,:defenses],
+    PBAbilities::EARTHEATER=>[:EARTHEATER,PBTypes::GROUND,:healing],
+    PBAbilities::WELLBAKEDBODY=>[:WELLBAKEDBODY,PBTypes::FIRE,:sharp_defense],
+    PBAbilities::MOTORDRIVE=>[:MOTORDRIVE,PBTypes::ELECTRIC,:speed]
+  }.freeze
+
+  # Pure query shared by damage, status moves, and AI prediction.
+  def pbTypeAbsorption(type,attacker,opponent)
+    return nil if type<0 || opponent.moldbroken || attacker==opponent
+    if opponent.hasWorkingAbility(:DAMP) &&
+       (PBStuff::EXPLOSIVEMOVE.include?(id) || type==PBTypes::FIRE ||
+        FieldTypeChange(attacker,opponent,1,true)==PBTypes::FIRE)
+      return :immune
+    end
+    return :offenses if opponent.hasWorkingAbility(:WINDRIDER) && PBStuff::WINDMOVE.include?(id)
+    ability,absorbed_type,stats=TYPE_ABSORB_ABILITIES[opponent.ability]
+    return nil if !ability || !opponent.hasWorkingAbility(ability)
+    return stats if type==absorbed_type || FieldTypeChange(attacker,opponent,1,true)==absorbed_type
+    return nil
+  end
+
+  def pbApplyTypeAbsorption(type,attacker,opponent)
+    absorption=pbTypeAbsorption(type,attacker,opponent)
+    return false if !absorption
+    abilityname=PBAbilities.getName(opponent.ability)
+    if absorption==:healing
+      if opponent.effects[PBEffects::HealBlock]==0 && opponent.pbRecoverHP([opponent.totalhp/4,1].max,true)>0
+        @battle.pbDisplay(_INTL("{1}'s {2} restored its HP!",opponent.pbThis,abilityname))
+      else
+        @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",opponent.pbThis,abilityname,name))
+      end
+      return true
+    end
+    stats=case absorption
+    when :offenses then [PBStats::ATTACK,PBStats::SPATK]
+    when :defenses then [PBStats::DEFENSE,PBStats::SPDEF]
+    when :sharp_defense then [PBStats::DEFENSE]
+    when :speed then [PBStats::SPEED]
+    else []
+    end
+    amount=absorption==:sharp_defense || (absorption==:speed && $fefieldeffect==17) ? 2 : 1
+    raised=false
+    @battle.pbWithStatChangeSource([:ability,opponent.ability]) do
+      stats.each do |stat|
+        next if !opponent.pbCanIncreaseStatStage?(stat)
+        raised=opponent.pbIncreaseStatBasic(stat,amount) || raised
+      end
+    end
+    if raised
+      @battle.pbCommonAnimation("StatUp",opponent,nil)
+      if absorption==:offenses
+        @battle.pbDisplay(_INTL("{1}'s {2} raised its offenses!",opponent.pbThis,abilityname))
+      elsif absorption==:speed
+        @battle.pbDisplay(_INTL("{1}'s {2} raised its Speed!",opponent.pbThis,abilityname))
+      elsif absorption==:sharp_defense
+        @battle.pbDisplay(_INTL("{1}'s {2} sharply raised its Defense!",opponent.pbThis,abilityname))
+      else
+        @battle.pbDisplay(_INTL("{1}'s {2} raised its defenses!",opponent.pbThis,abilityname))
+      end
+    else
+      @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",opponent.pbThis,abilityname,self.name))
+    end
+    return true
+  end
+
   def pbTypeModMessages(type,attacker,opponent)
     return 4 if type<0
-    if (opponent.hasWorkingAbility(:SAPSIPPER) && (isConst?(type,PBTypes,:GRASS) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::GRASS)) && 
-       !(opponent.moldbroken)
-      if opponent.pbCanIncreaseStatStage?(PBStats::ATTACK)
-        opponent.pbIncreaseStatBasic(PBStats::ATTACK,1)
-        @battle.pbCommonAnimation("StatUp",opponent,nil)
-        @battle.pbDisplay(_INTL("{1}'s {2} raised its Attack!",
-           opponent.pbThis,PBAbilities.getName(opponent.ability)))
-      else
-        @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
-           opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
-      end
+    if !@battle.pbCheckGlobalAbility(:HEADSTRONG) && pbMoveTypeImmune?(type,attacker,opponent)
       return 0
     end
-    if (opponent.hasWorkingAbility(:STORMDRAIN) && (isConst?(type,PBTypes,:WATER) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::WATER)) ||
-       (opponent.hasWorkingAbility(:LIGHTNINGROD) && (isConst?(type,PBTypes,:ELECTRIC) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::ELECTRIC)) &&
-       !(opponent.moldbroken)
-      if opponent.pbCanIncreaseStatStage?(PBStats::SPATK)
-        opponent.pbIncreaseStatBasic(PBStats::SPATK,1)
-        @battle.pbCommonAnimation("StatUp",opponent,nil)
-        @battle.pbDisplay(_INTL("{1}'s {2} raised its Special Attack!",
-           opponent.pbThis,PBAbilities.getName(opponent.ability)))
+    return pbTypeModWithField(type,attacker,opponent)
+  end
+
+  def pbApplyCustomMoveImmunity(type,attacker,opponent)
+    case pbCustomMoveImmunity(type,attacker,opponent)
+    when :impervious
+      @battle.pbDisplay(_INTL("{1}'s {2} made it immune to the attack!",opponent.pbThis,PBAbilities.getName(opponent.ability)))
+      return true
+    when :heat_sink
+      if opponent.effects[PBEffects::HealBlock]==0 && opponent.pbRecoverHP((opponent.totalhp/4).floor,true)>0
+        @battle.pbDisplay(_INTL("{1}'s {2} restored its HP!",opponent.pbThis,PBAbilities.getName(opponent.ability)))
       else
-        @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
-           opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
+        @battle.pbDisplay(_INTL("{1}'s {2} made {3} useless!",opponent.pbThis,PBAbilities.getName(opponent.ability),@name))
       end
-      return 0
+      return true
     end
-    if ((isConst?(opponent.ability,PBAbilities,:MOTORDRIVE)) || opponent.hasWorkingItem(:SHOCKDRIVE) && (opponent.pokemon.species == PBSpecies::GENESECT) && $fefieldeffect==24) &&
+    return false
+  end
+
+  def pbMoveTypeImmune?(type,attacker,opponent)
+    return true if pbApplyCustomMoveImmunity(type,attacker,opponent)
+    return pbOtherMoveImmunity?(type,attacker,opponent)
+  end
+
+  def pbOtherMoveImmunity?(type,attacker,opponent)
+    if opponent.hasWorkingAbility(:BULLETPROOF) && isBulletproofMove? && !opponent.moldbroken
+      @battle.pbDisplay(_INTL("{1}'s {2} made it immune to the attack!",opponent.pbThis,PBAbilities.getName(opponent.ability)))
+      return true
+    end
+    if pbTelepathyBlocks?(attacker,opponent)
+      @battle.pbDisplay(_INTL("{1} avoided the attack with {2}!",opponent.pbThis,
+          PBAbilities.getName(PBAbilities::TELEPATHY)))
+      return true
+    end
+    return true if pbApplyTypeAbsorption(type,attacker,opponent)
+    if opponent.hasWorkingItem(:SHOCKDRIVE) && opponent.species==PBSpecies::GENESECT && $fefieldeffect==24 &&
       (isConst?(type,PBTypes,:ELECTRIC) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::ELECTRIC) &&
       !(opponent.moldbroken) 
-      if opponent.pbCanIncreaseStatStage?(PBStats::SPEED)
-        if $fefieldeffect == 17
-          opponent.pbIncreaseStatBasic(PBStats::SPEED,2)
-          @battle.pbCommonAnimation("StatUp",opponent,nil)
-          @battle.pbDisplay(_INTL("{1}'s {2} sharply raised its Speed!",
-          opponent.pbThis,PBAbilities.getName(opponent.ability)))
-        else
+      @battle.pbWithStatChangeSource([:item,PBItems::SHOCKDRIVE]) do
+        if opponent.pbCanIncreaseStatStage?(PBStats::SPEED)
           opponent.pbIncreaseStatBasic(PBStats::SPEED,1)
           @battle.pbCommonAnimation("StatUp",opponent,nil)
           @battle.pbDisplay(_INTL("{1}'s {2} raised its Speed!",
-          opponent.pbThis,PBAbilities.getName(opponent.ability)))
+            opponent.pbThis,PBItems.getName(PBItems::SHOCKDRIVE)))
+        else
+          @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
+            opponent.pbThis,PBItems.getName(PBItems::SHOCKDRIVE),name))
         end
-      else
-        @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
-        opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
       end
-      return 0
+      return true
     end    
     if isConst?(opponent.species,PBSpecies,:SKUNTANK) && opponent.hasWorkingItem(:SKUNCREST) && 
       (isConst?(type,PBTypes,:GROUND) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::GROUND) &&
@@ -588,7 +1878,7 @@ class PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s Crest made {2} ineffective!",
         opponent.pbThis,self.name))
       end
-      return 0
+      return true
     end
     if isConst?(opponent.species,PBSpecies,:WHISCASH) && opponent.hasWorkingItem(:WHISCREST) && 
       (isConst?(type,PBTypes,:GRASS) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::GRASS) &&
@@ -602,7 +1892,7 @@ class PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s Crest made {2} ineffective!",
         opponent.pbThis,self.name))
       end
-      return 0
+      return true
     end
     if ((opponent.hasWorkingAbility(:DRYSKIN) && !(opponent.moldbroken)) && (isConst?(type,PBTypes,:WATER) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::WATER)) ||
        (opponent.hasWorkingAbility(:VOLTABSORB) && !(opponent.moldbroken) && (isConst?(type,PBTypes,:ELECTRIC) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::ELECTRIC)) ||
@@ -616,38 +1906,15 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("{1}'s {2} made {3} useless!",
           opponent.pbThis,PBAbilities.getName(opponent.ability),@name))
         end
-        return 0
+        return true
       end
     end
-    if $fefieldeffect == 12 && @battle.pbWeather==PBWeather::SUNNYDAY && !opponent.hasWorkingItem(:UTILITYUMBRELLA) &&
-     (opponent.pbHasType?(:WATER) || opponent.pbHasType?(:GRASS)) && isConst?(type,PBTypes,:WATER)
-      if opponent.effects[PBEffects::HealBlock]==0
-        if opponent.pbRecoverHP((opponent.totalhp/4).floor,true)>0
-          @battle.pbDisplay(_INTL("{1} instead restored {2}'s HP!",
-          @name,opponent.pbThis))
-        else
-          @battle.pbDisplay(_INTL("{1} was made useless!",
-          @name))
+    if isConst?(opponent.ability,PBAbilities,:ILLUSORYSHROUD) && !(opponent.moldbroken) && isContactMove?
+        @battle.pbDisplay(_INTL("{1}'s {2} blocked the attack!",opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
+        if opponent.pbReduceHP((opponent.totalhp/6).floor,true)>0
+          @battle.pbDisplay(_INTL("{1}'s {2} sapped its HP!",opponent.pbThis,PBAbilities.getName(opponent.ability)))
         end
-        return 0
-      end
-    end
-    if isConst?(opponent.ability,PBAbilities,:BULLETPROOF) && !(opponent.moldbroken)
-      if (id == PBMoves::ACIDSPRAY || id == PBMoves::AURASPHERE ||
-       id == PBMoves::BARRAGE || id == PBMoves::BULLETSEED ||
-       id == PBMoves::EGGBOMB || id == PBMoves::ELECTROBALL ||
-       id == PBMoves::ENERGYBALL || id == PBMoves::FOCUSBLAST ||
-       id == PBMoves::GYROBALL || id == PBMoves::ICEBALL ||
-       id == PBMoves::MAGNETBOMB || id == PBMoves::MISTBALL ||
-       id == PBMoves::MUDBOMB || id == PBMoves::OCTAZOOKA ||
-       id == PBMoves::ROCKWRECKER || id == PBMoves::SEARINGSHOT ||
-       id == PBMoves::SEEDBOMB || id == PBMoves::SHADOWBALL ||
-       id == PBMoves::SLUDGEBOMB || id == PBMoves::WEATHERBALL ||
-       id == PBMoves::ZAPCANNON || id == PBMoves::BEAKBLAST)
-        @battle.pbDisplay(_INTL("{1}'s {2} blocked the attack!",
-        opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
-        return 0
-      end
+        return true
     end
     if $fefieldeffect == 14 && (opponent.effects[PBEffects::Substitute]>0 ||
      opponent.stages[PBStats::EVASION] > 0)
@@ -664,7 +1931,7 @@ class PokeBattle_Move
        id == PBMoves::ZAPCANNON || id == PBMoves::BEAKBLAST)
         @battle.pbDisplay(_INTL("{1} hid behind a rock to dodge the attack!",
         opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
-        return 0
+        return true
       end
     end
     if opponent.hasWorkingAbility(:FLASHFIRE) && !(opponent.moldbroken) && $fefieldeffect!=39 &&
@@ -677,7 +1944,7 @@ class PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
            opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
       end
-      return 0
+      return true
     end
     if opponent.hasWorkingItem(:BURNDRIVE) && (opponent.pokemon.species == PBSpecies::GENESECT) && $fefieldeffect==24 &&
        (isConst?(type,PBTypes,:FIRE) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::FIRE)
@@ -689,7 +1956,7 @@ class PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
            opponent.pbThis,PBItems.getName(opponent.item),self.name))
       end
-      return 0
+      return true
     end
     if opponent.hasWorkingItem(:CHILLDRIVE) && (opponent.pokemon.species == PBSpecies::GENESECT) && $fefieldeffect==24 &&
       (isConst?(type,PBTypes,:ICE) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::ICE)
@@ -701,9 +1968,9 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("{1}'s {2} made {3} useless!",
           opponent.pbThis,PBItems.getName(opponent.item),self.name))
         end
-        return 0
+        return true
       end
-     return 0
+     return true
     end
     if opponent.hasWorkingItem(:DOUSEDRIVE) && (opponent.pokemon.species == PBSpecies::GENESECT) && $fefieldeffect==24 &&
       (isConst?(type,PBTypes,:ICE) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::WATER)
@@ -715,36 +1982,23 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("{1}'s {2} made {3} useless!",
           opponent.pbThis,PBItems.getName(opponent.item),self.name))
         end
-        return 0
+        return true
       end
-     return 0
-    end
-    if opponent.hasWorkingAbility(:MAGMAARMOR) && (isConst?(type,PBTypes,:FIRE) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::FIRE) &&
-     ($fefieldeffect == 16 || $fefieldeffect == 32 || $fefieldeffect == 45) && !(opponent.moldbroken)
-      @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",
-       opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
-      return 0
+     return true
     end
     if ($fefieldeffect == 21 || $fefieldeffect == 26) &&
       (isConst?(type,PBTypes,:GROUND) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::GROUND)
       @battle.pbDisplay(_INTL("...But there was no solid ground to attack from!"))
-      return 0
+      return true
     end
     if $fefieldeffect == 22 && (isConst?(type,PBTypes,:FIRE) || FieldTypeChange(attacker,opponent,1,true)==PBTypes::FIRE)
       @battle.pbDisplay(_INTL("...But the attack was doused instantly!"))
-      return 0
+      return true
     end
-    #Telepathy
-    if opponent.hasWorkingAbility(:TELEPATHY) && 
-     @basedamage>0 &&
-     !(opponent.moldbroken)
-      partner=attacker.pbPartner
-      if opponent.index == partner.index
-        # if !@battle.pbIsOpposing?(attacker.index) #If it's your partner
-        @battle.pbDisplay(_INTL("{1} avoids attacks by its ally Pokémon!",opponent.pbThis))
-        return 0
-      end
-    end
+    return false
+  end
+
+  def pbTypeModWithField(type,attacker,opponent)
     # UPDATE Implementing Flying Press + Freeze Dry
     typemod=pbTypeModifier(type,attacker,opponent)
     typemod2= nil
@@ -780,10 +2034,7 @@ class PokeBattle_Move
       end
     end
     if $fefieldeffect == 29
-      if isConst?(type,PBTypes,:NORMAL) && (opponent.pbHasType?(PBTypes::DARK) ||
-       opponent.pbHasType?(PBTypes::GHOST))
-        typemod *= 2
-      end
+      # Normal-type moves affect Ghost-type Pokemon (already handled in pbTypeModifier)
     end
     if $fefieldeffect == 31
       if isConst?(type,PBTypes,:STEEL) && (opponent.pbHasType?(PBTypes::DRAGON))
@@ -791,11 +2042,27 @@ class PokeBattle_Move
       end
     end
     if $fefieldeffect == 40
-      if isConst?(type,PBTypes,:GHOST) && (opponent.pbHasType?(PBTypes::NORMAL))
+      # Ghost-type moves affect Normal-type Pokemon (handled in pbTypeModifier)
+      if isConst?(type,PBTypes,:GHOST) && (opponent.pbHasType?(PBTypes::DARK))
         typemod *= 2
+      end
+      if isConst?(type,PBTypes,:DARK) && (opponent.pbHasType?(PBTypes::GHOST))
+        typemod /= 2
       end
     end
     if id == PBMoves::FREEZEDRY && opponent.pbHasType?(PBTypes::WATER)
+      typemod *= 4
+    end
+    if id==PBMoves::SWELTERINGSTRIKE && type==PBTypes::WATER && opponent.pbHasType?(:WATER)
+      typemod*=4
+    end
+    if id == PBMoves::NATURESCALL && (opponent.pbHasType?(PBTypes::STEEL))
+      typemod*= 4
+    end
+    if id == PBMoves::PERMAFROST && opponent.pbHasType?(PBTypes::ROCK)
+      typemod *= 2
+    end
+    if id == PBMoves::PERMAFROST && opponent.pbHasType?(PBTypes::STEEL)
       typemod *= 4
     end
     if id == PBMoves::SPIRITBREAK && opponent.pbHasType?(PBTypes::GHOST) &&
@@ -810,14 +2077,11 @@ class PokeBattle_Move
       if isConst?(type,PBTypes,:GRASS) && opponent.pbHasType?(PBTypes::STEEL)
         typemod *= 4
       end
-      if isConst?(type,PBTypes,:FAIRY) && opponent.pbHasType?(PBTypes::STEEL)
-        typemod *= 4
-      end
-      if isConst?(type,PBTypes,:POISON) && opponent.pbHasType?(PBTypes::GRASS)
-        typemod /= 2
-      end
       if isConst?(type,PBTypes,:POISON) && opponent.pbHasType?(PBTypes::FAIRY)
         typemod /= 2
+      end
+      if isConst?(type,PBTypes,:FAIRY) && opponent.pbHasType?(PBTypes::POISON)
+        typemod *= 2
       end
       if isConst?(type,PBTypes,:DARK) && opponent.pbHasType?(PBTypes::FAIRY)
         typemod *= 2
@@ -872,7 +2136,7 @@ class PokeBattle_Move
       typeChange=randoms[0]
     end
     if isConst?(opponent.species,PBSpecies,:SAMUROTT) && opponent.hasWorkingItem(:SAMUCREST)
-      if isConst?(type,PBTypes,:DARK) || isConst?(type,PBTypes,:BUG) || isConst?(type,PBTypes,:ROCK)
+      if isConst?(type,PBTypes,:DARK) || isConst?(type,PBTypes,:BUG) || isConst?(type,PBTypes,:BUG)
         typemod /= 2
       end
     end
@@ -890,9 +2154,9 @@ class PokeBattle_Move
         typemod /= 2
       #end
     end
-    if ($fefieldeffect == 28) && # Ice-fields Ice Scales\
+    if ($fefieldeffect == 28) && # Ice-fields Ice Scales
      ((opponent.hasWorkingAbility(:ICESCALES) ) && 
-     (isConst?(type,PBTypes,:FIGHT) || isConst?(type,PBTypes,:FIRE) ||
+     (isConst?(type,PBTypes,:FIGHTING) || isConst?(type,PBTypes,:FIRE) ||
      isConst?(type,PBTypes,:ROCK) || isConst?(type,PBTypes,:STEEL)) && !(opponent.moldbroken))
       typemod /= 2
     end
@@ -902,22 +2166,10 @@ class PokeBattle_Move
      isConst?(type,PBTypes,:DRAGON)) && !(opponent.moldbroken)
       typemod /= 2
     end
-    if $fefieldeffect == 42 && # Bewitched Woods Pastel Veil
-     (opponent.hasWorkingAbility(:PASTELVEIL)) && 
-     (isConst?(type,PBTypes,:POISON) || isConst?(type,PBTypes,:STEEL)) && 
-     !(opponent.moldbroken)
+    if $fefieldeffect == 42 && # Bewitched Woods Pastel Veil/Aroma Veil
+     (opponent.hasWorkingAbility(:PASTELVEIL) || opponent.hasWorkingAbility(:AROMAVEIL)) && 
+     (isConst?(type,PBTypes,:STEEL)) &&  !(opponent.moldbroken)
       typemod /= 2
-    end
-    if !($fefieldeffect==36) && isConst?(opponent.species,PBSpecies,:TORTERRA) && isConst?(opponent.item,PBItems,:TORCREST)
-      temptypemod = typemod
-      #temptypemod = 8 if typemod == 0 
-      temptypemod = 16 if typemod == 1
-      temptypemod = 8 if typemod == 2
-      temptypemod = 2 if typemod == 8
-      temptypemod = 1 if typemod == 16
-      temptypemod = 0.5 if typemod == 32
-      temptypemod = 32 if typemod == 0.5
-      typemod = temptypemod
     end
     if id == PBMoves::FLYINGPRESS
       if $fefieldeffect==43 
@@ -930,12 +2182,27 @@ class PokeBattle_Move
         typemod=typemod3
       end
     end
+    typemod=4 if typemod==0 && @battle.pbCheckGlobalAbility(:HEADSTRONG)
     if typemod==0
       if @function==0x111
         return 1
       else        
+        attacker.pbTriggerSteadfastBoost if @basedamage>0
         @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
       end      
+    end
+    return pbHorizonFocusTypeModifier(type,attacker,opponent,typemod)
+  end
+
+  def pbHorizonFocusTypeModifier(type,attacker,opponent,typemod)
+    if typemod>0 && @basedamage>0 && opponent.hp==opponent.totalhp &&
+       opponent.hasWorkingAbility(:TERASHELL) && !opponent.moldbroken && !attacker.pbBypassesTargetAbility?(self)
+      return [typemod,2].min
+    end
+    if id==PBMoves::HORIZONFOCUS && @battle.field.effects[PBEffects::HarshSunlight] &&
+       @battle.pbWeather==PBWeather::SUNNYDAY && typemod<=4 && typemod>0 && type==PBTypes::FLYING &&
+       pbTypeModifier(PBTypes::FIRE,attacker,opponent)>=8
+      return 8
     end
     return typemod
   end
@@ -1019,6 +2286,13 @@ class PokeBattle_Move
           typemod=typemod3
           typeChange=PBTypes::POISON
         end
+      when 13 # Icy Field
+        if isConst?(pbType(type,attacker,opponent),PBTypes,:ROCK)
+          typemod2=pbTypeModifier(PBTypes::ICE,attacker,opponent)
+          typemod3= ((typemod*typemod2) * 0.25).ceil
+          typemod=typemod3
+          typeChange=PBTypes::ICE
+        end
       when 14 # Rocky Field
         if (id == PBMoves::ROCKCLIMB || id == PBMoves::EARTHQUAKE ||
          id == PBMoves::MAGNITUDE || id == PBMoves::STRENGTH ||
@@ -1029,10 +2303,16 @@ class PokeBattle_Move
           typeChange=PBTypes::ROCK
         end
       when 15 # Forest Field
-        if (id == PBMoves::CUT || id == PBMoves::AIRSLASH ||
-            id == PBMoves::GALESTRIKE || id == PBMoves::SLASH ||
-            id == PBMoves::FURYCUTTER || id == PBMoves::AIRCUTTER ||
-            id == PBMoves::PSYCHOCUT || id == PBMoves::BREAKINGSWIPE)
+        # Slashing moves gain Grass-type
+        if PBStuff::SLASHINGMOVE.include?(id)
+          typemod2=pbTypeModifier(PBTypes::GRASS,attacker,opponent)
+          typemod3= ((typemod*typemod2) * 0.25).ceil
+          typemod=typemod3
+          typeChange=PBTypes::GRASS
+        end
+        # Special Fire-type moves gain Grass-type
+        if isConst?(pbType(type,attacker,opponent),PBTypes,:FIRE) &&
+           !pbIsPhysical?(pbType(@type,attacker,opponent))
           typemod2=pbTypeModifier(PBTypes::GRASS,attacker,opponent)
           typemod3= ((typemod*typemod2) * 0.25).ceil
           typemod=typemod3
@@ -1054,9 +2334,7 @@ class PokeBattle_Move
           typemod=typemod3
           typeChange=PBTypes::FIRE
         end
-        if (id == PBMoves::OMINOUSWIND || id == PBMoves::SILVERWIND ||
-         id == PBMoves::RAZORWIND || id == PBMoves::ICYWIND ||
-         id == PBMoves::GUST || id == PBMoves::TWISTER ||
+        if (PBStuff::WINDMOVE.include?(id) ||
          id == PBMoves::PRECIPICEBLADES || id == PBMoves::SMOG ||
          id == PBMoves::CLEARSMOG)
           typemod2=pbTypeModifier(PBTypes::FIRE,attacker,opponent)
@@ -1074,12 +2352,6 @@ class PokeBattle_Move
           typemod=typemod3
           typeChange=PBTypes::ELECTRIC
         end
-        if isConst?(pbType(type,attacker,opponent),PBTypes,:STEEL) && attacker.hasWorkingAbility(:STEELWORKER)
-          typemod2=pbTypeModifier(PBTypes::ELECTRIC,attacker,opponent)
-          typemod3= ((typemod*typemod2) * 0.25).ceil
-          typemod=typemod3
-          typeChange=PBTypes::STEEL
-        end        
       when 19 # Wasteland Field
         if (id == PBMoves::MUDBOMB || id == PBMoves::MUDSLAP ||
          id == PBMoves::MUDSHOT)
@@ -1206,16 +2478,18 @@ class PokeBattle_Move
           typeChange=PBTypes::FIRE
         end
       when 36 # Inverse Field
-        temptypemod = typemod
-        temptypemod = 8 if typemod == 0 && !(isConst?(opponent.species,PBSpecies,:TORTERRA) && 
-         isConst?(opponent.item,PBItems,:TORCREST))
-        temptypemod = 16 if typemod == 1
-        temptypemod = 8 if typemod == 2
-        temptypemod = 2 if typemod == 8
-        temptypemod = 1 if typemod == 16
-        temptypemod = 0.5 if typemod == 32
-        temptypemod = 32 if typemod == 0.5
-        typemod = temptypemod
+        if !(@battle && @battle.field.effects[PBEffects::BlueShift]>0)
+          temptypemod = typemod
+          temptypemod = 8 if typemod == 0 && !(isConst?(opponent.species,PBSpecies,:TORTERRA) && 
+           isConst?(opponent.item,PBItems,:TORCREST))
+          temptypemod = 16 if typemod == 1
+          temptypemod = 8 if typemod == 2
+          temptypemod = 2 if typemod == 8
+          temptypemod = 1 if typemod == 16
+          temptypemod = 0.5 if typemod == 32
+          temptypemod = 32 if typemod == 0.5
+          typemod = temptypemod
+        end
       when 37 # Psychic Terrain
         if (id == PBMoves::STRENGTH || id == PBMoves::ANCIENTPOWER ||
          id == PBMoves::DRAGONPULSE|| id == PBMoves::WATERPULSE)
@@ -1279,6 +2553,27 @@ class PokeBattle_Move
           typemod=typemod3  
           typeChange=PBTypes::FIRE  
         end
+      when 46 # Beach Field 
+        if PBStuff::WINDMOVE.include?(id)
+          typemod2=pbTypeModifier(PBTypes::GROUND,attacker,opponent)
+          typemod3= ((typemod*typemod2) * 0.25).ceil
+          typemod=typemod3
+          typeChange=PBTypes::GROUND
+        end
+      end
+      if !($fefieldeffect==36) &&
+       !(@battle && @battle.field.effects[PBEffects::BlueShift]>0) &&
+       isConst?(opponent.species,PBSpecies,:TORTERRA) && 
+         isConst?(opponent.item,PBItems,:TORCREST)
+        temptypemod = typemod
+        #temptypemod = 8 if typemod == 0 
+        temptypemod = 16 if typemod == 1
+        temptypemod = 8 if typemod == 2
+        temptypemod = 2 if typemod == 8
+        temptypemod = 1 if typemod == 16
+        temptypemod = 0.5 if typemod == 32
+        temptypemod = 32 if typemod == 0.5
+        typemod = temptypemod
       end
       if absorbtion
         return typeChange
@@ -1290,14 +2585,20 @@ class PokeBattle_Move
 ################################################################################
 # This move's accuracy check
 ################################################################################
-  def pbAccuracyCheck(attacker,opponent)
-    type=pbType(@type,attacker,opponent)
-    
-    baseaccuracy=@accuracy
-    return true if baseaccuracy==0
-    return true if attacker.hasWorkingAbility(:NOGUARD) ||
-                   opponent.hasWorkingAbility(:NOGUARD)
+  # Pure portions of the accuracy check are shared with AI previews.  Rolling
+  # accuracy and consuming a Micle Berry remain in pbAccuracyCheck.
+  def pbAccuracyBypass?(attacker,opponent,type=nil)
+    return true if pbIsStatus? || @accuracy==0 #pk code
+    type=pbType(@type,attacker,opponent) if type.nil?
+    return true if tribute_bypasses_accuracy?(attacker)
+    if attacker.hasWorkingAbility(:NOGUARD) ||
+       opponent.hasWorkingAbility(:NOGUARD)
+      return true
+    end
+    # Blinded targets are always hit
+    return true if opponent.effects[PBEffects::Blinded]>0
     return true if opponent.effects[PBEffects::Telekinesis]>0
+    return true if $fefieldeffect == 47 && id == PBMoves::FOCUSBLAST
     return true if @function==0x0D && @battle.pbWeather==PBWeather::HAIL # Blizzard
     return true if (@function==0x08 || @function==0x15) && # Thunder, Hurricane
                    @battle.pbWeather==PBWeather::RAINDANCE
@@ -1331,13 +2632,15 @@ class PokeBattle_Move
         return true
       end
     end
-# One-hit KO accuracy handled elsewhere
+    return false
+  end
+
+  def pbBaseAccuracy(attacker,opponent)
+    baseaccuracy=@accuracy
+
     # Field Effects
     case $fefieldeffect
     when 2 # Grassy Field
-      if id == PBMoves::GRASSWHISTLE
-        baseaccuracy=80
-      end
     when 3 # Misty Field
       if id == PBMoves::SWEETKISS
         baseaccuracy=100
@@ -1390,10 +2693,8 @@ class PokeBattle_Move
       if id == PBMoves::DARKVOID
         baseaccuracy=100
       end
-    when 37 # Psychic Terrain
-      if id == PBMoves::HYPNOSIS
-        baseaccuracy=90
-      end
+    when 37 # Psychic Field
+      # No accuracy modifications
     when 38 # Dimensional Field
       if id == PBMoves::DARKVOID
         baseaccuracy=100
@@ -1403,34 +2704,45 @@ class PokeBattle_Move
         baseaccuracy=100
       end
     when 40 # Haunted
-      if (id == PBMoves::WILLOWISP || id == PBMoves::HYPNOSIS)
+      if id == PBMoves::INFERNO
         baseaccuracy=90
       end
     when 42 # Darchlight Field
-      if (id == PBMoves::POISONPOWDER || id == PBMoves::SLEEPPOWDER ||
-          id == PBMoves::GRASSWHISTLE || id == PBMoves::STUNSPORE)
-        baseaccuracy=95
+      if (id == PBMoves::HYPNOSIS || id == PBMoves::SLEEPPOWDER)
+        baseaccuracy=80
+      end
+      if (id == PBMoves::POISONPOWDER || id == PBMoves::STUNSPORE ||
+          id == PBMoves::WILLOWISP)
+        baseaccuracy=90
       end
     end
     # END
     if @function==0x08 || @function==0x15 # Thunder, Hurricane
       baseaccuracy=50 if @battle.pbWeather==PBWeather::SUNNYDAY
     end
+    return baseaccuracy
+  end
+
+  def pbAccuracyCheck(attacker,opponent)
+    return true if pbAccuracyBypass?(attacker,opponent)
+    baseaccuracy=pbBaseAccuracy(attacker,opponent)
     accstage=attacker.stages[PBStats::ACCURACY]
     accstage=0 if (opponent.hasWorkingAbility(:UNAWARE) || @battle.SilvallyCheck(opponent,PBTypes::FAIRY)) && !(opponent.moldbroken)
-    accuracy=(accstage>=0) ? (accstage+3)*100.0/3 : 300.0/(3-accstage)
+    stagemul=[2.0,1.0,2.0,1.0,3.0,2.0,5.0]
+    stagediv=[5.0,2.0,3.0,1.0,2.0,1.0,2.0]
+    accuracy=(100.0*stagemul[accstage+3]/stagediv[accstage+3])
     evastage=opponent.stages[PBStats::EVASION]
-    evastage-=2 if @battle.field.effects[PBEffects::Gravity]>0
-    evastage=-6 if evastage<-6
+    evastage=-3 if evastage<-3
+    evastage=3 if evastage>3
     evastage=0 if opponent.effects[PBEffects::Foresight] ||
                   opponent.effects[PBEffects::MiracleEye] ||
                   @function==0xA9 || # Chip Away
                   (attacker.hasWorkingAbility(:UNAWARE) || @battle.SilvallyCheck(attacker,PBTypes::FAIRY)) && !(opponent.moldbroken)
-    evasion=(evastage>=0) ? (evastage+3)*100.0/3 : 300.0/(3-evastage)
+    evasion=(100.0*stagemul[evastage+3]/stagediv[evastage+3])
     if attacker.hasWorkingAbility(:COMPOUNDEYES)
       accuracy*=1.3
     end
-    if !@battle.pbOwnedByPlayer?(attacker.index) && ($game_variables[200] == 2)    
+    if !@battle.pbOwnedByPlayer?(attacker.index) && ($game_variables[:Difficulty_Mode] == 2)    
       accuracy*=1.1
       if $Trainer.numbadges>=11 && @basedamage>0
         accuracy*=1.2
@@ -1439,17 +2751,15 @@ class PokeBattle_Move
     if attacker.hasWorkingItem(:MICLEBERRY)
       if (attacker.hasWorkingAbility(:GLUTTONY) && attacker.hp<=(attacker.totalhp/2).floor) ||
          attacker.hp<=(attacker.totalhp/4).floor
-        accuracy*=1.2
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
+        accuracy*=1.0+0.2*attacker.pbHeldItemDose
+        attacker.pbUseConsumableHeldItem
       end
     end
     if attacker.hasWorkingAbility(:VICTORYSTAR)
       accuracy*=1.1
     end
-    partner=attacker.pbPartner
-    if partner && partner.hasWorkingAbility(:VICTORYSTAR)
+    partner=attacker.otherSameSideAbilityHolder(:VICTORYSTAR)
+    if partner
       accuracy*=1.1
     end
     if attacker.hasWorkingItem(:WIDELENS)
@@ -1458,38 +2768,16 @@ class PokeBattle_Move
     if attacker.hasWorkingItem(:ZOOMLENS) && attacker.speed < opponent.speed
       accuracy*=1.2
     end
-    if attacker.hasWorkingAbility(:HUSTLE) && @basedamage>0 &&
-       pbIsPhysical?(pbType(@type,attacker,opponent))
-      accuracy*=0.8
-    end  
-    if (opponent.hasWorkingAbility(:WONDERSKIN) && @basedamage==0 &&
-     attacker.pbIsOpposing?(opponent.index) && !(opponent.moldbroken))
-      if ($fefieldeffect == 9 || @battle.field.effects[PBEffects::Rainbow]>0)
-        accuracy*=0
-      else
-        accuracy/=2
-      end
+    if @battle.field.effects[PBEffects::Gravity]>0
+      accuracy*=1.5
     end
-    if opponent.hasWorkingAbility(:MAGICIAN) && @basedamage==0 &&
-     attacker.pbIsOpposing?(opponent.index) && !(opponent.moldbroken) &&
-     $fefieldeffect == 37
-      accuracy/=2
-    end
+    # Hustle no longer lowers accuracy - now gives 0.5x defenses instead
+    # Wonder Skin no longer affects accuracy; retaliation handled on hit.
     if isConst?(attacker.species,PBSpecies,:STANTLER) && attacker.hasWorkingItem(:STANTCREST)
       accuracy*=1.5
     end
     if isConst?(attacker.species,PBSpecies,:HYPNO) && attacker.hasWorkingItem(:HYPCREST)
       accuracy*=1.5
-    end
-    if opponent.hasWorkingAbility(:TANGLEDFEET) &&
-       opponent.effects[PBEffects::Confusion]>0 && !(opponent.moldbroken)
-      evasion*=1.2
-    end
-    if opponent.hasWorkingAbility(:SANDVEIL) &&(@battle.pbWeather==PBWeather::SANDSTORM || $fefieldeffect == 12 || $fefieldeffect == 20) && !(opponent.moldbroken) 
-      evasion*=1.2
-    end
-    if opponent.hasWorkingAbility(:SNOWCLOAK) && (@battle.pbWeather==PBWeather::HAIL || $fefieldeffect == 13 || $fefieldeffect == 28 || $fefieldeffect == 39) && !(opponent.moldbroken)
-      evasion*=1.2
     end
     if opponent.hasWorkingItem(:BRIGHTPOWDER)
       evasion*=1.1
@@ -1497,40 +2785,66 @@ class PokeBattle_Move
     if opponent.hasWorkingItem(:LAXINCENSE)
       evasion*=1.1
     end
-    # UPDATE 11/17/2013
-    # keen eye should now ignore evasion increases
-    # since in the above nothing can lower evasion, this will work
-    # this is not a solution if the above code can lower evasion - that would
-    # be counter-intuitive to keen-eye.
-    evasion = 100 if attacker.hasWorkingAbility(:KEENEYE)
+    # Keen Eye handled by ignoring accuracy/evasion stage changes above.
     evasion = 100 if $fefieldeffect == 20 &&
-    (attacker.hasWorkingAbility(:OWNTEMPO) ||
-    attacker.hasWorkingAbility(:INNERFOCUS) ||
+    (attacker.hasWorkingAbility(:INNERFOCUS) ||
     attacker.hasWorkingAbility(:PUREPOWER) ||
     attacker.hasWorkingAbility(:STEADFAST)) &&
     !opponent.hasWorkingAbility(:UNNERVE)
     return @battle.pbRandom(100)<(baseaccuracy*accuracy/evasion)
   end
 
+  def pbCrashOnAccuracyMiss?
+    return false
+  end
+
+  def pbConsumeUsedGem(attacker)
+    return if !@gem_item_used || attacker.item!=@gem_item_used
+    @gem_item_used=nil
+    attacker.pbUseConsumableHeldItem
+  end
+
+  RESISTANCE_BERRY_TYPES={
+    CORNNBERRY: [:WATER,:GRASS], MAGOSTBERRY: [:NORMAL,:PSYCHIC],
+    RABUTABERRY: [:STEEL,:ELECTRIC], NOMELBERRY: [:FLYING,:ICE],
+    SPELONBERRY: [:DRAGON,:FIRE], PAMTREBERRY: [:POISON,:GROUND],
+    WATMELBERRY: [:BUG,:FAIRY], DURINBERRY: [:FIGHTING,:ROCK],
+    BELUEBERRY: [:DARK,:GHOST]
+  }.freeze
+
+  def pbExtraResistanceBerryMultiplier(holder,type)
+    applicable=RESISTANCE_BERRY_TYPES.any? do |berry,types|
+      holder.hasWorkingItem(berry) && types.any? { |candidate| isConst?(type,PBTypes,candidate) }
+    end
+    return 1.0 if !applicable
+    base=holder.hasWorkingAbility(:RIPEN) ? 0.5 : 0.75
+    return base**holder.pbHeldItemDose
+  end
+
 ################################################################################
 # Damage calculation and modifiers
 ################################################################################
   def pbIsCritical?(attacker,opponent)
-    if (opponent.hasWorkingAbility(:BATTLEARMOR) ||
-        opponent.hasWorkingAbility(:SHELLARMOR)) &&
+    return false if opponent.effects[PBEffects::HardenGuard]==@battle.turncount
+    return true if tribute_guaranteed_critical?(attacker)
+    if (opponent.hasWorkingAbility(:SHELLARMOR)) &&
         !(opponent.moldbroken)  
             return false 
     end
 #### KUROTSUNE - 029 - END      
     return false if opponent.pbOwnSide.effects[PBEffects::LuckyChant]>0
+    return true if @function==0x275 && opponent.hp*2<=opponent.totalhp # Skyscraper
+    return true if lock_on_boost
     if attacker.effects[PBEffects::LaserFocus]>0
       attacker.effects[PBEffects::LaserFocus]-=1
       return true
-    end    
+    end
+    # Infatuated Pokemon are always critically hit
+    return true if opponent.effects[PBEffects::Attract]>=0
     return true if @function==0xA0 # Frost Breath
+    return true if @function==0x26D # Lucky Star
     return true if @function==0x202 && attacker.hp<=((attacker.totalhp)*0.5).floor
-    return true if attacker.hasWorkingAbility(:MERCILESS) && (opponent.status == PBStatuses::POISON || 
-    $fefieldeffect==10 || $fefieldeffect==11 || $fefieldeffect==19 || $fefieldeffect==26)
+    return true if attacker.hasWorkingAbility(:MERCILESS) && (opponent.status!=0 || opponent.effects[PBEffects::Wounded]>0)
     if isConst?(attacker.species,PBSpecies,:ARIADOS) && attacker.hasWorkingItem(:ARIACREST)
       if opponent.stages[PBStats::SPEED] < 0 || opponent.status == PBStatuses::POISON
         return true
@@ -1550,8 +2864,13 @@ class PokeBattle_Move
     ratios=[24,8,2,1]
     c+=attacker.effects[PBEffects::FocusEnergy]
     if hasHighCriticalRate?
-      c+=1
+      if id == PBMoves::GILDEDARROWS
+         c+=2
+      else
+         c+=1
+      end
     end  
+    c+=1 if pixie_tribute_power(attacker)>0 && heroic_tribute?(attacker,:TOGEKISS)
     if (attacker.inHyperMode? rescue false) && isConst?(self.type,PBTypes,:SHADOW)
       c+=1
     end
@@ -1566,6 +2885,9 @@ class PokeBattle_Move
     end
     c+=1 if attacker.hasWorkingItem(:RAZORCLAW)
     c+=1 if attacker.hasWorkingItem(:SCOPELENS)
+    if attacker.hasWorkingItem(:RUBBERDUCKY) && isConst?(attacker.species,PBSpecies,:GOLDUCK)
+      c+=2
+    end
     c+=1 if attacker.speed > opponent.speed && $fefieldeffect == 24
     if $fefieldeffect == 30
       c += $buffs if $buffs > 0
@@ -1574,22 +2896,13 @@ class PokeBattle_Move
       if (opponent.hasWorkingAbility(:GORRILLATACTICS) || opponent.hasWorkingAbility(:RECKLESS))  
         c+=1  
       end  
-      if attacker.hasWorkingAbility(:MERCILESS)  
-        frac = (1.0*opponent.hp) / (1.0*opponent.totalhp)  
-        if frac < 0.8  
-          c+=1  
-        elsif frac < 0.6  
-          c+=2  
-        elsif frac < 0.4  
-          c+=3  
-        end  
-      end  
-    end
+    end  
     if isConst?(attacker.species,PBSpecies,:FEAROW) && attacker.hasWorkingItem(:FEARCREST) && 
      opponent.hp<=((opponent.totalhp)*0.5).floor
       c+=3
     end
     c=3 if c>3
+    return false if c==0  # Base crit rate is 0
     return @battle.pbRandom(ratios[c])==0
   end
 
@@ -1597,11 +2910,154 @@ class PokeBattle_Move
     return basedmg
   end
 
+  def pbCriticalDamageMultiplier
+    return 1.5
+  end
+
+  def pbUsesHigherOffensiveStat?
+    return false
+  end
+
+  def pbHigherOffensiveStat(attacker)
+    return pbHigherOffensiveStatWithCategory(attacker).first(2)
+  end
+
+  def pbHigherOffensiveStatWithCategory(attacker)
+    attack=attacker.pbParadoxAdjustedStat(attacker.attack,PBStats::ATTACK)
+    attack_stage=attacker.stages[PBStats::ATTACK]
+    if attacker.effects[PBEffects::PowerTrick]
+      attack=attacker.pbParadoxAdjustedStat(attacker.defense,PBStats::DEFENSE)
+      attack_stage=attacker.stages[PBStats::DEFENSE]
+    end
+    special_attack=attacker.pbAbilitySpecialAttack
+    special_attack_stage=attacker.stages[PBStats::SPATK]
+    scale=lambda { |stat,stage| stat*(stage>=0 ? (2+stage)/2.0 : 2.0/(2-stage)) }
+    if scale.call(attack,attack_stage)>scale.call(special_attack,special_attack_stage)
+      return attack,attack_stage,PBStats::ATTACK
+    end
+    return special_attack,special_attack_stage,PBStats::SPATK
+  end
+
   def pbBaseDamageMultiplier(damagemult,attacker,opponent)
     return damagemult
   end
 
   def pbModifyDamage(damagemult,attacker,opponent)
+    return pbCommonDamageModifier(damagemult,attacker,opponent)
+  end
+
+  # Never call a randomized pbNumHits from a preview.
+  def pbPreviewTwoHitChance(attacker)
+    return 0.0 if !pbIsMultiHit
+    case @function
+    when 0xBD,0xBE,0x300,0x284 then return 1.0
+    when 0x215 then return @id==PBMoves::GILDEDARROWS ? 1.0 : 0.0
+    when 0x247 then return attacker.effects[PBEffects::CellSplitter]==0 ? 1.0 : 0.0
+    when 0x17E then return pbDragonDartTargetting(attacker).length==1 ? 1.0 : 0.0
+    when 0xC1
+      # Beat Up consumes the current participant before applying this modifier.
+      # Only the hit leaving two participants receives the bonus; weight that
+      # hit's power without creating or consuming the live participant list.
+      powers=@battle.pbParty(attacker.index).first(6).filter_map do |pokemon|
+        5+pokemon.baseStats[1]/10 if pokemon && !pokemon.isEgg? && pokemon.hp>0 && pokemon.status==0
+      end
+      return powers.length>=3 ? powers[-3].to_f/powers.sum : 0.0
+    when 0x29E then return pbLastRespectsPowers(attacker).length==2 ? 1.0 : 0.0
+    end
+    return 0.0
+  end
+
+  # Subclass overrides replace (rather than add to) the ordinary modifier.
+  # Their pure conditions are mirrored here; no effects, random rolls or hit
+  # counters are advanced by an AI damage calculation.
+  def pbPreviewDamageModifier(attacker,opponent)
+    if method(:pbModifyDamage).owner==PokeBattle_Move
+      return pbCommonDamageModifier(0x1000,attacker,opponent,true)/0x1000.to_f
+    end
+    if defined?(PokeBattle_ZMoves) && is_a?(PokeBattle_ZMoves)
+      protected=!opponent.effects[PBEffects::ProtectNegation] &&
+        (opponent.pbOwnSide.effects[PBEffects::MatBlock] ||
+         [PBEffects::Protect,PBEffects::KingsShield,PBEffects::Obstruct,PBEffects::SpikyShield,
+          PBEffects::BanefulBunker,PBEffects::Stormhold].any? { |effect| opponent.effects[effect] })
+      return protected ? 0.25 : 1.0
+    end
+    case @function
+    when 0x007
+      return opponent.effects[PBEffects::Minimize] && @id==PBMoves::BODYSLAM ? 2.0 : 1.0
+    when 0x010,0x09B,0x137
+      return opponent.effects[PBEffects::Minimize] ? 2.0 : 1.0
+    when 0x0CD
+      return opponent.effects[PBEffects::Minimize] && @id==PBMoves::PHANTOMFORCE ? 2.0 : 1.0
+    when 0x075,0x12D,0x0D0
+      function=PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function
+      return [0xCB,0x23C].include?(function) ? 2.0 : 1.0
+    when 0x076
+      return PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCA ? 2.0 : 1.0
+    end
+    return 1.0
+  end
+
+  def pbCommonDamageModifier(damagemult,attacker,opponent,preview=false)
+    if attacker
+      if attacker.hasWorkingItem(:HEAVYMACE) && PBStuff::BLUDGEONINGMOVE.include?(self.id)
+        mult=(@battle.field.effects[PBEffects::Gravity]>0) ? 1.5 : 1.2
+        damagemult=(damagemult*(mult*0x1000).round/0x1000)
+      end
+      if attacker.hasWorkingItem(:STEELWHIP) && PBStuff::WHIPMOVE.include?(self.id)
+        damagemult=(damagemult*(1.3*0x1000).round/0x1000)
+      end
+      if attacker.hasWorkingItem(:LODESTONE) && PBStuff::DISPLACEMENTMOVE.include?(self.id)
+        damagemult=(damagemult*(1.3*0x1000).round/0x1000)
+        rockmod=pbTypeModifier(PBTypes::ROCK,attacker,opponent)
+        if rockmod>0
+          rockmult=(rockmod/4.0)
+          damagemult=(damagemult*(rockmult*0x1000).round/0x1000)
+        end
+      end
+      if attacker.hasWorkingItem(:THORNMAIL)
+        boosts=[attacker.stages[PBStats::DEFENSE],attacker.stages[PBStats::SPDEF]].map{|s| [s,0].max}.sum
+        if boosts>0
+          boosts.times { damagemult=(damagemult*(1.1*0x1000).round/0x1000) }
+        end
+      end
+      if attacker.hasWorkingItem(:IGNITIONKEY) && PBStuff::STATBOOSTINGATTACKMOVE.include?(self.id)
+        damagemult=(damagemult*(1.2*0x1000).round/0x1000)
+      end
+      if attacker.hasWorkingItem(:GIANTSBONE) &&
+         (self.id==PBMoves::BONECLUB || self.id==PBMoves::BONERUSH || self.id==PBMoves::BONEMERANG)
+        damagemult=(damagemult*(1.5*0x1000).round/0x1000)
+      end
+      if attacker.hasWorkingItem(:SHARPTALONS) &&
+         (PBStuff::KICKINGMOVE.include?(self.id) || PBStuff::CLAWMOVE.include?(self.id))
+        damagemult=(damagemult*(1.2*0x1000).round/0x1000)
+      end
+      if attacker.hasWorkingItem(:GOLDENHELIX) && self.pbIsMultiHit
+        chance=preview ? pbPreviewTwoHitChance(attacker) : (self.pbNumHits(attacker)==2 ? 1.0 : 0.0)
+        damagemult=(damagemult*((1.0+0.5*chance)*0x1000).round/0x1000) if chance>0
+      end
+      if attacker.hasWorkingItem(:MIXTAPE) && @basedamage>0
+        prev_id=attacker.previousMove || -1
+        if prev_id>0
+          prev_data=PBMoveData.new(prev_id)
+          prev_cat=prev_data.category
+          curr_cat=@category
+          if (prev_cat==0 && curr_cat==1) || (prev_cat==1 && curr_cat==0)
+            damagemult=(damagemult*(1.5*0x1000).round/0x1000)
+          end
+        end
+      end
+      if attacker.hasWorkingItem(:FLOATIES) && isConst?(self.pbType(@type,attacker,opponent),PBTypes,:FLYING) &&
+         isConst?(attacker.species,PBSpecies,:FLOATZEL)
+        damagemult=(damagemult*(1.5*0x1000).round/0x1000)
+      end
+      if attacker.hasWorkingItem(:QUICKCLAW) && self.priority>0
+        damagemult=(damagemult*(1.3*0x1000).round/0x1000)
+      end
+    end
+    # Pinning moves deal 2x damage to minimized targets
+    if opponent && opponent.effects[PBEffects::Minimize] && PBStuff::PINNINGMOVE.include?(self.id)
+      damagemult=(damagemult*2)
+    end
     return damagemult
   end
   
@@ -1610,26 +3066,60 @@ class PokeBattle_Move
     opponent.damagestate.typemod=0
     opponent.damagestate.calcdamage=0
     opponent.damagestate.hplost=0
-    return 0 if @basedamage==0
+    opponent.damagestate.partialhit = false
+    # Grazing blow - half damage when accuracy check failed
+    opponent.damagestate.partialhit = true if attacker.grazed
+    pixie_power = pixie_tribute_power(attacker,opponent)
+    return 0 if @basedamage==0 && pixie_power<=0
     if (options&NOCRITICAL)==0
       opponent.damagestate.critical=pbIsCritical?(attacker,opponent)
     end
-    stagemul=[2,2,2,2,2,2,2,3,4,5,6,7,8]
-    stagediv=[8,7,6,5,4,3,2,2,2,2,2,2,2]
-    if (options&NOTYPE)==0
-      type=pbType(@type,attacker,opponent)
-    else
-      type=-1 # Will be treated as physical
-    end
+    stagemul=[2.0,1.0,2.0,1.0,3.0,2.0,5.0]
+    stagediv=[5.0,2.0,3.0,1.0,2.0,1.0,2.0]
+    original_type = (options&NOTYPE)==0 ? pbTypeBeforeAbilityConversion(@type,attacker,opponent) : -1
+    type=pbAbilityConvertedType(original_type,attacker)
     ##### Calcuate base power of move #####
-    basedmg=@basedamage # From PBS file
+    basedmg=(pixie_power>0) ? pixie_power : @basedamage # From PBS file / tribute conversion
     basedmg=pbBaseDamage(basedmg,attacker,opponent) # Some function codes alter base power
+    basedmg*=2 if defense_curl_boost
+    unboosted_power=basedmg
+    basedmg=tribute_base_damage(attacker,opponent,basedmg)
     damagemult=0x1000
-    if attacker.species == PBSpecies::CINCCINO && attacker.hasWorkingItem(:CINCCREST) && !pbIsMultiHit
+    damagemult=(damagemult*1.2).round if type!=original_type
+    if reverbEcho
+      damagemult=(damagemult*0.25).round
+    end
+    damagemult=(damagemult*pbGravityPowerMultiplier(attacker,opponent)).round if basedmg>0
+    if $fefieldeffect == 47
+      if opponent.effects[PBEffects::Confusion]>0
+        damagemult=(damagemult*2.0).round
+      end
+      if isConst?(type,PBTypes,:FIRE)
+        damagemult=(damagemult*1.3).round
+      end
+      if isConst?(type,PBTypes,:PSYCHIC) && pbIsSpecial?(type)
+        damagemult=(damagemult*1.3).round
+      end
+      if PBStuff::SLASHINGMOVE.include?(id) || PBStuff::WINDMOVE.include?(id)
+        damagemult=(damagemult*1.3).round
+      end
+      if [PBMoves::FOCUSPUNCH,PBMoves::FOCUSBLAST,PBMoves::RETURN,PBMoves::FRUSTRATION,PBMoves::PERFORATE].include?(id)
+        damagemult=(damagemult*1.3).round
+      end
+      if [PBMoves::SMARTSTRIKE,PBMoves::ANCIENTPOWER,PBMoves::BARRAGE,PBMoves::HEADBUTT,PBMoves::ZENHEADBUTT,PBMoves::IRONHEAD,
+           PBMoves::HEADSMASH,PBMoves::HEADCHARGE,PBMoves::SKULLBASH,PBMoves::MINDBLOWN].include?(id)
+        damagemult=(damagemult*1.5).round
+      end
+      if id == PBMoves::FIRESPIN || id == PBMoves::WHIRLPOOL
+        damagemult=(damagemult*1.5).round
+      end
+    end
+	if attacker.species == PBSpecies::CINCCINO && attacker.hasWorkingItem(:CINCCREST) && !pbIsMultiHit
       basedmg=(basedmg*0.3).round
       puts(basedmg)
     end
-    if (isConst?(attacker.ability,PBAbilities,:TECHNICIAN) && (basedmg<=60))
+    tech_limit = ($fefieldeffect == 47) ? 80 : 60
+    if (isConst?(attacker.ability,PBAbilities,:TECHNICIAN) && (basedmg<=tech_limit))
       damagemult=(damagemult*1.5).round
     elsif ($fefieldeffect == 17) && ((isConst?(attacker.ability,PBAbilities,:TECHNICIAN) || isConst?(attacker.species,PBSpecies,:DUSKNOIR) && isConst?(attacker.item,PBItems,:DUSKCREST)) && basedmg<=80) 
       damagemult=(damagemult*1.5).round
@@ -1642,30 +3132,19 @@ class PokeBattle_Move
       end
     end
     if (isConst?(attacker.ability,PBAbilities,:STRONGJAW) || @battle.SilvallyCheck(attacker,PBTypes::DARK))
-      if (id == PBMoves::BITE || id == PBMoves::CRUNCH ||
-       id == PBMoves::THUNDERFANG || id == PBMoves::FIREFANG ||
-       id == PBMoves::ICEFANG || id == PBMoves::POISONFANG ||
-       id == PBMoves::HYPERFANG || id == PBMoves::PSYCHICFANGS ||
-       id == PBMoves::JAWLOCK || id == PBMoves::FISHIOUSREND)
+      if (PBStuff::BITEMOVE).include?(id)
         damagemult=(damagemult*1.5).round
       end
     end
+    damagemult=(damagemult*pbAbilityMovePowerMultiplier(attacker)).round
     if isConst?(attacker.species,PBSpecies,:FERALIGATR) && attacker.hasWorkingItem(:FERACREST)
-      if (id == PBMoves::BITE || id == PBMoves::CRUNCH ||
-       id == PBMoves::THUNDERFANG || id == PBMoves::FIREFANG ||
-       id == PBMoves::ICEFANG || id == PBMoves::POISONFANG ||
-       id == PBMoves::HYPERFANG || id == PBMoves::PSYCHICFANGS ||
-       id == PBMoves::JAWLOCK || id == PBMoves::FISHIOUSREND)
+      if (PBStuff::BITEMOVE).include?(id)
         damagemult=(damagemult*1.5).round
       end
     end
     if isConst?(attacker.species,PBSpecies,:BOLTUND) && attacker.hasWorkingItem(:BOLTCREST)
       if !opponent.hasMovedThisRound? || @battle.switchedOut[opponent.index]
-        if (id == PBMoves::BITE || id == PBMoves::CRUNCH ||
-       id == PBMoves::THUNDERFANG || id == PBMoves::FIREFANG ||
-       id == PBMoves::ICEFANG || id == PBMoves::POISONFANG ||
-       id == PBMoves::HYPERFANG || id == PBMoves::PSYCHICFANGS ||
-       id == PBMoves::JAWLOCK || id == PBMoves::FISHIOUSREND)
+        if (PBStuff::BITEMOVE).include?(id)
           damagemult=(damagemult*1.5).round
         end
       end
@@ -1683,13 +3162,18 @@ class PokeBattle_Move
     if attacker.hasWorkingAbility(:IRONFIST) && isPunchingMove?
       damagemult=(damagemult*1.2).round
     end
+    if attacker.hasWorkingItem(:PUNCHINGGLOVE) && isPunchingMove?
+      damagemult=(damagemult*1.1).round
+    end
     if attacker.hasWorkingAbility(:RECKLESS)
-      if @function==0xFA ||  # Take Down, etc.
+      if [0xFA,0xBB9,0xBBA].include?(@function) || # 1/4 recoil
          @function==0xFB ||  # Double-Edge, etc.
-         @function==0xFC ||  # Head Smash
+         [0xFC,0x3CD].include?(@function) ||  # Head Smash, Barrel Burst
          @function==0xFD ||  # Volt Tackle
          @function==0xFE ||  # Flare Blitz
          @function==0x10B || # Jump Kick, Hi Jump Kick
+		 id == PBMoves::GLACIALSLAM || 
+		 id == PBMoves::AXEKICK ||
          @function==0x130    # Shadow End
         damagemult=(damagemult*1.2).round
       end
@@ -1699,30 +3183,26 @@ class PokeBattle_Move
       $fefieldeffect == 7 || $fefieldeffect == 45) && pbIsSpecial?(type)
       damagemult=(damagemult*1.5).round
     end
-    if attacker.hasWorkingAbility(:TOXICBOOST) &&(attacker.status==PBStatuses::POISON || 
-     $fefieldeffect == 10 || $fefieldeffect == 11 ||
-     $fefieldeffect == 19 || $fefieldeffect == 26) && pbIsPhysical?(type)
-      if $fefieldeffect == 41
-        damagemult=(damagemult*2.0).round
-      else
-        damagemult=(damagemult*1.5).round
-      end
+    if attacker.hasWorkingAbility(:TOXICBOOST) && attacker.status==PBStatuses::POISON
+      damagemult=(damagemult*1.3).round
+    end
+    if attacker.hasWorkingAbility(:ANGERPOINT)
+      damagemult=(damagemult*1.3).round
+    end
+    if attacker.hasWorkingAbility(:MAGICIAN) && opponent.item==0
+      damagemult=(damagemult*1.5).round
     end
     #if attacker.hasWorkingAbility(:ANALYTIC) &&
     #   move isn't Future Sight/Doom Desire && target has already moved this turn
     #  damagemult=(damagemult*1.3).round
     #end
-    if attacker.hasWorkingAbility(:RIVALRY) &&
-       attacker.gender!=2 && opponent.gender!=2
-      if attacker.gender==opponent.gender
-        damagemult=(damagemult*1.25).round
-      else
-        damagemult=(damagemult*0.75).round
-      end
+    if attacker.hasWorkingAbility(:RIVALRY) && attacker.gender!=2 &&
+       attacker.gender==opponent.gender
+      damagemult=(damagemult*1.25).round
     end
     if attacker.hasWorkingAbility(:SANDFORCE) &&
      (@battle.pbWeather==PBWeather::SANDSTORM ||
-     $fefieldeffect == 12|| $fefieldeffect == 20) &&
+     $fefieldeffect == 12 || $fefieldeffect == 20 || $fefieldeffect == 46) &&
      (isConst?(type,PBTypes,:ROCK) ||
      isConst?(type,PBTypes,:GROUND) ||
      isConst?(type,PBTypes,:STEEL))
@@ -1741,9 +3221,17 @@ class PokeBattle_Move
     end
 #### KUROTSUNE - 003 START
     if attacker.hasWorkingAbility(:ANALYTIC) && opponent.hasMovedThisRound?
+      mult = ($fefieldeffect == 47) ? 1.5 : 1.3
+      damagemult = (damagemult*mult).round
+    end
+    if attacker.hasWorkingAbility(:ASSASSINATE) && opponent.effects[PBEffects::Assassinate]
       damagemult = (damagemult*1.3).round
     end
 #### KUROTSUNE - 003 END
+    # Spirited (Vital Spirit) - 1.5x damage for moves with unchecked accuracy
+    if attacker.hasWorkingAbility(:SPIRITED) && @accuracy==0
+      damagemult = (damagemult*1.5).round
+    end
     if opponent.hasWorkingAbility(:DRYSKIN) && !(opponent.moldbroken) && isConst?(type,PBTypes,:FIRE)
       damagemult=(damagemult*1.25).round
     end
@@ -1766,7 +3254,8 @@ class PokeBattle_Move
        (attacker.hasWorkingItem(:TWISTEDSPOON) && isConst?(type,PBTypes,:PSYCHIC)) ||
        (attacker.hasWorkingItem(:NEVERMELTICE) && isConst?(type,PBTypes,:ICE)) ||
        (attacker.hasWorkingItem(:DRAGONFANG) && isConst?(type,PBTypes,:DRAGON)) ||
-       (attacker.hasWorkingItem(:BLACKGLASSES) && isConst?(type,PBTypes,:DARK))
+       (attacker.hasWorkingItem(:BLACKGLASSES) && isConst?(type,PBTypes,:DARK)) ||
+       (attacker.hasWorkingItem(:FAIRYFEATHER) && isConst?(type,PBTypes,:FAIRY))
       damagemult=(damagemult*1.2).round
     end
     if (attacker.hasWorkingItem(:FISTPLATE) && isConst?(type,PBTypes,:FIGHTING)) ||
@@ -1807,15 +3296,11 @@ class PokeBattle_Move
        (attacker.hasWorkingItem(:DRAGONGEM) && isConst?(type,PBTypes,:DRAGON)) ||
        (attacker.hasWorkingItem(:DARKGEM) && isConst?(type,PBTypes,:DARK)) ||
        (attacker.hasWorkingItem(:FAIRYGEM) && isConst?(type,PBTypes,:FAIRY))
-      damagemult=(damagemult*1.3).round
-      attacker.pokemon.itemRecycle=attacker.item
-      attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-  #### JERICHO - 013 - START
-      @battle.pbDisplayPaused(_INTL("The {1} strengthened {2}'s power!",PBItems.getName(attacker.pokemon.itemRecycle),self.name))      
-      $takegem=1
-    else
-      $takegem=0  
-  #### JERICHO - 013 - END  
+      damagemult=(damagemult*(1.0+0.3*attacker.pbHeldItemDose)).round
+      if @gem_item_used!=attacker.item
+        @gem_item_used=attacker.item
+        @battle.pbDisplayPaused(_INTL("The {1} strengthened {2}'s power!",PBItems.getName(attacker.item),self.name))
+      end
     end
     if attacker.hasWorkingItem(:ROCKINCENSE) && isConst?(type,PBTypes,:ROCK)
       damagemult=(damagemult*1.2).round
@@ -1831,6 +3316,12 @@ class PokeBattle_Move
     end
     if attacker.hasWorkingItem(:ODDINCENSE) && isConst?(type,PBTypes,:PSYCHIC)
       damagemult=(damagemult*1.2).round
+    end
+    if attacker.hasWorkingItem(:MUSCLEBAND) && pbIsPhysical?(type)
+      damagemult=(damagemult*1.1).round
+    end
+    if attacker.hasWorkingItem(:WISEGLASSES) && pbIsSpecial?(type)
+      damagemult=(damagemult*1.1).round
     end
     if isConst?(attacker.species,PBSpecies,:PALKIA) &&
        attacker.hasWorkingItem(:LUSTROUSORB) &&
@@ -1853,24 +3344,22 @@ class PokeBattle_Move
       damagemult=(damagemult*1.2).round
     end    
     damagemult=pbBaseDamageMultiplier(damagemult,attacker,opponent)
+    damagemult*=2 if @azureInquisitionBoost
     #if move was called using Me First
     #  damagemult=(damagemult*1.5).round
     #end
-    if attacker.effects[PBEffects::Charge]>0 && isConst?(type,PBTypes,:ELECTRIC)
+    if (attacker.effects[PBEffects::Charge] || azureAbilityCharge) && isConst?(type,PBTypes,:ELECTRIC)
       damagemult=(damagemult*2.0).round
     end
     if attacker.effects[PBEffects::HelpingHand] && (options&SELFCONFUSE)==0
+      helpmult = ($fefieldeffect == 47) ? 2.0 : 1.5
+      damagemult=(damagemult*helpmult).round
+    end
+    if battle_cry_boost
+      damagemult=(damagemult*1.3).round
+    end
+    if @fertilize_boost && isConst?(type,PBTypes,:GRASS)
       damagemult=(damagemult*1.5).round
-    end
-    if isConst?(type,PBTypes,:FIRE)
-      if @battle.field.effects[PBEffects::WaterSport]>0
-        damagemult=(damagemult*0.33).round
-      end
-    end
-    if isConst?(type,PBTypes,:ELECTRIC)
-      if @battle.field.effects[PBEffects::MudSport]>0
-        damagemult=(damagemult*0.33).round
-      end
     end
     if isConst?(type,PBTypes,:NORMAL) &&
      isConst?(attacker.ability,PBAbilities,:AERILATE)
@@ -1881,7 +3370,8 @@ class PokeBattle_Move
         damagemult=(damagemult*1.2).round
       end
     end
-    if isConst?(type,PBTypes,:NORMAL) && isConst?(attacker.ability,PBAbilities,:GALVANIZE)
+    if isConst?(type,PBTypes,:NORMAL) &&
+      isConst?(attacker.ability,PBAbilities,:GALVANIZE)
       type=PBTypes::ELECTRIC
       if $fefieldeffect == 1 || $fefieldeffect == 17 || @battle.field.effects[PBEffects::ElectricTerrain]>0 # Electric or Factory Fields
         damagemult=(damagemult*1.5).round
@@ -1890,7 +3380,7 @@ class PokeBattle_Move
       else
         damagemult=(damagemult*1.2).round
       end
-    end    
+    end
     if isSoundBased? &&
      isConst?(attacker.ability,PBAbilities,:LIQUIDVOICE)
       if $fefieldeffect==13
@@ -1959,7 +3449,7 @@ class PokeBattle_Move
     if isConst?(type,PBTypes,:NORMAL) &&
      isConst?(attacker.ability,PBAbilities,:PIXILATE)
       type=PBTypes::FAIRY unless $fefieldeffect == 24
-      if $fefieldeffect == 3 || @battle.field.effects[PBEffects::MistyTerrain]>0# Misty Field
+      if $fefieldeffect == 3 # Misty Field only
         damagemult=(damagemult*1.5).round
       else
         damagemult=(damagemult*1.2).round
@@ -1982,56 +3472,43 @@ class PokeBattle_Move
        damagemult=(damagemult*1.5).round
     end
     # End Knockoff
-    if isConst?(attacker.ability,PBAbilities,:MEGALAUNCHER)
-      if id == PBMoves::AURASPHERE || id == PBMoves::DRAGONPULSE ||
-       id == PBMoves::DARKPULSE || id == PBMoves::WATERPULSE
-        damagemult=(damagemult*1.5).round
-      end
-    end  
     if @battle.field.effects[PBEffects::ElectricTerrain]>0 && $fefieldeffect!=1 # Electric Terrain
-      if (id == PBMoves::EXPLOSION || id == PBMoves::SELFDESTRUCT) 
+      # Explosive moves deal 1.3x damage
+      if PBStuff::EXPLOSIVEMOVE.include?(id)
         damagemult=(damagemult*1.3).round
         @battle.pbDisplay(_INTL("The explosion became hyper-charged!",opponent.pbThis))
       end
-      if (id == PBMoves::HURRICANE || id == PBMoves::SMACKDOWN || id == PBMoves::THOUSANDARROWS ||
-          id == PBMoves::SURF || id == PBMoves::MUDDYWATER || id == PBMoves::PLASMAFISTS) # || (id == PBMoves::SMACKDOWN && $fefieldeffect!=32)
+      # Bomb moves deal 1.3x damage
+      if PBStuff::BOMBMOVE.include?(id)
         damagemult=(damagemult*1.3).round
-        @battle.pbDisplay(_INTL("The attack became hyper-charged!",opponent.pbThis))
-      end
-      if (id == PBMoves::MAGNETBOMB)
-        damagemult=(damagemult*2).round
         @battle.pbDisplay(_INTL("The attack powered up!",opponent.pbThis))
-      end        
+      end
     end  
-    if (id == PBMoves::OMINOUSWIND || id == PBMoves::ICYWIND || 
-      id == PBMoves::SILVERWIND || id == PBMoves::TWISTER || 
-      id == PBMoves::RAZORWIND || id == PBMoves::FAIRYWIND || 
-      id == PBMoves::GUST) && (@battle.field.effects[PBEffects::GrassyTerrain]>0 && $fefieldeffect!=2)
-      damagemult=(damagemult*1.5).round
-      @battle.pbDisplay(_INTL("The wind picked up strength from the field!",opponent.pbThis)) if $feshutup == 0
+    # Grassy Terrain overlay: weakens Muddy Water, Surf, Earthquake, Magnitude, Bulldoze
+    if @battle.field.effects[PBEffects::GrassyTerrain]>0 && $fefieldeffect!=2 &&
+       (id == PBMoves::MUDDYWATER || id == PBMoves::SURF || id == PBMoves::EARTHQUAKE ||
+        id == PBMoves::MAGNITUDE || id == PBMoves::BULLDOZE)
+      damagemult=(damagemult*0.5).round
+      @battle.pbDisplay(_INTL("The grass softened the attack...",opponent.pbThis)) if $feshutup == 0
       $feshutup+=1
     end    
     if @battle.field.effects[PBEffects::MistyTerrain]>0 && $fefieldeffect!=3
-      if (id == PBMoves::MYSTICALFIRE ||
-          id == PBMoves::MAGICALLEAF ||
-          id == PBMoves::DOOMDUMMY || id == PBMoves::ICYWIND ||
-          id == PBMoves::HIDDENPOWER ||
-          id == PBMoves::MISTBALL || id == PBMoves::AURASPHERE ||
-          id == PBMoves::STEAMERUPTION ||
-          id == PBMoves::SILVERWIND || id == PBMoves::MOONGEISTBEAM)
+      # Fairy-type attacks from grounded Pokemon deal 1.3x damage
+      if isConst?(type,PBTypes,:FAIRY) && !attacker.isAirborne?
         damagemult=(damagemult*1.3).round
         @battle.pbDisplay(_INTL("The mist's energy strengthened the attack!",opponent.pbThis)) if $feshutup == 0
         $feshutup+=1
-      end      
-    end
-    if @battle.field.effects[PBEffects::PsychicTerrain]>0 && $fefieldeffect!=37
-      if (id == PBMoves::HEX || id == PBMoves::MAGICALLEAF ||
-          id == PBMoves::MYSTICALFIRE || id == PBMoves::MOONBLAST ||
-          id == PBMoves::AURASPHERE || id == PBMoves::MINDBLOWN)
+      end
+      # Pulse moves deal 1.3x damage
+      if PBStuff::AURAPULSEMOVE.include?(id)
         damagemult=(damagemult*1.3).round
-        @battle.pbDisplay(_INTL("The psychic energy strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+        @battle.pbDisplay(_INTL("The pulsing energy strengthened the attack!",opponent.pbThis)) if $feshutup == 0
         $feshutup+=1
-      end         
+      end
+    end
+    # Psychic Terrain overlay - no damage modifications
+    if @battle.field.effects[PBEffects::PsychicTerrain]>0 && $fefieldeffect!=37
+      # Overlay effects handled elsewhere (priority blocking, room durations)
     end
     if @battle.field.effects[PBEffects::Rainbow]>0 && $fefieldeffect!=9
       if (id == PBMoves::SILVERWIND || id == PBMoves::MYSTICALFIRE ||
@@ -2053,25 +3530,20 @@ class PokeBattle_Move
     #Specific Field Effects
     case $fefieldeffect
       when 1 # Electric Field
-        if (id == PBMoves::EXPLOSION || id == PBMoves::SELFDESTRUCT) 
+        # Explosive moves deal 1.5x damage
+        if PBStuff::EXPLOSIVEMOVE.include?(id)
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The explosion became hyper-charged!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::HURRICANE || id == PBMoves::SURF ||
-          id == PBMoves::SMACKDOWN || id == PBMoves::MUDDYWATER ||
-          id == PBMoves::THOUSANDARROWS ||  id == PBMoves::HYDROVORTEX)
+        # Bomb moves deal 1.5x damage
+        if PBStuff::BOMBMOVE.include?(id)
           damagemult=(damagemult*1.5).round
-          @battle.pbDisplay(_INTL("The attack became hyper-charged!",opponent.pbThis)) if $feshutup == 0
-          $feshutup+=1
-        end
-        if id == PBMoves::MAGNETBOMB || id == PBMoves::PLASMAFISTS 
-          damagemult=(damagemult*2).round
           @battle.pbDisplay(_INTL("The attack powered-up!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
       when 2 # Grassy Field
-        if (id == PBMoves::FAIRYWIND || id == PBMoves::SILVERWIND)
+        if PBStuff::WINDMOVE.include?(id)
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The wind picked up strength from the field!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
@@ -2083,19 +3555,26 @@ class PokeBattle_Move
           $feshutup+=1
         end
       when 3 # Misty Field
-        if (id == PBMoves::MYSTICALFIRE || id == PBMoves::MAGICALLEAF ||
-         id == PBMoves::DOOMDUMMY || id == PBMoves::ICYWIND ||
-         id == PBMoves::MISTBALL || id == PBMoves::AURASPHERE ||
-         id == PBMoves::STEAMERUPTION || id == PBMoves::SILVERWIND || 
-         id == PBMoves::STRANGESTEAM)
+        # Pulse moves deal 1.5x damage
+        if PBStuff::AURAPULSEMOVE.include?(id)
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("The pulse was amplified by the mist!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        # Mist Ball, Steam Eruption, Strange Steam, Clear Smog, Smog - 1.5x boost
+        if (id == PBMoves::MISTBALL || id == PBMoves::STEAMERUPTION ||
+         id == PBMoves::STRANGESTEAM || id == PBMoves::CLEARSMOG ||
+         id == PBMoves::SMOG || id == 678) # Steam Eruption duplicate ID
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The mist's energy strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::DARKPULSE || id == PBMoves::SHADOWBALL ||
-         id == PBMoves::NIGHTDAZE)
-          damagemult=(damagemult*0.5).round
-          @battle.pbDisplay(_INTL("The mist softened the attack...",opponent.pbThis)) if $feshutup == 0
+        # Hidden Power, Secret Power, Ancient Power, Stored Power - 1.3x boost
+        if (id == PBMoves::HIDDENPOWER || id == PBMoves::SECRETPOWER ||
+         id == PBMoves::ANCIENTPOWER || id == PBMoves::STOREDPOWER ||
+         (id >= 641 && id <= 658)) # All Hidden Power variants
+          damagemult=(damagemult*1.3).round
+          @battle.pbDisplay(_INTL("The mist enhanced the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
       when 4 # Dark Crystal Cavern
@@ -2143,7 +3622,7 @@ class PokeBattle_Move
            opponent.effects[PBEffects::Confusion]>0
             damagemult=(damagemult*2).round
           end
-          if attacker.effects[PBEffects::KinesisBoost]  
+          if attacker.effects[PBEffects::TelekinesisBoost]
             damagemult=(damagemult*2).round  
           end  
           @battle.pbDisplay(_INTL("The chess piece slammed forward!",opponent.pbThis)) if $feshutup == 0  
@@ -2166,7 +3645,7 @@ class PokeBattle_Move
            opponent.effects[PBEffects::Confusion]>0  
             damagemult=(damagemult*2).round  
           end  
-          if attacker.effects[PBEffects::KinesisBoost]  
+          if attacker.effects[PBEffects::TelekinesisBoost]
             damagemult=(damagemult*2).round  
           end
           @battle.pbDisplay(_INTL("The chess piece slammed forward!",opponent.pbThis)) if $feshutup == 0
@@ -2177,6 +3656,16 @@ class PokeBattle_Move
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("En passant!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
+        end
+        if (id == PBMoves::GILDEDARROW)
+          damagemult=(damagemult*1.5).round
+          $feshutup+=1
+          rockdam=pbTypeModifier(PBTypes::ROCK,attacker,opponent)
+          if rockdam>0
+            @battle.pbCommonAnimation("RockSmash",opponent,nil)
+            @battle.pbDisplay(_INTL("Shattered piece bits rained down on {1}!",opponent.pbThis,opponent.pbThis)) if $feshutup == 0
+            opponent.pbReduceHP([(opponent.totalhp*rockdam/32).floor,1].max)
+          end
         end
       when 6 # Big Top
         if ((isConst?(type,PBTypes,:FIGHTING) && pbIsPhysical?(type)) ||
@@ -2330,7 +3819,7 @@ class PokeBattle_Move
           $feshutup+=1
         end
       when 13 # Icy Field
-        if (@priority >= 1 && @basedamage > 0 && (@flags&0x01)!=0 && 
+        if (self.priority >= 1 && @basedamage > 0 && (@flags&0x01)!=0 && 
           !attacker.hasWorkingAbility(:LONGREACH)) ||
          (id == PBMoves::FEINT || id == PBMoves::ROLLOUT ||
           id == PBMoves::DEFENSECURL || id == PBMoves::STEAMROLLER ||
@@ -2364,24 +3853,26 @@ class PokeBattle_Move
           $feshutup+=1
         end
       when 15 # Forest Field
-        if (id == PBMoves::CUT)
-          damagemult=(damagemult*2).round
-          @battle.pbDisplay(_INTL("A tree slammed down!",opponent.pbThis)) if $feshutup == 0
-          $feshutup+=1
-        end
-        if (id == PBMoves::AIRSLASH || id == PBMoves::GALESTRIKE ||
-           id == PBMoves::SLASH || id == PBMoves::FURYCUTTER ||
-           id == PBMoves::AIRCUTTER || id == PBMoves::PSYCHOCUT ||
-           id == PBMoves::BREAKINGSWIPE)
+        # Slashing moves deal 1.5x damage
+        if PBStuff::SLASHINGMOVE.include?(id)
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("A tree slammed down!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
+        # Special Fire-type moves deal 1.5x damage
+        if isConst?(type,PBTypes,:FIRE) &&
+           !pbIsPhysical?(pbType(@type,attacker,opponent))
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("The forest ignited!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        # Attack Order deals 1.5x damage
         if (id == PBMoves::ATTACKORDER)
-          damagemult=(damagemult*2).round
+          damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("They're coming out of the woodwork!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
+        # Surf and Muddy Water are weakened
         if (id == PBMoves::SURF || id == PBMoves::MUDDYWATER)
           damagemult=(damagemult*0.5).round
           @battle.pbDisplay(_INTL("The forest softened the attack...",opponent.pbThis)) if $feshutup == 0
@@ -2400,9 +3891,7 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("The field powers up the flaming attacks!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::OMINOUSWIND || id == PBMoves::SILVERWIND ||
-         id == PBMoves::RAZORWIND || id == PBMoves::ICYWIND ||
-         id == PBMoves::GUST || id == PBMoves::TWISTER ||
+        if (PBStuff::WINDMOVE.include?(id) ||
          id == PBMoves::PRECIPICEBLADES || id == PBMoves::SMOG ||
          id == PBMoves::CLEARSMOG)
           damagemult=(damagemult*1.5).round
@@ -2523,7 +4012,7 @@ class PokeBattle_Move
         end
         if (id == PBMoves::LANDSWRATH || id == PBMoves::THOUSANDWAVES)
           damagemult=(damagemult*1.5).round
-          @battle.pbDisplay(_INTL("The sand strengthened the atttack!",opponent.pbThis)) if $feshutup == 0
+          @battle.pbDisplay(_INTL("The sand strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
         if (id == PBMoves::PSYCHIC)
@@ -2549,7 +4038,7 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("The attack rode the current!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (@priority >= 1 && @basedamage > 0 && (attacker.ability == (PBAbilities::PROPELLERTAIL)))  
+        if (self.priority >= 1 && @basedamage > 0 && (attacker.ability == (PBAbilities::PROPELLERTAIL)))  
           damagemult=(damagemult*1.5).round  
           @battle.pbDisplay(_INTL("{1} propelled through the water!",attacker.pbThis)) if $feshutup == 0  
           $feshutup+=1  
@@ -2565,7 +4054,7 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("From the depths!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end    
-        if (@priority >= 1 && @basedamage > 0 && (attacker.ability == (PBAbilities::PROPELLERTAIL)))  
+        if (self.priority >= 1 && @basedamage > 0 && (attacker.ability == (PBAbilities::PROPELLERTAIL)))  
           damagemult=(damagemult*1.5).round  
           @battle.pbDisplay(_INTL("{1} propelled through the water!",attacker.pbThis)) if $feshutup == 0  
           $feshutup+=1  
@@ -2579,6 +4068,12 @@ class PokeBattle_Move
         if (id == PBMoves::ROCKTOMB)
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("...Piled on!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+      when 24 # Glitch
+        if (id == PBMoves::ULTRAMEGADEATH)
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("3RR0R! 3RR0R! UN1N!T1AL1Z3D 4TT4CK!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
       when 25 # Crystal Cavern
@@ -2619,17 +4114,12 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("{1} was thrown down partway the mountain!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::OMINOUSWIND || id == PBMoves::ICYWIND || 
-         id == PBMoves::SILVERWIND || id == PBMoves::TWISTER || 
-         id == PBMoves::RAZORWIND || id == PBMoves::FAIRYWIND)
+        if PBStuff::WINDMOVE.include?(id)
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The wind strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::OMINOUSWIND || id == PBMoves::ICYWIND || 
-         id == PBMoves::SILVERWIND || id == PBMoves::TWISTER || 
-         id == PBMoves::RAZORWIND || id == PBMoves::FAIRYWIND || 
-         id == PBMoves::GUST) && @battle.pbWeather==PBWeather::STRONGWINDS
+        if PBStuff::WINDMOVE.include?(id) && @battle.pbWeather==PBWeather::STRONGWINDS
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The wind strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
@@ -2647,9 +4137,7 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("{1} was thrown partway down the mountain!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::OMINOUSWIND ||
-         id == PBMoves::SILVERWIND || id == PBMoves::TWISTER || 
-         id == PBMoves::RAZORWIND || id == PBMoves::FAIRYWIND)
+        if PBStuff::WINDMOVE.include?(id) && id != PBMoves::ICYWIND
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The wind strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
@@ -2659,10 +4147,7 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("The frigid wind strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::OMINOUSWIND || id == PBMoves::ICYWIND || 
-         id == PBMoves::SILVERWIND || id == PBMoves::TWISTER || 
-         id == PBMoves::RAZORWIND || id == PBMoves::FAIRYWIND || 
-         id == PBMoves::GUST) && @battle.pbWeather==PBWeather::STRONGWINDS
+        if PBStuff::WINDMOVE.include?(id) && @battle.pbWeather==PBWeather::STRONGWINDS
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The wind strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
@@ -2693,13 +4178,19 @@ class PokeBattle_Move
          id == PBMoves::ROAROFTIME || id == PBMoves::CRUSHGRIP ||
          id == PBMoves::SECRETSWORD || id == PBMoves::RELICSONG ||
          id == PBMoves::HYPERSPACEHOLE || id == PBMoves::LANDSWRATH ||
-         id == PBMoves::MOONGEISTBEAM || id == PBMoves::SUNSTEELSTRIKE ||         
+         id == PBMoves::MOONGEISTBEAM || id == PBMoves::SUNSTEELSTRIKE ||
          id == PBMoves::PRISMATICLASER || id == PBMoves::FLEURCANNON ||
          (id == PBMoves::MULTIPULSE && type != PBTypes::NORMAL) || id == PBMoves::BEHEMOTHBLADE ||
          id == PBMoves::BEHEMOTHBASH || id == PBMoves::DYNAMAXCANNON ||
          id == PBMoves::ETERNABEAM || id == PBMoves::GENESISSUPERNOVA)
           damagemult=(damagemult*1.3).round
           @battle.pbDisplay(_INTL("The legendary energy resonated with the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        # Light moves deal 1.3x damage
+        if PBStuff::LIGHTMOVE.include?(id)
+          damagemult=(damagemult*1.3).round
+          @battle.pbDisplay(_INTL("The holy light strengthened the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
       when 30 # Mirror
@@ -2814,7 +4305,7 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("{1} was cut down to size!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
-        if (id == PBMoves::PETALBLIZZARD || id == PBMoves::PETALDANCE || id == PBMoves::FLEURCANNON) && $fecounter = 2
+        if (id == PBMoves::PETALBLIZZARD || id == PBMoves::PETALDANCE || id == PBMoves::FLEURCANNON) && $fecounter == 2
           damagemult=(damagemult*1.2).round
           @battle.pbDisplay(_INTL("The fresh scent of flowers boosted the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
@@ -2952,7 +4443,7 @@ class PokeBattle_Move
           $feshutup+=1
         end
       when 40 # Haunted
-        if (id == PBMoves::FLAMEBURST || id == PBMoves::INFERNO || 
+        if (id == PBMoves::FLAMEBURST || id == PBMoves::INFERNO ||
             id == PBMoves::FIRESPIN || id == PBMoves::FLAMECHARGE)
           damagemult=(damagemult*1.3).round
           @battle.pbDisplay(_INTL("Will-o'-wisps joined the attack...",opponent.pbThis)) if $feshutup == 0
@@ -2963,6 +4454,12 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("Busted!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
+        # Wind moves deal 1.3x damage
+        if PBStuff::WINDMOVE.include?(id)
+          damagemult=(damagemult*1.3).round
+          @battle.pbDisplay(_INTL("The ghostly wind strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
       when 41 # Corrupted cave
         if (id == PBMoves::SEEDFLARE || id == PBMoves::APPLEACID) 
           damagemult=(damagemult*1.5).round
@@ -2970,18 +4467,14 @@ class PokeBattle_Move
           $feshutup+=1
         end
       when 42 # Bewitched Woods
-        if (id == PBMoves::ICEBEAM || id == PBMoves::HYPERBEAM || 
-         id == PBMoves::SIGNALBEAM || id == PBMoves::AURORABEAM ||
-         id == PBMoves::BUBBLEBEAM || id == PBMoves::CHARGEBEAM ||
-         id == PBMoves::PSYBEAM || id == PBMoves::FLASHCANNON ||
-         id == PBMoves::MAGICALLEAF)
-          damagemult=(damagemult*1.4).round
+        if (id == PBMoves::MAGICALLEAF || id == PBMoves::DREAMEATER)
+          damagemult=(damagemult*1.3).round
           @battle.pbDisplay(_INTL("Magic aura amplified the attack!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
         if (id == PBMoves::DARKPULSE || id == PBMoves::NIGHTDAZE ||
-         id == PBMoves::MOONBLAST)
-          damagemult=(damagemult*1.2).round
+         id == PBMoves::MOONBLAST || id == PBMoves::NIGHTSLASH)
+          damagemult=(damagemult*1.3).round
           @battle.pbDisplay(_INTL("The forest is cursed with nightfall!",opponent.pbThis)) if $feshutup == 0
           $feshutup+=1
         end
@@ -2992,13 +4485,11 @@ class PokeBattle_Move
           $feshutup+=1
         end
       when 43 # Sky Field
-        if (id == PBMoves::ICYWIND || id == PBMoves::OMINOUSWIND || 
-         id == PBMoves::SILVERWIND || id == PBMoves::RAZORWIND ||
-         id == PBMoves::FAIRYWIND || id == PBMoves::AEROBLAST ||
+        if (PBStuff::WINDMOVE.include?(id) ||
          id == PBMoves::SKYUPPERCUT || id == PBMoves::FLYINGPRESS ||
          id == PBMoves::THUNDERSHOCK || id == PBMoves::THUNDERBOLT ||
          id == PBMoves::THUNDER || id == PBMoves::STEELWING ||
-         id == PBMoves::TWISTER || id == PBMoves::DRAGONDARTS || 
+         id == PBMoves::DRAGONDARTS ||
          id == PBMoves::GRAVAPPLE || id == PBMoves::DRAGONASCENT)
           damagemult=(damagemult*1.5).round
           @battle.pbDisplay(_INTL("The open skies strengthened the attack!",opponent.pbThis)) if $feshutup == 0
@@ -3080,51 +4571,103 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("The coup de grâce!",opponent.pbThis)) if $feshutup == 0  
           $feshutup+=1  
         end
+      when 46 # Beach Field
+        if (id == PBMoves::SANDTOMB || id == PBMoves::THOUSANDWAVES ||
+            id == PBMoves::SCORCHINGSANDS)
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("The sand strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        if (id == PBMoves::BURNUP)
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("The sun strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        if (id == PBMoves::RAZORSHELL)
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("The shells in the sand strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        if (id == PBMoves::WHIRLPOOL)
+          damagemult=(damagemult*1.5).round
+          @battle.pbDisplay(_INTL("The saltwater strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        if (id == PBMoves::SURF || id == PBMoves::MUDDYWATER)
+          damagemult=(damagemult*1.3).round
+          @battle.pbDisplay(_INTL("Surf's up!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        if (id == PBMoves::SCALD || id == PBMoves::STEAMERUPTION)
+          damagemult=(damagemult*1.3).round
+          @battle.pbDisplay(_INTL("The saltwater strengthened the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
+        if PBStuff::WINDMOVE.include?(id)
+          damagemult=(damagemult*1.3).round
+          @battle.pbDisplay(_INTL("The sand mixed into the attack!",opponent.pbThis)) if $feshutup == 0
+          $feshutup+=1
+        end
     end      
     #End S.Field Effects
     basedmg=(basedmg*damagemult*1.0/0x1000).round
     ##### Calculate attacker's attack stat #####
-    atk=attacker.attack
-    atkstage=attacker.stages[PBStats::ATTACK]+6
+    atk=attacker.pbParadoxAdjustedStat(attacker.attack,PBStats::ATTACK)
+    atkstage=attacker.stages[PBStats::ATTACK]+3
     if attacker.effects[PBEffects::PowerTrick]
-      atk=attacker.defense
-      atkstage=attacker.stages[PBStats::DEFENSE]+6
+      atk=attacker.pbParadoxAdjustedStat(attacker.defense,PBStats::DEFENSE)
+      atkstage=attacker.stages[PBStats::DEFENSE]+3
     end
     if @function==0x121 # Foul Play
-      atk=opponent.attack
-      atkstage=opponent.stages[PBStats::ATTACK]+6
+      atk=opponent.pbParadoxAdjustedStat(opponent.attack,PBStats::ATTACK)
+      atkstage=opponent.stages[PBStats::ATTACK]+3
       if opponent.effects[PBEffects::PowerTrick]
-        atk=opponent.defense
-        atkstage=opponent.stages[PBStats::DEFENSE]+6
+        atk=opponent.pbParadoxAdjustedStat(opponent.defense,PBStats::DEFENSE)
+        atkstage=opponent.stages[PBStats::DEFENSE]+3
       end         
     end
     if @function==0x184 # Body Press
-      atk=attacker.defense 
-      atkstage=attacker.stages[PBStats::DEFENSE]+6
+      atk=attacker.pbParadoxAdjustedStat(attacker.defense,PBStats::DEFENSE)
+      atkstage=attacker.stages[PBStats::DEFENSE]+3
       if attacker.effects[PBEffects::PowerTrick]
-        atk=attacker.attack
-        atkstage=attacker.stages[PBStats::ATTACK]+6
-      end         
+        atk=attacker.pbParadoxAdjustedStat(attacker.attack,PBStats::ATTACK)
+        atkstage=attacker.stages[PBStats::ATTACK]+3
+      end
+      atk*=2 if attacker.effects[PBEffects::Counterpoise]
     end
     if @function==0x209
-      atk=attacker.spdef
-      atkstage=attacker.stages[PBStats::SPDEF]+6
+      atk=attacker.pbParadoxAdjustedStat(attacker.spdef,PBStats::SPDEF)
+      atkstage=attacker.stages[PBStats::SPDEF]+3
     end
-    if @function==0x175 # Photon Geyser 
-      atk=attacker.spatk
-      atkstage=attacker.stages[PBStats::SPATK]+6  
-      if attacker.attack > attacker.spatk
-        atk=attacker.attack
-        atkstage=attacker.stages[PBStats::ATTACK]+6
+    if @function==0x175 || @function==0x25E || @function==0x0F6 || @function==0x02D # Photon Geyser 
+      atk=attacker.pbAbilitySpecialAttack
+      atkstage=attacker.stages[PBStats::SPATK]+3  
+      physical_attack=attacker.pbParadoxAdjustedStat(attacker.attack,PBStats::ATTACK)
+      if physical_attack > atk
+        atk=physical_attack
+        atkstage=attacker.stages[PBStats::ATTACK]+3
       end
-    end  
-    if type>=0 && (pbIsSpecial?(type) || @function==0x208 || (isConst?(attacker.species,PBSpecies,:CRYOGONAL) && attacker.hasWorkingItem(:CRYCREST)))
-      atk=attacker.spatk
-      atkstage=attacker.stages[PBStats::SPATK]+6
-      if @function==0x121 # Foul Play
-        atk=opponent.spatk
-        atkstage=opponent.stages[PBStats::SPATK]+6
-      end
+    end
+    if pbUsesHigherOffensiveStat?
+      atk,stage=pbHigherOffensiveStat(attacker)
+      atkstage=stage+3
+    end
+    usesHigherOffensiveStat = pbUsesHigherOffensiveStat? || (@function==0x175 || @function==0x25E || @function==0x0F6 || @function==0x02D)
+    if type>=0 && (pbIsSpecial?(type) || (isConst?(attacker.species,PBSpecies,:CRYOGONAL) && attacker.hasWorkingItem(:CRYCREST))) && !usesHigherOffensiveStat
+      atk=attacker.pbAbilitySpecialAttack
+      atkstage=attacker.stages[PBStats::SPATK]+3
+#      if @function==0x121 # Foul Play
+#        atk=opponent.spatk
+#        atkstage=opponent.stages[PBStats::SPATK]+3
+#      end
+      if @function==0x273   # Faerie Fib
+        atk      = opponent.pbAbilitySpecialAttack
+        atkstage = opponent.stages[PBStats::SPATK]+3
+	  end
+      if @function==0x27A   # Hallucinate
+        atk      = attacker.pbParadoxAdjustedStat(attacker.spdef,PBStats::SPDEF)
+        atkstage = attacker.stages[PBStats::SPDEF]+3
+      end	  
       if $fefieldeffect == 24
         gl1 = 0
         gl2 = 0
@@ -3142,9 +4685,9 @@ class PokeBattle_Move
         minusBoost = 1
         plusBoost = 1
         solarBoost = 1
+		hydroBoost = 1
         fgBoost = 1
         batteryBoost = 1
-        wiseBoost = 1
         avBoost = 1.5 if attacker.hasWorkingItem(:ASSAULTVEST)
         specsBoost = 1.5 if attacker.hasWorkingItem(:CHOICESPECS)
         evioBoost = 1.5 if attacker.hasWorkingItem(:EVIOLITE) && pbGetEvolvedFormData(attacker.species).length>0
@@ -3154,44 +4697,61 @@ class PokeBattle_Move
         dssBoost = 2 if attacker.hasWorkingItem(:DEEPSEASCALE) && isConst?(attacker.species,PBSpecies,:CLAMPERL)        
         mpBoost = 1.5 if attacker.hasWorkingItem(:METALPOWDER) && isConst?(attacker.species,PBSpecies,:DITTO)
         fbBoost = 1.5 if attacker.hasWorkingAbility(:FLAREBOOST) && attacker.status==PBStatuses::BURN
-        minusboost = 1.5 if attacker.hasWorkingAbility(:MINUS) && attacker.pbPartner.hasWorkingAbility(:PLUS)
-        plusboost = 1.5 if attacker.hasWorkingAbility(:PLUS) && attacker.pbPartner.hasWorkingAbility(:MINUS)
         solarBoost = 1.5 if (attacker.hasWorkingAbility(:SOLARPOWER) || (isConst?(attacker.species,PBSpecies,:CASTFORM) && isConst?(attacker.item,PBItems,:CASTCREST) && attacker.form==1) ) && @battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
-        fgBoost = 1.5 if attacker.hasWorkingAbility(:FLOWERGIFT) && @battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
-        batteryBoost = 1.3 if attacker.pbPartner.hasWorkingAbility(:BATTERY)
-        wiseBoost = 1.1 if attacker.hasWorkingItem(:WISEGLASSES)
-        gl1 = attacker.spatk
+        hydroBoost = 1.5 if
+          (isConst?(opponent.species,PBSpecies,:CASTFORM) && @battle.pbWeather==PBWeather::RAINDANCE && !opponent.hasWorkingItem(:UTILITYUMBRELLA))
+		fgBoost = 1.5 if attacker.hasWorkingAbility(:FLOWERGIFT) && @battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
+        batteryBoost = 1.3 if attacker.otherSameSideAbilityHolder(:BATTERY)
+        gl1 = attacker.pbAbilitySpecialAttack
         gl2 = attacker.spdef
-        gl3 = attacker.stages[PBStats::SPDEF]+6
-        gl4 = attacker.stages[PBStats::SPATK]+6
+        gl3 = attacker.stages[PBStats::SPDEF]+3
+        gl4 = attacker.stages[PBStats::SPATK]+3
         gl2=(gl2*1.0*avBoost*evioBoost*dssBoost*fgBoost*stagemul[gl3]/stagediv[gl3]).floor
-        gl1=(gl1*1.0*specsBoost*dstBoost*lbBoost*fbBoost*minusBoost*plusBoost*solarBoost*wiseBoost*batteryBoost*stagemul[gl4]/stagediv[gl4]).floor
+        gl1=(gl1*1.0*specsBoost*dstBoost*lbBoost*fbBoost*minusBoost*plusBoost*solarBoost*hydroBoost*batteryBoost*stagemul[gl4]/stagediv[gl4]).floor
         if gl1 < gl2
           atk=attacker.spdef
-          atkstage=attacker.stages[PBStats::SPDEF]+6
+          atkstage=attacker.stages[PBStats::SPDEF]+3
         end
       end
     end
+    atk, atkstage, damagemult = apply_tribute_attack_modifiers(attacker, atk, atkstage, damagemult, opponent)
+    if attacker.hasWorkingAbility(:VISIONARY) && pbIsPhysical?(type)
+      atk=attacker.spatk
+      atkstage=attacker.stages[PBStats::SPATK]+3
+    end
+    if attacker.hasWorkingAbility(:WARPOET) && isSoundBased?
+      atk=attacker.attack
+      atkstage=attacker.stages[PBStats::ATTACK]+3
+    end
     if @function==0x208 # Super UMD  
-      atk=attacker.spdef
-      atkstage=attacker.stages[PBStats::SPDEF]+6
+      atk=attacker.pbParadoxAdjustedStat(attacker.spdef,PBStats::SPDEF)
+      atkstage=attacker.stages[PBStats::SPDEF]+3
     end
     if attacker.hasWorkingItem(:CLAYCREST) && isConst?(attacker.species,PBSpecies,:CLAYDOL) # Claydol Crest
-        atk=attacker.defense
+        atk=attacker.pbParadoxAdjustedStat(attacker.defense,PBStats::DEFENSE)
     end  
     if attacker.hasWorkingItem(:TYPHCREST) && isConst?(attacker.species,PBSpecies,:TYPHLOSION) # Typhlosion Crest
-        atk=attacker.spatk
-        atkstage=attacker.stages[PBStats::SPATK]+6
+        atk=attacker.pbParadoxAdjustedStat(attacker.spatk,PBStats::SPATK)
+        atkstage=attacker.stages[PBStats::SPATK]+3
     end 
     if (!(opponent.hasWorkingAbility(:UNAWARE) || @battle.SilvallyCheck(opponent, PBTypes::FAIRY)) || (options&SELFCONFUSE)!=0 || opponent.moldbroken)
-      atkstage=6 if opponent.damagestate.critical && atkstage<6
-      atk=(atk*1.0*stagemul[atkstage]/stagediv[atkstage]).floor
+      atkstage=3 if opponent.damagestate.critical && atkstage<3
+      if tribute_attack?(attacker,:FISTTRIBUTE) && heroic_tribute?(attacker,:INFERNAPE)
+        atk=(atk*(2+tribute_positive_stage_count(attacker))/2).floor
+      else
+        atk=(atk*1.0*stagemul[atkstage]/stagediv[atkstage]).floor
+      end
+      if attacker.hasWorkingAbility(:WARPOET) && isSoundBased?
+        warpoetstage=attacker.stages[PBStats::SPATK]+3
+        warpoetstage=3 if opponent.damagestate.critical && warpoetstage<3
+        atk=(atk*1.0*stagemul[warpoetstage]/stagediv[warpoetstage]).floor
+      end
     end
     if attacker.hasWorkingAbility(:HUSTLE) && pbIsPhysical?(type)
       atk=(atk*1.5).round
     end
     atkmult=0x1000
-    if attacker.hasWorkingItem(:ASSAULTVEST) && (@function==0x208 || pbIsSpecial?(type)) &&
+    if attacker.hasWorkingItem(:ASSAULTVEST) && pbIsSpecial?(type) &&
       $fefieldeffect == 24
       if gl1 < gl2
         atkmult=(atkmult*1.5).round
@@ -3222,10 +4782,10 @@ class PokeBattle_Move
         atkmult=(atkmult*1.5).round
       end
     end
-    if opponent.hasWorkingAbility(:ICESCALES) && pbIsSpecial?(type)
+    if opponent.hasWorkingAbility(:ICESCALES) && (pbIsSpecial?(type) || (pbIsPhysical?(type) && $fefieldeffect == 13))
       atkmult=(atkmult*0.5).round
     end
-    if attacker.pbPartner.hasWorkingAbility(:POWERSPOT)
+    if attacker.otherSameSideAbilityHolder(:POWERSPOT)
       if ($fefieldeffect == 29 || $fefieldeffect == 37 || 
           $fefieldeffect == 40 ||$fefieldeffect == 42)
         atkmult=(atkmult*1.5).round
@@ -3235,11 +4795,11 @@ class PokeBattle_Move
     end
     if @battle.internalbattle
       if !@battle.pbOwnedByPlayer?(attacker.index) && pbIsPhysical?(type) &&
-         isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==1 && $game_variables[200]==2
+         isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==1 && $game_variables[:Difficulty_Mode]==2
         atkmult=(atkmult*1.1).round
       end
       if @battle.pbOwnedByPlayer?(attacker.index) && pbIsSpecial?(type) &&
-         isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==1 && $game_variables[200]==2
+         isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==1 && $game_variables[:Difficulty_Mode]==2
         atkmult=(atkmult*1.1).round
       end
     end
@@ -3247,16 +4807,33 @@ class PokeBattle_Move
        (isConst?(type,PBTypes,:ICE) || isConst?(type,PBTypes,:FIRE)) && !(opponent.moldbroken)
       atkmult=(atkmult*0.5).round
     end
-    if (opponent.hasWorkingAbility(:PASTELVEIL) || opponent.pbPartner.hasWorkingAbility(:PASTELVEIL)) &&
-       ($fefieldeffect==3 || $fefieldeffect==9|| @battle.field.effects[PBEffects::MistyTerrain]>0 ) && isConst?(type,PBTypes,:POISON) && !(opponent.moldbroken)
+    if opponent.hasWorkingAbility(:PURIFYINGSALT) && isConst?(type,PBTypes,:GHOST) && !(opponent.moldbroken)
       atkmult=(atkmult*0.5).round
     end
-    if attacker.hasWorkingAbility(:PUNKROCK) && isSoundBased?
+    if opponent.hasWorkingAbility(:STEELWORKER) && isConst?(type,PBTypes,:STEEL) && !(opponent.moldbroken)
+      atkmult=(atkmult*0.5).round
+    end
+    if opponent.hasWorkingAbility(:ROCKYPAYLOAD) && isConst?(type,PBTypes,:ROCK) && !(opponent.moldbroken)
+      atkmult=(atkmult*0.5).round
+    end
+    if (opponent.hasWorkingAbility(:PASTELVEIL) || opponent.otherSameSideAbilityHolder(:PASTELVEIL)) &&
+       ($fefieldeffect==3 || $fefieldeffect==9) && isConst?(type,PBTypes,:POISON) && !(opponent.moldbroken)
+      atkmult=(atkmult*0.5).round
+    end
+    if attacker.hasWorkingAbility(:AMPLIFY) && isSoundBased?
       if ($fefieldeffect == 6 || $fefieldeffect == 23)
         atkmult=(atkmult*1.5).round
       else
         atkmult=(atkmult*1.3).round
       end
+    end
+    if attacker.hasWorkingAbility(:SHARPNESS) && PBStuff::SLASHINGMOVE.include?(id)
+      atkmult=(atkmult*1.5).round
+    end
+    if attacker.hasWorkingAbility(:ICEBREAKER) &&
+       @battle.pbWeather==PBWeather::HAIL &&
+       (isConst?(type,PBTypes,:ICE) || isConst?(type,PBTypes,:FIGHTING))
+      atkmult=(atkmult*1.3).round
     end
     if attacker.hp<=(attacker.totalhp/3).floor
       if (attacker.hasWorkingAbility(:OVERGROW) && isConst?(type,PBTypes,:GRASS)) ||
@@ -3303,32 +4880,14 @@ class PokeBattle_Move
       isConst?(type,PBTypes,:FIRE))  
       atkmult=(atkmult*1.5).round
     end
-    # Execution
-    if attacker.hasWorkingAbility(:EXECUTION)
-      if opponent.hp <= (opponent.totalhp/2).floor
-        atkmult=(atkmult*2).round
-      end
-    end
     if attacker.hasWorkingAbility(:GUTS) &&
       attacker.status!=0 && pbIsPhysical?(type)
       atkmult=(atkmult*1.5).round
     end
-    if (attacker.hasWorkingAbility(:PLUS) || attacker.hasWorkingAbility(:MINUS)) &&
-      pbIsSpecial?(type)
-      partner=attacker.pbPartner
-      if partner.hasWorkingAbility(:PLUS) || partner.hasWorkingAbility(:MINUS)
-        atkmult=(atkmult*1.5).round
-      elsif $fefieldeffect == 18 || $fefieldeffect == 1 || @battle.field.effects[PBEffects::ElectricTerrain]>0 
-        atkmult=(atkmult*1.5).round
-      end
+    if attacker.pbPlusMinusBoost?
+      atkmult=(atkmult*1.3).round
     end
-    if attacker.hasWorkingItem(:MUSCLEBAND) && pbIsPhysical?(type)
-      atkmult=(atkmult*1.1).round
-    end
-    if attacker.hasWorkingItem(:WISEGLASSES) && pbIsSpecial?(type)
-      atkmult=(atkmult*1.1).round
-    end
-    if (attacker.pbPartner).hasWorkingAbility(:BATTERY) && pbIsSpecial?(type)
+    if attacker.otherSameSideAbilityHolder(:BATTERY) && pbIsSpecial?(type)
       atkmult=(atkmult*1.3).round
     end    
     if attacker.hasWorkingAbility(:DEFEATIST) &&
@@ -3352,17 +4911,16 @@ class PokeBattle_Move
         atkmult=(atkmult*multiplier).round  
       end  
     end
-    if (attacker.hasWorkingAbility(:PUREPOWER) && $fefieldeffect!=37) ||
+    if attacker.hasWorkingAbility(:PUREPOWER) ||
        attacker.hasWorkingAbility(:HUGEPOWER) && pbIsPhysical?(type)
-      atkmult=(atkmult*2.0).round
-    end
-    if attacker.hasWorkingAbility(:PUREPOWER) && ($fefieldeffect==37 || @battle.field.effects[PBEffects::PsychicTerrain]>0) && 
-      pbIsSpecial?(type)
       atkmult=(atkmult*2.0).round
     end
     if (attacker.hasWorkingAbility(:SOLARPOWER) || 
        (isConst?(attacker.species,PBSpecies,:CASTFORM) && isConst?(attacker.item,PBItems,:CASTCREST) && attacker.form==1) ) &&
        $fefieldeffect!=39 && @battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA) && pbIsSpecial?(type)
+      atkmult=(atkmult*1.5).round
+    end
+    if attacker.pbHydroplaneActive? && pbIsPhysical?(type)
       atkmult=(atkmult*1.5).round
     end
     if attacker.hasWorkingAbility(:FLASHFIRE) && $fefieldeffect!=39 &&
@@ -3373,23 +4931,25 @@ class PokeBattle_Move
        attacker.turncount<5 && pbIsPhysical?(type)
       atkmult=(atkmult*0.5).round
     end
-    if !(@battle.pbOwnedByPlayer?(attacker.index)) && @battle.pbPlayer.numbadges>=12 && $game_variables[200]==2
+    if !(@battle.pbOwnedByPlayer?(attacker.index)) && @battle.pbPlayer.numbadges>=12 && $game_variables[:Difficulty_Mode]==2
       atkmult=(atkmult*1.1).round
     end
-    if ((@battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)) || $fefieldeffect == 33 || $fefieldeffect == 42 || 
-     (attacker.hasWorkingItem(:CHERCREST) && isConst?(attacker.species,PBSpecies,:CHERRIM)) || 
-     (attacker.pbPartner.hasWorkingItem(:CHERCREST) && isConst?(attacker.pbPartner.species,PBSpecies,:CHERRIM)) ) && 
+    flower_gift_ally = attacker.sameSideLivingBattlers(false).find { |ally| ally.hasWorkingItem(:CHERCREST) && isConst?(ally.species,PBSpecies,:CHERRIM) }
+    flower_gift_holder = attacker.otherSameSideAbilityHolder(:FLOWERGIFT)
+    if ((@battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)) || $fefieldeffect == 33 ||
+     (attacker.hasWorkingItem(:CHERCREST) && isConst?(attacker.species,PBSpecies,:CHERRIM)) ||
+     flower_gift_ally ) &&
      pbIsPhysical?(type)
       if attacker.hasWorkingAbility(:FLOWERGIFT) &&
          isConst?(attacker.species,PBSpecies,:CHERRIM)
         atkmult=(atkmult*1.5).round
       end
-      if attacker.pbPartner.hasWorkingAbility(:FLOWERGIFT)  &&
-         isConst?(attacker.pbPartner.species,PBSpecies,:CHERRIM)
+      if flower_gift_holder  &&
+         isConst?(flower_gift_holder.species,PBSpecies,:CHERRIM)
         atkmult=(atkmult*1.5).round
       end
     end
-    if (attacker.pbPartner.hasWorkingAbility(:STEELYSPIRIT) || attacker.hasWorkingAbility(:STEELYSPIRIT)) && isConst?(type,PBTypes,:STEEL)
+    if (attacker.otherSameSideAbilityHolder(:STEELYSPIRIT) || attacker.hasWorkingAbility(:STEELYSPIRIT)) && isConst?(type,PBTypes,:STEEL)
       if $fefieldeffect == 31
         atkmult=(atkmult*2.0).round
       else
@@ -3436,18 +4996,12 @@ class PokeBattle_Move
       if attacker.hasWorkingAbility(:VICTORYSTAR)
         atkmult=(atkmult*1.5).round
       end
-      partner=attacker.pbPartner
-      if partner && partner.hasWorkingAbility(:VICTORYSTAR)
+      partner=attacker.otherSameSideAbilityHolder(:VICTORYSTAR)
+      if partner
         atkmult=(atkmult*1.5).round
       end
     end
-    if attacker.hasWorkingAbility(:QUEENLYMAJESTY) && ($fefieldeffect==5 || $fefieldeffect==31)
-      atkmult=(atkmult*1.5).round
-    end 
     if attacker.hasWorkingAbility(:LONGREACH) && ($fefieldeffect==27 || $fefieldeffect==28)
-      atkmult=(atkmult*1.5).round
-    end
-    if attacker.hasWorkingAbility(:CORROSION) && ($fefieldeffect==10 || $fefieldeffect==11 || $fefieldeffect==41)
       atkmult=(atkmult*1.5).round
     end
     if isConst?(opponent.species,PBSpecies,:BEHEEYEM) && opponent.hasWorkingItem(:BEHECREST)
@@ -3462,17 +5016,27 @@ class PokeBattle_Move
       modifier = (allyfainted * 0.2) + 1.0
       atkmult=(atkmult*modifier).round
     end
+    if attacker.hasWorkingAbility(:HARVESTMOON) && pbIsPhysical?(type) &&
+       (@battle.field.effects[PBEffects::GrassyTerrain]>0 || $fefieldeffect==2)
+      atkmult=(atkmult*1.5).round
+    end
+    if attacker.hasWorkingAbility(:DUSTDEVIL) && pbIsSpecial?(type) && @battle.pbWeather==PBWeather::SANDSTORM
+      atkmult=(atkmult*1.5).round
+    end
     atk=(atk*atkmult*1.0/0x1000).round
     ##### Calculate opponent's defense stat #####
+    defense_stat=PBStats::DEFENSE
     defense=opponent.defense
-    defstage=opponent.stages[PBStats::DEFENSE]+6
+    defstage=opponent.stages[PBStats::DEFENSE]+3
     if @function==0x205 # Matrix Shot
+      defense_stat=PBStats::SPDEF
       defense=opponent.spdef
-      defstage=opponent.stages[PBStats::SPDEF]+6
+      defstage=opponent.stages[PBStats::SPDEF]+3
     end
-    if opponent.effects[PBEffects::PowerTrick]
+    if defense_stat==PBStats::DEFENSE && opponent.effects[PBEffects::PowerTrick]
+      defense_stat=PBStats::ATTACK
       defense=opponent.attack
-      defstage=opponent.stages[PBStats::ATTACK]+6
+      defstage=opponent.stages[PBStats::ATTACK]+3
     end    
     # TODO: Wonder Room should apply around here
     applysandstorm=false
@@ -3481,8 +5045,9 @@ class PokeBattle_Move
     gl3 = 0
     gl4 = 0  
     if type>=0 && pbIsSpecial?(type) && @function!=0x122 # Psyshock
+      defense_stat=PBStats::SPDEF
       defense=opponent.spdef
-      defstage=opponent.stages[PBStats::SPDEF]+6
+      defstage=opponent.stages[PBStats::SPDEF]+3
       if $fefieldeffect == 24      
         avBoost = 1
         iceScalesBoost = 1
@@ -3497,9 +5062,9 @@ class PokeBattle_Move
         minusBoost = 1
         plusBoost = 1
         solarBoost = 1
+		hydroBoost = 1
         fgBoost = 1
         batteryBoost = 1
-        wiseBoost = 1
         avBoost = 1.5 if opponent.hasWorkingItem(:ASSAULTVEST)
         specsBoost = 1.5 if opponent.hasWorkingItem(:CHOICESPECS)
         evioBoost = 1.5 if opponent.hasWorkingItem(:EVIOLITE) && pbGetEvolvedFormData(opponent.species).length>0
@@ -3509,36 +5074,56 @@ class PokeBattle_Move
         dssBoost = 2 if opponent.hasWorkingItem(:DEEPSEASCALE) && isConst?(opponent.species,PBSpecies,:CLAMPERL)        
         mpBoost = 1.5 if opponent.hasWorkingItem(:METALPOWDER) && isConst?(opponent.species,PBSpecies,:DITTO)
         fbBoost = 1.5 if opponent.hasWorkingAbility(:FLAREBOOST) && opponent.status==PBStatuses::BURN
-        minusboost = 1.5 if opponent.hasWorkingAbility(:MINUS) && opponent.pbPartner.hasWorkingAbility(:PLUS)
-        plusboost = 1.5 if opponent.hasWorkingAbility(:PLUS) && opponent.pbPartner.hasWorkingAbility(:MINUS)
         solarBoost = 1.5 if (opponent.hasWorkingAbility(:SOLARPOWER) || (isConst?(opponent.species,PBSpecies,:CASTFORM) && isConst?(opponent.item,PBItems,:CASTCREST) && opponent.form==1) ) && @battle.pbWeather==PBWeather::SUNNYDAY && !opponent.hasWorkingItem(:UTILITYUMBRELLA)
+        hydroBoost = 1.5 if
+          (isConst?(opponent.species,PBSpecies,:CASTFORM) && @battle.pbWeather==PBWeather::RAINDANCE && !opponent.hasWorkingItem(:UTILITYUMBRELLA))
         fgBoost = 1.5 if opponent.hasWorkingAbility(:FLOWERGIFT) && @battle.pbWeather==PBWeather::SUNNYDAY && !opponent.hasWorkingItem(:UTILITYUMBRELLA)
-        batteryBoost = 1.3 if attacker.pbPartner.hasWorkingAbility(:BATTERY)
-        wiseBoost = 1.1 if opponent.hasWorkingItem(:WISEGLASSES)
+        batteryBoost = 1.3 if opponent.otherSameSideAbilityHolder(:BATTERY)
         gl1 = opponent.spatk
         gl2 = opponent.spdef
-        gl3 = opponent.stages[PBStats::SPDEF]+6
-        gl4 = opponent.stages[PBStats::SPATK]+6
+        gl3 = opponent.stages[PBStats::SPDEF]+3
+        gl4 = opponent.stages[PBStats::SPATK]+3
         gl2=(gl2*1.0*avBoost*evioBoost*dssBoost*fgBoost*stagemul[gl3]/stagediv[gl3]).floor
-        gl1=(gl1*1.0*specsBoost*dstBoost*lbBoost*fbBoost*minusBoost*plusBoost*solarBoost*wiseBoost*batteryBoost*stagemul[gl4]/stagediv[gl4]).floor
+        gl1=(gl1*1.0*specsBoost*dstBoost*lbBoost*fbBoost*minusBoost*plusBoost*solarBoost*hydroBoost*batteryBoost*stagemul[gl4]/stagediv[gl4]).floor
         if gl1 > gl2
+          defense_stat=PBStats::SPATK
           defense=opponent.spatk
-          defstage=opponent.stages[PBStats::SPATK]+6
+          defstage=opponent.stages[PBStats::SPATK]+3
         end
       end
       applysandstorm=true
     end
+    if @function==0x208
+      if opponent.defense > opponent.spdef
+        defense_stat=PBStats::SPDEF
+        defense=opponent.spdef
+        defstage=opponent.stages[PBStats::SPDEF]+3
+      end
+    end
+    if opponent.effects[PBEffects::Counterpoise] &&
+       [PBStats::DEFENSE,PBStats::ATTACK].include?(defense_stat)
+      defense*=2
+    end
+    defense=opponent.pbParadoxAdjustedStat(defense,defense_stat)
+    defense, defstage = apply_tribute_defense_modifiers(attacker, opponent, defense, defstage)
     if !(attacker.hasWorkingAbility(:UNAWARE) || @battle.SilvallyCheck(attacker,PBTypes::FAIRY)) || (options&SELFCONFUSE)!=0
     #if !attacker.hasWorkingAbility(:UNAWARE)
-      defstage=6 if @function==0xA9  # Chip Away 
-      defstage=6 if (opponent.damagestate.critical || @function==0x208) && defstage>6
+      defstage=3 if @function==0xA9  # Chip Away 
+      defstage=3 if (opponent.damagestate.critical || @function==0x208) && defstage>3
       defense=(defense*1.0*stagemul[defstage]/stagediv[defstage]).floor
     end
     if @battle.pbWeather==PBWeather::SANDSTORM &&
        opponent.pbHasType?(:ROCK) && applysandstorm
       defense=(defense*1.5).round
     end
+    if @battle.pbWeather==PBWeather::HAIL &&
+       opponent.pbHasType?(:ICE) && pbIsPhysical?(type)
+      defense=(defense*1.5).round
+    end
     defmult=0x1000
+    if opponent.hasWorkingAbility(:NATURALSHROUD) && !opponent.moldbroken && opponent.pbTerrainActive?
+      defmult=(defmult*1.5).round
+    end
     if opponent.hasWorkingItem(:CHOICESPECS) && $fefieldeffect == 24
       if gl1 > gl2   
         defmult=(defmult*1.5).round
@@ -3568,30 +5153,12 @@ class PokeBattle_Move
         defmult=(defmult*1.5).round
       end
     end  
-    if opponent.hasWorkingAbility(:MINUS) && 
-    opponent.pbPartner.hasWorkingAbility(:PLUS) && $fefieldeffect == 24
-      if gl1 > gl2   
-        defmult=(defmult*1.5).round
-      end
-    end      
-    if opponent.hasWorkingAbility(:PLUS) && 
-      opponent.pbPartner.hasWorkingAbility(:MINUS) && $fefieldeffect == 24 
-      if gl1 > gl2   
-        defmult=(defmult*1.5).round
-      end
-    end      
-    if opponent.pbPartner.hasWorkingAbility(:BATTERY) && 
+    if opponent.otherSameSideAbilityHolder(:BATTERY) &&
       $fefieldeffect == 24
       if gl1 > gl2   
         defmult=(defmult*1.3).round
       end
     end        
-    if opponent.hasWorkingItem(:WISEGLASSES) &&
-      $fefieldeffect == 24
-      if gl1 > gl2   
-        defmult=(atkmult*1.1).round
-      end
-    end
     if ((opponent.hasWorkingAbility(:SOLARPOWER) || 
        (isConst?(opponent.species,PBSpecies,:CASTFORM) && isConst?(opponent.item,PBItems,:CASTCREST) && opponent.form==1)) && 
        (@battle.pbWeather==PBWeather::SUNNYDAY && !opponent.hasWorkingItem(:UTILITYUMBRELLA)) && $fefieldeffect == 24)
@@ -3600,24 +5167,25 @@ class PokeBattle_Move
       end
     end    
     if !@battle.pbOwnedByPlayer?(attacker.index) && pbIsPhysical?(type) &&
-         isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==0 && $game_variables[200]==2
+         isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==0 && $game_variables[:Difficulty_Mode]==2
         defmult=(defmult*1.1).round
     end
     if !@battle.pbOwnedByPlayer?(attacker.index) && pbIsSpecial?(type) &&
-        isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==0 && $game_variables[200]==2
+        isConst?(attacker.species,PBSpecies,:AEGISLASH) && attacker.form==0 && $game_variables[:Difficulty_Mode]==2
         defmult=(defmult*1.1).round
     end
     if $fefieldeffect == 24 && @function==0xE0
       defmult=(defmult*0.5).round
     end
-    if (opponent.hasWorkingAbility(:MARVELSCALE) || @battle.SilvallyCheck(opponent,PBTypes::WATER)) && 
-     pbIsPhysical?(type) &&
-     (opponent.status>0 || $fefieldeffect == 3 || $fefieldeffect == 9 || @battle.field.effects[PBEffects::Rainbow]>0 || @battle.field.effects[PBEffects::MistyTerrain]>0 
-      $fefieldeffect == 31 || $fefieldeffect == 32 || $fefieldeffect == 34) && !(opponent.moldbroken) 
+    if !opponent.moldbroken &&
+       ((opponent.hasWorkingAbility(:MARVELSCALE) && opponent.pbMarvelScaleActive?) ||
+        (@battle.SilvallyCheck(opponent,PBTypes::WATER) &&
+         (opponent.pbMarvelScaleActive? || @battle.field.effects[PBEffects::Rainbow]>0 ||
+          [9,31,32,34].include?($fefieldeffect))))
       defmult=(defmult*1.5).round
     end
-    if isConst?(opponent.ability,PBAbilities,:GRASSPELT) && pbIsPhysical?(type) &&
-     ($fefieldeffect == 2 || $fefieldeffect == 15 || ($fefieldeffect == 33 && $fecounter>1) || @battle.field.effects[PBEffects::GrassyTerrain]>0) # Grassy Field
+    # Forest Field - Grass and Bug-type Defense boost
+    if $fefieldeffect == 15 && (opponent.pbHasType?(:GRASS) || opponent.pbHasType?(:BUG))
       defmult=(defmult*1.5).round
     end
 #### AME - 005 - START
@@ -3632,17 +5200,20 @@ class PokeBattle_Move
     if opponent.hasWorkingAbility(:FURCOAT) && pbIsPhysical?(type) && !(opponent.moldbroken)
       defmult=(defmult*2).round
     end
-    if opponent.hasWorkingAbility(:STALWART) && pbIsPhysical?(type) && !(opponent.moldbroken)
-      if ((PBStuff::SYNTHETICFIELDS).include?($fefieldeffect))
-        defmult=(defmult*2).round
-      end
+    defmult=(defmult*opponent.pbWeatherDefenseMultiplier(defense_stat)).round
+    # Hustle - 0.5x defenses
+    if opponent.hasWorkingAbility(:HUSTLE) && !(opponent.moldbroken)
+      defmult=(defmult*0.5).round
     end
-    if opponent.hasWorkingAbility(:PUNKROCK) && isSoundBased?
-      defmult=(defmult*2).round
+    if opponent.hasWorkingAbility(:TANGLEDFEET) && !opponent.moldbroken
+      defmult=(defmult*0.5).round
     end
-    if $fefieldeffect == 3 && pbIsSpecial?(type) &&
-     opponent.pbHasType?(:FAIRY)
+    # Heavy Metal - increase defenses during gravity
+    if opponent.hasWorkingAbility(:HEAVYMETAL) && @battle.field.effects[PBEffects::Gravity]>0 && !(opponent.moldbroken)
       defmult=(defmult*1.5).round
+    end
+    if opponent.hasWorkingAbility(:AMPLIFY) && isSoundBased?
+      defmult=(defmult*2).round
     end
     if $fefieldeffect == 12 && pbIsSpecial?(type) &&
      opponent.pbHasType?(:GROUND)
@@ -3650,23 +5221,25 @@ class PokeBattle_Move
     end
     if $fefieldeffect == 22 && pbIsPhysical?(type) &&
      !isConst?(type,PBTypes,:WATER) && !attacker.pbHasType?(:WATER) &&
-     !attacker.hasWorkingAbility(:SWIFTSWIM) && !attacker.hasWorkingAbility(:STEELWORKER)
+     !attacker.hasWorkingAbility(:SWIFTSWIM)
       defmult=(defmult*2).round
     end
     if $fefieldeffect == 32 && pbIsSpecial?(type) && opponent.pbHasType?(:DRAGON)
       defmult=(defmult*1.5).round
     end
 #### AME - 005 - END
-    if ((@battle.pbWeather==PBWeather::SUNNYDAY  && !opponent.hasWorkingItem(:UTILITYUMBRELLA)) || $fefieldeffect == 33 || $fefieldeffect == 42 || 
-     (opponent.hasWorkingItem(:CHERCREST) && isConst?(opponent.species,PBSpecies,:CHERRIM)) || 
-     (opponent.pbPartner.hasWorkingItem(:CHERCREST) && isConst?(opponent.pbPartner.species,PBSpecies,:CHERRIM)) ) && 
+    defense_flower_gift_ally = opponent.sameSideLivingBattlers(false).find { |ally| ally.hasWorkingItem(:CHERCREST) && isConst?(ally.species,PBSpecies,:CHERRIM) }
+    defense_flower_gift_holder = opponent.otherSameSideAbilityHolder(:FLOWERGIFT)
+    if ((@battle.pbWeather==PBWeather::SUNNYDAY  && !opponent.hasWorkingItem(:UTILITYUMBRELLA)) || $fefieldeffect == 33 ||
+     (opponent.hasWorkingItem(:CHERCREST) && isConst?(opponent.species,PBSpecies,:CHERRIM)) ||
+     defense_flower_gift_ally ) &&
      !(opponent.moldbroken) && pbIsSpecial?(type)
       if opponent.hasWorkingAbility(:FLOWERGIFT) &&
          isConst?(opponent.species,PBSpecies,:CHERRIM)
         defmult=(defmult*1.5).round
       end
-      if opponent.pbPartner.hasWorkingAbility(:FLOWERGIFT)  &&
-         isConst?(opponent.pbPartner.species,PBSpecies,:CHERRIM)
+      if defense_flower_gift_holder  &&
+         isConst?(defense_flower_gift_holder.species,PBSpecies,:CHERRIM)
         defmult=(defmult*1.5).round
       end
     end
@@ -3707,10 +5280,8 @@ class PokeBattle_Move
     defense=(defense*defmult*1.0/0x1000).round
     ##### Main damage calculation #####
     damage=(((2.0*attacker.level/5+2).floor*basedmg*atk/defense).floor/50).floor+2
-    # Multi-targeting attacks
-    if pbTargetsAll?(attacker)
-      damage=(damage*0.75).round
-    end
+    # Multi-targeting and lane-based damage in triples
+    damage=pbScaleTargetDamage(damage,attacker,opponent)
     # Custom Overlay Terrains
     if isConst?(type,PBTypes,:ELECTRIC) && @battle.field.effects[PBEffects::ElectricTerrain]>0 && $fefieldeffect!=1 && $fefieldeffect!=18
       isgrounded=pbTypeModifier(PBTypes::GROUND,opponent,attacker)
@@ -3733,7 +5304,11 @@ class PokeBattle_Move
       isgrounded = 0 if attacker.hasWorkingAbility(:LEVITATE) || attacker.hasWorkingAbility(:SOLARIDOL) || attacker.hasWorkingAbility(:LUNARIDOL)
       isgrounded = 0 if attacker.hasWorkingItem(:AIRBALLOON)
       if isgrounded != 0 || $fefieldeffect==15 ||  $fefieldeffect==42  
-        damage=(damage*1.5).floor 
+        if ($fefieldeffect==15  || $fefieldeffect==42)
+          damage=(damage*1.5).floor 
+        else
+          damage=(damage*1.3).floor
+        end
         @battle.pbDisplay(_INTL("The Grassy Terrain strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0 && $fefieldeffect!=15 && $fefieldeffect!=42
         $feshutup2+=1  if $fefieldeffect!=15 && $fefieldeffect!=42
       elsif $fefieldeffect==33
@@ -3750,7 +5325,11 @@ class PokeBattle_Move
       end  
     end      
     if isConst?(type,PBTypes,:FAIRY) && @battle.field.effects[PBEffects::MistyTerrain]>0 && ($fefieldeffect!=3)
-      damage=(damage*1.3).floor
+      if ($fefieldeffect==42 || $fefieldeffect==34 ||  $fefieldeffect==29 && $fefieldeffect==31)
+        damage=(damage*1.5).floor 
+      else
+        damage=(damage*1.3).floor
+      end
       @battle.pbDisplay(_INTL("The Misty Terrain strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0 && !($fefieldeffect==42 || $fefieldeffect==34 ||  $fefieldeffect==29 && $fefieldeffect==31)
       $feshutup2+=1
     end        
@@ -3761,7 +5340,11 @@ class PokeBattle_Move
       isgrounded = 0 if attacker.hasWorkingAbility(:LEVITATE) || attacker.hasWorkingAbility(:SOLARIDOL) || attacker.hasWorkingAbility(:LUNARIDOL)
       isgrounded = 0 if attacker.hasWorkingItem(:AIRBALLOON)
       if (isgrounded != 0  || $fefieldeffect==24 || $fefieldeffect==29 || $fefieldeffect==34)
-        damage=(damage*1.5).floor 
+        if ($fefieldeffect==24 || $fefieldeffect==29 || $fefieldeffect==34)
+           damage=(damage*1.5).floor 
+         else
+           damage=(damage*1.3).floor 
+        end
         @battle.pbDisplay(_INTL("The Psychic Terrain strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0 && $fefieldeffect!=24 && $fefieldeffect!=29 && $fefieldeffect!=34
         $feshutup2+=1  if $fefieldeffect!=24 && $fefieldeffect!=29 && $fefieldeffect!=34
       end
@@ -4204,6 +5787,16 @@ class PokeBattle_Move
           @battle.pbDisplay(_INTL("The evil aura powered up the attack!",opponent.pbThis)) if $feshutup2 == 0
           $feshutup2+=1
         end
+        if isConst?(type,PBTypes,:DARK)
+          damage=(damage*1.3).floor
+          @battle.pbDisplay(_INTL("The shadows strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0
+          $feshutup2+=1
+        end
+        if isConst?(type,PBTypes,:FAIRY)
+          damage=(damage*0.7).floor
+          @battle.pbDisplay(_INTL("The light withered away...",opponent.pbThis)) if $feshutup2 == 0
+          $feshutup2+=1
+        end
       when 41 # Corrupted Cave
         if isConst?(type,PBTypes,:POISON)
           damage=(damage*1.5).floor
@@ -4227,7 +5820,7 @@ class PokeBattle_Move
         end
       when 42 # Darchlight
         if isConst?(type,PBTypes,:FAIRY)
-          damage=(damage*1.5).floor if @battle.field.effects[PBEffects::MistyTerrain]==0
+          damage=(damage*1.3).floor if @battle.field.effects[PBEffects::MistyTerrain]==0
           @battle.pbDisplay(_INTL("The fairy aura amplified the attack's power!",opponent.pbThis)) if $feshutup2 == 0
           $feshutup2+=1
         end
@@ -4266,6 +5859,42 @@ class PokeBattle_Move
             $feshutup2+=1  
           end  
         end
+      when 46 # Beach Field
+        if isConst?(type,PBTypes,:WATER)
+          damage=(damage*1.3).floor
+          @battle.pbDisplay(_INTL("The saltwater strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0
+          $feshutup2+=1
+        end
+        if isConst?(type,PBTypes,:GROUND)
+          damage=(damage*1.3).floor
+          @battle.pbDisplay(_INTL("The sand strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0
+          $feshutup2+=1
+        end
+        if isConst?(type,PBTypes,:ELECTRIC)
+          damage=(damage*1.5).floor
+          @battle.pbDisplay(_INTL("The saltwater conducted the attack!",opponent.pbThis)) if $feshutup2 == 0
+          $feshutup2+=1
+        end
+      when 47 # Library Field
+        library_boosted = false
+        library_boosted ||= opponent.effects[PBEffects::Confusion]>0
+        library_boosted ||= isConst?(type,PBTypes,:FIRE)
+        library_boosted ||= isConst?(type,PBTypes,:PSYCHIC) && pbIsSpecial?(type)
+        library_boosted ||= PBStuff::SLASHINGMOVE.include?(id) || PBStuff::WINDMOVE.include?(id)
+        library_boosted ||= [PBMoves::FOCUSPUNCH,PBMoves::FOCUSBLAST,PBMoves::RETURN,
+                             PBMoves::FRUSTRATION,PBMoves::PERFORATE].include?(id)
+        library_boosted ||= [PBMoves::SMARTSTRIKE,PBMoves::ANCIENTPOWER,PBMoves::BARRAGE,
+                             PBMoves::HEADBUTT,PBMoves::ZENHEADBUTT,PBMoves::IRONHEAD,
+                             PBMoves::HEADSMASH,PBMoves::HEADCHARGE,PBMoves::SKULLBASH,
+                             PBMoves::MINDBLOWN].include?(id)
+        library_boosted ||= id == PBMoves::FIRESPIN || id == PBMoves::WHIRLPOOL
+        if id == PBMoves::FIRESPIN || id == PBMoves::WHIRLPOOL
+          damage=(damage*1.5).floor
+        end
+        if library_boosted
+          @battle.pbDisplay(_INTL("The Library Field strengthened the attack!",opponent.pbThis)) if $feshutup2 == 0
+          $feshutup2+=1
+        end
     end
     # FIELD TRANSFORMATIONS
     case $fefieldeffect
@@ -4274,28 +5903,20 @@ class PokeBattle_Move
           damage=(damage*1.3).floor if damage >= 0
         end
       when 3 # Misty Field
-        if (id == PBMoves::WHIRLWIND || id == PBMoves::GUST ||
-         id == PBMoves::RAZORWIND || id == PBMoves::HURRICANE||
-         id == PBMoves::DEFOG || id == PBMoves::TAILWIND ||
-         id == PBMoves::TWISTER || id == PBMoves::SUPERSONICSKYSTRIKE)
-          damage=(damage*1.3).floor if damage >= 0
-        end
-        if (id == PBMoves::CLEARSMOG || id == PBMoves::SMOG || id == PBMoves::ACIDDOWNPOUR)
-          damage=(damage*1.5).floor if damage >= 0
-        end
+        # No additional damage modifications here for Misty Field
       when 4 # Dark Crystal Cavern
         if (id == PBMoves::EARTHQUAKE || id == PBMoves::BULLDOZE ||
          id == PBMoves::MAGNITUDE || id == PBMoves::TECTONICRAGE)
           damage=(damage*1.3).floor if damage >= 0
         end
       when 7 # Burning Field
-        if (id == PBMoves::WHIRLWIND || id == PBMoves::GUST ||
-         id == PBMoves::RAZORWIND || id == PBMoves::DEFOG ||
-         id == PBMoves::TAILWIND || id == PBMoves::HURRICANE)
+        if (PBStuff::WINDMOVE.include?(id) ||
+         id == PBMoves::WHIRLWIND || id == PBMoves::DEFOG ||
+         id == PBMoves::TAILWIND)
           damage=(damage*1.3).floor if damage >= 0
         end
         if (id == PBMoves::SURF || id == PBMoves::MUDDYWATER ||
-         id == PBMoves::WATERSPORT || id == PBMoves::WATERSPOUT ||
+         id == PBMoves::WATERSPOUT ||
          id == PBMoves::WATERPLEDGE || id == PBMoves::SPARKLINGARIA || id == PBMoves::OCEANICOPERETTA ||
          id == PBMoves::BLIZZARD || id == PBMoves::HYDROVORTEX)
           damage=(damage*1.3).floor if damage >= 0
@@ -4312,11 +5933,10 @@ class PokeBattle_Move
          id == PBMoves::SEARINGSHOT || id == PBMoves::FLAMEBURST ||
          id == PBMoves::LAVAPLUME || id == PBMoves::FIREPLEDGE ||
          id == PBMoves::EXPLOSION || id == PBMoves::SELFDESTRUCT ||
-         id == PBMoves::TWISTER  || id == PBMoves::INFERNOOVERDRIVE)
+         id == PBMoves::INFERNOOVERDRIVE)
           damage=(damage*1.3).floor if damage >= 0
         end
-        if (id == PBMoves::GUST || id == PBMoves::HURRICANE ||
-         id == PBMoves::RAZORWIND || id == PBMoves::SUPERSONICSKYSTRIKE)
+        if (PBStuff::WINDMOVE.include?(id) || id == PBMoves::SUPERSONICSKYSTRIKE)
           damage=(damage*1.3).floor if damage >= 0
         end
       when 13 # Icy Field
@@ -4448,7 +6068,6 @@ class PokeBattle_Move
            id == PBMoves::SEARINGSHOT || id == PBMoves::FLAMEBURST ||
               id == PBMoves::LAVAPLUME || id == PBMoves::FIREPLEDGE ||
               id == PBMoves::INFERNOOVERDRIVE) &&
-           @battle.field.effects[PBEffects::WaterSport] <= 0 &&
            @battle.pbWeather != PBWeather::RAINDANCE
             damage=(damage*1.3).floor if damage >= 0
           end
@@ -4526,7 +6145,7 @@ class PokeBattle_Move
     end
     # Critical hits
     if opponent.damagestate.critical
-      damage=(damage*1.5).round
+      damage=(damage*pbCriticalDamageMultiplier).round
       if attacker.hasWorkingAbility(:SNIPER)
         if !(isConst?(attacker.species,PBSpecies,:FEAROW) && attacker.hasWorkingItem(:FEARCREST))
           damage=(damage*1.5).round
@@ -4551,21 +6170,25 @@ class PokeBattle_Move
     end
     if attacker.hasWorkingAbility(:WATERBUBBLE) && type == PBTypes::WATER
       damage=(damage*=2).round
-    end      
+    end
     # STAB
-    if (attacker.pbHasType?(type) || attacker.isShadow? && (type==attacker.pokemon.type1 || type==attacker.pokemon.type2) || (attacker.hasWorkingAbility(:STEELWORKER) && type==PBTypes::STEEL) ||
+    tribute_stab = false
+    tribute_stab = true if tribute_attack?(attacker,:BLANKTRIBUTE) && heroic_tribute?(attacker,:HELIOLISK)
+    tribute_stab = true if draco_tribute_stab?(attacker)
+    if (attacker.pbHasType?(type) || tribute_stab ||
+        attacker.isShadow? && (type==attacker.pokemon.type1 || type==attacker.pokemon.type2) ||
+		  (attacker.hasWorkingAbility(:STEELWORKER) && type==PBTypes::STEEL) ||
+		  (attacker.hasWorkingAbility(:ROCKYPAYLOAD) && type==PBTypes::ROCK) ||
       (isConst?(attacker.species,PBSpecies,:EMPOLEON) && attacker.hasWorkingItem(:EMPCREST) && type==PBTypes::ICE) ||
       (isConst?(attacker.species,PBSpecies,:LUXRAY) && attacker.hasWorkingItem(:LUXCREST) && type==PBTypes::DARK) ||
       (isConst?(attacker.species,PBSpecies,:SAMUROTT) && attacker.hasWorkingItem(:SAMUCREST) && type==PBTypes::FIGHTING) ||
       (isConst?(attacker.species,PBSpecies,:NOCTOWL) && attacker.hasWorkingItem(:NOCCREST) && type==PBTypes::PSYCHIC)) && 
       (options&IGNOREPKMNTYPES)==0
-      if attacker.hasWorkingAbility(:ADAPTABILITY)
-        damage=(damage*2).round
-      elsif (attacker.hasWorkingAbility(:STEELWORKER) && type == PBTypes::STEEL) && $fefieldeffect==17 # Factory Field
-        damage=(damage*2).round
-      else
-        damage=(damage*1.5).round
-      end
+	      if attacker.hasWorkingAbility(:ADAPTABILITY)
+	        damage=(damage*2).round
+	      else
+	        damage=(damage*1.5).round
+	      end
       if isConst?(attacker.species,PBSpecies,:SILVALLY)
         if @battle.pbOwnedByPlayer?(attacker.index) && $PokemonBag.pbHasItem?(:SILVCREST)
           damage=(damage*1.2).round
@@ -4574,7 +6197,9 @@ class PokeBattle_Move
           damage=(damage*1.2).round
         end
       end
-    end  
+    elsif (options&IGNOREPKMNTYPES)==0 && attacker.hasWorkingAbility(:AMBIDEXTROUS) && type>=0
+      damage=(damage*1.3).round
+    end
     # Type effectiveness
     if (options&IGNOREPKMNTYPES)==0
       typemod=pbTypeModMessages(type,attacker,opponent)
@@ -4595,21 +6220,29 @@ class PokeBattle_Move
     if attacker.status==PBStatuses::BURN && pbIsPhysical?(type) && !attacker.hasWorkingAbility(:GUTS) && !(id==PBMoves::FACADE)
       damage=(damage*0.5).round
     end
+  # Crush
+    if opponent.status==PBStatuses::CRUSHED
+    if opponent.damagestate.critical
+      damage=(damage*2).round
+    else
+        damage=(damage*1.5).round
+    end
+    end
     # Random variance
     if (options&NOWEIGHTING)==0
-      random=92
+      random = (tribute_attack?(attacker,:INSECTTRIBUTE) && heroic_tribute?(attacker,:LEDIAN_MYSTIC)) ? 100 : 92
       damage=(damage*random/100.0).floor
-    end
+    end  
     # Make sure damage is at least 1
     damage=1 if damage<1
     # Final damage modifiers
     finaldamagemult=0x1000
     if !opponent.damagestate.critical && (options&NOREFLECT)==0 &&
        !attacker.hasWorkingAbility(:INFILTRATOR)
+      same_side_count = opponent.sameSideLivingBattlers(true).length
       # Reflect
       if opponent.pbOwnSide.effects[PBEffects::Reflect]>0 && pbIsPhysical?(type) && opponent.pbOwnSide.effects[PBEffects::AuroraVeil]==0
-        # TODO: should apply even if partner faints during an attack]
-        if !opponent.pbPartner.isFainted?
+        if same_side_count>1
           finaldamagemult=(finaldamagemult*0.66).round
         else
           finaldamagemult=(finaldamagemult*0.5).round
@@ -4617,8 +6250,7 @@ class PokeBattle_Move
       end
       # Light Screen
       if opponent.pbOwnSide.effects[PBEffects::LightScreen]>0 && pbIsSpecial?(type) && opponent.pbOwnSide.effects[PBEffects::AuroraVeil]==0
-        # TODO: should apply even if partner faints during an attack]
-        if !opponent.pbPartner.isFainted?
+        if same_side_count>1
           finaldamagemult=(finaldamagemult*0.66).round
         else
           finaldamagemult=(finaldamagemult*0.5).round
@@ -4626,16 +6258,34 @@ class PokeBattle_Move
       end
       # Aurora Veil
       if opponent.pbOwnSide.effects[PBEffects::AuroraVeil]>0
-        # TODO: should apply even if partner faints during an attack]
-        if !opponent.pbPartner.isFainted?
+        if same_side_count>1
           finaldamagemult=(finaldamagemult*0.66).round
         else
           finaldamagemult=(finaldamagemult*0.5).round
         end
-      end     
+      end	  
     end
-    if (( (opponent.hasWorkingAbility(:MULTISCALE) || @battle.SilvallyCheck(opponent,PBTypes::DRAGON)) &&
-        !(opponent.moldbroken)) || opponent.hasWorkingAbility(:SHADOWSHIELD)) && opponent.hp==opponent.totalhp 
+    if opponent.pbOwnSide.effects[PBEffects::QuickGuard]>0 && @basedamage>0 &&
+      @battle.pbMovePriority(attacker,self,opponent)>0
+      finaldamagemult=(finaldamagemult*0.5).round
+    end
+    finaldamagemult=(finaldamagemult*pbWideGuardMultiplier(attacker,opponent)).round
+    if opponent.effects[PBEffects::TributeProtection].is_a?(Numeric) &&
+       opponent.effects[PBEffects::TributeProtection] > 0
+      finaldamagemult=(finaldamagemult*opponent.effects[PBEffects::TributeProtection]).round
+    end
+    # Shelter halves Rock-type damage on Cave Field
+    if $fefieldeffect == 23 && (opponent.effects[PBEffects::Shelter] || 0) > 0 && isConst?(type,PBTypes,:ROCK)
+      finaldamagemult=(finaldamagemult*0.5).round
+    end
+    finaldamagemult=(finaldamagemult*pbGravityDamageMultiplier(attacker,opponent)).round
+	if (( (opponent.hasWorkingAbility(:MULTISCALE) || @battle.SilvallyCheck(opponent,PBTypes::DRAGON)) &&
+        !(opponent.moldbroken)) || opponent.hasWorkingAbility(:SHADOWSHIELD)) && opponent.hp==opponent.totalhp
+      finaldamagemult=(finaldamagemult*0.5).round
+    end
+    # Limber - 0.5x damage when switching in
+    if opponent.hasWorkingAbility(:LIMBER) && !(opponent.moldbroken) &&
+       opponent.effects[PBEffects::BlinkEntryTurn]==@battle.turncount
       finaldamagemult=(finaldamagemult*0.5).round
     end
 #### JERICHO - 006 - START    
@@ -4644,16 +6294,25 @@ class PokeBattle_Move
      opponent.damagestate.typemod<4
       finaldamagemult=(finaldamagemult*2.0).round
     end
-    if opponent.pbPartner.hasWorkingAbility(:FRIENDGUARD) && !(opponent.moldbroken)
+    if opponent.otherSameSideAbilityHolder(:FRIENDGUARD) && !(opponent.moldbroken)
       finaldamagemult=(finaldamagemult*0.75).round
     end
-    if $fefieldeffect == 33 && $fecounter >1 
-      if ((opponent.pbPartner.hasWorkingAbility(:FLOWERVEIL) || @battle.SilvallyCheck(opponent.pbPartner,PBTypes::GRASS)) &&
-       opponent.pbHasType?(:GRASS)) ||
-       (opponent.hasWorkingAbility(:FLOWERVEIL) || @battle.SilvallyCheck(opponent,PBTypes::GRASS)) && !(opponent.moldbroken)
-        finaldamagemult=(finaldamagemult*0.5).round
-        @battle.pbDisplay(_INTL("The Flower Veil softened the attack!"))
+    if @natural_order_boost && opponent.pbHasType?(:GRASS)
+      finaldamagemult=(finaldamagemult*0.75).round
+    end
+    finaldamagemult=(finaldamagemult*pbCustomDamageAbilityMultiplier(attacker,opponent,type,unboosted_power)).round
+    if opponent.hasWorkingAbility(:RIVALRY) && !opponent.moldbroken &&
+       opponent.gender!=attacker.gender
+      finaldamagemult=(finaldamagemult*0.75).round
+    end
+    if opponent.hasWorkingAbility(:BATTLEARMOR) && !(opponent.moldbroken)
+      prio=@battle.pbPriority
+      lastbattler=prio.reverse.find { |b| !b.isFainted? }
+      if lastbattler && lastbattler.index==opponent.index
+        finaldamagemult=(finaldamagemult*0.66).round
       end
+    end
+    if $fefieldeffect == 33 && $fecounter >1 
       case $fecounter
         when 2
           if opponent.pbHasType?(:GRASS)
@@ -4669,7 +6328,7 @@ class PokeBattle_Move
           end
       end
     end
-    if opponent.pbOwnSide.effects[PBEffects::AreniteWall]>0 &&
+    if opponent.pbOwnSide.effects[PBEffects::DuneDefense]>0 &&
      opponent.damagestate.typemod>4 
       finaldamagemult=(finaldamagemult*0.5).round
     end
@@ -4678,24 +6337,44 @@ class PokeBattle_Move
         !(opponent.moldbroken)) || opponent.hasWorkingAbility(:PRISMARMOR)) && opponent.damagestate.typemod>4 
       finaldamagemult=(finaldamagemult*0.75).round
     end
-    if opponent.hasWorkingAbility(:STALWART) && pbIsPhysical?(type) && !(opponent.moldbroken)  && opponent.damagestate.typemod>4 
-      if ((PBStuff::SYNTHETICFIELDS).include?($fefieldeffect))
-        finaldamagemult=(finaldamagemult*0.5).round
+    # Stalwart - 10% damage reduction per successive hit with the same move
+    if opponent.hasWorkingAbility(:STALWART) && !(opponent.moldbroken) && @basedamage>0
+      if opponent.effects[PBEffects::StalwartMove]==@id && opponent.effects[PBEffects::StalwartStacks]>0
+        reduction = (0.9 ** opponent.effects[PBEffects::StalwartStacks])
+        finaldamagemult=(finaldamagemult*reduction).round
       end
     end
     if attacker.hasWorkingAbility(:STAKEOUT) && @battle.switchedOut[opponent.index]
       finaldamagemult=(finaldamagemult*2.0).round
-    end    
-    if attacker.hasWorkingItem(:METRONOME)
-      if attacker.effects[PBEffects::Metronome]>4
+    end
+    if attacker.hasWorkingAbility(:LIMINAL) && attacker.effects[PBEffects::LiminalAttackThisMove]
+      finaldamagemult=(finaldamagemult*1.5).round
+    end
+    # No Guard - 1.2x damage if move has 80 accuracy or below
+    if (attacker.hasWorkingAbility(:NOGUARD) || opponent.hasWorkingAbility(:NOGUARD)) && @accuracy > 0 && @accuracy <= 80
+      finaldamagemult=(finaldamagemult*1.2).round
+    end
+    # Anticipation - 0.5x damage from non-contact moves, 2x from Psychic-type
+    if opponent.hasWorkingAbility(:ANTICIPATION) && !(opponent.moldbroken)
+      movetype=pbType(@type,attacker,opponent)
+      if isConst?(movetype,PBTypes,:PSYCHIC)
         finaldamagemult=(finaldamagemult*2.0).round
-      else
-        met=1.0+attacker.effects[PBEffects::Metronome]*0.2
-        finaldamagemult=(finaldamagemult*met).round
+      elsif !isContactMove?
+        finaldamagemult=(finaldamagemult*0.5).round
       end
     end
+    finaldamagemult=(finaldamagemult*
+      attacker.pbRepeatDamageMultiplier(attacker.effects[PBEffects::Metronome])).round
     if attacker.hasWorkingItem(:EXPERTBELT) && opponent.damagestate.typemod>4
       finaldamagemult=(finaldamagemult*1.2).round
+    end
+    if attacker.hasWorkingItem(:DURIABERRY) && opponent.damagestate.typemod>0 &&
+       opponent.damagestate.typemod<4
+      activations=(attacker.hasWorkingAbility(:RIPEN) ? 2 : 1)*attacker.pbHeldItemDose
+      finaldamagemult*=2**activations
+      item_name=PBItems.getName(attacker.item)
+      @battle.pbDisplayPaused(_INTL("The {1} strengthened {2}'s power!",item_name,self.name))
+      attacker.pbUseConsumableHeldItem
     end
     if (attacker.ability == (PBAbilities::NEUROFORCE)) && (!attacker.abilitynulled && opponent.damagestate.typemod>4)
       finaldamagemult=(finaldamagemult*1.25).round
@@ -4703,7 +6382,8 @@ class PokeBattle_Move
     if attacker.hasWorkingItem(:LIFEORB)
       finaldamagemult=(finaldamagemult*1.3).round
     end
-    if opponent.damagestate.typemod>4 && (options&IGNOREPKMNTYPES)==0 && !(attacker.hasWorkingAbility(:UNNERVE) || attacker.pbPartner.hasWorkingAbility(:UNNERVE))
+    finaldamagemult = apply_tribute_damage_modifiers(attacker, opponent, finaldamagemult)
+    if opponent.damagestate.typemod>4 && (options&IGNOREPKMNTYPES)==0
       if (opponent.hasWorkingItem(:CHOPLEBERRY) && isConst?(type,PBTypes,:FIGHTING)) ||
        (opponent.hasWorkingItem(:COBABERRY) && isConst?(type,PBTypes,:FLYING)) ||
        (opponent.hasWorkingItem(:KEBIABERRY) && isConst?(type,PBTypes,:POISON)) ||
@@ -4721,32 +6401,26 @@ class PokeBattle_Move
        (opponent.hasWorkingItem(:HABANBERRY) && isConst?(type,PBTypes,:DRAGON)) ||
        (opponent.hasWorkingItem(:COLBURBERRY) && isConst?(type,PBTypes,:DARK)) ||
        (opponent.hasWorkingItem(:ROSELIBERRY) && isConst?(type,PBTypes,:FAIRY))
-        if opponent.hasWorkingAbility(:RIPEN)
-          finaldamagemult=(finaldamagemult*0.25).round
-        else
-          finaldamagemult=(finaldamagemult*0.5).round
-        end
-        opponent.pokemon.itemRecycle=opponent.item
-        opponent.pokemon.itemInitial=0 if opponent.pokemon.itemInitial==opponent.item
-        opponent.item=0
+        activations=(opponent.hasWorkingAbility(:RIPEN) ? 2 : 1)*opponent.pbHeldItemDose
+        finaldamagemult=(finaldamagemult.to_f/(2**activations)).round
+         item_name=PBItems.getName(opponent.item)
 #### JERICHO - 008 - START      
         if !@battle.pbIsOpposing?(attacker.index)
-          @battle.pbDisplay(_INTL("{2}'s {1} weakened the damage from the attack!",PBItems.getName(opponent.pokemon.itemRecycle),opponent.pbThis))
+           @battle.pbDisplay(_INTL("{2}'s {1} weakened the damage from the attack!",item_name,opponent.pbThis))
         else
-          @battle.pbDisplay(_INTL("The {1} weakened the damage to {2}!",PBItems.getName(opponent.pokemon.itemRecycle),opponent.pbThis))
+           @battle.pbDisplay(_INTL("The {1} weakened the damage to {2}!",item_name,opponent.pbThis))
         end
 #### JERICHO - 008 - END  
+         opponent.pbUseConsumableHeldItem
       end  
     end
     if opponent.hasWorkingItem(:CHILANBERRY) && isConst?(type,PBTypes,:NORMAL) &&
        (options&IGNOREPKMNTYPES)==0
-      finaldamagemult=(finaldamagemult*0.5).round
-      opponent.pokemon.itemRecycle=opponent.item
-      opponent.pokemon.itemInitial=0 if opponent.pokemon.itemInitial==opponent.item
-      opponent.item=0
+      finaldamagemult=(finaldamagemult.to_f/(2**opponent.pbHeldItemDose)).round
+      opponent.pbUseConsumableHeldItem
     end
-    if (isConst?(opponent.species,PBSpecies,:MEGANIUM) && opponent.hasWorkingItem(:MEGCREST)) || 
-     (isConst?(opponent.pbPartner.species,PBSpecies,:MEGANIUM) && opponent.pbPartner.hasWorkingItem(:MEGCREST))
+    ally_meganium = opponent.sameSideLivingBattlers(false).find { |ally| isConst?(ally.species,PBSpecies,:MEGANIUM) && ally.hasWorkingItem(:MEGCREST) }
+    if (isConst?(opponent.species,PBSpecies,:MEGANIUM) && opponent.hasWorkingItem(:MEGCREST)) || ally_meganium
       finaldamagemult=(finaldamagemult*0.8).round
     end
     if (isConst?(attacker.species,PBSpecies,:SEVIPER) && attacker.hasWorkingItem(:SEVCREST))
@@ -4754,16 +6428,56 @@ class PokeBattle_Move
       multiplier += 1.0
       finaldamagemult=(finaldamagemult*multiplier).round
     end
+    if opponent.hasWorkingItem(:AURAGUARD)
+      hp_type=pbHiddenPower(opponent.iv)[0] rescue nil
+      if hp_type && isConst?(type,PBTypes,hp_type)
+        finaldamagemult=(finaldamagemult*0.5).round
+      end
+    end
+    if (options&IGNOREPKMNTYPES)==0
+      mult=pbExtraResistanceBerryMultiplier(opponent,type)
+      if mult<1.0
+        finaldamagemult=(finaldamagemult*mult).round
+        item_name=PBItems.getName(opponent.item)
+        if !@battle.pbIsOpposing?(attacker.index)
+          @battle.pbDisplay(_INTL("{2}'s {1} softened the blow!",item_name,opponent.pbThis))
+        else
+          @battle.pbDisplay(_INTL("The {1} softened the damage to {2}!",item_name,opponent.pbThis))
+        end
+        opponent.pbUseConsumableHeldItem
+      end
+    end
+    # Glancing Blow
+    if opponent.damagestate.partialhit
+      finaldamagemult = (finaldamagemult*0.5).round
+    end
     finaldamagemult=pbModifyDamage(finaldamagemult,attacker,opponent)
     damage=(damage*finaldamagemult*1.0/0x1000).round
     opponent.damagestate.calcdamage=damage
     return damage
   end
 
+  ELEMENTAL_DAMAGE_ABILITIES={PBTypes::GRASS=>:ASCETIC, PBTypes::WATER=>:WATERLOGGED, PBTypes::FIRE=>:INCENDIARY}.freeze
+
+  def pbCustomDamageAbilityMultiplier(attacker,opponent,type,base_power)
+    elemental_ability=ELEMENTAL_DAMAGE_ABILITIES[type]
+    multiplier=1.0
+    multiplier*=1.5 if elemental_ability && attacker.hasWorkingAbility(elemental_ability)
+    multiplier*=1.5 if type==PBTypes::ROCK &&
+      (attacker.hasWorkingAbility(:STONYSPIRIT) || attacker.otherSameSideAbilityHolder(:STONYSPIRIT))
+    multiplier*=1.5 if attacker.hasWorkingAbility(:EXECUTIONER) && opponent.hp*2<=opponent.totalhp
+    return multiplier if opponent.moldbroken
+    multiplier*=0.5 if elemental_ability && opponent.hasWorkingAbility(elemental_ability)
+    multiplier*=0.5 if [PBTypes::ICE,PBTypes::ELECTRIC].include?(type) && opponent.hasWorkingAbility(:INSULATED)
+    multiplier*=0.5 if opponent.hasWorkingAbility(:BIGBODY)
+    multiplier*=0.7 if base_power && base_power<100 && opponent.hasWorkingAbility(:SERAPHIC)
+    return multiplier
+  end
+
   def pbReduceHPDamage(damage,attacker,opponent,hitnum=0)
     endure=false
-    if (@id == 740 || @id == 741)
-      if attacker.effects[PBEffects::LaserFocus] ==0
+    if [PBMoves::FUTUREDUMMY, PBMoves::DOOMDUMMY].include?(@id)
+      if attacker.effects[PBEffects::LaserFocus] == 0
         damage=pbCalcDamage(attacker,opponent,PokeBattle_Move::NOCRITICAL)
       else
         damage=pbCalcDamage(attacker,opponent)
@@ -4777,7 +6491,8 @@ class PokeBattle_Move
       end
     end
     if opponent.effects[PBEffects::Substitute]>0 && (!attacker || attacker.index!=opponent.index) &&
-     !attacker.hasWorkingAbility(:INFILTRATOR) && !isSoundBased? && @id!=677 && $fefieldeffect!=14
+     !attacker.hasWorkingAbility(:INFILTRATOR) && !isSoundBased? && @id!=677 && $fefieldeffect!=14 &&
+     !(@function==0x21B && attacker.hp*2<=attacker.totalhp) # Showstopper
       damage=opponent.effects[PBEffects::Substitute] if damage>opponent.effects[PBEffects::Substitute]
       opponent.effects[PBEffects::Substitute]-=damage
       opponent.damagestate.substitute=true
@@ -4801,41 +6516,49 @@ class PokeBattle_Move
       opponent.pbReduceHP([(opponent.totalhp/8).floor,1].max)
       opponent.effects[PBEffects::Disguise]=false
       damage=0
-    elsif opponent.effects[PBEffects::IceFace] && ($fefieldeffect==39 || ( pbIsPhysical?(type) && (!attacker || attacker.index!=opponent.index) && 
-     opponent.effects[PBEffects::Substitute]<=0 && opponent.damagestate.typemod!=0 && 
-     !attacker.hasWorkingAbility(:MOLDBREAKER) && !attacker.hasWorkingAbility(:TERAVOLT) && !attacker.hasWorkingAbility(:TURBOLAZE) ) )
-      @battle.scene.pbDamageAnimation(opponent,0)
-      opponent.pbBreakDisguise
-      @battle.pbDisplayPaused(_INTL("{1} transformed!",opponent.name))
-      opponent.effects[PBEffects::IceFace]=false
-      damage=0
-    elsif (@battle.pbIsOpposing?(opponent.index)) && @battle.shieldCount>0 && opponent.damagestate.typemod!=0 && opponent.isBoss
-      if opponent.effects[PBEffects::ShieldLife]==0
-        shieldlife=[(opponent.totalhp/4).floor,1].max
-        opponent.effects[PBEffects::ShieldLife]=shieldlife
-      end
-      if hitnum==0
-        @battle.pbShieldDamage(opponent,damage,@thismove)
-      end
-      damage=0
-    else
-      opponent.damagestate.substitute=false
+	    elsif opponent.effects[PBEffects::IceFace] && ($fefieldeffect==39 || ( pbIsPhysical?(type) && (!attacker || attacker.index!=opponent.index) && 
+	     opponent.effects[PBEffects::Substitute]<=0 && opponent.damagestate.typemod!=0 && 
+	     !attacker.hasWorkingAbility(:MOLDBREAKER) && !attacker.hasWorkingAbility(:TERAVOLT) && !attacker.hasWorkingAbility(:TURBOLAZE) ) )
+	      @battle.scene.pbDamageAnimation(opponent,0)
+	      opponent.pbBreakDisguise
+	      @battle.pbDisplayPaused(_INTL("{1} transformed!",opponent.name))
+	      opponent.effects[PBEffects::IceFace]=false
+	      damage=0
+	    else
+	      opponent.damagestate.substitute=false
+	      if damage>0 && priority>0 && opponent.hasWorkingItem(:FURRABERRY)
+        unnerver=!opponent.opposingAbilityHolder(:UNNERVE).nil?
+	        if !unnerver
+	          itemname=PBItems.getName(opponent.item)
+	          @battle.pbDisplay(_INTL("{1}'s {2} blocked the priority attack!",opponent.pbThis,itemname))
+	          opponent.pbUseConsumableHeldItem(repeat: true)
+	          opponent.damagestate.calcdamage=0
+	          damage=0
+	        end
+	      end
+	      if damage>0 && attacker && attacker.hasWorkingItem(:STEELWHIP) &&
+	         PBStuff::WHIPMOVE.include?(self.id) && !opponent.damagestate.substitute
+	        if opponent.pbCanCrush?(false)
+	          opponent.pbCrush(attacker)
+	          @battle.pbDisplay(_INTL("{1} was crushed by the steel whip!",opponent.pbThis))
+	        end
+	      end
+      damage=opponent.pbConsumeShield(damage) if damage>0 && opponent.pbCoconShieldHP>0
+      miracle=damage>0 && attacker && attacker!=opponent && opponent.effects[PBEffects::MiracleGuard]
+      opponent.effects[PBEffects::MiracleGuard]=false if miracle
       if damage>=opponent.hp
-        damage=opponent.hp
-        if @function==0xE9 # False Swipe
-          damage=damage-1
-        elsif opponent.effects[PBEffects::Endure]
+	        damage=opponent.hp
+	        if @function==0xE9 # False Swipe
+	          damage=damage-1
+	        elsif miracle || opponent.effects[PBEffects::Endure]
           damage=damage-1
           opponent.damagestate.endured=true
         elsif opponent.hasWorkingAbility(:STURDY) && damage==opponent.totalhp && !(opponent.moldbroken)
           opponent.damagestate.sturdy=true
           damage=damage-1                
-        elsif opponent.damagestate.focussash && damage==opponent.totalhp
+        elsif opponent.pbCanActivateFocusSash? && opponent.pbUseConsumableHeldItem(repeat: true)
           opponent.damagestate.focussashused=true
           damage=damage-1
-          opponent.pokemon.itemRecycle=opponent.item
-          opponent.pokemon.itemInitial=0 if opponent.pokemon.itemInitial==opponent.item
-          opponent.item=0
         elsif opponent.damagestate.focusband
           opponent.damagestate.focusbandused=true
           damage=damage-1
@@ -4843,16 +6566,17 @@ class PokeBattle_Move
           opponent.damagestate.rampcrestused=true
           opponent.effects[PBEffects::RampCrestUsage]=true
           damage=damage-1
-        elsif $fefieldeffect==44 && opponent.hasWorkingAbility(:STALWART)  
-          if opponent.hp == opponent.totalhp  
-            damage=damage-1  
-            opponent.damagestat.stalwart=true  
-          end
+        elsif !opponent.isbossmon && opponent.pbSurvivesStoneTribute?
+          damage-=1
         end
         damage=0 if damage<0
       end
+      return @battle.pbShieldDamage(opponent,damage) if opponent.isbossmon
       oldhp=opponent.hp
       opponent.hp-=damage
+      if attacker && attacker!=opponent && oldhp>0 && opponent.isFainted?
+        opponent.faintingMove=[attacker,self,oldhp]
+      end
       effectiveness=0
       if opponent.damagestate.typemod<4
         effectiveness=1   # "Not very effective"
@@ -4864,12 +6588,7 @@ class PokeBattle_Move
       end
       @battle.scene.pbHPChanged(opponent,oldhp)
       opponent.damagestate.hplost=damage
-      if @battle.raidbattle && !@battle.pbBelongsToPlayer?(opponent.index) && @battle.pbIsOpposing?(opponent.index)
-        limit = opponent.totalhp * 0.25
-        if opponent.hp > 0 && oldhp > limit && opponent.hp < limit
-          @battle.pbDisplay(_INTL("{1} has dropped its guard!!",opponent.pbThis))
-        end
-      end
+      pbApplyTributeDrain(attacker,opponent,damage) if attacker && damage>0
     end
     if (@id == PBMoves::ULTRAMEGADEATH)
       @battle.ultramegadeath = (@battle.ultramegadeath+1)%2
@@ -4909,6 +6628,7 @@ class PokeBattle_Move
       opponent.damagestate.sturdy=false
     elsif opponent.damagestate.focussashused
       @battle.pbDisplay(_INTL("{1} hung on using its Focus Sash!",opponent.pbThis))
+      opponent.damagestate.focussashused=false
     elsif opponent.damagestate.focusbandused
       @battle.pbDisplay(_INTL("{1} hung on using its Focus Band!",opponent.pbThis))
     elsif opponent.damagestate.rampcrestused
@@ -4919,7 +6639,7 @@ class PokeBattle_Move
   end
 
   def pbEffectFixedDamage(damage,attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    return 0 if @battle.shieldSetup>0 && hitnum>0
+    damage=(damage*1.5).round if spooky_tribute_striking?(attacker) && spooky_tribute_active?(attacker)
     type=@type
     type=pbType(type,attacker,opponent)
     typemod=pbTypeModMessages(type,attacker,opponent)
@@ -4928,6 +6648,9 @@ class PokeBattle_Move
     opponent.damagestate.calcdamage=0
     opponent.damagestate.hplost=0
     if typemod!=0
+      damage=(damage*pbCustomDamageAbilityMultiplier(attacker,opponent,type,nil)).round
+      damage=(damage*1.5).round if attacker.hasWorkingAbility(:LIMINAL) &&
+        attacker.effects[PBEffects::LiminalAttackThisMove]
       opponent.damagestate.calcdamage=damage
       opponent.damagestate.typemod=4
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -5007,65 +6730,26 @@ class PokeBattle_Move
     if opponent.damagestate.typemod!=0 
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation) if @id < 10000
       pbShowAnimation(@name,attacker,opponent,hitnum,alltargets,showanimation) if @id > 10000
-      if self.function==0xC9 || self.function==0xCA || self.function==0xCB ||
-        self.function==0xCC || self.function==0xCD || self.function==0xCE #Sprites for two turn moves            
+      if [0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE].include?(self.function) #Sprites for two turn moves            
         @battle.scene.pbUnVanishSprite(attacker,false)
         if self.function==0xCE
           @battle.scene.pbUnVanishSprite(opponent,false)
         end
       end       
     end
-    #return 0 if @battle.shieldSetup>0 && hitnum>0
     damage=pbReduceHPDamage(damage,attacker,opponent,hitnum)
     pbEffectMessages(attacker,opponent)
     pbOnDamageLost(damage,attacker,opponent)
     pbZMoveEffects(attacker,opponent) if (opponent.damagestate.typemod!=0 && id > 10000)
-    if self.function==0x207
-      thunder_index = attacker.effects[PBEffects::ThunderRaidHit]
-      if damage>0
-        if thunder_index == 0
-          if opponent.pbCanReduceStatStage?(PBStats::ATTACK,false)
-            opponent.pbReduceStat(PBStats::ATTACK,1,false,207)
-            attacker.effects[PBEffects::ThunderRaidStat][thunder_index] = 1
-          end
-        elsif thunder_index == 1
-          if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
-            opponent.pbReduceStat(PBStats::DEFENSE,1,false,207)
-            attacker.effects[PBEffects::ThunderRaidStat][thunder_index] = 1
-          end
-        elsif thunder_index == 2
-          if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)
-            opponent.pbReduceStat(PBStats::SPATK,1,false,207)
-            attacker.effects[PBEffects::ThunderRaidStat][thunder_index] = 1
-          end
-        elsif thunder_index == 3
-          if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
-            opponent.pbReduceStat(PBStats::SPDEF,1,false,207)
-            attacker.effects[PBEffects::ThunderRaidStat][thunder_index] = 1
-          end
-        elsif thunder_index == 4
-          if opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
-            opponent.pbReduceStat(PBStats::SPEED,1,false,207)
-            attacker.effects[PBEffects::ThunderRaidStat][thunder_index] = 1
-          end
+    if id==PBMoves::THUNDERRAID
+      index=attacker.effects[PBEffects::ThunderRaidHit]
+      stat=[PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPATK,PBStats::SPDEF,PBStats::SPEED][index]
+      if damage>0 && !opponent.damagestate.substitute
+        @battle.pbWithStatChangeSource([:move,@id]) do
+          opponent.pbReduceStat(stat,1,false,@id,attacker)
         end
       end
-      if thunder_index == 4
-        status_strings = ["Atk", "Def", "Sp. Atk", "Sp. Def", "Speed"]
-        stat_string = ""
-        for i in 0..4
-          if attacker.effects[PBEffects::ThunderRaidStat][i]
-            stat_string = stat_string + status_strings[i] + ", "
-          end
-        end
-        if stat_string.length > 0
-          stat_string = stat_string[0...-2]
-          stat_str = stat_string.reverse.sub(", ".reverse, " and ".reverse).reverse
-          @battle.pbCommonAnimation("StatDown",opponent,nil)
-          @battle.pbDisplay(_INTL("{1}'s {2} fell!",opponent.pbThis, stat_str))
-        end
-      end
-      attacker.effects[PBEffects::ThunderRaidHit] = (attacker.effects[PBEffects::ThunderRaidHit]+1)%5
+      attacker.effects[PBEffects::ThunderRaidHit]=(index+1)%5
     end
     return damage   # The HP lost by the opponent due to this attack
   end
@@ -5086,37 +6770,26 @@ class PokeBattle_Move
   def pbDisplayUseMessage(attacker)
   # Return values:
   # -1 if the attack should exit as a failure
-  # 1 if the attack should exit as a success
   # 0 if the attack should proceed its effect
-  # 2 if Bide is storing energy
     @battle.pbDisplayBrief(_INTL("{1} used\r\n{2}!",attacker.pbThis,name))
     return 0
   end
 
   def pbShowAnimation(id,attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return if !showanimation
+    if id == PBMoves::PYROCLASM
+      id = PBMoves::EMBER
+      if @battle.field.effects[PBEffects::PyroPreTarget] > -1
+        attacker = @battle.battlers[@battle.field.effects[PBEffects::PyroPreTarget]]
+        attacker.effects[PBEffects::AnimationImpactMove] = :PYROCLASM if attacker.isFainted?
+      end
+    end
     @battle.pbAnimation(id,attacker,opponent,hitnum)
+    attacker.effects[PBEffects::AnimationImpactMove] = nil
   end
 
   def pbOnDamageLost(damage,attacker,opponent)
-    #Used by Counter/Mirror Coat/Revenge/Focus Punch/Bide
-    type=@type
-    type=pbType(type,attacker,opponent)
-    if opponent.effects[PBEffects::Bide]>0
-      opponent.effects[PBEffects::BideDamage]+=damage
-      opponent.effects[PBEffects::BideTarget]=attacker.index
-    end
-    if @function==0x90 # Hidden Power
-      type=getConst(PBTypes,:NORMAL) || 0
-    end
-    if pbIsPhysical?(type)
-      opponent.effects[PBEffects::Counter]=damage
-      opponent.effects[PBEffects::CounterTarget]=attacker.index
-    end
-    if pbIsSpecial?(type)
-      opponent.effects[PBEffects::MirrorCoat]=damage
-      opponent.effects[PBEffects::MirrorCoatTarget]=attacker.index
-    end
+    opponent.effects[PBEffects::Assassinate]=true
     opponent.lastHPLost=damage # for Revenge/Focus Punch/Metal Burst
     opponent.lastAttacker=attacker.index # for Revenge/Metal Burst
   end

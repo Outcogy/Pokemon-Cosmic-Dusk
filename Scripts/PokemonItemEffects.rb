@@ -53,7 +53,7 @@ Events.onStepTaken+=proc {
 
 #ItemHandlers::UseFromBag.add(:BLACKFLUTE,proc{|item|
 #   Kernel.pbMessage(_INTL("{1} used the {2}.",$Trainer.name,PBItems.getName(item)))
-#   Kernel.pbMessage(_INTL("Wild Pokémon will be repelled."))
+#   Kernel.pbMessage(_INTL("Wild PokÃ©mon will be repelled."))
 #   $PokemonMap.blackFluteUsed=true
 #   $PokemonMap.whiteFluteUsed=false
 #   next 1
@@ -61,7 +61,7 @@ Events.onStepTaken+=proc {
 
 #ItemHandlers::UseFromBag.add(:WHITEFLUTE,proc{|item|
 #   Kernel.pbMessage(_INTL("{1} used the {2}.",$Trainer.name,PBItems.getName(item)))
-#   Kernel.pbMessage(_INTL("Wild Pokémon will be lured."))
+#   Kernel.pbMessage(_INTL("Wild PokÃ©mon will be lured."))
 #   $PokemonMap.blackFluteUsed=false
 #   $PokemonMap.whiteFluteUsed=true
 #   next 1
@@ -126,8 +126,10 @@ ItemHandlers::UseFromBag.copy(:BICYCLE,:MACHBIKE,:ACROBIKE)
 ItemHandlers::UseFromBag.add(:OLDROD,proc{|item|
    terrain=Kernel.pbFacingTerrainTag
    notCliff=$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
-   if ((pbIsWaterTag?(terrain) || pbIsGrimeTag?(terrain)) && !$PokemonGlobal.surfing && notCliff) ||
-      (pbIsWaterTag?(terrain) && $PokemonGlobal.surfing)
+   isSwimming = $PokemonGlobal.respond_to?(:swimming) && $PokemonGlobal.swimming
+   # Can fish when: facing water from shore (not surfing/swimming) OR when surfing (but not swimming)
+   if ((pbIsWaterTag?(terrain) || pbIsGrimeTag?(terrain)) && !$PokemonGlobal.surfing && !isSwimming && notCliff) ||
+      (pbIsWaterTag?(terrain) && $PokemonGlobal.surfing && !isSwimming)
  next 2
    else
      Kernel.pbMessage(_INTL("Can't use that here."))
@@ -156,6 +158,11 @@ ItemHandlers::UseFromBag.add(:COINCASE,proc{|item|
    next 1 # Continue
 })
 
+ItemHandlers::UseFromBag.add(:ITEMBELTCONTROLLER,proc{|item|
+   pbManageItemBelt
+   next 1 # Continue
+})
+
 ItemHandlers::UseFromBag.add(:ACHIEVEMENTCARD,proc{|item|
    Kernel.pbMessage(_INTL("AP: {1}",pbCommaNumber($game_variables[526])))
    next 1 # Continue
@@ -174,7 +181,7 @@ ItemHandlers::UseFromBag.add(:EXPALLOFF,proc{|item|
 })
 
 ItemHandlers::UseFromBag.add(:GOLDENWINGS,proc{|item|
-  next 0 if !pbCheckHiddenMoveBadge(BADGEFORFLY,true)
+  next 0 if !pbCheckHiddenMoveSwitch(SWITCHFORFLY,true)
   next 0 if !$PokemonBag.pbHasItem?(:HM02)
   if inPast?
     Kernel.pbMessage(_INTL("You are unable to travel in the past!"))
@@ -185,7 +192,7 @@ ItemHandlers::UseFromBag.add(:GOLDENWINGS,proc{|item|
     next 0
   end
   if $game_switches[999]
-    Kernel.pbMessage(_INTL("It can't be used while riding a Pokemon."))
+    Kernel.pbMessage(_INTL("It can't be used while riding a Pokémon."))
     next 0
   end
   if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
@@ -195,7 +202,7 @@ ItemHandlers::UseFromBag.add(:GOLDENWINGS,proc{|item|
   if $game_switches[1235]
     Kernel.pbMessage(_INTL("Golden items cannot be used at this time."))
     next 0
-  end  
+  end
 
   scene=PokemonRegionMapScene.new(-1,false)
   screen=PokemonRegionMap.new(scene)
@@ -252,12 +259,12 @@ ItemHandlers::UseOnPokemon.add(:FIRESTONE,proc{|item,pokemon,scene|
    end
 })
 
-ItemHandlers::UseOnPokemon.copy(:FIRESTONE,
-   :THUNDERSTONE,:WATERSTONE,:LEAFSTONE,:MOONSTONE, :SUNSTONE,
-   :DUSKSTONE,:DAWNSTONE,:SHINYSTONE,:LINKHEART, :APOPHYLLPAN,
-   :ICESTONE, :SWEETAPPLE, :TARTAPPLE, :CHIPPEDPOT, :CRACKEDPOT,:XENWASTE,
-   :NIGHTMAREFUEL)
-   
+ItemHandlers::UseOnPokemon.copy(:FIRESTONE, :MALICIOUSARMOR,
+   :THUNDERSTONE,:WATERSTONE,:LEAFSTONE,:MOONSTONE, :SUNSTONE,:GALARICAWREATH,:GALARICACUFF,
+   :DUSKSTONE,:DAWNSTONE,:SHINYSTONE,:LINKHEART, :APOPHYLLPAN,:BLACKAUGURITE, :AUSPICIOUSARMOR,
+   :ICESTONE, :SWEETAPPLE, :TARTAPPLE, :CHIPPEDPOT, :CRACKEDPOT, :XENWASTE, :MASTERPIECETEACUP,
+   :NIGHTMAREFUEL, :SYRUPYAPPLE, :PEATBLOCK, :METALALLOY, :UNREMARKABLETEACUP)
+
 ItemHandlers::UseOnPokemon.add(:POTION,proc{|item,pokemon,scene|
    next pbHPItem(pokemon,20,scene)
 })
@@ -325,7 +332,7 @@ ItemHandlers::UseOnPokemon.add(:VANILLAIC,proc{|item,pokemon,scene|
     pokemon.changeHappiness("candy")
     next true
   end
-  
+
 #   if pbHPItem(pokemon,30,scene)
 #     pokemon.changeHappiness("candy")
 #     next true
@@ -348,7 +355,7 @@ ItemHandlers::UseOnPokemon.add(:CHOCOLATEIC,proc{|item,pokemon,scene|
     pokemon.changeHappiness("candy")
     next true
   end
-  
+
 #   if pbHPItem(pokemon,70,scene)
 #     pokemon.changeHappiness("candy")
 #     next true
@@ -412,6 +419,26 @@ ItemHandlers::UseOnPokemon.add(:ORANBERRY,proc{|item,pokemon,scene|
 
 ItemHandlers::UseOnPokemon.add(:SITRUSBERRY,proc{|item,pokemon,scene|
    next pbHPItem(pokemon,(pokemon.totalhp/4).floor,scene)
+})
+
+ItemHandlers::UseOnPokemon.add(:LEVIABERRY,proc{|item,pokemon,scene|
+   if pokemon.hp<=0 || pokemon.status!=PBStatuses::CRUSHED
+     scene.pbDisplay(_INTL("It won't have any effect."))
+     next false
+   else
+     pokemon.status=0
+     pokemon.statusCount=0
+     scene.pbRefresh
+     scene.pbDisplay(_INTL("{1} was uncrushed.",pokemon.name))
+     next true
+   end
+})
+
+ItemHandlers::UseOnPokemon.copy(:LEVIABERRY,:DECOMPRESSOR)
+
+ItemHandlers::UseOnPokemon.add(:COCONBERRY,proc{|item,pokemon,scene|
+   scene.pbDisplay(_INTL("It won't have any effect."))
+   next false
 })
 
 ItemHandlers::UseOnPokemon.add(:AWAKENING,proc{|item,pokemon,scene|
@@ -866,11 +893,9 @@ ItemHandlers::UseOnPokemon.add(:ELIXIR,proc{|item,pokemon,scene|
 })
 
 ItemHandlers::UseOnPokemon.add(:ROSETEA,proc{|item,pokemon,scene|
-   pprestored=0
-   for i in 0...pokemon.moves.length
-     pprestored+=pbRestorePP(pokemon,i,10)
-   end
-   if pprestored==0
+   move=scene.pbChooseMove(pokemon,_INTL("Restore which move?"))
+   next false if move<0
+   if pbRestorePP(pokemon,move,10)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
@@ -893,10 +918,25 @@ ItemHandlers::UseOnPokemon.add(:MAXELIXIR,proc{|item,pokemon,scene|
    end
 })
 
+ItemHandlers::UseOnPokemon.add(:HOPOBERRY,proc{|item,pokemon,scene|
+   pprestored=0
+   for i in 0...pokemon.moves.length
+     pprestored+=pbRestorePP(pokemon,i,2)
+   end
+   if pprestored==0
+     scene.pbDisplay(_INTL("It won't have any effect."))
+     next false
+   else
+     scene.pbDisplay(_INTL("PP was restored a little."))
+     next true
+   end
+})
+
 ItemHandlers::UseOnPokemon.add(:PPUP,proc{|item,pokemon,scene|
    move=scene.pbChooseMove(pokemon,_INTL("Boost PP of which move?"))
    if move>=0
-     if pokemon.moves[move].totalpp==0 || pokemon.moves[move].ppup>=3
+     if pokemon.moves[move].totalpp==0 || pokemon.moves[move].ppup>=3 ||
+        pbIsHiddenPowerMove?(pokemon.moves[move].id) #pk code
        scene.pbDisplay(_INTL("It won't have any effect."))
        next false
      else
@@ -911,7 +951,8 @@ ItemHandlers::UseOnPokemon.add(:PPUP,proc{|item,pokemon,scene|
 ItemHandlers::UseOnPokemon.add(:PPMAX,proc{|item,pokemon,scene|
    move=scene.pbChooseMove(pokemon,_INTL("Boost PP of which move?"))
    if move>=0
-     if pokemon.moves[move].totalpp==0 || pokemon.moves[move].ppup>=3
+     if pokemon.moves[move].totalpp==0 || pokemon.moves[move].ppup>=3 ||
+        pbIsHiddenPowerMove?(pokemon.moves[move].id) #pk code
        scene.pbDisplay(_INTL("It won't have any effect."))
        next false
      else
@@ -924,134 +965,134 @@ ItemHandlers::UseOnPokemon.add(:PPMAX,proc{|item,pokemon,scene|
 })
 
 ItemHandlers::UseOnPokemon.add(:HPUP,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,0)==0
+   if pbRaiseIV(pokemon,0)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
      scene.pbRefresh
-     scene.pbDisplay(_INTL("{1}'s HP increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s HP IV increased.",pokemon.name))
      pokemon.changeHappiness("vitamin")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:PROTEIN,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,1)==0
+   if pbRaiseIV(pokemon,1)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Attack increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Attack IV increased.",pokemon.name))
      pokemon.changeHappiness("vitamin")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:IRON,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,2)==0
+   if pbRaiseIV(pokemon,2)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Defense increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Defense IV increased.",pokemon.name))
      pokemon.changeHappiness("vitamin")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:CALCIUM,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,4)==0
+   if pbRaiseIV(pokemon,4)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Special Attack increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Special Attack IV increased.",pokemon.name))
      pokemon.changeHappiness("vitamin")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:ZINC,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,5)==0
+   if pbRaiseIV(pokemon,5)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Special Defense increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Special Defense IV increased.",pokemon.name))
      pokemon.changeHappiness("vitamin")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:CARBOS,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,3)==0
+   if pbRaiseIV(pokemon,3)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Speed increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Speed IV increased.",pokemon.name))
      pokemon.changeHappiness("vitamin")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:HEALTHWING,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,0,1,false)==0
+   if pbLowerIV(pokemon,0)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
      scene.pbRefresh
-     scene.pbDisplay(_INTL("{1}'s HP increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s HP IV decreased.",pokemon.name))
      pokemon.changeHappiness("wing")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:MUSCLEWING,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,1,1,false)==0
+   if pbLowerIV(pokemon,1)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Attack increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Attack IV decreased.",pokemon.name))
      pokemon.changeHappiness("wing")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:RESISTWING,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,2,1,false)==0
+   if pbLowerIV(pokemon,2)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Defense increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Defense IV decreased.",pokemon.name))
      pokemon.changeHappiness("wing")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:GENIUSWING,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,4,1,false)==0
+   if pbLowerIV(pokemon,4)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Special Attack increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Special Attack IV decreased.",pokemon.name))
      pokemon.changeHappiness("wing")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:CLEVERWING,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,5,1,false)==0
+   if pbLowerIV(pokemon,5)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Special Defense increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Special Defense IV decreased.",pokemon.name))
      pokemon.changeHappiness("wing")
      next true
    end
 })
 
 ItemHandlers::UseOnPokemon.add(:SWIFTWING,proc{|item,pokemon,scene|
-   if pbRaiseEffortValues(pokemon,3,1,false)==0
+   if pbLowerIV(pokemon,3)==0
      scene.pbDisplay(_INTL("It won't have any effect."))
      next false
    else
-     scene.pbDisplay(_INTL("{1}'s Speed increased.",pokemon.name))
+     scene.pbDisplay(_INTL("{1}'s Speed IV decreased.",pokemon.name))
      pokemon.changeHappiness("wing")
      next true
    end
@@ -1074,7 +1115,7 @@ ItemHandlers::UseOnPokemon.add(:PRISONBOTTLE,proc{|item,pokemon,scene|
 # Z Crystals                                                                     #
 ##################################################################################
 ItemHandlers::UseOnPokemon.add(:BUGINIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==6
        canuse=true
@@ -1085,7 +1126,7 @@ ItemHandlers::UseOnPokemon.add(:BUGINIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1097,16 +1138,16 @@ ItemHandlers::UseOnPokemon.add(:BUGINIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:BUGINIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:DARKINIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==17
        canuse=true
@@ -1117,7 +1158,7 @@ ItemHandlers::UseOnPokemon.add(:DARKINIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1129,16 +1170,16 @@ ItemHandlers::UseOnPokemon.add(:DARKINIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:DARKINIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:DRAGONIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==16
        canuse=true
@@ -1149,7 +1190,7 @@ ItemHandlers::UseOnPokemon.add(:DRAGONIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1161,16 +1202,16 @@ ItemHandlers::UseOnPokemon.add(:DRAGONIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:DRAGONIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:ELECTRIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==13
        canuse=true
@@ -1181,7 +1222,7 @@ ItemHandlers::UseOnPokemon.add(:ELECTRIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1193,16 +1234,16 @@ ItemHandlers::UseOnPokemon.add(:ELECTRIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:ELECTRIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:FAIRIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==18
        canuse=true
@@ -1213,7 +1254,7 @@ ItemHandlers::UseOnPokemon.add(:FAIRIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1225,16 +1266,16 @@ ItemHandlers::UseOnPokemon.add(:FAIRIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:FAIRIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:FIGHTINIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==1
        canuse=true
@@ -1245,7 +1286,7 @@ ItemHandlers::UseOnPokemon.add(:FIGHTINIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1257,16 +1298,16 @@ ItemHandlers::UseOnPokemon.add(:FIGHTINIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:FIGHTINIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:FIRIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==10
        canuse=true
@@ -1277,7 +1318,7 @@ ItemHandlers::UseOnPokemon.add(:FIRIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1289,16 +1330,16 @@ ItemHandlers::UseOnPokemon.add(:FIRIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:FIRIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:FLYINIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==2
        canuse=true
@@ -1309,7 +1350,7 @@ ItemHandlers::UseOnPokemon.add(:FLYINIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1321,16 +1362,16 @@ ItemHandlers::UseOnPokemon.add(:FLYINIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:FLYINIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:GHOSTIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==7
        canuse=true
@@ -1341,7 +1382,7 @@ ItemHandlers::UseOnPokemon.add(:GHOSTIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1353,22 +1394,22 @@ ItemHandlers::UseOnPokemon.add(:GHOSTIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:GHOSTIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:INTERCEPTZ,proc{|item,pokemon,scene|
-   canuse=true   
+   canuse=true
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1380,16 +1421,16 @@ ItemHandlers::UseOnPokemon.add(:INTERCEPTZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:INTERCEPTZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:GRASSIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==12
        canuse=true
@@ -1400,7 +1441,7 @@ ItemHandlers::UseOnPokemon.add(:GRASSIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1412,16 +1453,16 @@ ItemHandlers::UseOnPokemon.add(:GRASSIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:GRASSIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:GROUNDIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==4
        canuse=true
@@ -1432,7 +1473,7 @@ ItemHandlers::UseOnPokemon.add(:GROUNDIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1444,16 +1485,16 @@ ItemHandlers::UseOnPokemon.add(:GROUNDIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:GROUNDIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:ICIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==15
        canuse=true
@@ -1464,7 +1505,7 @@ ItemHandlers::UseOnPokemon.add(:ICIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1476,16 +1517,16 @@ ItemHandlers::UseOnPokemon.add(:ICIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:ICIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:NORMALIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==0
        canuse=true
@@ -1496,7 +1537,7 @@ ItemHandlers::UseOnPokemon.add(:NORMALIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1508,16 +1549,16 @@ ItemHandlers::UseOnPokemon.add(:NORMALIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:NORMALIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:POISONIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==3
        canuse=true
@@ -1528,7 +1569,7 @@ ItemHandlers::UseOnPokemon.add(:POISONIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1540,16 +1581,16 @@ ItemHandlers::UseOnPokemon.add(:POISONIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:POISONIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:PSYCHIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==14
        canuse=true
@@ -1560,7 +1601,7 @@ ItemHandlers::UseOnPokemon.add(:PSYCHIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1572,16 +1613,16 @@ ItemHandlers::UseOnPokemon.add(:PSYCHIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:PSYCHIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:ROCKIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==5
        canuse=true
@@ -1592,7 +1633,7 @@ ItemHandlers::UseOnPokemon.add(:ROCKIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1604,16 +1645,16 @@ ItemHandlers::UseOnPokemon.add(:ROCKIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:ROCKIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:STEELIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==8
        canuse=true
@@ -1624,7 +1665,7 @@ ItemHandlers::UseOnPokemon.add(:STEELIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1636,16 +1677,16 @@ ItemHandlers::UseOnPokemon.add(:STEELIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:STEELIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:WATERIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.type==11
        canuse=true
@@ -1656,7 +1697,7 @@ ItemHandlers::UseOnPokemon.add(:WATERIUMZ,proc{|item,pokemon,scene|
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1668,16 +1709,16 @@ ItemHandlers::UseOnPokemon.add(:WATERIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:WATERIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:ALORAICHIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:THUNDERBOLT)
        canuse=true
@@ -1685,13 +1726,13 @@ ItemHandlers::UseOnPokemon.add(:ALORAICHIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=26 || pokemon.form!=1
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1703,16 +1744,16 @@ ItemHandlers::UseOnPokemon.add(:ALORAICHIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:ALORAICHIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:DECIDIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:SPIRITSHACKLE)
        canuse=true
@@ -1720,13 +1761,13 @@ ItemHandlers::UseOnPokemon.add(:DECIDIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=724
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1738,16 +1779,16 @@ ItemHandlers::UseOnPokemon.add(:DECIDIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:DECIDIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:INCINIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:DARKESTLARIAT)
        canuse=true
@@ -1755,13 +1796,13 @@ ItemHandlers::UseOnPokemon.add(:INCINIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=727
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1773,16 +1814,16 @@ ItemHandlers::UseOnPokemon.add(:INCINIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:INCINIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:PRIMARIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:SPARKLINGARIA)
        canuse=true
@@ -1790,13 +1831,13 @@ ItemHandlers::UseOnPokemon.add(:PRIMARIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=730
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1808,16 +1849,16 @@ ItemHandlers::UseOnPokemon.add(:PRIMARIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:PRIMARIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:EEVIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:LASTRESORT)
        canuse=true
@@ -1825,13 +1866,13 @@ ItemHandlers::UseOnPokemon.add(:EEVIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=133
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1843,16 +1884,16 @@ ItemHandlers::UseOnPokemon.add(:EEVIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:EEVIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:PIKANIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:VOLTTACKLE)
        canuse=true
@@ -1860,13 +1901,13 @@ ItemHandlers::UseOnPokemon.add(:PIKANIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=25
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1878,16 +1919,16 @@ ItemHandlers::UseOnPokemon.add(:PIKANIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:PIKANIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:SNORLIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:GIGAIMPACT)
        canuse=true
@@ -1895,13 +1936,13 @@ ItemHandlers::UseOnPokemon.add(:SNORLIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=143
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1913,16 +1954,16 @@ ItemHandlers::UseOnPokemon.add(:SNORLIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:SNORLIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:MEWNIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:PSYCHIC)
        canuse=true
@@ -1930,13 +1971,13 @@ ItemHandlers::UseOnPokemon.add(:MEWNIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=151
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1948,16 +1989,16 @@ ItemHandlers::UseOnPokemon.add(:MEWNIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:MEWNIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:TAPUNIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:NATURESMADNESS)
        canuse=true
@@ -1965,13 +2006,13 @@ ItemHandlers::UseOnPokemon.add(:TAPUNIUMZ,proc{|item,pokemon,scene|
    end
    if !(pokemon.species==785 || pokemon.species==786 || pokemon.species==787 || pokemon.species==788)
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -1983,16 +2024,16 @@ ItemHandlers::UseOnPokemon.add(:TAPUNIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:TAPUNIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:MARSHADIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:SPECTRALTHIEF)
        canuse=true
@@ -2000,13 +2041,13 @@ ItemHandlers::UseOnPokemon.add(:MARSHADIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=802
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2018,16 +2059,16 @@ ItemHandlers::UseOnPokemon.add(:MARSHADIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:MARSHADIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:KOMMONIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:CLANGINGSCALES)
        canuse=true
@@ -2035,13 +2076,13 @@ ItemHandlers::UseOnPokemon.add(:KOMMONIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=784
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2053,9 +2094,9 @@ ItemHandlers::UseOnPokemon.add(:KOMMONIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:KOMMONIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
@@ -2063,7 +2104,7 @@ ItemHandlers::UseOnPokemon.add(:KOMMONIUMZ,proc{|item,pokemon,scene|
 
 
 ItemHandlers::UseOnPokemon.add(:LYCANIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:STONEEDGE)
        canuse=true
@@ -2071,13 +2112,13 @@ ItemHandlers::UseOnPokemon.add(:LYCANIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=745
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2089,16 +2130,16 @@ ItemHandlers::UseOnPokemon.add(:LYCANIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:LYCANIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:MIMIKIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:PLAYROUGH)
        canuse=true
@@ -2106,13 +2147,13 @@ ItemHandlers::UseOnPokemon.add(:MIMIKIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=778
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2124,16 +2165,16 @@ ItemHandlers::UseOnPokemon.add(:MIMIKIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:MIMIKIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:SOLGANIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:SUNSTEELSTRIKE)
        canuse=true
@@ -2141,13 +2182,13 @@ ItemHandlers::UseOnPokemon.add(:SOLGANIUMZ,proc{|item,pokemon,scene|
    end
    if !(pokemon.species==791 || (pokemon.species==800 && pokemon.form==1))
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2159,16 +2200,16 @@ ItemHandlers::UseOnPokemon.add(:SOLGANIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:SOLGANIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:LUNALIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:MOONGEISTBEAM)
        canuse=true
@@ -2176,13 +2217,13 @@ ItemHandlers::UseOnPokemon.add(:LUNALIUMZ,proc{|item,pokemon,scene|
    end
    if !(pokemon.species==792 || (pokemon.species==800 && pokemon.form==2))
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2194,16 +2235,16 @@ ItemHandlers::UseOnPokemon.add(:LUNALIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:LUNALIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
 })
 
 ItemHandlers::UseOnPokemon.add(:ULTRANECROZIUMZ,proc{|item,pokemon,scene|
-   canuse=false   
+   canuse=false
    for move in pokemon.moves
      if move.id==getID(PBMoves,:PHOTONGEYSER)
        canuse=true
@@ -2211,13 +2252,13 @@ ItemHandlers::UseOnPokemon.add(:ULTRANECROZIUMZ,proc{|item,pokemon,scene|
    end
    if pokemon.species!=800 || pokemon.form==0
      canuse=false
-   end   
+   end
    if canuse
      scene.pbDisplay(_INTL("The {1} will be given to {2} so that it can use its Z-Power!",PBItems.getName(item),pokemon.name))
      if pokemon.item!=0
       itemname=PBItems.getName(pokemon.item)
       scene.pbDisplay(_INTL("{1} is already holding one {2}.\1",pokemon.name,itemname))
-      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))   
+      if scene.pbConfirm(_INTL("Would you like to switch the two items?"))
         if !$PokemonBag.pbStoreItem(pokemon.item)
           scene.pbDisplay(_INTL("The Bag is full. The Pokémon's item could not be removed."))
         else
@@ -2229,9 +2270,9 @@ ItemHandlers::UseOnPokemon.add(:ULTRANECROZIUMZ,proc{|item,pokemon,scene|
     else
       pokemon.setItem(:ULTRANECROZIUMZ2)
       scene.pbDisplay(_INTL("{1} was given the {2} to hold.",pokemon.name,PBItems.getName(item)))
-      next true      
+      next true
     end
-  else       
+  else
     scene.pbDisplay(_INTL("It had no effect."))
     next false
   end
@@ -2239,7 +2280,7 @@ ItemHandlers::UseOnPokemon.add(:ULTRANECROZIUMZ,proc{|item,pokemon,scene|
 ##################################################################################
 # End of Z Crystals                                                                     #
 ##################################################################################
- 
+
 def pbChangeLevel(pokemon,newlevel,scene)
   newlevel=1 if newlevel<1
   newlevel=PBExperience::MAXLEVEL if newlevel>PBExperience::MAXLEVEL
@@ -2250,8 +2291,32 @@ def pbChangeLevel(pokemon,newlevel,scene)
     spatkdiff=pokemon.spatk
     spdefdiff=pokemon.spdef
     totalhpdiff=pokemon.totalhp
+    #pkedit
+    evpool=80+pokemon.level*8
+    evpool=(evpool.div(4))*4
+    evsum=pokemon.ev[0]+pokemon.ev[1]+pokemon.ev[2]+pokemon.ev[4]+pokemon.ev[5]+pokemon.ev[3]
+    if evsum==evpool
+      count=0
+      for i in 0..5
+        if pokemon.ev[i]>0 && count<=8
+          pokemon.ev[i]-=4
+          pokemon.calcStats
+          count+=4
+        end
+      end
+    end
+    if evsum==(evpool-4)
+      count=0
+      for i in 0..5
+        if pokemon.ev[i]>4 && count<=4
+          pokemon.ev[i]-=4
+          pokemon.calcStats
+          count+=4
+        end
+      end
+    end
     pokemon.level=newlevel
-    pokemon.poklevel = newlevel 
+    pokemon.poklevel = newlevel
     pokemon.calcStats
     scene.pbRefresh
     Kernel.pbMessage(_INTL("{1} was downgraded to Level {2}!",pokemon.name,pokemon.level))
@@ -2276,8 +2341,9 @@ def pbChangeLevel(pokemon,newlevel,scene)
     totalhpdiff=pokemon.totalhp
     oldlevel=pokemon.level
     pokemon.level=newlevel
-    pokemon.poklevel = newlevel 
+    pokemon.poklevel = newlevel
     pokemon.changeHappiness("level up")
+    pokemon.gainLevelEVs(oldlevel)
     pokemon.calcStats
     scene.pbRefresh
     Kernel.pbMessage(_INTL("{1} was elevated to Level {2}!",pokemon.name,pokemon.level))
@@ -2334,7 +2400,7 @@ def IncreaseExp(pokemon, exp, scene)
       tempexp1=tempexp2
       curlevel+=1
       if curlevel>newlevel
-        pokemon.calcStats 
+        pokemon.calcStats
         break
       end
       attackdiff=pokemon.attack
@@ -2343,8 +2409,9 @@ def IncreaseExp(pokemon, exp, scene)
       spatkdiff=pokemon.spatk
       spdefdiff=pokemon.spdef
       totalhpdiff=pokemon.totalhp
-      pokemon.poklevel = newlevel 
+      pokemon.poklevel = curlevel
       pokemon.changeHappiness("level up")
+      pokemon.gainLevelEVs(curlevel-1)
       pokemon.calcStats
       attackdiff=pokemon.attack-attackdiff
       defensediff=pokemon.defense-defensediff
@@ -2428,7 +2495,7 @@ ItemHandlers::UseOnPokemon.add(:PHANTOMCANDYS,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2449,7 +2516,7 @@ ItemHandlers::UseOnPokemon.add(:PHANTOMCANDYM,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2471,7 +2538,7 @@ ItemHandlers::UseOnPokemon.add(:EXPCANDYXS,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2493,7 +2560,7 @@ ItemHandlers::UseOnPokemon.add(:EXPCANDYS,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2515,7 +2582,7 @@ ItemHandlers::UseOnPokemon.add(:EXPCANDYM,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2537,7 +2604,7 @@ ItemHandlers::UseOnPokemon.add(:EXPCANDYL,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2559,7 +2626,7 @@ ItemHandlers::UseOnPokemon.add(:EXPCANDYXL,proc{|item,pokemon,scene|
     end
 #### SARDINES - LevelLimiter - END
     IncreaseExp(pokemon, exp, scene)
-    
+
     scene.pbHardRefresh
     next true
   end
@@ -2822,7 +2889,7 @@ ItemHandlers::UseOnPokemon.add(:ABILITYCAPSULE,proc{|item,pokemon,scene|
   tempabil   = pokemon.abilityIndex
   abilid     = pokemon.ability
   abillist   = pokemon.getAbilityList
-  
+
   if abillist[0].length == 1 || pokemon.species == 718
     scene.pbDisplay(_INTL("It won't have any effect."))
     next false
@@ -2844,10 +2911,10 @@ ItemHandlers::UseOnPokemon.add(:ABILITYCAPSULE,proc{|item,pokemon,scene|
   elsif cmd==abillist[0].length
     pokemon.abilityflag=nil
   end
-# #### KUROTSUNE - 030 - START  
-#   if abillist[0][0]     == abillist[0][1] && 
-#     (tempabil           == 0              || 
-#      tempabil           == 1)             && 
+# #### KUROTSUNE - 030 - START
+#   if abillist[0][0]     == abillist[0][1] &&
+#     (tempabil           == 0              ||
+#      tempabil           == 1)             &&
 #      abillist[0].length == 3
 #     pokemon.setAbility(2)
 
@@ -2920,7 +2987,6 @@ def pbResetEVStat(pokemon,scene,ev,messages)
   end
 end
 
-
 ItemHandlers::UseOnPokemon.add(:POMEGBERRY,proc{|item,pokemon,scene|
    next pbRaiseHappinessAndLowerEV(pokemon,scene,0,[
       _INTL("{1} adores you!\nThe base HP fell!",pokemon.name),
@@ -2971,37 +3037,37 @@ ItemHandlers::UseOnPokemon.add(:TAMATOBERRY,proc{|item,pokemon,scene|
 
 ItemHandlers::UseOnPokemon.add(:HPRESETBAG,proc{|item,pokemon,scene|
    next pbResetEVStat(pokemon,scene,0,[
-      _INTL("{1} forgot it's HP training!\nIt's base HP was reset!",pokemon.name),
+      _INTL("{1} forgot its HP training!\nIts base HP was reset!",pokemon.name),
    ])
 })
 
 ItemHandlers::UseOnPokemon.add(:ATKRESETBAG,proc{|item,pokemon,scene|
    next pbResetEVStat(pokemon,scene,1,[
-      _INTL("{1} forgot it's Attack training!\nIt's base Attack was reset!",pokemon.name),
+      _INTL("{1} forgot its Attack training!\nIts base Attack was reset!",pokemon.name),
    ])
 })
 
 ItemHandlers::UseOnPokemon.add(:DEFRESETBAG,proc{|item,pokemon,scene|
    next pbResetEVStat(pokemon,scene,2,[
-      _INTL("{1} forgot it's Defense training!\nIt's base Defense was reset!",pokemon.name),
+      _INTL("{1} forgot its Defense training!\nIts base Defense was reset!",pokemon.name),
    ])
 })
 
 ItemHandlers::UseOnPokemon.add(:SPARESETBAG,proc{|item,pokemon,scene|
    next pbResetEVStat(pokemon,scene,4,[
-      _INTL("{1} forgot it's Sp. Attack training!\nIt's base Sp. Attack was reset!",pokemon.name),
+      _INTL("{1} forgot its Sp. Attack training!\nIts base Sp. Attack was reset!",pokemon.name),
    ])
 })
 
 ItemHandlers::UseOnPokemon.add(:SPDRESETBAG,proc{|item,pokemon,scene|
    next pbResetEVStat(pokemon,scene,5,[
-      _INTL("{1} forgot it's Sp. Defense training!\nIt's base Sp. Defense was reset!",pokemon.name),
+      _INTL("{1} forgot its Sp. Defense training!\nIts base Sp. Defense was reset!",pokemon.name),
    ])
 })
 
 ItemHandlers::UseOnPokemon.add(:SPERESETBAG,proc{|item,pokemon,scene|
    next pbResetEVStat(pokemon,scene,3,[
-      _INTL("{1} forgot it's Speed training!\nIt's base Speed was reset!",pokemon.name),
+      _INTL("{1} forgot its Speed training!\nIts base Speed was reset!",pokemon.name),
    ])
 })
 
@@ -3206,7 +3272,7 @@ ItemHandlers::UseOnPokemon.add(:NLUNARIZER,proc{|item,pokemon,scene|
 
 ItemHandlers::UseOnPokemon.add(:REDNECTAR,proc{|item,pokemon,scene|
    if isConst?(pokemon.species,PBSpecies,:ORICORIO) && pokemon.form!=0 &&
-      pokemon.hp>=0 
+      pokemon.hp>=0
      pokemon.form=0
      scene.pbRefresh
      scene.pbDisplay(_INTL("{1} transformed!",pokemon.name))
@@ -3219,7 +3285,7 @@ ItemHandlers::UseOnPokemon.add(:REDNECTAR,proc{|item,pokemon,scene|
 
 ItemHandlers::UseOnPokemon.add(:YELLOWNECTAR,proc{|item,pokemon,scene|
    if isConst?(pokemon.species,PBSpecies,:ORICORIO) && pokemon.form!=1 &&
-      pokemon.hp>=0 
+      pokemon.hp>=0
      pokemon.form=1
      scene.pbRefresh
      scene.pbDisplay(_INTL("{1} transformed!",pokemon.name))
@@ -3232,7 +3298,7 @@ ItemHandlers::UseOnPokemon.add(:YELLOWNECTAR,proc{|item,pokemon,scene|
 
 ItemHandlers::UseOnPokemon.add(:PINKNECTAR,proc{|item,pokemon,scene|
    if isConst?(pokemon.species,PBSpecies,:ORICORIO) && pokemon.form!=2 &&
-      pokemon.hp>=0 
+      pokemon.hp>=0
      pokemon.form=2
      scene.pbRefresh
      scene.pbDisplay(_INTL("{1} transformed!",pokemon.name))
@@ -3245,7 +3311,7 @@ ItemHandlers::UseOnPokemon.add(:PINKNECTAR,proc{|item,pokemon,scene|
 
 ItemHandlers::UseOnPokemon.add(:PURPLENECTAR,proc{|item,pokemon,scene|
    if isConst?(pokemon.species,PBSpecies,:ORICORIO) && pokemon.form!=3 &&
-      pokemon.hp>=0 
+      pokemon.hp>=0
      pokemon.form=3
      scene.pbRefresh
      scene.pbDisplay(_INTL("{1} transformed!",pokemon.name))
@@ -3259,7 +3325,7 @@ ItemHandlers::UseOnPokemon.add(:PURPLENECTAR,proc{|item,pokemon,scene|
 # UseInField handlers
 #===============================================================================
 
-ItemHandlers::UseInField.add(:HONEY,proc{|item|  
+ItemHandlers::UseInField.add(:HONEY,proc{|item|
    Kernel.pbMessage(_INTL("{1} used the {2}!",$Trainer.name,PBItems.getName(item)))
    pbSweetScent
 })
@@ -3295,9 +3361,9 @@ ItemHandlers::UseInField.add(:ESCAPEROPE,lambda{|item|
       $game_variables[298] = 0
       $game_variables[708] = 0
    }
-   
+
    return true #if @surfstart
-      
+
    pbEraseEscapePoint
 
 })
@@ -3307,9 +3373,14 @@ ItemHandlers::UseInField.add(:BICYCLE,proc{|item|
      if $PokemonGlobal.bicycle
        Kernel.pbDismountBike
      else
-       Kernel.pbMountBike 
+       Kernel.pbMountBike
      end
    end
+})
+
+ItemHandlers::UseInField.add(:ITEMBELTCONTROLLER,proc{|item|
+   pbManageItemBelt
+   next 1
 })
 
 ItemHandlers::UseInField.copy(:BICYCLE,:MACHBIKE,:ACROBIKE)
@@ -3317,9 +3388,9 @@ ItemHandlers::UseInField.copy(:BICYCLE,:MACHBIKE,:ACROBIKE)
 ItemHandlers::UseInField.add(:OLDROD,proc{|item|
    terrain=Kernel.pbFacingTerrainTag
    notCliff=$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
- if (!pbIsWaterTag?(terrain) && !pbIsGrimeTag?(terrain)) || 
+ if (!pbIsWaterTag?(terrain) && !pbIsGrimeTag?(terrain)) ||
      (!notCliff && !$PokemonGlobal.surfing)
-     Kernel.pbMessage(_INTL("Can't use that here.")) 
+     Kernel.pbMessage(_INTL("Can't use that here."))
      next
    end
    encounter=$PokemonEncounters.hasEncounter?(EncounterTypes::OldRod)
@@ -3331,9 +3402,9 @@ ItemHandlers::UseInField.add(:OLDROD,proc{|item|
 ItemHandlers::UseInField.add(:GOODROD,proc{|item|
    terrain=Kernel.pbFacingTerrainTag
    notCliff=$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
- if (!pbIsWaterTag?(terrain) && !pbIsGrimeTag?(terrain)) || 
+ if (!pbIsWaterTag?(terrain) && !pbIsGrimeTag?(terrain)) ||
      (!notCliff && !$PokemonGlobal.surfing)
-     Kernel.pbMessage(_INTL("Can't use that here.")) 
+     Kernel.pbMessage(_INTL("Can't use that here."))
      next
    end
    encounter=$PokemonEncounters.hasEncounter?(EncounterTypes::GoodRod)
@@ -3345,9 +3416,9 @@ ItemHandlers::UseInField.add(:GOODROD,proc{|item|
 ItemHandlers::UseInField.add(:SUPERROD,proc{|item|
    terrain=Kernel.pbFacingTerrainTag
    notCliff=$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
- if (!pbIsWaterTag?(terrain) && !pbIsGrimeTag?(terrain)) || 
+ if (!pbIsWaterTag?(terrain) && !pbIsGrimeTag?(terrain)) ||
      (!notCliff && !$PokemonGlobal.surfing)
-     Kernel.pbMessage(_INTL("Can't use that here.")) 
+     Kernel.pbMessage(_INTL("Can't use that here."))
      next
    end
    encounter=$PokemonEncounters.hasEncounter?(EncounterTypes::SuperRod)
@@ -3374,7 +3445,7 @@ ItemHandlers::UseInField.add(:ITEMFINDER,proc{|item|
      else
        direction=$game_player.direction
        if offsetX.abs>offsetY.abs
-         direction=(offsetX<0) ? 4 : 6         
+         direction=(offsetX<0) ? 4 : 6
        else
          direction=(offsetY<0) ? 8 : 2
        end
@@ -3399,6 +3470,13 @@ ItemHandlers::UseInField.copy(:ITEMFINDER,:DOWSINGMCHN)
 
 ItemHandlers::UseInField.add(:TOWNMAP,proc{|item|
    pbShowMap(-1,false)
+})
+
+# Temporal Sage: key item that preserves herbs/powders after battle
+ItemHandlers::UseInField.add(:TEMPORALSAGE,proc{|item|
+   Kernel.pbMessage(_INTL("Your herbs and powders will be preserved after battles."))
+   $PokemonGlobal.temporalSage=true if $PokemonGlobal
+   next 1
 })
 
 ItemHandlers::UseInField.add(:COINCASE,proc{|item|
@@ -3429,7 +3507,7 @@ ItemHandlers::UseInField.add(:EXPALLOFF,proc{|item|
 })
 
 ItemHandlers::UseInField.add(:GOLDENWINGS,proc{|item|
-  next 0 if !pbCheckHiddenMoveBadge(BADGEFORFLY,true)
+  next 0 if !pbCheckHiddenMoveSwitch(SWITCHFORFLY,true)
   next 0 if !$PokemonBag.pbHasItem?(:HM02)
   if inPast?
     Kernel.pbMessage(_INTL("You are unable to travel in the past!"))
@@ -3440,7 +3518,7 @@ ItemHandlers::UseInField.add(:GOLDENWINGS,proc{|item|
     next 0
   end
   if $game_switches[999]
-    Kernel.pbMessage(_INTL("It can't be used while riding a Pokemon."))
+    Kernel.pbMessage(_INTL("It can't be used while riding a Pokémon."))
     next 0
   end
   if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
@@ -3450,7 +3528,7 @@ ItemHandlers::UseInField.add(:GOLDENWINGS,proc{|item|
   if $game_switches[1235]
     Kernel.pbMessage(_INTL("Golden items cannot be used at this time."))
     next 0
-  end  
+  end
 
   scene=PokemonRegionMapScene.new(-1,false)
   screen=PokemonRegionMap.new(scene)
@@ -3482,6 +3560,8 @@ ItemHandlers::UseInField.add(:GOLDENWINGS,proc{|item|
 ItemHandlers::BattleUseOnPokemon.add(:POTION,proc{|item,pokemon,battler,scene|
    next pbBattleHPItem(pokemon,battler,20,scene)
 })
+ItemHandlers::BattleUseOnPokemon.copy(:POTION,:CHESTNUT)
+ItemHandlers::UseOnPokemon.copy(:POTION,:CHESTNUT)
 
 ItemHandlers::BattleUseOnPokemon.add(:SUPERPOTION,proc{|item,pokemon,battler,scene|
    next pbBattleHPItem(pokemon,battler,60,scene)
@@ -3494,7 +3574,7 @@ ItemHandlers::BattleUseOnPokemon.add(:CHINESEFOOD,proc{|item,pokemon,battler,sce
 ItemHandlers::BattleUseOnPokemon.add(:HYPERPOTION,proc{|item,pokemon,battler,scene|
    next pbBattleHPItem(pokemon,battler,120,scene)
 })
- 
+
 ItemHandlers::BattleUseOnPokemon.add(:ULTRAPOTION,proc{|item,pokemon,battler,scene|
    next pbBattleHPItem(pokemon,battler,200,scene)
 })
@@ -3546,7 +3626,7 @@ ItemHandlers::BattleUseOnPokemon.add(:STRAWBIC,proc{|item,pokemon,battler,scene|
    end
    next false
 })
- 
+
 ItemHandlers::BattleUseOnPokemon.add(:BLUEMIC,proc{|item,pokemon,battler,scene|
    if pbBattleHPItem(pokemon,battler,200,scene)
      pokemon.changeHappiness("bluecandy")
@@ -3573,6 +3653,44 @@ ItemHandlers::BattleUseOnPokemon.add(:ORANBERRY,proc{|item,pokemon,battler,scene
 
 ItemHandlers::BattleUseOnPokemon.add(:SITRUSBERRY,proc{|item,pokemon,battler,scene|
    next pbBattleHPItem(pokemon,battler,(pokemon.totalhp/4).floor,scene)
+})
+
+ItemHandlers::BattleUseOnPokemon.add(:HOPOBERRY,proc{|item,pokemon,battler,scene|
+   pprestored=0
+   for i in 0...pokemon.moves.length
+     pprestored+=pbBattleRestorePP(pokemon,battler,i,2)
+   end
+   if pprestored==0
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   scene.pbDisplay(_INTL("PP was restored a little."))
+   next true
+})
+
+ItemHandlers::BattleUseOnPokemon.add(:LEVIABERRY,proc{|item,pokemon,battler,scene|
+   if pokemon.hp<=0 || pokemon.status!=PBStatuses::CRUSHED
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   pokemon.status=0
+   pokemon.statusCount=0
+   battler.status=0 if battler
+   scene.pbRefresh
+   scene.pbDisplay(_INTL("{1} was uncrushed.",pokemon.name))
+   next true
+})
+
+ItemHandlers::BattleUseOnPokemon.add(:COCONBERRY,proc{|item,pokemon,battler,scene|
+   if !battler || battler.isFainted?
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   if battler.pbApplyCoconBerryShield(1)
+     next true
+   end
+   scene.pbDisplay(_INTL("But it had no effect!"))
+   next false
 })
 
 ItemHandlers::BattleUseOnPokemon.add(:AWAKENING,proc{|item,pokemon,battler,scene|
@@ -3668,7 +3786,8 @@ ItemHandlers::BattleUseOnPokemon.add(:FULLHEAL,proc{|item,pokemon,battler,scene|
 })
 
 ItemHandlers::BattleUseOnPokemon.copy(:FULLHEAL,
-   :LAVACOOKIE,:OLDGATEAU,:CASTELIACONE,:BIGMALASADA,:LUMBERRY,:RAZZTART)
+   :LAVACOOKIE,:OLDGATEAU,:CASTELIACONE,:BIGMALASADA,:LUMBERRY,:RAZZTART,:LUMIOSEGALETTE)
+ItemHandlers::UseOnPokemon.copy(:FULLHEAL,:LUMIOSEGALETTE)
 
 ItemHandlers::BattleUseOnPokemon.add(:FULLRESTORE,proc{|item,pokemon,battler,scene|
    if pokemon.hp<=0 || (pokemon.status==0 && pokemon.hp==pokemon.totalhp &&
@@ -3846,35 +3965,19 @@ ItemHandlers::BattleUseOnPokemon.add(:REVIVALHERB,proc{|item,pokemon,battler,sce
    end
 })
 
-ItemHandlers::BattleUseOnPokemon.add(:ETHER,proc{|item,pokemon,battler,scene|
-#   move=scene.pbChooseMove(pokemon,_INTL("Restore which move?"))
-#   if move>=0
-#     if pbBattleRestorePP(pokemon,battler,move,10)==0
-#       scene.pbDisplay(_INTL("It won't have any effect."))
-#       next false
-#     else
-       scene.pbDisplay(_INTL("PP was restored."))
-       next true
-#     end
-#   end
-#   next false
+ItemHandlers::BattleUseOnPokemon.add(:ETHER,proc{|item,pokemon,battler,scene,move_index|
+   move=pokemon.moves[move_index] if move_index.is_a?(Integer) && move_index>=0
+   amount=isConst?(item,PBItems,:MAXETHER) && move ? move.totalpp-move.pp : 10
+   if !move || pbBattleRestorePP(pokemon,battler,move_index,amount)<=0
+     scene.pbDisplay(_INTL("It won't have any effect."))
+     next false
+   end
+   scene.pbDisplay(_INTL("PP was restored."))
+   next true
 })
 
-ItemHandlers::BattleUseOnPokemon.copy(:ETHER,:LEPPABERRY)
+ItemHandlers::BattleUseOnPokemon.copy(:ETHER,:LEPPABERRY,:MAXETHER,:ROSETEA)
 
-ItemHandlers::BattleUseOnPokemon.add(:MAXETHER,proc{|item,pokemon,battler,scene|
-#   move=scene.pbChooseMove(pokemon,_INTL("Restore which move?"))
-#   if move>=0
-#     if pbBattleRestorePP(pokemon,battler,move,pokemon.moves[move].totalpp-pokemon.moves[move].pp)==0
-#       scene.pbDisplay(_INTL("It won't have any effect."))
-#       next false
-#     else
-       scene.pbDisplay(_INTL("PP was restored."))
-       next true
-#     end
-#   end
-#   next false
-})
 ItemHandlers::BattleUseOnPokemon.add(:ELIXIR,proc{|item,pokemon,battler,scene|
    pprestored=0
    for i in 0...pokemon.moves.length
@@ -3905,7 +4008,7 @@ ItemHandlers::BattleUseOnPokemon.add(:MAXELIXIR,proc{|item,pokemon,battler,scene
 
 ItemHandlers::BattleUseOnPokemon.add(:REDFLUTE,proc{|item,pokemon,battler,scene|
    if battler && battler.effects[PBEffects::Attract]>=0
-     battler.effects[PBEffects::Attract]=-1
+     battler.pbCureAttract
      scene.pbDisplay(_INTL("{1} got over its infatuation.",pokemon.name))
      next true # :consumed:
    else
@@ -3931,16 +4034,113 @@ ItemHandlers::BattleUseOnPokemon.copy(:YELLOWFLUTE,:PERSIMBERRY)
 # BattleUseOnBattler handlers
 #===============================================================================
 
+ItemHandlers::BattleUseOnBattler.add(:RESETURGE,proc{|item,battler,scene|
+   stages=battler.effects[PBEffects::MultiTurnAttack]==PBMoves::BINDINGWORD ?
+          battler.effects[PBEffects::StatChangeHolder] : battler.stages
+   next false if !stages.any? { |stage| stage && stage!=0 }
+   stages.fill(0)
+   scene.pbDisplay(_INTL("{1}'s stat changes were removed!",battler.pbThis))
+   next true
+})
+
+ItemHandlers::BattleUseOnBattler.add(:ABILITYURGE,proc{|item,battler,scene|
+   next false if !battler.abilityWorks? || battler.ability==0
+   battler.pbAbilitiesOnSwitchIn(true)
+   next true
+})
+
+ItemHandlers::BattleUseOnBattler.add(:ITEMURGE,proc{|item,battler,scene|
+   next false if !battler.itemWorks? || battler.item==0
+   if pbIsBerry?(battler.item)
+     next battler.pbEatHeldBerry
+   end
+   previous=battler.item
+   battler.pbBerryCureCheck(true)
+   next battler.item!=previous
+})
+
+ItemHandlers::BattleUseOnBattler.add(:ITEMDROP,proc{|item,battler,scene|
+   next false if battler.item==0 || battler.battle.pbIsUnlosableItem(battler,battler.item)
+   held=battler.item
+   battler.item=0
+   battler.pokemon.itemInitial=0 if battler.pokemon.itemInitial==held
+   scene.pbDisplay(_INTL("{1} dropped its {2}!",battler.pbThis,PBItems.getName(held)))
+   next true
+})
+
+ItemHandlers::BattleUseOnBattler.add(:DECOMPRESSOR,proc{|item,battler,scene|
+   if !battler || battler.isFainted? || battler.status!=PBStatuses::CRUSHED
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   battler.status=0
+   battler.statusCount=0
+   battler.pokemon.status=0 if battler.pokemon
+   scene.pbRefresh
+   scene.pbDisplay(_INTL("{1} was uncrushed by the {2}!",battler.pbThis,PBItems.getName(item)))
+   next true
+})
+
+ItemHandlers::BattleUseOnBattler.add(:SNARE,proc{|item,battler,scene|
+   if !battler || battler.isFainted?
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   opponents=[]
+  opponents.concat(battler.opposingLivingBattlers)
+   opponents.compact!
+   opponents.uniq!
+   applied=false
+   for foe in opponents
+     next if foe.effects[PBEffects::MeanLook]>=0 || foe.effects[PBEffects::Substitute]>0
+     foe.effects[PBEffects::MeanLook]=battler.index
+     battler.battle.pbDisplay(_INTL("{1} can't escape now!",foe.pbThis))
+     applied=true
+   end
+   if !applied
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   next true
+})
+
+ItemHandlers::BattleUseOnBattler.add(:MAGNETWAND,proc{|item,battler,scene|
+   if !battler || battler.isFainted?
+     scene.pbDisplay(_INTL("But it had no effect!"))
+     next false
+   end
+   if battler.pbOwnSide.effects[PBEffects::Gravity]>0 ||
+      battler.pbOpposingSide.effects[PBEffects::Gravity]>0
+     scene.pbDisplay(_INTL("But it failed!"))
+     next false
+   end
+   if battler.effects[PBEffects::Ingrain] ||
+      battler.effects[PBEffects::SmackDown] ||
+      battler.effects[PBEffects::MagnetRise]>0
+     scene.pbDisplay(_INTL("But it failed!"))
+     next false
+   end
+   battler.effects[PBEffects::MagnetRise]=5
+   if $fefieldeffect == 1 || $fefieldeffect == 17 || $fefieldeffect == 18
+     battler.effects[PBEffects::MagnetRise]=8
+   end
+   scene.pbRefresh
+   battler.battle.pbDisplay(_INTL("{1} levitated with electromagnetism!",battler.pbThis))
+   next true
+})
+
 ItemHandlers::BattleUseOnBattler.add(:XATTACK,lambda{|item,battler,scene|
    playername=battler.battle.pbPlayer.name
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ATTACK,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -3949,11 +4149,13 @@ ItemHandlers::BattleUseOnBattler.add(:XATTACK2,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ATTACK,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -3962,11 +4164,13 @@ ItemHandlers::BattleUseOnBattler.add(:XATTACK3,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ATTACK,3,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -3975,11 +4179,13 @@ ItemHandlers::BattleUseOnBattler.add(:XATTACK6,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ATTACK,6,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -3988,11 +4194,13 @@ ItemHandlers::BattleUseOnBattler.add(:XDEFEND,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::DEFENSE,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4001,11 +4209,13 @@ ItemHandlers::BattleUseOnBattler.add(:XDEFEND2,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::DEFENSE,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4014,11 +4224,13 @@ ItemHandlers::BattleUseOnBattler.add(:XDEFEND3,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::DEFENSE,3,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4027,11 +4239,13 @@ ItemHandlers::BattleUseOnBattler.add(:XDEFEND6,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::DEFENSE,6,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4040,11 +4254,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPECIAL,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPATK,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4053,11 +4269,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPECIAL2,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPATK,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4066,11 +4284,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPECIAL3,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPATK,3,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4079,11 +4299,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPECIAL6,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPATK,6,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4092,11 +4314,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPDEF,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPDEF,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4105,11 +4329,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPDEF2,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPDEF,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4118,11 +4344,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPDEF3,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPDEF,3,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4131,11 +4359,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPDEF6,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPDEF,6,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4144,11 +4374,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPEED,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPEED,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4157,11 +4389,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPEED2,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPEED,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4170,11 +4404,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPEED3,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPEED,3,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4183,11 +4419,13 @@ ItemHandlers::BattleUseOnBattler.add(:XSPEED6,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::SPEED,6,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4196,11 +4434,13 @@ ItemHandlers::BattleUseOnBattler.add(:XACCURACY,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ACCURACY,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4209,11 +4449,13 @@ ItemHandlers::BattleUseOnBattler.add(:XACCURACY2,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ACCURACY,2,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4222,11 +4464,13 @@ ItemHandlers::BattleUseOnBattler.add(:XACCURACY3,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ACCURACY,3,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4235,11 +4479,13 @@ ItemHandlers::BattleUseOnBattler.add(:XACCURACY6,lambda{|item,battler,scene|
    itemname=PBItems.getName(item)
    scene.pbDisplay(_INTL("{1} used the {2}.",playername,itemname))
    if battler.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
+     battler.battle.statChangeSource=[:item,item]
      battler.pbIncreaseStat(PBStats::ACCURACY,6,true)
+     battler.battle.statChangeSource=nil
      return true
    else
      scene.pbDisplay(_INTL("But it had no effect!"))
-     return false  
+     return false
    end
 })
 
@@ -4305,7 +4551,7 @@ ItemHandlers::BattleUseOnBattler.add(:GUARDSPEC,lambda{|item,battler,scene|
 
 ItemHandlers::BattleUseOnBattler.add(:POKEDOLL,lambda{|item,battler,scene|
    battle=battler.battle
-   if battle.opponent
+  if battle.opponent || battler.opposingLivingBattlers.any? { |foe| foe.isbossmon }
      scene.pbDisplay(_INTL("Can't use that here."))
      return false
    else
@@ -4319,9 +4565,9 @@ ItemHandlers::BattleUseOnBattler.add(:POKEDOLL,lambda{|item,battler,scene|
 ItemHandlers::BattleUseOnBattler.copy(:POKEDOLL,:FLUFFYTAIL,:POKETOY)
 
 ItemHandlers::BattleUseOnBattler.addIf(lambda{|item|
-                pbIsPokeBall?(item)},lambda{|item,battler,scene|  # Any Poké Ball
+                pbIsPokeBall?(item)},lambda{|item,battler,scene|  # Any PokÃ© Ball
    battle=battler.battle
-   if !battler.pbOpposing1.isFainted? && !battler.pbOpposing2.isFainted?
+  if battler.opposingLivingBattlers.length > 1
      if !pbIsSnagBall?(item)
        scene.pbDisplay(_INTL("It's no good!  It's impossible to aim when there are two Pokémon!"))
        return false
@@ -4346,6 +4592,7 @@ ItemHandlers::UseInBattle.add(:POKEDOLL,proc{|item,battler,battle|
 ItemHandlers::UseInBattle.copy(:POKEDOLL,:FLUFFYTAIL,:POKETOY)
 
 ItemHandlers::UseInBattle.addIf(proc{|item|
-   pbIsPokeBall?(item)},proc{|item,battler,battle|  # Any Poké Ball 
+   pbIsPokeBall?(item)},proc{|item,battler,battle|  # Any PokÃ© Ball
+      PBDebug.log("[UseInBattle handler called for pokeball #{item}, battler.index=#{battler.index}]")
       battle.pbThrowPokeBall(battler.index,item)
 })

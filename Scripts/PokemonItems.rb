@@ -8,6 +8,100 @@ ITEMBATTLEUSE = 6
 ITEMTYPE      = 7
 ITEMMACHINE   = 8
 
+# Typed, read-only view of Azure's existing item rows. New code can use the
+# symbolic registry API found in Rejuvenation without changing $ItemData,
+# PBItems numeric IDs, bags, held items, events, or save serialization.
+class PBItemData
+  attr_reader :id,:name,:pocket,:price,:description
+  attr_reader :field_use,:battle_use,:item_type,:move
+
+  def initialize(itemid)
+    @id=itemid
+    row=$ItemData[itemid]
+    @name=row[ITEMNAME]
+    @pocket=row[ITEMPOCKET]
+    @price=row[ITEMPRICE]
+    @description=row[ITEMDESC]
+    @field_use=row[ITEMUSE]
+    @battle_use=row[ITEMBATTLEUSE]
+    @item_type=row[ITEMTYPE]
+    @move=row[ITEMMACHINE]
+    @azure_source_row=row
+  end
+
+  # Rejuvenation-compatible names for the most common fields.
+  def item; return @id; end
+  def desc; return @description; end
+  def use; return @field_use; end
+  def type; return @item_type; end
+  def machine; return @move; end
+
+  class << self
+    define_method(:azure_uncached_new, Class.instance_method(:new))
+
+    def normalize_id(value)
+      return value if value.is_a?(Numeric)
+      begin
+        return nil if !value.is_a?(Symbol) && !value.is_a?(String)
+        key=value.to_sym
+        return nil if !PBItems.const_defined?(key)
+        return PBItems.const_get(key)
+      rescue
+        return nil
+      end
+    end
+
+    def new(itemid)
+      id=normalize_id(itemid)
+      return azure_uncached_new(itemid) if id.nil?
+      source=$ItemData
+      source_id=source ? source.object_id : nil
+      if @azure_source_id!=source_id
+        @azure_source_id=source_id
+        @azure_cache=[]
+      end
+      row=source ? source[id] : nil
+      cached=@azure_cache[id] if @azure_cache && id>=0
+      if cached && cached.instance_variable_get(:@azure_source_row).equal?(row)
+        return cached
+      end
+      data=azure_uncached_new(id)
+      @azure_cache[id]=data if id>=0
+      return data
+    end
+
+    def get(item)
+      id=normalize_id(item)
+      raise ArgumentError.new("Unknown item #{item.inspect}") if id.nil? ||
+        !$ItemData || !$ItemData[id]
+      return new(id)
+    end
+
+    def try_get(item)
+      id=normalize_id(item)
+      return nil if id.nil? || !$ItemData || !$ItemData[id]
+      return new(id)
+    end
+
+    def exists?(item)
+      return !try_get(item).nil?
+    end
+
+    def each
+      return enum_for(:each) if !block_given?
+      return if !$ItemData
+      for id in 0...$ItemData.length
+        yield new(id) if $ItemData[id]
+      end
+    end
+
+    def clear_cache
+      @azure_source_id=nil
+      @azure_cache=[]
+    end
+  end
+end
+
 def pbIsHiddenMove?(move)
   return false if !$ItemData
   for i in 0...$ItemData.length
@@ -177,6 +271,8 @@ module ItemHandlers
   BattleUseOnBattler=ItemHandlerHash.new
   BattleUseOnPokemon=ItemHandlerHash.new
   UseInBattle=ItemHandlerHash.new
+  DamageCalcUserAlly=ItemHandlerHash.new
+  DamageCalcUserTarget=ItemHandlerHash.new
 
   def self.addUseFromBag(item,proc)
     UseFromBag.add(item,proc)
@@ -216,6 +312,10 @@ module ItemHandlers
 
   def self.hasUseInBattle(item)
     return UseInBattle[item]!=nil
+  end
+
+  def self.single_move_pp_item?(item)
+    return [:ETHER,:MAXETHER,:LEPPABERRY,:ROSETEA].any? { |symbol| isConst?(item,PBItems,symbol) }
   end
 
   def self.triggerUseFromBag(item)
@@ -261,16 +361,28 @@ module ItemHandlers
     if !BattleUseOnBattler[item]
       return false
     else
+      if battler && battler.respond_to?(:battle) && battler.battle
+        return battler.battle.pbWithStatChangeSource([:item,item]) do
+          BattleUseOnBattler.trigger(item,battler,scene)
+        end
+      end
       return BattleUseOnBattler.trigger(item,battler,scene)
     end
   end
 
-  def self.triggerBattleUseOnPokemon(item,pokemon,battler,scene)
+  def self.triggerBattleUseOnPokemon(item,pokemon,battler,scene,move_index=nil)
     # Returns whether item was used
     if !BattleUseOnPokemon[item]
       return false
     else
-      return BattleUseOnPokemon.trigger(item,pokemon,battler,scene)
+      args=[pokemon,battler,scene]
+      args.push(move_index) if single_move_pp_item?(item)
+      if battler && battler.respond_to?(:battle) && battler.battle
+        return battler.battle.pbWithStatChangeSource([:item,item]) do
+          BattleUseOnPokemon.trigger(item,*args)
+        end
+      end
+      return BattleUseOnPokemon.trigger(item,*args)
     end
   end
 
@@ -279,6 +391,12 @@ module ItemHandlers
     if !UseInBattle[item]
       return
     else
+      if battle
+        battle.pbWithStatChangeSource([:item,item]) do
+          UseInBattle.trigger(item,battler,battle)
+        end
+        return
+      end
       UseInBattle.trigger(item,battler,battle)
     end
   end
@@ -361,6 +479,42 @@ def pbRaiseEffortValues(pokemon,ev,evgain=10,evlimit=true)
     pokemon.calcStats
   end
   return evgain
+end
+
+def pbRaiseIV(pokemon,iv,ivgain=1)
+  # Vitamins increase IVs in steps: 0 -> 15 -> 31
+  currentiv = pokemon.iv[iv]
+  if currentiv >= 31
+    return 0  # Already at max
+  elsif currentiv >= 15
+    # Raise from 15+ to 31
+    ivgain = 31 - currentiv
+    pokemon.iv[iv] = 31
+  else
+    # Raise from 0-14 to 15
+    ivgain = 15 - currentiv
+    pokemon.iv[iv] = 15
+  end
+  pokemon.calcStats
+  return ivgain
+end
+
+def pbLowerIV(pokemon,iv,ivgain=1)
+  # Wings decrease IVs in steps: 31 -> 15 -> 0
+  currentiv = pokemon.iv[iv]
+  if currentiv <= 0
+    return 0  # Already at min
+  elsif currentiv <= 15
+    # Lower from 1-15 to 0
+    ivgain = currentiv
+    pokemon.iv[iv] = 0
+  else
+    # Lower from 16-31 to 15
+    ivgain = currentiv - 15
+    pokemon.iv[iv] = 15
+  end
+  pokemon.calcStats
+  return ivgain
 end
 
 def pbRestorePP(pokemon,move,pp)
@@ -446,6 +600,7 @@ end
 def pbSpeciesCompatible?(species,move,pokemon)  
   ret=false
   return false if species<=0
+  move=PBMove.current_id(move)
   case species
     when 19 #Rattata
       if pokemon.form==0
@@ -1079,8 +1234,1468 @@ def pbSpeciesCompatible?(species,move,pokemon)
           return false
         end
       end
+    when 252 # Treecko
+      if pokemon.form==0
+        if (move == PBMoves::FLY) || (move == PBMoves::PSYSHOCK) ||  
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::HAIL) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::BLIZZARD) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::STEELWING) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SKYDROP) ||  (move == PBMoves::ROOST) ||
+          (move == PBMoves::FROSTBREATH) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::CHARM) ||  (move == PBMoves::WEATHERBALL) ||
+          (move == PBMoves::FAKETEARS ) ||  (move == PBMoves::TAILSLAP) ||
+          (move == PBMoves::DRAININGKISS) ||  (move == PBMoves::MISTYTERRAIN) ||
+          (move == PBMoves::AIRSLASH) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::SCRUTINIZE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::TOXIC) ||  
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::BRICKBREAK) ||  
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::MAGICALLEAF) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 253 # Grovyle
+      if pokemon.form==0
+        if (move == PBMoves::FLY) || (move == PBMoves::PSYSHOCK) ||  
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::HAIL) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::BLIZZARD) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::STEELWING) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SKYDROP) ||  (move == PBMoves::ROOST) ||
+          (move == PBMoves::FROSTBREATH) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::CHARM) ||  (move == PBMoves::WEATHERBALL) ||
+          (move == PBMoves::FAKETEARS ) ||  (move == PBMoves::TAILSLAP) ||
+          (move == PBMoves::DRAININGKISS) ||  (move == PBMoves::MISTYTERRAIN) ||
+          (move == PBMoves::AIRSLASH) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::SCRUTINIZE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::TOXIC) ||  
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::BRICKBREAK) ||  
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::MAGICALLEAF) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 254 # Sceptile
+      if pokemon.form==0
+        if (move == PBMoves::FLY) || (move == PBMoves::PSYSHOCK) ||  
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::HAIL) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::BLIZZARD) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::STEELWING) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SKYDROP) ||  (move == PBMoves::ROOST) ||
+          (move == PBMoves::FROSTBREATH) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::CHARM) ||  (move == PBMoves::WEATHERBALL) ||
+          (move == PBMoves::FAKETEARS ) ||  (move == PBMoves::TAILSLAP) ||
+          (move == PBMoves::DRAININGKISS) ||  (move == PBMoves::MISTYTERRAIN) ||
+          (move == PBMoves::AIRSLASH) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::SCRUTINIZE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::TOXIC) ||  
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::BRICKBREAK) ||  
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::MAGICALLEAF) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 255 # Torchic
+      if pokemon.form==0
+        if (move == PBMoves::DRAGONCLAW) || (move == PBMoves::ROAR) ||  
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::SLUDGEWAVE) ||
+          (move == PBMoves::SLUDGEBOMB) ||  (move == PBMoves::SANDSTORM) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::QUASH) ||
+          (move == PBMoves::EMBARGO) ||  (move == PBMoves::PAYBACK) ||
+          (move == PBMoves::ROOST) ||  (move == PBMoves::ROCKPOLISH) ||
+          (move == PBMoves::GYROBALL) ||  (move == PBMoves::DRAGONTAIL) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::DUNEDEFENSE) ||  (move == PBMoves::BRUTALSWING) ||
+          (move == PBMoves::PINMISSILE) ||  (move == PBMoves::SCREECH) ||
+          (move == PBMoves::SELFDESTRUCT) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::BEATUP) ||  (move == PBMoves::FAKETEARS) ||
+          (move == PBMoves::SANDTOMB ) ||  (move == PBMoves::MUDSHOT) ||
+          (move == PBMoves::ROCKBLAST) ||  (move == PBMoves::CROSSPOISON) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::RETALIATE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SUNNYDAY) || (move == PBMoves::HYPERBEAM) ||  
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::FLAMETHROWER) ||  
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::OVERHEAT) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::INCINERATE) ||  (move == PBMoves::WILLOWISP) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::FIRESPIN) ||
+          (move == PBMoves::DYNAMICPUNCH) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 256 # Combusken
+      if pokemon.form==0
+        if (move == PBMoves::DRAGONCLAW) || (move == PBMoves::ROAR) ||  
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::SLUDGEWAVE) ||
+          (move == PBMoves::SLUDGEBOMB) ||  (move == PBMoves::SANDSTORM) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::QUASH) ||
+          (move == PBMoves::EMBARGO) ||  (move == PBMoves::PAYBACK) ||
+          (move == PBMoves::ROOST) ||  (move == PBMoves::ROCKPOLISH) ||
+          (move == PBMoves::GYROBALL) ||  (move == PBMoves::DRAGONTAIL) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::DUNEDEFENSE) ||  (move == PBMoves::BRUTALSWING) ||
+          (move == PBMoves::PINMISSILE) ||  (move == PBMoves::SCREECH) ||
+          (move == PBMoves::SELFDESTRUCT) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::BEATUP) ||  (move == PBMoves::FAKETEARS) ||
+          (move == PBMoves::SANDTOMB ) ||  (move == PBMoves::MUDSHOT) ||
+          (move == PBMoves::ROCKBLAST) ||  (move == PBMoves::CROSSPOISON) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::RETALIATE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SUNNYDAY) || (move == PBMoves::HYPERBEAM) ||  
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::FLAMETHROWER) ||  
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::OVERHEAT) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::INCINERATE) ||  (move == PBMoves::WILLOWISP) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::FIRESPIN) ||
+          (move == PBMoves::DYNAMICPUNCH) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 257 # Blaziken
+      if pokemon.form==0
+        if (move == PBMoves::DRAGONCLAW) || (move == PBMoves::ROAR) ||  
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::SLUDGEWAVE) ||
+          (move == PBMoves::SLUDGEBOMB) ||  (move == PBMoves::SANDSTORM) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::QUASH) ||
+          (move == PBMoves::EMBARGO) ||  (move == PBMoves::PAYBACK) ||
+          (move == PBMoves::ROOST) ||  (move == PBMoves::ROCKPOLISH) ||
+          (move == PBMoves::GYROBALL) ||  (move == PBMoves::DRAGONTAIL) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::DUNEDEFENSE) ||  (move == PBMoves::BRUTALSWING) ||
+          (move == PBMoves::PINMISSILE) ||  (move == PBMoves::SCREECH) ||
+          (move == PBMoves::SELFDESTRUCT) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::BEATUP) ||  (move == PBMoves::FAKETEARS) ||
+          (move == PBMoves::SANDTOMB ) ||  (move == PBMoves::MUDSHOT) ||
+          (move == PBMoves::ROCKBLAST) ||  (move == PBMoves::CROSSPOISON) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::RETALIATE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SUNNYDAY) || (move == PBMoves::HYPERBEAM) ||  
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::FLAMETHROWER) ||  
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::OVERHEAT) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::INCINERATE) ||  (move == PBMoves::WILLOWISP) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::FIRESPIN) ||
+          (move == PBMoves::DYNAMICPUNCH) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 258 # Mudkip
+      if pokemon.form==0
+        if (move == PBMoves::CUT) || (move == PBMoves::FLY) ||  
+          (move == PBMoves::DRAGONCLAW) ||  (move == PBMoves::SUNNYDAY) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::LOWSWEEP) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::SKYDROP) ||
+          (move == PBMoves::INCINERATE) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::DRAGONTAIL) ||  (move == PBMoves::STACKINGSHOT) ||
+          (move == PBMoves::SLASHANDBURN) ||  (move == PBMoves::BRUTALSWING) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::FAKETEARS) ||
+          (move == PBMoves::ASSURANCE) ||  (move == PBMoves::POWERSWAP) ||
+          (move == PBMoves::GUARDSWAP ) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::RETALIATE) ||
+          (move == PBMoves::VACUUMWAVE) ||  (move == PBMoves::CONDESCEND)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SURF) || (move == PBMoves::STRENGTH) ||  
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::DIVE) ||  
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::HAIL) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::SLUDGEWAVE) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::DOUSE) ||
+          (move == PBMoves::DUNEDEFENSE) ||  (move == PBMoves::WHIRLPOOL) ||
+          (move == PBMoves::AVALANCHE) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 259 # Marshtomp
+      if pokemon.form==0
+        if (move == PBMoves::CUT) || (move == PBMoves::FLY) ||  
+          (move == PBMoves::DRAGONCLAW) ||  (move == PBMoves::SUNNYDAY) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::LOWSWEEP) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::SKYDROP) ||
+          (move == PBMoves::INCINERATE) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::DRAGONTAIL) ||  (move == PBMoves::STACKINGSHOT) ||
+          (move == PBMoves::SLASHANDBURN) ||  (move == PBMoves::BRUTALSWING) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::FAKETEARS) ||
+          (move == PBMoves::ASSURANCE) ||  (move == PBMoves::POWERSWAP) ||
+          (move == PBMoves::GUARDSWAP ) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::RETALIATE) ||
+          (move == PBMoves::VACUUMWAVE) ||  (move == PBMoves::CONDESCEND)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SURF) || (move == PBMoves::STRENGTH) ||  
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::DIVE) ||  
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::HAIL) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::SLUDGEWAVE) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::DOUSE) ||
+          (move == PBMoves::DUNEDEFENSE) ||  (move == PBMoves::WHIRLPOOL) ||
+          (move == PBMoves::AVALANCHE) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 260 # Swampert
+      if pokemon.form==0
+        if (move == PBMoves::CUT) || (move == PBMoves::FLY) ||  
+          (move == PBMoves::DRAGONCLAW) ||  (move == PBMoves::SUNNYDAY) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SMACKDOWN) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::LOWSWEEP) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::SKYDROP) ||
+          (move == PBMoves::INCINERATE) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::DRAGONTAIL) ||  (move == PBMoves::STACKINGSHOT) ||
+          (move == PBMoves::SLASHANDBURN) ||  (move == PBMoves::BRUTALSWING) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::FAKETEARS) ||
+          (move == PBMoves::ASSURANCE) ||  (move == PBMoves::POWERSWAP) ||
+          (move == PBMoves::GUARDSWAP ) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::RETALIATE) ||
+          (move == PBMoves::VACUUMWAVE) ||  (move == PBMoves::CONDESCEND)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SURF) || (move == PBMoves::STRENGTH) ||  
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::DIVE) ||  
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::HAIL) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::SLUDGEWAVE) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::DOUSE) ||
+          (move == PBMoves::DUNEDEFENSE) ||  (move == PBMoves::WHIRLPOOL) ||
+          (move == PBMoves::AVALANCHE) ||  (move == PBMoves::DYNAMICPUNCH)
+          return false
+        end
+      end
+    when 100 # Voltorb
+      if pokemon.form==0
+        if (move == PBMoves::WORKUP) || (move == PBMoves::PSYSHOCK) ||  
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::SHADOWBALL) ||
+          (move == PBMoves::ENCHANT) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::PSYCHUP) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::FLASHCANNON) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::COSMICPOWER) ||
+          (move == PBMoves::HEX) ||  (move == PBMoves::POWERSWAP) ||
+          (move == PBMoves::GUARDSWAP) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::PSYCHICTERRAIN) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::CONDESCEND) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::FAKETEARS)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::TOXIC) || (move == PBMoves::TAUNT) ||  
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::TORMENT) ||  
+          (move == PBMoves::FACADE) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::CHARGEBEAM) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::VOLTSWITCH) ||
+          (move == PBMoves::GYROBALL) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::WILDCHARGE) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::ELECTRICTERRAIN) ||  (move == PBMoves::ZAPCANNON)
+          return false
+        end
+      end
+    when 101 # Electrode
+      if pokemon.form==0
+        if (move == PBMoves::WORKUP) || (move == PBMoves::PSYSHOCK) ||  
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::SHADOWBALL) ||
+          (move == PBMoves::ENCHANT) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::PSYCHUP) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::FLASHCANNON) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::COSMICPOWER) ||
+          (move == PBMoves::HEX) ||  (move == PBMoves::POWERSWAP) ||
+          (move == PBMoves::GUARDSWAP) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::PSYCHICTERRAIN) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::CONDESCEND) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::FAKETEARS)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::TOXIC) || (move == PBMoves::TAUNT) ||  
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::TORMENT) ||  
+          (move == PBMoves::FACADE) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::CHARGEBEAM) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::VOLTSWITCH) ||
+          (move == PBMoves::GYROBALL) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::WILDCHARGE) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::ELECTRICTERRAIN) ||  (move == PBMoves::ZAPCANNON)
+          return false
+        end
+      end
+    when 830 # Eldegoss
+      if pokemon.form==0
+        if (move == PBMoves::CALMMIND) || (move == PBMoves::TOXIC) ||  
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::HIDDENPOWER) ||  
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SAFEGUARD) ||  (move == PBMoves::FRUSTRATION) ||
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::SHADOWBALL) ||
+          (move == PBMoves::SLUDGEBOMB) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::EMBARGO) ||  (move == PBMoves::PAYBACK) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::UTURN) ||
+          (move == PBMoves::TRICKROOM) ||  (move == PBMoves::DARKPULSE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::COSMICPOWER) ||
+          (move == PBMoves::HEX) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::SCREECH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::FAKETEARS) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::METRONOME) ||  (move == PBMoves::SCRUTINIZE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::SUNNYDAY) || (move == PBMoves::HYPERBEAM) ||  
+          (move == PBMoves::LIGHTSCREEN) ||  (move == PBMoves::ROUND) ||  
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::CHARM) ||
+          (move == PBMoves::WEATHERBALL) ||  (move == PBMoves::BULLETSEED)
+          return false
+        end
+      end
+    when 261 # Poochyena
+      if pokemon.form==0
+        if (move == PBMoves::WORKUP) || (move == PBMoves::CALMMIND) ||  
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::SLUDGEBOMB) ||  
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::OVERHEAT) ||  (move == PBMoves::WILLOWISP) ||
+          (move == PBMoves::EXPLOSION) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::WILDCHARGE) ||  (move == PBMoves::LAVASURF) ||
+          (move == PBMoves::HEX) ||  (move == PBMoves::FIRESPIN) ||
+          (move == PBMoves::SELFDESTRUCT) ||  (move == PBMoves::TAILSLAP) ||
+          (move == PBMoves::PHANTOMFORCE) ||  (move == PBMoves::MYSTICALFIRE) ||
+          (move == PBMoves::HONECLAWS)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::TOXIC) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::HYPERBEAM) ||  
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::SUCKERPUNCH)
+          return false
+        end
+      end
+    when 262 # Mightyena
+      if pokemon.form==0
+        if (move == PBMoves::WORKUP) || (move == PBMoves::CALMMIND) ||  
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::SLUDGEBOMB) ||  
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::OVERHEAT) ||  (move == PBMoves::WILLOWISP) ||
+          (move == PBMoves::EXPLOSION) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::WILDCHARGE) ||  (move == PBMoves::LAVASURF) ||
+          (move == PBMoves::HEX) ||  (move == PBMoves::FIRESPIN) ||
+          (move == PBMoves::SELFDESTRUCT) ||  (move == PBMoves::TAILSLAP) ||
+          (move == PBMoves::PHANTOMFORCE) ||  (move == PBMoves::MYSTICALFIRE) ||
+          (move == PBMoves::HONECLAWS)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::TOXIC) ||  
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::HYPERBEAM) ||  
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::ASSURANCE) ||
+          (move == PBMoves::SUCKERPUNCH)
+          return false
+        end
+      end
+    when 759 # Stufful
+      if pokemon.form==0
+        if (move == PBMoves::SECRETPOWER) || (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::REFLECT) ||  
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::WILLOWISP) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::SNARL) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::PLAYROUGH) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::HEX) ||
+          (move == PBMoves::SCREECH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::ASSURANCE) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::DRAININGKISS) ||  (move == PBMoves::HONECLAWS) ||
+          (move == PBMoves::METRONOME) ||  (move == PBMoves::SUCKERPUNCH) ||
+          (move == PBMoves::RETALIATE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::EARTHQUAKE) ||  
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ROCKTOMB) ||  
+          (move == PBMoves::AERIALACE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::CHARM)
+          return false
+        end
+      end
+    when 760 # Bewear
+      if pokemon.form==0
+        if (move == PBMoves::SECRETPOWER) || (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::REFLECT) ||  
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::WILLOWISP) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::SNARL) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::PLAYROUGH) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::HEX) ||
+          (move == PBMoves::SCREECH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::ASSURANCE) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::DRAININGKISS) ||  (move == PBMoves::HONECLAWS) ||
+          (move == PBMoves::METRONOME) ||  (move == PBMoves::SUCKERPUNCH) ||
+          (move == PBMoves::RETALIATE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::EARTHQUAKE) ||  
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ROCKTOMB) ||  
+          (move == PBMoves::AERIALACE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::CHARM)
+          return false
+        end
+      end
+    when 451 # Skorupi
+      if pokemon.form==0
+        if (move == PBMoves::WORKUP) || (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::BULKUP) || (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::LOWSWEEP) || (move == PBMoves::QUASH) ||
+          (move == PBMoves::EMBARGO) || (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::STONEEDGE) || (move == PBMoves::DRAGONTAIL) ||
+          (move == PBMoves::POWERUPPUNCH) || (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::RAZORSHELL) || (move == PBMoves::BREAKINGSWIPE) ||
+          (move == PBMoves::SUCKERPUNCH) || (move == PBMoves::CONDESCEND)          
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::TOXIC) || (move == PBMoves::SUNNYDAY) ||  
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::SECRETPOWER) ||  
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::DOUBLETEAM) ||
+          (move == PBMoves::AERIALACE) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::ENCHANT) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::STRUGGLEBUG) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::SANDTOMB) ||  (move == PBMoves::ROUND)
+          return false
+        end
+      end
+    when 452 # Drapion
+      if pokemon.form==0
+        if (move == PBMoves::SECRETPOWER) || (move == PBMoves::SAFEGUARD) ||  
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::REFLECT) ||  
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::WILLOWISP) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::SNARL) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::PLAYROUGH) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::HEX) ||
+          (move == PBMoves::SCREECH) ||  (move == PBMoves::SCARYFACE) ||
+          (move == PBMoves::ASSURANCE) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::DRAININGKISS) ||  (move == PBMoves::HONECLAWS) ||
+          (move == PBMoves::METRONOME) ||  (move == PBMoves::SUCKERPUNCH) ||
+          (move == PBMoves::RETALIATE)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::STRENGTH) || (move == PBMoves::EARTHQUAKE) ||  
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ROCKTOMB) ||  
+          (move == PBMoves::AERIALACE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::CHARM)
+          return false
+        end
+      end
+	when 218 # Slugma
+      if pokemon.form==0
+        if (move == PBMoves::CHARGEBEAM) ||  (move == PBMoves::CROSSPOISON) ||
+          (move == PBMoves::ELECTROWEB) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::GASTROACID) ||  (move == PBMoves::GUNKSHOT) ||
+          (move == PBMoves::MAGNETRISE) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::SHOCKWAVE) ||  (move == PBMoves::SLUDGEBOMB) ||
+          (move == PBMoves::SLUDGEWAVE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::THUNDERWAVE) ||  (move == PBMoves::TOXICSPIKES) ||
+          (move == PBMoves::VENOMDRENCH) ||  (move == PBMoves::VENOSHOCK) ||
+          (move == PBMoves::VOLTSWITCH)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AFTERYOU) ||  (move == PBMoves::AMNESIA) ||
+          (move == PBMoves::ANCIENTPOWER) ||  (move == PBMoves::DOUBLETEAM) ||
+          (move == PBMoves::EARTHPOWER) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FRUSTRATION) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::GYROBALL) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::LAVASURF) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::MUDBARRAGE) ||  (move == PBMoves::MUDSLAP) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::REFLECT) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROLLOUT) ||  (move == PBMoves::SELFDESTRUCT) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::WILLOWISP)
+          return false
+        end
+      end
+    when 219 # Magcargo
+      if pokemon.form==0
+        if (move == PBMoves::CHARGEBEAM) ||  (move == PBMoves::CROSSPOISON) ||
+          (move == PBMoves::ELECTRICTERRAIN) ||  (move == PBMoves::ELECTROBALL) ||
+          (move == PBMoves::ELECTROWEB) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::GASTROACID) ||  (move == PBMoves::GUNKSHOT) ||
+          (move == PBMoves::MAGNETRISE) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::SHOCKWAVE) ||  (move == PBMoves::SLUDGEBOMB) ||
+          (move == PBMoves::SLUDGEWAVE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::THUNDER) ||  (move == PBMoves::THUNDERBOLT) ||
+          (move == PBMoves::THUNDERWAVE) ||  (move == PBMoves::TOXICSPIKES) ||
+          (move == PBMoves::VENOMDRENCH) ||  (move == PBMoves::VENOSHOCK) ||
+          (move == PBMoves::VOLTSWITCH) ||  (move == PBMoves::WILDCHARGE) ||
+          (move == PBMoves::ZAPCANNON)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AFTERYOU) ||  (move == PBMoves::AMNESIA) ||
+          (move == PBMoves::ANCIENTPOWER) ||  (move == PBMoves::DOUBLETEAM) ||
+          (move == PBMoves::EARTHPOWER) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FRUSTRATION) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::GYROBALL) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::LAVASURF) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::MUDBARRAGE) ||  (move == PBMoves::MUDSLAP) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::REFLECT) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROLLOUT) ||  (move == PBMoves::SELFDESTRUCT) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::WILLOWISP)
+          return false
+        end
+      end
+    when 412 # Burmy
+      if pokemon.form==0
+        if (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HONECLAWS) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::PHANTOMFORCE) ||  (move == PBMoves::PLAYROUGH) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::RETALIATE) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::ROCKSMASH) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::SNARL) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::TOXIC)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::AMNESIA) ||
+          (move == PBMoves::ENCHANT) ||  (move == PBMoves::AVALANCHE) ||
+          (move == PBMoves::BIND) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::BODYSLAM) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CAPTIVATE) ||  (move == PBMoves::CHARGEBEAM) ||
+          (move == PBMoves::CHARM) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::COSMICPOWER) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::DOUSE) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::ENDURE) ||
+          (move == PBMoves::ENERGYBALL) ||  (move == PBMoves::ENCHANT) ||
+          (move == PBMoves::EXPLOSION) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FLAMECHARGE) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FLASHCANNON) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::FRUSTRATION) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::GUARDSWAP) ||  (move == PBMoves::GYROBALL) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::INCINERATE) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::LOWSWEEP) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::MEGAKICK) ||  (move == PBMoves::MEGAPUNCH) ||
+          (move == PBMoves::MISTYTERRAIN) ||  (move == PBMoves::MUDSHOT) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::POWERSWAP) ||  (move == PBMoves::PSYCHIC) ||
+          (move == PBMoves::PSYCHICNOISE) ||  (move == PBMoves::PSYCHICTERRAIN) ||
+          (move == PBMoves::PSYSHOCK) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::QUASH) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REFLECT) ||  (move == PBMoves::ROAR) ||
+          (move == PBMoves::ROCKBLAST) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::ROCKPOLISH) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROOST) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::SAFEGUARD) ||  (move == PBMoves::SANDSTORM) ||
+          (move == PBMoves::SANDTOMB) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::SCREECH) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SHADOWCLAW) ||  (move == PBMoves::SKYDROP) ||
+          (move == PBMoves::SLUDGEWAVE) ||  (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::TAUNT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::VACUUMWAVE) ||
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WEATHERBALL) ||  (move == PBMoves::WHIRLPOOL) ||
+          (move == PBMoves::WILLOWISP) ||  (move == PBMoves::WORKUP)
+          return false
+        end
+      end
+    when 413 # Wormadam
+      if pokemon.form==0
+        if (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HONECLAWS) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::PHANTOMFORCE) ||  (move == PBMoves::PLAYROUGH) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::RETALIATE) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::ROCKSMASH) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::SNARL) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::TOXIC)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::AMNESIA) ||
+          (move == PBMoves::ENCHANT) ||  (move == PBMoves::AVALANCHE) ||
+          (move == PBMoves::BIND) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::BODYSLAM) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CAPTIVATE) ||  (move == PBMoves::CHARGEBEAM) ||
+          (move == PBMoves::CHARM) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::COSMICPOWER) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::DOUSE) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::ENDURE) ||
+          (move == PBMoves::ENERGYBALL) ||  (move == PBMoves::ENCHANT) ||
+          (move == PBMoves::EXPLOSION) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FLAMECHARGE) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FLASHCANNON) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::FRUSTRATION) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::GUARDSWAP) ||  (move == PBMoves::GYROBALL) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::INCINERATE) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::LOWSWEEP) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::MEGAKICK) ||  (move == PBMoves::MEGAPUNCH) ||
+          (move == PBMoves::MISTYTERRAIN) ||  (move == PBMoves::MUDSHOT) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::POWERSWAP) ||  (move == PBMoves::PSYCHIC) ||
+          (move == PBMoves::PSYCHICNOISE) ||  (move == PBMoves::PSYCHICTERRAIN) ||
+          (move == PBMoves::PSYSHOCK) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::QUASH) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REFLECT) ||  (move == PBMoves::ROAR) ||
+          (move == PBMoves::ROCKBLAST) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::ROCKPOLISH) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROOST) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::SAFEGUARD) ||  (move == PBMoves::SANDSTORM) ||
+          (move == PBMoves::SANDTOMB) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::SCREECH) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SHADOWCLAW) ||  (move == PBMoves::SKYDROP) ||
+          (move == PBMoves::SLUDGEWAVE) ||  (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::TAUNT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::VACUUMWAVE) ||
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WEATHERBALL) ||  (move == PBMoves::WHIRLPOOL) ||
+          (move == PBMoves::WILLOWISP) ||  (move == PBMoves::WORKUP)
+          return false
+        end
+      end
+    when 414 # Mothim
+      if pokemon.form==0
+        if (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DREAMEATER) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::FIREBLAST) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HONECLAWS) ||
+          (move == PBMoves::LEECHLIFE) ||  (move == PBMoves::METRONOME) ||
+          (move == PBMoves::PHANTOMFORCE) ||  (move == PBMoves::PLAYROUGH) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::RETALIATE) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::ROCKSMASH) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLASHANDBURN) ||
+          (move == PBMoves::SNARL) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUCKERPUNCH) ||  (move == PBMoves::TOXIC)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::AMNESIA) ||
+          (move == PBMoves::ENCHANT) ||  (move == PBMoves::AVALANCHE) ||
+          (move == PBMoves::BIND) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::BODYSLAM) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CAPTIVATE) ||  (move == PBMoves::CHARGEBEAM) ||
+          (move == PBMoves::CHARM) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::COSMICPOWER) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DAZZLINGGLEAM) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::DOUSE) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::ENDURE) ||
+          (move == PBMoves::ENERGYBALL) ||  (move == PBMoves::ENCHANT) ||
+          (move == PBMoves::EXPLOSION) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FLAMECHARGE) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FLASHCANNON) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::FRUSTRATION) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::GUARDSWAP) ||  (move == PBMoves::GYROBALL) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::INCINERATE) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::LOWSWEEP) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::MEGAKICK) ||  (move == PBMoves::MEGAPUNCH) ||
+          (move == PBMoves::MISTYTERRAIN) ||  (move == PBMoves::MUDSHOT) ||
+          (move == PBMoves::NATUREPOWER) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::POWERSWAP) ||  (move == PBMoves::PSYCHIC) ||
+          (move == PBMoves::PSYCHICNOISE) ||  (move == PBMoves::PSYCHICTERRAIN) ||
+          (move == PBMoves::PSYSHOCK) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::QUASH) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REFLECT) ||  (move == PBMoves::ROAR) ||
+          (move == PBMoves::ROCKBLAST) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::ROCKPOLISH) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROOST) ||  (move == PBMoves::ROUND) ||
+          (move == PBMoves::SAFEGUARD) ||  (move == PBMoves::SANDSTORM) ||
+          (move == PBMoves::SANDTOMB) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SCARYFACE) ||  (move == PBMoves::SCREECH) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SHADOWCLAW) ||  (move == PBMoves::SKYDROP) ||
+          (move == PBMoves::SLUDGEWAVE) ||  (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::SPEEDSWAP) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TAILSLAP) ||  (move == PBMoves::TAUNT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::VACUUMWAVE) ||
+          (move == PBMoves::VENOSHOCK) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WEATHERBALL) ||  (move == PBMoves::WHIRLPOOL) ||
+          (move == PBMoves::WILLOWISP) ||  (move == PBMoves::WORKUP)
+          return false
+        end
+      end
+    when 510 # Liepard
+      if pokemon.form==0
+        if (move == PBMoves::BODYSLAM) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CHARGEBEAM) ||  (move == PBMoves::COSMICPOWER) ||
+          (move == PBMoves::CRUNCH) ||  (move == PBMoves::DARKPULSE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ELECTROWEB) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::FRUSTRATION) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::HIDDENPOWER) ||
+          (move == PBMoves::HONECLAWS) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::LIGHTSCREEN) ||
+          (move == PBMoves::NASTYPLOT) ||  (move == PBMoves::PAYBACK) ||
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REST) ||
+          (move == PBMoves::ROAR) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLEEPTALK) ||
+          (move == PBMoves::SNARL) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::THIEF) ||
+          (move == PBMoves::TORMENT) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::TRICKROOM) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::CAPTIVATE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::EMBARGO) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::NASTYPLOT) ||
+          (move == PBMoves::PAYBACK) ||  (move == PBMoves::SNARL) ||
+          (move == PBMoves::SUBSTITUTE) ||  (move == PBMoves::SUCKERPUNCH) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT)
+          return false
+        end
+      end
+    when 535 # Tympole
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BODYSLAM) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::CUT) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REST) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SLEEPTALK) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUBSTITUTE) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BULKUP) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DRAINPUNCH) ||  (move == PBMoves::DYNAMICPUNCH) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::LOWKICK) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::WATERFALL)
+          return false
+        end
+      end
+    when 536 # Palpitoad
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BODYSLAM) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::CUT) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REST) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SLEEPTALK) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUBSTITUTE) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BULKUP) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DRAINPUNCH) ||  (move == PBMoves::DYNAMICPUNCH) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::LOWKICK) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::WATERFALL)
+          return false
+        end
+      end
+    when 537 # Seismitoad
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BODYSLAM) ||
+          (move == PBMoves::BULLDOZE) ||  (move == PBMoves::CONFIDE) ||
+          (move == PBMoves::CUT) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ECHOEDVOICE) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FLASH) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REST) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SLEEPTALK) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUBSTITUTE) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BULKUP) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DRAINPUNCH) ||  (move == PBMoves::DYNAMICPUNCH) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::LOWKICK) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::ROCKCLIMB) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::WATERFALL)
+          return false
+        end
+      end
+    when 650 # Chespin
+      if pokemon.form==0
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLETSEED) ||
+          (move == PBMoves::CROSSPOISON) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DIVE) ||  (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::DUALCHOP) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ENERGYBALL) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::IRONTAIL) ||
+          (move == PBMoves::MAGICALLEAF) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROLLOUT) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::SLASHANDBURN) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::WATERFALL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BULKUP) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::DRAINPUNCH) ||  (move == PBMoves::DUALCHOP) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SWORDSDANCE)
+          return false
+        end
+      end
+    when 651 # Quilladin
+      if pokemon.form==0
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLETSEED) ||
+          (move == PBMoves::CROSSPOISON) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DIVE) ||  (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::DUALCHOP) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ENERGYBALL) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::IRONTAIL) ||
+          (move == PBMoves::MAGICALLEAF) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROLLOUT) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::SLASHANDBURN) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::WATERFALL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BULKUP) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::DRAINPUNCH) ||  (move == PBMoves::DUALCHOP) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SWORDSDANCE)
+          return false
+        end
+      end
+    when 652 # Chesnaught
+      if pokemon.form==0
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::BLIZZARD) ||
+          (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLETSEED) ||
+          (move == PBMoves::CROSSPOISON) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DIVE) ||  (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::DUALCHOP) ||  (move == PBMoves::EARTHQUAKE) ||
+          (move == PBMoves::ENERGYBALL) ||  (move == PBMoves::FALSESWIPE) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::ICEBEAM) ||  (move == PBMoves::IRONTAIL) ||
+          (move == PBMoves::MAGICALLEAF) ||  (move == PBMoves::PINMISSILE) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROLLOUT) ||  (move == PBMoves::SHADOWCLAW) ||
+          (move == PBMoves::SLASHANDBURN) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::WATERFALL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BULKUP) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::DRAINPUNCH) ||  (move == PBMoves::DUALCHOP) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::POISONJAB) ||  (move == PBMoves::POWERUPPUNCH) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::STONEEDGE) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SWORDSDANCE)
+          return false
+        end
+      end
+    when 653 # Fennekin
+      if pokemon.form==0
+        if (move == PBMoves::AFTERYOU) ||  (move == PBMoves::AERIALACE) ||
+          (move == PBMoves::BLIZZARD) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CUT) ||  (move == PBMoves::DAZZLINGGLEAM) ||
+          (move == PBMoves::DIVE) ||  (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::DREAMEATER) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HEX) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::LIGHTSCREEN) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::MYSTICALFIRE) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::PSYCHIC) ||
+          (move == PBMoves::PSYCHUP) ||  (move == PBMoves::PSYSHOCK) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::SHADOWBALL) ||
+          (move == PBMoves::SHADOWCLAW) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SURF) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::TAUNT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WEATHERBALL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::CALMMIND) ||  (move == PBMoves::DAZZLINGGLEAM) ||
+          (move == PBMoves::DREAMEATER) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FIRESPIN) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::INCINERATE) ||
+          (move == PBMoves::MYSTICALFIRE) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::WILLOWISP)
+          return false
+        end
+      end
+    when 654 # Braixen
+      if pokemon.form==0
+        if (move == PBMoves::AFTERYOU) ||  (move == PBMoves::AERIALACE) ||
+          (move == PBMoves::BLIZZARD) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CUT) ||  (move == PBMoves::DAZZLINGGLEAM) ||
+          (move == PBMoves::DIVE) ||  (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::DREAMEATER) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HEX) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::LIGHTSCREEN) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::MYSTICALFIRE) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::PSYCHIC) ||
+          (move == PBMoves::PSYCHUP) ||  (move == PBMoves::PSYSHOCK) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::SHADOWBALL) ||
+          (move == PBMoves::SHADOWCLAW) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SURF) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::TAUNT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WEATHERBALL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::CALMMIND) ||  (move == PBMoves::DAZZLINGGLEAM) ||
+          (move == PBMoves::DREAMEATER) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FIRESPIN) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::INCINERATE) ||
+          (move == PBMoves::MYSTICALFIRE) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::WILLOWISP)
+          return false
+        end
+      end
+    when 655 # Delphox
+      if pokemon.form==0
+        if (move == PBMoves::AFTERYOU) ||  (move == PBMoves::AERIALACE) ||
+          (move == PBMoves::BLIZZARD) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::BULLETSEED) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CUT) ||  (move == PBMoves::DAZZLINGGLEAM) ||
+          (move == PBMoves::DIVE) ||  (move == PBMoves::DRAGONCLAW) ||
+          (move == PBMoves::DREAMEATER) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FALSESWIPE) ||  (move == PBMoves::FLAMETHROWER) ||
+          (move == PBMoves::FOCUSBLAST) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HEX) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::LIGHTSCREEN) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::MYSTICALFIRE) ||  (move == PBMoves::PHANTOMFORCE) ||
+          (move == PBMoves::PLAYROUGH) ||  (move == PBMoves::PSYCHIC) ||
+          (move == PBMoves::PSYCHUP) ||  (move == PBMoves::PSYSHOCK) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REFLECT) ||
+          (move == PBMoves::ROCKCLIMB) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SCRUTINIZE) ||  (move == PBMoves::SHADOWBALL) ||
+          (move == PBMoves::SHADOWCLAW) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SURF) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::SWORDSDANCE) ||  (move == PBMoves::TAUNT) ||
+          (move == PBMoves::THIEF) ||  (move == PBMoves::TORMENT) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::TRICKROOM) ||
+          (move == PBMoves::UTURN) ||  (move == PBMoves::WATERFALL) ||
+          (move == PBMoves::WEATHERBALL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::CALMMIND) ||  (move == PBMoves::DAZZLINGGLEAM) ||
+          (move == PBMoves::DREAMEATER) ||  (move == PBMoves::FIREBLAST) ||
+          (move == PBMoves::FIRESPIN) ||  (move == PBMoves::FLAMECHARGE) ||
+          (move == PBMoves::FLAMETHROWER) ||  (move == PBMoves::FOCUSBLAST) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::INCINERATE) ||
+          (move == PBMoves::MYSTICALFIRE) ||  (move == PBMoves::OVERHEAT) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::WILLOWISP)
+          return false
+        end
+      end
+    when 656 # Froakie
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HIDDENPOWER) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::PROTECT) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REST) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SLEEPTALK) ||  (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SURF) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::SCALD) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      end
+    when 657 # Frogadier
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HIDDENPOWER) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::PROTECT) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REST) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SLEEPTALK) ||  (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SURF) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::SCALD) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      end
+    when 658 # Greninja
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BRICKBREAK) ||
+          (move == PBMoves::CALMMIND) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ECHOEDVOICE) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLING) ||
+          (move == PBMoves::GIGAIMPACT) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::HIDDENPOWER) ||
+          (move == PBMoves::HYPERBEAM) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::PROTECT) ||  (move == PBMoves::RAINDANCE) ||
+          (move == PBMoves::REST) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SCALD) ||
+          (move == PBMoves::SLEEPTALK) ||  (move == PBMoves::SMACKDOWN) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SURF) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TAUNT) ||  (move == PBMoves::TOXIC) ||
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::DARKPULSE) ||  (move == PBMoves::DIVE) ||
+          (move == PBMoves::HAIL) ||  (move == PBMoves::ICEBEAM) ||
+          (move == PBMoves::SCALD) ||  (move == PBMoves::SURF) ||
+          (move == PBMoves::WATERFALL) ||  (move == PBMoves::WHIRLPOOL)
+          return false
+        end
+      end
+    when 664 # Scatterbug
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::FRUSTRATION) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REST) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLEEPTALK) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::BUGBITE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::ENDURE) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::LEECHLIFE) ||
+          (move == PBMoves::PINMISSILE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::STRINGSHOT) ||
+          (move == PBMoves::STRUGGLEBUG) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      end
+    when 665 # Spewpa
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::FRUSTRATION) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REST) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLEEPTALK) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::BUGBITE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::ENDURE) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::LEECHLIFE) ||
+          (move == PBMoves::PINMISSILE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::STRINGSHOT) ||
+          (move == PBMoves::STRUGGLEBUG) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      end
+    when 666 # Vivillon
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::CALMMIND) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::DOUBLETEAM) ||  (move == PBMoves::ENERGYBALL) ||
+          (move == PBMoves::FACADE) ||  (move == PBMoves::FLASH) ||
+          (move == PBMoves::FRUSTRATION) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::PSYCHIC) ||  (move == PBMoves::PSYCHUP) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REST) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SAFEGUARD) ||
+          (move == PBMoves::SHADOWBALL) ||  (move == PBMoves::SLEEPTALK) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::SUBSTITUTE) ||
+          (move == PBMoves::SUNNYDAY) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::AERIALACE) ||  (move == PBMoves::BUGBITE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::ENDURE) ||
+          (move == PBMoves::INFESTATION) ||  (move == PBMoves::LEECHLIFE) ||
+          (move == PBMoves::PINMISSILE) ||  (move == PBMoves::SECRETPOWER) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::STRINGSHOT) ||
+          (move == PBMoves::STRUGGLEBUG) ||  (move == PBMoves::SWAGGER) ||
+          (move == PBMoves::TOXIC) ||  (move == PBMoves::UTURN)
+          return false
+        end
+      end
+    when 672 # Skiddo
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BODYSLAM) ||
+          (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLDOZE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::IRONTAIL) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REST) ||
+          (move == PBMoves::ROAR) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SLEEPTALK) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUBSTITUTE) ||  (move == PBMoves::SUNNYDAY) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TOXIC)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLDOZE) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::ROCKSMASH) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SWORDSDANCE)
+          return false
+        end
+      end
+    when 673 # Gogoat
+      if pokemon.form==0
+        if (move == PBMoves::ENCHANT) ||  (move == PBMoves::BODYSLAM) ||
+          (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLDOZE) ||
+          (move == PBMoves::CONFIDE) ||  (move == PBMoves::CUT) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::FACADE) ||
+          (move == PBMoves::FLING) ||  (move == PBMoves::GIGAIMPACT) ||
+          (move == PBMoves::GRASSKNOT) ||  (move == PBMoves::GRASSYTERRAIN) ||
+          (move == PBMoves::HIDDENPOWER) ||  (move == PBMoves::HYPERBEAM) ||
+          (move == PBMoves::IRONTAIL) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::RAINDANCE) ||  (move == PBMoves::REST) ||
+          (move == PBMoves::ROAR) ||  (move == PBMoves::ROCKSLIDE) ||
+          (move == PBMoves::ROCKSMASH) ||  (move == PBMoves::ROCKTOMB) ||
+          (move == PBMoves::ROUND) ||  (move == PBMoves::SLEEPTALK) ||
+          (move == PBMoves::SOLARBEAM) ||  (move == PBMoves::STRENGTH) ||
+          (move == PBMoves::SUBSTITUTE) ||  (move == PBMoves::SUNNYDAY) ||
+          (move == PBMoves::SWAGGER) ||  (move == PBMoves::SWORDSDANCE) ||
+          (move == PBMoves::TOXIC)
+          return false
+        end
+      elsif pokemon.form==1
+        if (move == PBMoves::BRICKBREAK) ||  (move == PBMoves::BULLDOZE) ||
+          (move == PBMoves::EARTHQUAKE) ||  (move == PBMoves::GRASSKNOT) ||
+          (move == PBMoves::GRASSYTERRAIN) ||  (move == PBMoves::MAGICALLEAF) ||
+          (move == PBMoves::ROCKSLIDE) ||  (move == PBMoves::ROCKSMASH) ||
+          (move == PBMoves::ROCKTOMB) ||  (move == PBMoves::SOLARBEAM) ||
+          (move == PBMoves::STRENGTH) ||  (move == PBMoves::SWORDSDANCE)
+          return false
+        end
+      end
   end    
-  data=load_data("Data/tm.dat")
+  data=pbCachedData("Data/tm.dat")
   return false if !data[move]
   return data[move].any? {|item| item==species }
 end
@@ -1097,6 +2712,7 @@ end
 
 def pbLearnMove(pokemon,move,ignoreifknown=false,bymachine=false)
   return false if !pokemon
+  move=PBMove.current_id(move)
   movename=PBMoves.getName(move)
   pkmnname=pokemon.name
   if pokemon.isEgg? && !$DEBUG
@@ -1157,7 +2773,7 @@ def pbConsumeItemInBattle(bag,item)
                 $ItemData[item][ITEMBATTLEUSE]!=4 &&
                 $ItemData[item][ITEMBATTLEUSE]!=0
     # Delete the item just used from stock
-    $PokemonBag.pbDeleteItem(item)
+    bag.pbDeleteItem(item)
     
   end
 end
@@ -1193,9 +2809,9 @@ def pbUseItemOnPokemon(item,pokemon,scene)
     ret=ItemHandlers.triggerUseOnPokemon(item,pokemon,scene)
     if ret && $ItemData[item][ITEMUSE]==1 # Usable on Pokémon, consumed
       $PokemonBag.pbDeleteItem(item)
-    end
-    if $PokemonBag.pbQuantity(item)<=0
-      Kernel.pbMessage(_INTL("You used your last {1}.",PBItems.getName(item)))
+      if $PokemonBag.pbQuantity(item)<=0
+        Kernel.pbMessage(_INTL("You used your last {1}.",PBItems.getName(item)))
+      end
     end
     return ret
   end

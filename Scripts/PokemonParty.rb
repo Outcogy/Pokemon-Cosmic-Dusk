@@ -266,14 +266,14 @@ class ChangelingSprite < SpriteWrapper
 
   def dispose
     return if disposed?
-    for bm in @bitmaps.values; bm.dispose; end
+    @bitmaps.each_value {|bm| bm.dispose}
     @bitmaps.clear
     super
   end
 
   def update
     return if disposed?
-    for bm in @bitmaps.values; bm.update; end
+    @bitmaps.each_value {|bm| bm.update}
     self.bitmap=@currentBitmap ? @currentBitmap.bitmap : nil
   end
 end
@@ -511,7 +511,10 @@ class PokeSelectionSprite < SpriteWrapper
           self.bitmap.fill_rect(@gaugeX,@gaugeY,hpgauge,2,hpcolors[hpzone*2])
           self.bitmap.fill_rect(@gaugeX,@gaugeY+2,hpgauge,4,hpcolors[hpzone*2+1])
           self.bitmap.fill_rect(@gaugeX,@gaugeY+6,hpgauge,2,hpcolors[hpzone*2])
-          if @pokemon.hp==0 || @pokemon.status>0
+          #pk code
+          if @pokemon.hp>0 && @pokemon.status==PBStatuses::CRUSHED
+            pbDrawImagePositions(self.bitmap,[["Graphics/Pictures/Battle/battleStatuses",@statusX,@statusY,0,16*(@pokemon.status-1),44,16]])
+          elsif @pokemon.hp==0 || @pokemon.status>0
             status=(@pokemon.hp==0) ? 5 : @pokemon.status-1
             statusrect=Rect.new(0,16*status,44,16)
             self.bitmap.blt(@statusX,@statusY,@statuses.bitmap,statusrect)
@@ -554,15 +557,17 @@ class PokemonScreen_Scene
   def pbShowCommands(helptext,commands,index=0)
     ret=-1
     helpwindow=@sprites["helpwindow"]
-    helpwindow.visible=true
+    helpwindow.visible=!helptext.nil? #pk code
     using(cmdwindow=Window_CommandPokemon.new(commands)) {
        cmdwindow.z=@viewport.z+1
        cmdwindow.index=index
        pbBottomRight(cmdwindow)
-       helpwindow.text=""
-       helpwindow.resizeHeightToFit(helptext,Graphics.width-cmdwindow.width)
-       helpwindow.text=helptext
-       pbBottomLeft(helpwindow)
+       if helptext #pk code
+         helpwindow.text=""
+         helpwindow.resizeHeightToFit(helptext,Graphics.width-cmdwindow.width)
+         helpwindow.text=helptext
+         pbBottomLeft(helpwindow)
+       end
        loop do
          Graphics.update
          Input.update
@@ -601,7 +606,8 @@ class PokemonScreen_Scene
     @viewport=Viewport.new(0,0,Graphics.width,Graphics.height)
     @viewport.z=99999
     @multiselect=multiselect
-    addBackgroundPlane(@sprites,"partybg","Party/partybg",@viewport)
+    @sprites["partybg"]=AnimatedPlane.new(@viewport)
+    @sprites["partybg"].setBitmap("Graphics/Pictures/Party/partybg.PNG")
     @sprites["messagebox"]=Window_AdvancedTextPokemon.new("")
     @sprites["helpwindow"]=Window_UnformattedTextPokemon.new(starthelptext)
     @sprites["messagebox"].viewport=@viewport
@@ -965,14 +971,14 @@ class PokemonScreen
         # Store mail if a message was written
         poke1=poke2=poke3=nil
         if $Trainer.party[pkmnid+2]
-          p=$Trainer.party[pkmnid+2]
-          poke1=[p.species,p.gender,p.isShiny?,(p.form rescue 0),(p.isShadow? rescue false)]
-          poke1.push(true) if p.isEgg?
+          i=$Trainer.party[pkmnid+2]
+          poke1=[i.species,i.gender,i.isShiny?,(i.form rescue 0),(i.isShadow? rescue false)]
+          poke1.push(true) if i.isEgg?
         end
         if $Trainer.party[pkmnid+1]
-          p=$Trainer.party[pkmnid+1]
-          poke2=[p.species,p.gender,p.isShiny?,(p.form rescue 0),(p.isShadow? rescue false)]
-          poke2.push(true) if p.isEgg?
+          i=$Trainer.party[pkmnid+1]
+          poke2=[i.species,i.gender,i.isShiny?,(i.form rescue 0),(i.isShadow? rescue false)]
+          poke2.push(true) if i.isEgg?
         end
         poke3=[pkmn.species,pkmn.gender,pkmn.isShiny?,(pkmn.form rescue 0),(pkmn.isShadow? rescue false)]
         poke3.push(true) if pkmn.isEgg?
@@ -1004,10 +1010,86 @@ class PokemonScreen
         pkmn.mail=nil
       end
     else
+      if pouch_manageable?(pkmn)
+        if !pbReturnPouchContentsToBag(pkmn)
+          return
+        end
+      end
       $PokemonBag.pbStoreItem(pkmn.item)
       itemname=PBItems.getName(pkmn.item)
       pbDisplay(_INTL("Received the {1} from {2}.",itemname,pkmn.name))
       pkmn.setItem(0)
+    end
+  end
+
+  def pouch_manageable?(pkmn)
+    return false if !pkmn
+    return (isConst?(pkmn.item,PBItems,:BERRYPOUCH) && isConst?(pkmn.species,PBSpecies,:TROPIUS)) ||
+           (isConst?(pkmn.item,PBItems,:GEMPOUCH)   && isConst?(pkmn.species,PBSpecies,:PERSIAN))
+  end
+
+  def pbReturnPouchContentsToBag(pkmn)
+    contents = pkmn.pouch_items_for_held
+    return true if contents.empty?
+    contents.dup.each do |itm|
+      if $PokemonBag.pbStoreItem(itm)
+        contents.delete_at(contents.index(itm))
+      else
+        pbDisplay(_INTL("The Bag is full.  The pouch couldn't be emptied."))
+        return false
+      end
+    end
+    return true
+  end
+
+  def pbManageHeldPouch(pkmn,pkmnid)
+    contents = pkmn.pouch_items_for_held
+    pouch_name = PBItems.getName(pkmn.item)
+    pouch_type = pkmn.pouch_type_for_held
+    loop do
+      summary = contents.empty? ? _INTL("Empty") : contents.map { |itm| PBItems.getName(itm) }.join(", ")
+      cmd = @scene.pbShowCommands(_INTL("{1} contents: {2}",pouch_name,summary),[_INTL("Add"),_INTL("Remove"),_INTL("Cancel")])
+      case cmd
+      when 0 # Add
+        if contents.length>=3
+          pbDisplay(_INTL("There isn't any space left inside."))
+          next
+        end
+        item=@scene.pbChooseItem($PokemonBag)
+        next if item<=0
+        if pouch_type==:berry && !pbIsBerry?(item)
+          pbDisplay(_INTL("Only Berries can go inside."))
+          next
+        elsif pouch_type==:gem && !pbIsTypeGem?(item)
+          pbDisplay(_INTL("Only Gems can go inside."))
+          next
+        end
+        if $PokemonBag.pbDeleteItem(item)
+          contents.push(item)
+          pbDisplay(_INTL("{1} was placed in the {2}.",PBItems.getName(item),pouch_name))
+          pbRefreshSingle(pkmnid)
+        else
+          pbDisplay(_INTL("You don't have that item."))
+        end
+      when 1 # Remove
+        if contents.empty?
+          pbDisplay(_INTL("There's nothing to take out."))
+          next
+        end
+        options = contents.map { |itm| PBItems.getName(itm) }
+        chosen = @scene.pbShowCommands(_INTL("Take out which item?"),options+[_INTL("Cancel")])
+        next if chosen<0 || chosen>=contents.length
+        take_item = contents[chosen]
+        if $PokemonBag.pbStoreItem(take_item)
+          contents.delete_at(chosen)
+          pbDisplay(_INTL("You took the {1} out.",PBItems.getName(take_item)))
+          pbRefreshSingle(pkmnid)
+        else
+          pbDisplay(_INTL("The Bag is full."))
+        end
+      else
+        break
+      end
     end
   end
 
@@ -1316,6 +1398,7 @@ class PokemonScreen
          _INTL("Gender"),
          _INTL("Ability"),
          _INTL("Nature"),
+         _INTL("Hidden Power"),
          _INTL("Shininess"),
          _INTL("Form"),
          _INTL("Happiness"),
@@ -1334,7 +1417,7 @@ class PokemonScreen
       ],command)
       case command
         ### Cancel ###
-        when -1, 21
+        when -1, 22
           break
         ### HP/Status ###
         when 0
@@ -1556,8 +1639,39 @@ class PokemonScreen
             end
             pbRefreshSingle(pkmnid)
           end
-        ### Shininess ###
+        ### Hidden Power ###
         when 7
+          cmd=0
+          loop do
+            choices=pbTypedHiddenPowerChoices
+            known=pkmn.moves.find { |move| move && pbIsHiddenPowerMove?(move.id) }
+            currenthp=if !known
+              _INTL("None")
+            elsif known.id==PBMoves::HIDDENPOWER
+              _INTL("Base (IV-based)")
+            else
+              PBTypes.getName(known.type)
+            end
+            msg=_INTL("Current Hidden Power type: {1}",currenthp)
+            commands=choices.map { |label, _id| label }
+            commands.push(_INTL("Remove Hidden Power"))
+            cmd=@scene.pbShowCommands(msg,commands,cmd)
+            break if cmd<0
+            move_index=pkmn.moves.index { |move| move && pbIsHiddenPowerMove?(move.id) }
+            if cmd<choices.length
+              move_id=choices[cmd][1]
+              if move_index || pkmn.moves[0]
+                pkmn.moves[move_index || 0]=PBMove.new(move_id)
+              else
+                pkmn.pbLearnMove(move_id)
+              end
+            elsif cmd==choices.length && move_index
+              pkmn.pbDeleteMoveAtIndex(move_index)
+            end
+            pbRefreshSingle(pkmnid)
+          end
+        ### Shininess ###
+        when 8
           cmd=0
           loop do
             oldshiny=(pkmn.isShiny?) ? _INTL("shiny") : _INTL("normal")
@@ -1583,7 +1697,7 @@ class PokemonScreen
             pbRefreshSingle(pkmnid)
           end
         ### Form ###
-        when 8
+        when 9
           params=ChooseNumberParams.new
           params.setRange(0,100)
           params.setDefaultValue(pkmn.form)
@@ -1596,7 +1710,7 @@ class PokemonScreen
             pbRefreshSingle(pkmnid)
           end
         ### Happiness ###
-        when 9
+        when 10
           params=ChooseNumberParams.new
           params.setRange(0,255)
           params.setDefaultValue(pkmn.happiness)
@@ -1650,7 +1764,8 @@ class PokemonScreen
               when 1
                 cmd2=0
                 loop do
-                  hiddenpower=pbHiddenPower(pkmn.iv)
+                  typed=pkmn.moves.find { |move| move && move.id!=PBMoves::HIDDENPOWER && pbIsHiddenPowerMove?(move.id) }
+                  hiddenpower=typed ? [typed.type,typed.basedamage] : pbHiddenPower(pkmn.iv)
                   msg=_INTL("Hidden Power:\n{1}, power {2}.",PBTypes.getName(hiddenpower[0]),hiddenpower[1])
                   ivcommands=[]
                   for i in 0...stats.length
@@ -1712,8 +1827,8 @@ class PokemonScreen
             # Make not infectious
             elsif cmd==1
               strain=pokerus/16
-              p=strain<<4
-              pkmn.pokerus=p
+              j=strain<<4
+              pkmn.pokerus=j
             # Clear Pokérus
             elsif cmd==2
               pkmn.pokerus=0
@@ -1956,22 +2071,26 @@ class PokemonScreen
       cmdDebug=-1
       cmdMail=-1
       cmdRename=-1
+      cmdNature=-1
+      cmdAbility=-1
+      cmdHiddenPower=-1
+      cmdRemind=-1
       # Build the commands
       commands[cmdSummary=commands.length]=_INTL("Summary")
-      if $DEBUG
+      if $DEBUG || $game_switches[1495] == true
         # Commands for debug mode only
         commands[cmdDebug=commands.length]=_INTL("Debug")
       end
-      cmdMoves=[-1,-1,-1,-1]
-      for i in 0...pkmn.moves.length
-        move=pkmn.moves[i]
-        # Check for hidden moves and add any that were found
-        if !pkmn.isEgg? && (
-           isConst?(move.id,PBMoves,:MILKDRINK) ||
-           isConst?(move.id,PBMoves,:SOFTBOILED) ||
-           HiddenMoveHandlers.hasHandler(move.id)
-           )
-          commands[cmdMoves[i]=commands.length]=PBMoves.getName(move.id)
+      cmdMoves={}
+      if !pkmn.isEgg?
+        known_ids=pkmn.moves.compact.map(&:id)
+        actions=known_ids.select do |move|
+          move==PBMoves::MILKDRINK || move==PBMoves::SOFTBOILED || HiddenMoveHandlers.hasHandler(move)
+        end
+        actions.concat(HiddenMoveHandlers.available_category_actions(pkmn,known_ids))
+        actions.uniq.each do |move|
+          cmdMoves[commands.length]=move
+          commands.push(PBMoves.getName(move))
         end
       end
       commands[cmdSwitch=commands.length]=_INTL("Switch") if @party.length>1
@@ -1981,60 +2100,58 @@ class PokemonScreen
         else
           commands[cmdItem=commands.length]=_INTL("Item")
         end
+
+        commands[cmdNature  = commands.length] = _INTL("Change Nature")
+        commands[cmdAbility = commands.length] = _INTL("Change Ability")
+        commands[cmdHiddenPower = commands.length] = _INTL("Change Hidden Power")
+        commands[cmdRemind  = commands.length] = _INTL("Move Reminder")
+
         commands[cmdRename = commands.length] = _INTL("Rename")
       end
       commands[commands.length]=_INTL("Cancel")
       command=@scene.pbShowCommands(_INTL("Do what with {1}?",pkmn.name),commands)
-      havecommand=false
-      for i in 0...4
-        if cmdMoves[i]>=0 && command==cmdMoves[i]
-          havecommand=true
-          if isConst?(pkmn.moves[i].id,PBMoves,:SOFTBOILED) ||
-             isConst?(pkmn.moves[i].id,PBMoves,:MILKDRINK)
-            if pkmn.hp<=pkmn.totalhp/5
-              pbDisplay(_INTL("Not enough HP..."))
-              break
-            end
-            @scene.pbSetHelpText(_INTL("Use on which Pokémon?"))
-            oldpkmnid=pkmnid
-            loop do
-              @scene.pbPreSelect(oldpkmnid)
-              pkmnid=@scene.pbChoosePokemon(true)
-              break if pkmnid<0
-              newpkmn=@party[pkmnid]
-              if newpkmn.isEgg? || newpkmn.hp==0 || newpkmn.hp==newpkmn.totalhp || pkmnid==oldpkmnid
-                pbDisplay(_INTL("This item can't be used on that Pokémon."))
-              else
-                pkmn.hp-=pkmn.totalhp/5
-                hpgain=pbItemRestoreHP(newpkmn,pkmn.totalhp/5)
-                @scene.pbDisplay(_INTL("{1}'s HP was restored by {2} points.",newpkmn.name,hpgain))
-                pbRefresh
-              end
-            end
-            break
-          elsif Kernel.pbCanUseHiddenMove?(pkmn,pkmn.moves[i].id)
-            @scene.pbEndScene
-            if isConst?(pkmn.moves[i].id,PBMoves,:FLY)
-              scene=PokemonRegionMapScene.new(-1,false)
-              screen=PokemonRegionMap.new(scene)
-              ret=screen.pbStartFlyScreen
-              if ret
-                $PokemonTemp.flydata=ret
-                $game_system.bgs_stop
-                $game_screen.weather(0,0,0)
-                return [pkmn,pkmn.moves[i].id]
-              end
-              @scene.pbStartScene(@party,
-                 @party.length>1 ? _INTL("Choose a Pokémon.") : _INTL("Choose Pokémon or cancel."))
-              break
-            end
-            return [pkmn,pkmn.moves[i].id]
-          else
-            break
+      move=cmdMoves[command]
+      if move
+        if move==PBMoves::SOFTBOILED || move==PBMoves::MILKDRINK
+          if pkmn.hp<=pkmn.totalhp/5
+            pbDisplay(_INTL("Not enough HP..."))
+            next
           end
+          @scene.pbSetHelpText(_INTL("Use on which Pokémon?"))
+          oldpkmnid=pkmnid
+          loop do
+            @scene.pbPreSelect(oldpkmnid)
+            pkmnid=@scene.pbChoosePokemon(true)
+            break if pkmnid<0
+            newpkmn=@party[pkmnid]
+            if newpkmn.isEgg? || newpkmn.hp==0 || newpkmn.hp==newpkmn.totalhp || pkmnid==oldpkmnid
+              pbDisplay(_INTL("This item can't be used on that Pokémon."))
+            else
+              pkmn.hp-=pkmn.totalhp/5
+              hpgain=pbItemRestoreHP(newpkmn,pkmn.totalhp/5)
+              @scene.pbDisplay(_INTL("{1}'s HP was restored by {2} points.",newpkmn.name,hpgain))
+              pbRefresh
+            end
+          end
+          next
         end
+        next if !Kernel.pbCanUseHiddenMove?(pkmn,move)
+        @scene.pbEndScene
+        if move==PBMoves::FLY
+          scene=PokemonRegionMapScene.new(-1,false)
+          screen=PokemonRegionMap.new(scene)
+          ret=screen.pbStartFlyScreen
+          if !ret
+            @scene.pbStartScene(@party,
+               @party.length>1 ? _INTL("Choose a Pokémon.") : _INTL("Choose Pokémon or cancel."))
+            next
+          end
+          $PokemonTemp.flydata=ret
+          $game_system.bgs_stop
+          $game_screen.weather(0,0,0)
+        end
+        return [pkmn,move]
       end
-      next if havecommand
       if cmdSummary>=0 && command==cmdSummary
         @scene.pbSummary(pkmnid)
       elsif cmdSwitch>=0 && command==cmdSwitch
@@ -2057,27 +2174,56 @@ class PokemonScreen
             pbTakeMail(pkmn)
             pbRefreshSingle(pkmnid)
         end
-      elsif cmdItem>=0 && command==cmdItem && (!($game_switches[1235] && !($game_switches[1408]))  &&  !($game_variables[646]>=38 &&  $game_variables[646]<41))
-        command=@scene.pbShowCommands(_INTL("Do what with an item?"),[_INTL("Use"),_INTL("Give"),_INTL("Take"),_INTL("Cancel")])
-        case command
+      elsif cmdItem>=0 && command==cmdItem && (!($game_switches[1235] && !($game_switches[1408]))  ||  ($game_variables[646]>=38 &&  $game_variables[646]<41))
+        item_commands=[_INTL("Use")]
+        pouchcmd = nil
+        if pouch_manageable?(pkmn)
+          pouchcmd=item_commands.length
+          item_commands.push(_INTL("Manage"))
+        end
+        tributecmd = nil
+        if pbTributeIndexFromID(pkmn.item)
+          tributecmd = item_commands.length
+          item_commands.push(_INTL("Attune Tribute"))
+        end
+        givecmd=item_commands.length
+        item_commands.push(_INTL("Give"))
+        takecmd=item_commands.length
+        item_commands.push(_INTL("Take"))
+        item_commands.push(_INTL("Cancel"))
+        subcmd=@scene.pbShowCommands(_INTL("Do what with an item?"),item_commands)
+        case subcmd
           when 0 # Use
-          item=@scene.pbChooseItem($PokemonBag)
-          if item>0
-            pbUseItemOnPokemon(item,pkmn,self)
+            item=@scene.pbChooseItem($PokemonBag)
+            if item>0
+              pbUseItemOnPokemon(item,pkmn,self)
+              pbRefreshSingle(pkmnid)
+            end            
+          when pouchcmd
+            pbManageHeldPouch(pkmn,pkmnid)
+          when tributecmd
+            pbUseTribute(pkmn.item,pkmn,true)
             pbRefreshSingle(pkmnid)
-          end            
-          when 1 # Give
+          when givecmd
             item=@scene.pbChooseItem($PokemonBag)
             if item>0
               pbGiveMail(item,pkmn,pkmnid)
               pbRefreshSingle(pkmnid)
             end
-          when 2 # Take
+          when takecmd
             pbTakeMail(pkmn)
             pbRefreshSingle(pkmnid)
         end
       elsif cmdItem>=0 && command==cmdItem && (($game_switches[1235] && !$game_switches[1408])  || $game_variables[646]>=38 &&  $game_variables[646]<41) 
         @scene.pbDisplay(_INTL("You cannot give/take an item."))
+      elsif cmdNature>=0 && command==cmdNature
+        pbPartyChangeNature(pkmn,pkmnid)
+      elsif cmdAbility>=0 && command==cmdAbility
+        pbPartyChangeAbility(pkmn,pkmnid)
+      elsif cmdHiddenPower>=0 && command==cmdHiddenPower
+        pbPartyChangeHiddenPower(pkmn,pkmnid)
+      elsif cmdRemind>=0 && command==cmdRemind
+        pbPartyMoveReminder(pkmn,pkmnid)
       elsif cmdRename>=0 && command==cmdRename
         species=PBSpecies.getName(pkmn.species)
         $game_variables[5]=Kernel.pbMessageFreeText("#{species}'s nickname?",_INTL(" "),false,12)
@@ -2092,4 +2238,129 @@ class PokemonScreen
     @scene.pbEndScene
     return nil
   end  
+
+
+  # ===========================
+  # Change Nature from party
+  # ===========================
+  def pbPartyChangeNature(pkmn,pkmnid)
+    return if !pkmn || pkmn.isEgg?
+    commands = []
+    max_val = (PBNatures.respond_to?(:maxValue)) ? PBNatures.maxValue : PBNatures.getCount
+    for i in 0...max_val
+      commands.push(PBNatures.getName(i))
+    end
+    commands.push(_INTL("Cancel"))
+    current = pkmn.nature || 0
+    cmd = @scene.pbShowCommands(
+      _INTL("Choose a nature for {1}.",pkmn.name),
+      commands,
+      current
+    )
+    return if cmd < 0 || cmd >= max_val
+    if cmd == pkmn.nature
+      pbDisplay(_INTL("{1} already has that nature.",pkmn.name))
+      return
+    end
+    pkmn.setNature(cmd)
+    pbDisplay(_INTL("{1}'s nature became {2}.",
+       pkmn.name, PBNatures.getName(pkmn.nature)))
+    pbRefreshSingle(pkmnid)
+  end
+
+  # ===========================
+  # Change Ability from party
+  # ===========================
+  def pbPartyChangeAbility(pkmn,pkmnid)
+    return if !pkmn || pkmn.isEgg?
+    abils = pkmn.getAbilityList
+    if !abils || abils[0].length <= 1
+      pbDisplay(_INTL("{1} only has one ability.",pkmn.name))
+      return
+    end
+    commands = []
+    current  = 0
+    for i in 0...abils[0].length
+      commands.push(PBAbilities.getName(abils[0][i]))
+      current = i if abils[0][i] == pkmn.ability
+    end
+    commands.push(_INTL("Cancel"))
+    cmd = @scene.pbShowCommands(
+      _INTL("Choose an ability for {1}.",pkmn.name),
+      commands,
+      current
+    )
+    return if cmd < 0 || cmd >= abils[0].length
+    if abils[0][cmd] == pkmn.ability
+      pbDisplay(_INTL("{1} already has that ability.",pkmn.name))
+      return
+    end
+    # abils[1][i] is the ability slot index (0/1/2) used by setAbility
+    pkmn.setAbility(abils[1][cmd])
+    pbDisplay(_INTL("{1}'s ability became {2}.",
+       pkmn.name, PBAbilities.getName(pkmn.ability)))
+    pbRefreshSingle(pkmnid)
+  end
+
+  # ===========================
+  # Move Reminder from party
+  # ===========================
+  def pbPartyMoveReminder(pkmn,pkmnid)
+    return if !pkmn || pkmn.isEgg?
+    if defined?(pbGetRelearnableMoves)
+      moves = pbGetRelearnableMoves(pkmn, true)   # true = exclude level 1 moves
+      if moves.length==0
+        pbDisplay(_INTL("{1} has no moves to remember.",pkmn.name))
+        return
+      end
+    else
+      pbDisplay(_INTL("Move Reminder is not set up."))
+      return
+    end
+    if defined?(pbRelearnMoveScreen)
+      if pbRelearnMoveScreen(pkmn, moves)
+        pbRefreshSingle(pkmnid)
+      end
+    else
+      pbDisplay(_INTL("Move Reminder is not set up."))
+    end
+  end
+
+  #pk code
+  TYPED_HIDDEN_POWER_MOVES=[
+    :HIDDENPOWERNOR,:HIDDENPOWERFIR,:HIDDENPOWERFIG,:HIDDENPOWERWAT,
+    :HIDDENPOWERFLY,:HIDDENPOWERGRA,:HIDDENPOWERPOI,:HIDDENPOWERELE,
+    :HIDDENPOWERGRO,:HIDDENPOWERPSY,:HIDDENPOWERROC,:HIDDENPOWERICE,
+    :HIDDENPOWERBUG,:HIDDENPOWERDRA,:HIDDENPOWERGHO,:HIDDENPOWERDAR,
+    :HIDDENPOWERSTE,:HIDDENPOWERFAI
+  ].freeze
+
+  def pbPartyChangeHiddenPower(pkmn,pkmnid)
+    return if !pkmn || pkmn.isEgg?
+    move_index=pkmn.moves.index { |move| move && pbIsHiddenPowerMove?(move.id) }
+    if !move_index
+      pbDisplay(_INTL("{1} doesn't know Hidden Power.",pkmn.name))
+      return
+    end
+
+    current_move=pkmn.moves[move_index].id
+    choices=[]
+    for move in TYPED_HIDDEN_POWER_MOVES
+      data=PBMoveData.get(move)
+      choices.push([PBTypes.getName(data.type),data.id])
+    end
+    choices.sort_by! { |entry| entry[0].downcase }
+    current_index=choices.index { |_label, id| id==current_move }
+    commands=choices.map { |entry| entry[0] }
+    commands.push(_INTL("Cancel"))
+    cmd=@scene.pbShowCommands(nil,commands,current_index || 0)
+    return if cmd<0 || cmd>=choices.length
+    move_id=choices[cmd][1]
+    return if move_id==current_move
+    move=PBMove.new(move_id)
+    move.pp=pkmn.moves[move_index].pp
+    pkmn.moves[move_index]=move
+    pbRefreshSingle(pkmnid)
+  end
+
 end

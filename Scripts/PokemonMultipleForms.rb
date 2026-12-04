@@ -1,5 +1,173 @@
+# Azure's historical Mega profiles were stored as per-species callbacks.
+# Keep their battle profiles together so the current alternate-form rules can coexist.
+module AzureMegaForms
+  DATA=[
+    [:VENUSAUR, :VENUSAURITE, 1, [80, 100, 123, 80, 122, 120], :THICKFAT, nil, nil, 24, 1555],
+    [:CHARIZARD, :CHARIZARDITEX, 1, [78, 130, 111, 100, 130, 85], :TOUGHCLAWS, nil, :DRAGON, nil, 1105],
+    [:CHARIZARD, :CHARIZARDITEY, 2, [78, 104, 78, 100, 159, 115], :DROUGHT, nil, nil, nil, 1005],
+    [:CHARIZARD, :CHARIZARDITEG, 3, [78, 119, 98, 105, 134, 105], :SOLARPOWER, nil, nil, nil, 2216, "Mega Charizard G"],
+    [:BLASTOISE, :BLASTOISINITE, 1, [79, 103, 120, 78, 135, 115], :MEGALAUNCHER, nil, nil, nil, 1011],
+    [:ALAKAZAM, :ALAKAZITE, 2, [55, 50, 65, 150, 175, 105], :TRACE, nil, nil, nil, 480],
+    [:GENGAR, :GENGARITE, 3, [60, 65, 80, 130, 170, 95], :SHADOWTAG, nil, nil, 611, 405],
+    [:GENGAR, :GENGARITEG, 2, [90, 150, 100, 110, 65, 115], :CURSEDBODY, nil, nil, nil, 611, "Mega Gengar G"],
+    [:KANGASKHAN, :KANGASKHANITE, 1, [105, 125, 100, 100, 60, 100], :PARENTALBOND, nil, nil, nil, 1000],
+    [:PINSIR, :PINSIRITE, 1, [65, 155, 120, 105, 65, 90], :AERILATE, nil, :FLYING, nil, 590],
+    [:GYARADOS, :GYARADOSITE, 1, [95, 155, 109, 81, 70, 130], :MOLDBREAKER, nil, :DARK, nil, 3050],
+    [:AERODACTYL, :AERODACTYLITE, 1, [80, 135, 85, 150, 70, 95], :TOUGHCLAWS, nil, nil, nil, 790],
+    [:MEWTWO, :MEWTWONITEX, 1, [106, 190, 100, 130, 154, 100], :STEADFAST, nil, :FIGHTING, nil, 1270],
+    [:MEWTWO, :MEWTWONITEY, 2, [106, 150, 70, 140, 194, 120], :INSOMNIA, nil, nil, nil, 330],
+    [:AMPHAROS, :AMPHAROSITE, 1, [90, 95, 105, 45, 165, 110], :MOLDBREAKER, nil, :DRAGON, nil, 615],
+    [:SCIZOR, :SCIZORITE, 1, [70, 150, 140, 75, 65, 100], :TECHNICIAN, nil, nil, nil, 1250],
+    [:HERACROSS, :HERACRONITE, 1, [80, 185, 115, 75, 40, 105], :SKILLLINK, nil, nil, nil, 625],
+    [:HOUNDOOM, :HOUNDOOMINITE, 1, [75, 90, 90, 115, 140, 90], :SOLARPOWER, nil, nil, nil, 495],
+    [:TYRANITAR, :TYRANITARITE, 2, [100, 164, 150, 71, 95, 120], :SANDSTREAM, nil, nil, nil, 2550],
+    [:BLAZIKEN, :BLAZIKENITE, 2, [80, 160, 80, 100, 130, 80], :SPEEDBOOST, nil, nil, nil, 520],
+    [:GARDEVOIR, :GARDEVOIRITE, 1, [68, 85, 65, 100, 165, 135], :PIXILATE, nil, nil, nil, 484],
+    [:MAWILE, :MAWILITE, 1, [50, 105, 125, 50, 55, 95], :HUGEPOWER, nil, nil, nil, 235],
+    [:AGGRON, :AGGRONITE, 1, [70, 140, 230, 50, 60, 80], :FILTER, :STEEL, :STEEL, nil, 3950],
+    [:MEDICHAM, :MEDICHAMITE, 1, [60, 100, 85, 100, 80, 85], :PUREPOWER, nil, nil, nil, 315],
+    [:MANECTRIC, :MANECTITE, 1, [70, 75, 80, 135, 135, 80], :INTIMIDATE, nil, nil, nil, 440],
+    [:BANETTE, :BANETTITE, 1, [64, 165, 75, 75, 93, 83], :PRANKSTER, nil, nil, nil, 130],
+    [:ABSOL, :ABSOLITE, 1, [65, 150, 60, 115, 115, 60], :MAGICBOUNCE, nil, nil, nil, 490],
+    [:GARCHOMP, :GARCHOMPITE, 2, [108, 170, 115, 92, 120, 95], :SANDFORCE, nil, nil, nil, 950],
+    [:LUCARIO, :LUCARIONITE, 2, [70, 145, 88, 112, 140, 70], :ADAPTABILITY, nil, nil, nil, 575],
+    [:ABOMASNOW, :ABOMASITE, 1, [90, 132, 105, 30, 132, 105], :SNOWWARNING, nil, nil, nil, 1850],
+    [:BEEDRILL, :BEEDRILLITE, 1, [65, 150, 40, 145, 15, 80], :ADAPTABILITY, nil, nil, 14, 405],
+    [:PIDGEOT, :PIDGEOTITE, 1, [83, 80, 80, 121, 135, 80], :NOGUARD, nil, nil, 22, 505],
+    [:SLOWBRO, :SLOWBRONITE, 1, [95, 75, 180, 30, 130, 80], :SHELLARMOR, nil, nil, 20, 1200],
+    [:STEELIX, :STEELIXITE, 1, [75, 125, 230, 30, 55, 95], :SANDFORCE, nil, nil, 105, 7400],
+    [:SCEPTILE, :SCEPTILITE, 2, [70, 110, 75, 145, 145, 85], :LIGHTNINGROD, nil, :DRAGON, 19, 552],
+    [:SWAMPERT, :SWAMPERTITE, 2, [100, 150, 110, 70, 95, 110], :SWIFTSWIM, nil, nil, 19, 1020],
+    [:SABLEYE, :SABLENITE, 1, [50, 85, 125, 20, 85, 115], :MAGICBOUNCE, nil, nil, 5, 1610],
+    [:SHARPEDO, :SHARPEDONITE, 1, [70, 140, 70, 105, 110, 65], :STRONGJAW, nil, nil, 25, 1303],
+    [:CAMERUPT, :CAMERUPTITE, 1, [70, 120, 100, 20, 145, 105], :SHEERFORCE, nil, nil, 25, 3205],
+    [:ALTARIA, :ALTARIANITE, 1, [75, 110, 110, 80, 110, 105], :PIXILATE, nil, :FAIRY, 15, 206],
+    [:GLALIE, :GLALITITE, 1, [80, 120, 80, 100, 120, 80], :REFRIGERATE, nil, nil, 21, 3502],
+    [:SALAMENCE, :SALAMENCITE, 2, [95, 145, 130, 120, 120, 90], :AERILATE, nil, nil, 18, 1126],
+    [:METAGROSS, :METAGROSSITE, 2, [80, 145, 150, 110, 105, 110], :TOUGHCLAWS, nil, nil, 25, 9429],
+    [:LATIAS, :LATIASITE, 1, [80, 100, 120, 110, 140, 150], :LEVITATE, nil, nil, 18, 520],
+    [:LATIOS, :LATIOSITE, 1, [80, 130, 100, 110, 160, 120], :LEVITATE, nil, nil, 23, 700],
+    [:RAYQUAZA, :DRAGONASCENT, 1, [105, 180, 100, 115, 180, 100], :DELTASTREAM, nil, nil, 108, 3920],
+    [:LOPUNNY, :LOPUNNITE, 1, [65, 136, 94, 135, 54, 96], :SCRAPPY, nil, :FIGHTING, 13, 283],
+    [:GALLADE, :GALLADITE, 1, [68, 165, 95, 110, 65, 115], :INNERFOCUS, nil, nil, 16, 564],
+    [:AUDINO, :AUDINITE, 1, [103, 60, 126, 50, 80, 126], :HEALER, nil, :FAIRY, 15, 320],
+    [:DIANCIE, :DIANCITE, 1, [50, 160, 110, 110, 160, 110], :MAGICBOUNCE, nil, nil, 11, 278],
+    [:BUTTERFREE, :BUTTERFREENITE, 1, [60, 45, 50, 120, 140, 80], :TINTEDLENS, nil, nil, 307, 705],
+    [:MACHAMP, :MACHAMPITE, 2, [90, 160, 115, 65, 65, 110], :ANALYTIC, nil, :GROUND, 503, 2866],
+    [:KINGLER, :KINGLERITE, 1, [55, 169, 135, 96, 60, 60], :SHEERFORCE, nil, nil, 403, 1332],
+    [:SNORLAX, :SNORLAXITE, 1, [160, 140, 95, 20, 75, 150], :FURCOAT, nil, nil, 7111, 100141],
+    [:GARBODOR, :GARBODORNITE, 2, [80, 135, 107, 85, 60, 107], :NEUTRALIZINGGAS, nil, nil, 6033, 2366],
+    [:MELMETAL, :MELMETALITE, 1, [135, 183, 163, 45, 85, 85], :IRONFIST, nil, nil, 802, 17637],
+    [:CORVIKNIGHT, :CORVIKNITE, 1, [98, 107, 155, 87, 58, 90], :HEATPROOF, nil, nil, 703, 1653],
+    [:ORBEETLE, :ORBEETLENITE, 2, [60, 45, 120, 85, 165, 130], :ARENATRAP, nil, nil, 1011, 899],
+    [:DREDNAW, :DREDNAWTITE, 1, [90, 155, 110, 94, 48, 88], :STRONGJAW, nil, nil, 303, 2456],
+    [:COALOSSAL, :COALOSSALITE, 1, [110, 135, 150, 35, 80, 100], :STEAMENGINE, nil, nil, 13710, 8845],
+    [:FLAPPLE, :FLAPPLETITE, 1, [70, 130, 105, 90, 110, 80], :OWNTEMPO, nil, nil, 303, 2456],
+    [:APPLETUN, :APPLETUNITE, 1, [110, 95, 110, 20, 140, 110], :THICKFAT, nil, nil, 303, 2456],
+    [:SANDACONDA, :SANDACONDITE, 2, [72, 147, 145, 91, 65, 90], :SANDRUSH, nil, nil, 303, 2456],
+    [:HATTERENE, :HATTERENITE, 1, [57, 90, 110, 50, 150, 153], :CURSEDBODY, nil, nil, 303, 2456],
+    [:GRIMMSNARL, :GRIMMSNARLITE, 1, [95, 130, 100, 120, 75, 90], :FURCOAT, nil, nil, 303, 2456],
+    [:ALCREMIE, :ALCREMITE, 64, [65, 80, 105, 74, 130, 141], :AROMAVEIL, nil, nil, 303, 2456],
+    [:COPPERAJAH, :COPPERAJITE, 2, [122, 155, 84, 40, 94, 105], :SHEERFORCE, nil, nil, 303, 2456],
+    [:DURALUDON, :DURALUDONITE, 1, [70, 95, 130, 110, 150, 80], :LIGHTNINGROD, nil, nil, 303, 2456],
+  ].freeze
+
+  @by_species=DATA.group_by { |record| PBSpecies.const_get(record[0],false) }
+  @by_item=DATA.reject { |record| record[1]==:DRAGONASCENT }.to_h do |record|
+    [PBItems.const_get(record[1],false),record]
+  end
+  # The current Mystic forms keep their IDs. These resources retain their
+  # historical Mega sprite numbers, independent of the runtime form IDs.
+  LEGACY_BATTLER_FORMS={
+    ALAKAZITE: 1,GENGARITE: 1,GARCHOMPITE: 1,
+    SALAMENCITE: 1,METAGROSSITE: 1,MACHAMPITE: 1,ORBEETLENITE: 1,
+    SANDACONDITE: 1,COPPERAJITE: 1,ALCREMITE: 8
+  }.freeze
+  LEGACY_ICON_FORMS=LEGACY_BATTLER_FORMS.merge(
+    TYRANITARITE: 1,LUCARIONITE: 1,ALCREMITE: 1
+  ).freeze
+
+  def self.stone_for_species?(species,item)
+    record=@by_item[item]
+    return record && PBSpecies.const_get(record[0],false)==species
+  end
+
+  def self.current(pokemon)
+    records=@by_species[pokemon.species]
+    return nil if !records
+    current_form=pokemon.azureRawForm
+    return records.find { |record| record[2]==current_form }
+  end
+
+  def self.sprite_form(species,form,icon: false)
+    record=@by_species[species]&.find { |entry| entry[2]==form.to_i }
+    return form if !record
+    slots=icon ? LEGACY_ICON_FORMS : LEGACY_BATTLER_FORMS
+    return slots.fetch(record[1],form)
+  end
+
+  def self.name_for(record)
+    return record[9] if record[9]
+    return _INTL("Mega Charizard X") if record[1]==:CHARIZARDITEX
+    return _INTL("Mega Charizard Y") if record[1]==:CHARIZARDITEY
+    return _INTL("Mega Mewtwo X") if record[1]==:MEWTWONITEX
+    return _INTL("Mega Mewtwo Y") if record[1]==:MEWTWONITEY
+    return _INTL("Mega {1}",PBSpecies.getName(PBSpecies.const_get(record[0],false)))
+  end
+
+  def self.form_names(species,names)
+    records=@by_species[species]
+    return names if !records || records.empty?
+    labels=names.to_s.split(",",-1)
+    records.each { |record| labels[record[2]]=name_for(record) }
+    return labels.join(",")
+  end
+
+  def self.eligible(pokemon)
+    active=current(pokemon)
+    return active if active
+    records=@by_species[pokemon.species]
+    return nil if !records || (pokemon.azureRawForm!=0 && pokemon.species!=PBSpecies::ALCREMIE)
+    stone=@by_item[pokemon.item]
+    if stone && stone_for_species?(pokemon.species,pokemon.item)
+      return stone
+    end
+    if pokemon.species==PBSpecies::RAYQUAZA
+      return records.first if pokemon.moves.any? { |move| move && move.id==PBMoves::DRAGONASCENT }
+      return nil
+    end
+    return records.first if pokemon.isPreMega?
+    return nil
+  end
+
+  def self.call(function,pokemon)
+    if function=="getMegaForm"
+      return eligible(pokemon)&.[](2)
+    end
+    record=current(pokemon)
+    return nil if !record
+    case function
+    when "getUnmegaForm" then return pokemon.azureMegaPreviousForm || 0
+    when "getMegaName" then return name_for(record)
+    when "getBaseStats" then return record[3]
+    when "ability" then return PBAbilities.const_get(record[4],false)
+    when "abilityList" then return [PBAbilities.const_get(record[4],false)]
+    when "type1" then return PBTypes.const_get(record[5],false) if record[5]
+    when "type2" then return PBTypes.const_get(record[6],false) if record[6]
+    when "height" then return record[7]
+    when "weight" then return record[8] if record[8].is_a?(Integer)
+    end
+    return nil
+  end
+end
+
 class PokeBattle_Pokemon
+  attr_reader :azureMegaPreviousForm
+  def azureRawForm
+    return @form || 0
+  end
   def form
+    return @form if AzureMegaForms.current(self)
     v=MultipleForms.call("getForm",self)
     if v!=nil
       self.form=v if !@form || v!=@form
@@ -12,6 +180,9 @@ class PokeBattle_Pokemon
     @form=value
     self.calcStats
     MultipleForms.call("onSetForm",self,value)
+    if defined?($game_variables) && respond_to?(:applyMysticGimmighoulProgress)
+      applyMysticGimmighoulProgress($game_variables[695])
+    end
   end
   
   def hasMegaForm?
@@ -317,12 +488,17 @@ class PokeBattle_Pokemon
   
   def makeMega
     v=MultipleForms.call("getMegaForm",self)
-    self.form=v if v!=nil
+    if v!=nil && v!=form
+      @azureMegaPreviousForm=form
+      self.form=v
+      pbSeenForm(self) if $Trainer
+    end
   end
   
   def makeUnmega
     v=MultipleForms.call("getUnmegaForm",self)
     self.form=v if v!=nil
+    @azureMegaPreviousForm=nil if v!=nil
   end
   
   def megaName
@@ -389,7 +565,9 @@ class PokeBattle_Pokemon
   def isCompatibleWithMove?(move)
     v=MultipleForms.call("getMoveCompatibility",self)
     if v!=nil
-      return v.any? {|j| j==move }
+      move_id=getID(PBMoves,move)
+      return false unless move_id && move_id>0
+      return v.any? { |entry| getID(PBMoves,entry)==move_id }
     end
     return self.__mf_isCompatibleWithMove?(move)
   end
@@ -472,6 +650,8 @@ module MultipleForms
   end
   
   def self.call(func,pokemon,*args)
+    value=AzureMegaForms.call(func,pokemon)
+    return value unless value.nil?
     sp=@@formSpecies[pokemon.species]
     return nil if !sp || !sp[func]
     return sp[func].call(pokemon,*args)
@@ -585,6 +765,16 @@ def pbSpindaSpots(pokemon,bitmap)
   end
 end
 
+MultipleForms.register(:FURFROU,{
+    "type2"=>proc { |pokemon|
+      types=[:NORMAL,:PSYCHIC,:FAIRY,:GROUND,:DARK,:POISON,:GRASS,:WATER,:FIRE,:DRAGON]
+      next PBTypes.const_get(types.fetch(pokemon.form,:NORMAL))
+    },
+    "onSetForm"=>proc { |pokemon,form|
+      pbSeenForm(pokemon)
+    }
+  })
+
 MultipleForms.register(:UNOWN,{
     "getFormOnCreation"=>proc{|pokemon|
       next rand(28)
@@ -652,8 +842,12 @@ MultipleForms.register(:DEOXYS,{
       when 1; next [50,180, 20,150,180, 20] # Attack Forme
       when 2; next [50, 70,160, 90, 70,160] # Defense Forme
       when 3; next [50, 95, 90,180, 95, 90] # Speed Forme
+      when 4; next [100,100,100,100,100,100] # Mystic Forme
       end
     },
+    "type1"=>proc{|pokemon| next PBTypes::NORMAL if pokemon.form==4 },
+    "type2"=>proc{|pokemon| next PBTypes::NORMAL if pokemon.form==4 },
+    "ability"=>proc{|pokemon| next PBAbilities::MOODY if pokemon.form==4 && pokemon.abilityIndex==0 },
     "evYield"=>proc{|pokemon|
       next if pokemon.form==0      # Normal Forme
       case pokemon.form
@@ -663,7 +857,7 @@ MultipleForms.register(:DEOXYS,{
       end
     },
     "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0
+      next if !pokemon.form.between?(1,3)
       movelist=[]
       case pokemon.form
       when 1 ; movelist=[[1,:LEER],[1,:WRAP],[7,:NIGHTSHADE],[13,:TELEPORT],
@@ -693,11 +887,14 @@ MultipleForms.register(:DEOXYS,{
 MultipleForms.register(:BURMY,{
     "getFormOnCreation"=>proc{|pokemon|
       env=pbGetEnvironment()
+      maps=[1,54,55,90]   # Map IDs for sandy form
+	    next 3 if pokemon.form==3
       if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
         next 2 # Trash Cloak
       elsif env==PBEnvironment::Sand ||
         env==PBEnvironment::Rock ||
-        env==PBEnvironment::Cave
+        env==PBEnvironment::Cave ||
+        ($game_map && maps.include?($game_map.map_id))
         next 1 # Sandy Cloak
       else
         next 0 # Plant Cloak
@@ -705,14 +902,57 @@ MultipleForms.register(:BURMY,{
     },
     "getFormOnEnteringBattle"=>proc{|pokemon|
       env=pbGetEnvironment()
+      maps=[1,54,55,90]   # Map IDs for sandy form
+	    next 3 if pokemon.form==3
       if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
         next 2 # Trash Cloak
       elsif env==PBEnvironment::Sand ||
         env==PBEnvironment::Rock ||
-        env==PBEnvironment::Cave
+        env==PBEnvironment::Cave ||
+        ($game_map && maps.include?($game_map.map_id))
         next 1 # Sandy Cloak
       else
         next 0 # Plant Cloak
+      end
+    },
+    "type1"=>proc{|pokemon|
+      next if pokemon.form!=3
+      next getID(PBTypes,:BUG)    # Mystic
+    },
+    "type2"=>proc{|pokemon|
+      next if pokemon.form!=3
+      next getID(PBTypes,:NORMAL)    # Mystic
+    },
+    "getBaseStats"=>proc{|pokemon|
+      next if pokemon.form!=3
+      next [36, 29, 45, 40, 29, 45]   # Mystic
+    },
+    "ability"=>proc{|pokemon|
+      next if pokemon.form!=3 # Only Mystic form
+      if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+        next getID(PBAbilities,:OVERCOAT)
+      end
+      if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+        next getID(PBAbilities,:FURCOAT)
+      end
+    },
+    "getMoveList"=>proc{|pokemon|
+      next if pokemon.form!=3      # Use default moveset for base form
+      movelist=[]
+      case pokemon.form            # Mystic
+      when 3 ; movelist=[[1,:DEFENSECURL],[10,:ROLLOUT],[15,:BUGBITE],[20,:HEADBUTT]]
+      end
+      for i in movelist
+        i[1]=getConst(PBMoves,i[1])
+      end
+      next movelist
+    },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 3; movelist=[# TMs
+        :CHARM]
       end
     },
     "onSetForm"=>proc{|pokemon,form|
@@ -723,6 +963,7 @@ MultipleForms.register(:BURMY,{
 MultipleForms.register(:WORMADAM,{
     "getFormOnCreation"=>proc{|pokemon|
       env=pbGetEnvironment()
+	  next 3 if pokemon.form==3
       if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
         next 2 # Trash Cloak
       elsif env==PBEnvironment::Sand || env==PBEnvironment::Rock ||
@@ -732,11 +973,15 @@ MultipleForms.register(:WORMADAM,{
         next 0 # Plant Cloak
       end
     },
+    "type1"=>proc{|pokemon|
+      next if pokemon.form!=3
+      next getID(PBTypes,:BUG)    # Mystic
+    },
     "type2"=>proc{|pokemon|
-      next if pokemon.form==0               # Plant Cloak
       case pokemon.form
       when 1; next getID(PBTypes,:GROUND) # Sandy Cloak
       when 2; next getID(PBTypes,:STEEL)  # Trash Cloak
+      when 3; next getID(PBTypes,:NORMAL) # Mystic
       end
     },
     "getBaseStats"=>proc{|pokemon|
@@ -744,6 +989,7 @@ MultipleForms.register(:WORMADAM,{
       case pokemon.form
       when 1; next [60,79,105,36,59, 85] # Sandy Cloak
       when 2; next [60,69, 95,36,69, 95] # Trash Cloak
+      when 3; next [85, 59, 60, 36, 79, 105]   # Mystic
       end
     },
     "evYield"=>proc{|pokemon|
@@ -753,25 +999,50 @@ MultipleForms.register(:WORMADAM,{
       when 2; next [0,0,1,0,0,1] # Trash Cloak
       end
     },
+    "ability"=>proc{|pokemon|
+      next if pokemon.form!=3 # Only Mystic form
+      if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+        next getID(PBAbilities,:OVERCOAT)
+      end
+      if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+        next getID(PBAbilities,:FURCOAT)
+      end
+    },
     "getMoveList"=>proc{|pokemon|
       next if pokemon.form==0
       movelist=[]
       case pokemon.form
-      when 1 ; movelist=[[0,:QUIVERDANCE],[1,:SUCKERPUNCH],[1,:TACKLE],
-          [1,:PROTECT],[1,:BUGBITE],[10,:PROTECT],[15,:BUGBITE],
-          [20,:HIDDENPOWER],[23,:CONFUSION],[26,:ROCKBLAST],
-          [29,:HARDEN],[32,:PSYBEAM],[35,:CAPTIVATE],[38,:FLAIL],
-          [41,:ATTRACT],[44,:PSYCHIC],[47,:FISSURE],[50,:BUGBUZZ]]
-      when 2 ; movelist=[[0,:QUIVERDANCE],[1,:METALBURST],[1,:SUCKERPUNCH],[1,:TACKLE],
-          [1,:PROTECT],[1,:TACKLE],[10,:PROTECT],[15,:BUGBITE],
-          [20,:HIDDENPOWER],[23,:CONFUSION],[26,:MIRRORSHOT],
-          [29,:METALSOUND],[32,:PSYBEAM],[35,:CAPTIVATE],[38,:FLAIL],
-          [41,:ATTRACT],[44,:PSYCHIC],[47,:IRONHEAD],[50,:BUGBUZZ]]
+      when 1 ; movelist=[[0,:HIDDENPOWER],[1,:EARTHPOWER],[1,:PESTER],
+          [1,:DEFENSECURL],[1,:BUGBITE],[5,:CONFUSION],[10,:DEFENSECURL],[15,:BUGBITE],
+          [20,:PROTECT],[23,:PSYBEAM],[26,:ROCKBLAST],[26,:SILVERWIND],
+          [29,:ROCKPOLISH],[32,:CARAPACESHOT],[35,:COUNTER],[35,:MIRRORCOAT],[38,:EARTHPOWER],
+          [41,:STICKYWEB],[44,:PSYCHIC],[47,:FISSURE],[50,:BUGBUZZ],[55,:QUIVERDANCE]]
+	  when 2 ; movelist=[[0,:HIDDENPOWER],[1,:EARTHPOWER],[1,:PESTER],
+          [1,:DEFENSECURL],[1,:BUGBITE],[5,:CONFUSION],[10,:DEFENSECURL],[15,:BUGBITE],
+          [20,:PROTECT],[23,:PSYBEAM],[26,:MIRRORSHOT],[26,:SILVERWIND],
+          [29,:IRONDEFENSE],[32,:CARAPACESHOT],[35,:COUNTER],[35,:MIRRORCOAT],[38,:FLASHCANNON],
+          [41,:STICKYWEB],[44,:PSYCHIC],[47,:STEELBEAM],[50,:BUGBUZZ],[55,:QUIVERDANCE]]
+      when 3 ; movelist=[[0,:PROTECT],[1,:SUCKERPUNCH],[1,:DEFENSECURL],[1,:ROLLOUT],
+                      [1,:BUGBITE],[10,:ROLLOUT],[15,:BUGBITE],[20,:SILVERWIND],
+                      [23,:LIFEDEW],[26,:STRUGGLEBUG],[29,:ROUND],[32,:PSYBEAM],
+                      [35,:BEAUTIFY],[38,:ROOST],[41,:COTTONGUARD],[44,:PSYCHIC],
+                      [47,:HYPERVOICE],[50,:HEALINGWISH]]
       end
       for i in movelist
         i[1]=getConst(PBMoves,i[1])
       end
       next movelist
+    },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 3; movelist=[# TMs
+        :ALLYSWITCH,:ASSURANCE,:ENCHANT,:BODYPRESS,:BODYSLAM,:BUGBITE,:BUGBUZZ,:CHARM,:COACHING,:CONFIDE,:DOUBLETEAM,:DREAMEATER,:EARTHQUAKE,:ELECTROWEB,:ENDEAVOR,:ENDURE,:FACADE,:FLASH,:FRUSTRATION,:GIGAIMPACT,:HAIL,:HELPINGHAND,:HIDDENPOWER,:HYPERBEAM,:HYPERVOICE,:ICYWIND,:INFESTATION,:IRONDEFENSE,:IRRITATION,:LEECHLIFE,:MAGICCOAT,:PROTECT,:PSYCHUP,:PSYCHIC,:RAINDANCE,:REST,:RETRIBUTION,:RETURN,:ROOST,:ROUND,:SAFEGUARD,:SECRETPOWER,:SERAPHSEMBRACE,:SHADOWBALL,:SIGNALBEAM,:SKILLSWAP,:SKITTERSMACK,:SLEEPTALK,:SNORE,:STRUGGLEBUG,:SUBSTITUTE,:SUCKERPUNCH,:SUNNYDAY,:SWIFT,:TELEKINESIS,:TERRAINPULSE,:THIEF,:TOXIC,:UPROAR]
+      end
+    },
+    "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
     }
   })
 
@@ -791,7 +1062,7 @@ MultipleForms.copy(:SHELLOS,:GASTRODON)
 
 MultipleForms.register(:ROTOM,{
     "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0     # Normal Form
+      next if !pokemon.form.between?(1,5)
       next [50,65,107,86,105,107] # All alternate forms
     },
     "type2"=>proc{|pokemon|
@@ -813,12 +1084,11 @@ MultipleForms.register(:ROTOM,{
         :AIRSLASH,  # Fan
         :LEAFSTORM  # Mow, Lawnmower
       ]
+      next if !form.between?(0,moves.length)
       moves.each{|move|
         pbDeleteMoveByID(pokemon,getID(PBMoves,move))
       }
-      if form>0
-        pokemon.pbLearnMove(moves[form-1])
-      end
+      pokemon.pbLearnMove(moves[form-1]) if form.between?(1,moves.length)
       if pokemon.moves.find_all{|i| i.id!=0}.length==0
         pokemon.pbLearnMove(:THUNDERSHOCK)
       end
@@ -1013,39 +1283,13 @@ MultipleForms.register(:DARMANITAN,{
       next if pokemon.form!=2      # Normal
       movelist=[]
       case pokemon.form            # Galarian
-      when 2 ; movelist=[[0,:ICICLECRASH],[1,:ICICLECRASH],[1,:POWDERSNOW],[1,:TACKLE],[1,:TAUNT],[1,:BITE],
+      when 1 ; movelist=[[0,:ICICLECRASH],[1,:ICICLECRASH],[1,:POWDERSNOW],[1,:TACKLE],[1,:TAUNT],[1,:BITE],
           [12,:AVALANCHE],[16,:WORKUP],[20,:ICEFANG],[24,:HEADBUTT],
           [28,:ICEPUNCH],[32,:UPROAR],[38,:BELLYDRUM],
           [44,:BLIZZARD],[50,:THRASH],[56,:SUPERPOWER]]
       end
       for i in movelist
         i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 2; movelist=[# TMs
-			:WORKUP,:TOXIC,:BULKUP,:HIDDENPOWER,:SUNNYDAY,:TAUNT,
-			:ICEBEAM,:BLIZZARD,:HYPERBEAM,:PROTECT,:SECRETPOWER,
-			:FRUSTRATION,:SOLARBEAM,:EARTHQUAKE,:RETURN,:DIG,:PSYCHIC,
-			:BRICKBREAK,:DOUBLETEAM,:FLAMETHROWER,:FIREBLAST,:ROCKTOMB,
-			:FACADE,:FLAMECHARGE,:REST,:ATTRACT,:THIEF,:ROUND,:OVERHEAT,
-			:FOCUSBLAST,:FLING,:INCINERATE,:WILLOWISP,:PAYBACK,:GIGAIMPACT,
-			:STONEEDGE,:GYROBALL,:BULLDOZE,:ROCKSLIDE,:GRASSKNOT,:SWAGGER,
-			:SLEEPTALK,:UTURN,:SUBSTITUTE,POWERUPPUNCH,:CONFIDE,
-			:POISONSWEEP,:STACKINGSHOT,:LAVASURF,:MEGAPUNCH,:MEGAKICK,
-			:FIRESPIN,:ICEFANG,:FIREFANG,:AVALANCHE,:STRENGTH,
-			# Move Tutors
-			:SNORE,:UPROAR,:IRONDEFENSE,:FIREPUNCH,:ICEPUNCH,:IRONHEAD,
-			:FOCUSPUNCH,:ZENHEADBUTT,:TRICK,:HEATWAVE,:SUPERPOWER,:BODYSLAM,
-			:FOCUSENERGY,:REVERSAL,:ENDURE,:ENCORE,FUTURESIGHT,:FLAREBLITZ,
-			:BODYPRESS]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
@@ -1458,7 +1702,7 @@ MultipleForms.register(:LYCANROC,{
       when 1; movelist=[# TMs
           :ROAR,:TOXIC,:BULKUP,:HIDDENPOWER,:TAUNT,:PROTECT,
           :FRUSTRATION,:RETURN,:BRICKBREAK,:DOUBLETEAM,:ROCKTOMB,
-          :FACADE,:REST,:ATTRACT,:ROUND,:ECHOEDVOICE,:ROCKPOLISH,
+          :FACADE,:REST,:ENCHANT,:ROUND,:ECHOEDVOICE,:ROCKPOLISH,
           :STONEEDGE,:SWORDSDANCE,:ROCKSLIDE,:SWAGGER,:SLEEPTALK,
           :SUBSTITUTE,:SNARL,:CONFIDE,
           # Move Tutors
@@ -1470,7 +1714,7 @@ MultipleForms.register(:LYCANROC,{
       when 2; movelist=[# TMs
           :ROAR,:TOXIC,:BULKUP,:HIDDENPOWER,:TAUNT,:PROTECT,
           :FRUSTRATION,:RETURN,:BRICKBREAK,:DOUBLETEAM,:ROCKTOMB,
-          :FACADE,:REST,:ATTRACT,:ROUND,:ECHOEDVOICE,:ROCKPOLISH,
+          :FACADE,:REST,:ENCHANT,:ROUND,:ECHOEDVOICE,:ROCKPOLISH,
           :STONEEDGE,:SWORDSDANCE,:ROCKSLIDE,:SWAGGER,:SLEEPTALK,
           :SUBSTITUTE,:SNARL,:CONFIDE,
           # Move Tutors
@@ -1613,7 +1857,51 @@ MultipleForms.register(:MINIOR,{
 
 MultipleForms.register(:VIVILLON,{
     "getFormOnCreation"=>proc{|pokemon|
-      next rand(9)
+      next rand(9)  # Forms 0-9 are regular patterns, form 10 is Mystic
+    },
+    "type1"=>proc{|pokemon|
+      next if pokemon.form!=10
+      next getID(PBTypes,:BUG)    # Mystic
+    },
+    "type2"=>proc{|pokemon|
+      next if pokemon.form!=10
+      next getID(PBTypes,:DRAGON)    # Mystic
+    },
+    "getBaseStats"=>proc{|pokemon|
+      next if pokemon.form!=10
+      next [52, 80, 50, 90, 89, 50]   # Mystic
+    },
+    "ability"=>proc{|pokemon|
+      next if pokemon.form!=10 # Only Mystic form
+      if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+        next getID(PBAbilities,:SWARM)
+      end
+      if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+        next getID(PBAbilities,:NATURALCURE)
+      end
+      if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+        next getID(PBAbilities,:MULTISCALE)
+      end
+    },
+    "getMoveList"=>proc{|pokemon|
+      next if pokemon.form!=10      # Use default moveset for regular forms
+      movelist=[]
+      # Mystic form movelist
+      movelist=[[0,:BLUESHIFT],[1,:DRAGONRUSH],[1,:HURRICANE],[1,:IRRITATION],
+                [1,:EXTREMESPEED],[1,:GLARE],[12,:WINDVORTEX],[17,:TWISTER],
+                [21,:BUGBITE],[26,:ANCIENTPOWER],[31,:XSCISSOR],[35,:BREAKINGSWIPE],[41,:ROOST],
+				[45,:DRAGONDANCE],[50,:DRAGONPULSE],[55,:PESTILENTWAVE]]
+      for i in movelist
+        i[1]=getConst(PBMoves,i[1])
+      end
+      next movelist
+    },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form!=10
+      movelist=[]
+      # Mystic form TM compatibility
+      movelist=[:AGILITY,:AIRSLASH,:ENCHANT,:BREAKINGSWIPE,:BUGBITE,:BUGBUZZ,:BULKUP,:CALMMIND,:CONFIDE,:DEFOG,:DRACOMETEOR,:DRAGONCHEER,:DRAGONPULSE,:ELECTROWEB,:ENDURE,:FACADE,:FLASH,:FRUSTRATION,:GIGADRAIN,:GILDEDBARGAIN,:HIDDENPOWER,:HURRICANE,:HYPERBEAM,:INFESTATION,:IRONDEFENSE,:IRRITATION,:LIGHTSCREEN,:LOCUSTSWARM,:OUTRAGE,:POLLENPUFF,:PROTECT,:PSYCHUP,:RAINDANCE,:REFLECT,:REST,:RETURN,:ROOST,:ROUND,:SCALESHOT,:SCARYFACE,:SECRETPOWER,:SIGNALBEAM,:SLEEPTALK,:SNORE,:STRUGGLEBUG,:SUBSTITUTE,:SUNNYDAY,:SWAGGER,:SWORDSDANCE,:TAILWIND,:THIEF,:TOXIC,:UTURN,:XSCISSOR]
+      next movelist
     },
     "onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
@@ -1759,7 +2047,71 @@ MultipleForms.register(:EISCUE,{
       pbSeenForm(pokemon)
     }
   })
+  
+### Heroic Pokemon ###
+MultipleForms.register(:TANGROWTH,{
+    "getForm"=>proc{|pokemon|
+      next pbGetHeroicForm(pokemon) || 0
+    }
+  })
 
+module AzureOgerponMasks
+  ITEMS={PBItems::WELLSPRINGMASK=>2,PBItems::HEARTHFLAMEMASK=>3,PBItems::CORNERSTONEMASK=>4}.freeze
+  TYPES={2=>PBTypes::WATER,3=>PBTypes::FIRE,4=>PBTypes::ROCK}.freeze
+
+  def self.base_form(form)
+    return form-4 if form.between?(5,8)
+    return form
+  end
+end
+
+MultipleForms.register(:OGERPON,{
+  "getForm"=>proc { |pokemon|
+    stored=pokemon.instance_variable_get(:@form) || 0
+    mask=AzureOgerponMasks::ITEMS[pokemon.item]
+    next stored if mask && stored==mask+4
+    next mask if mask
+    next stored if [0,1,5,9,10,11].include?(stored)
+    next 0
+  },
+  "type2"=>proc { |pokemon| AzureOgerponMasks::TYPES[AzureOgerponMasks.base_form(pokemon.form)] },
+  "ability"=>proc { |pokemon|
+    case AzureOgerponMasks.base_form(pokemon.form)
+    when 2 then PBAbilities::WATERABSORB
+    when 3 then PBAbilities::MOLDBREAKER
+    when 4 then PBAbilities::STURDY
+    end
+  },
+  "onSetForm"=>proc { |pokemon,_form| pbSeenForm(pokemon) }
+})
+
+MultipleForms.register(:TERAPAGOS,{
+  "getBaseStats"=>proc { |pokemon|
+    case pokemon.form
+    when 1 then [95,95,110,85,105,110]
+    when 2 then [160,105,110,85,130,110]
+    end
+  },
+  "ability"=>proc { |pokemon|
+    case pokemon.form
+    when 1 then PBAbilities::TERASHELL
+    when 2 then PBAbilities::TERAFORMZERO
+    end
+  },
+  "onSetForm"=>proc { |pokemon,_form| pbSeenForm(pokemon) }
+})
+
+MultipleForms.register(:DIALGA,{
+  "getForm"=>proc { |pokemon| isConst?(pokemon.item,PBItems,:ADAMANTCRYSTAL) ? 1 : 0 },
+  "getBaseStats"=>proc { |pokemon| [100,100,120,90,150,120] if pokemon.form==1 },
+  "onSetForm"=>proc { |pokemon,_form| pbSeenForm(pokemon) }
+})
+
+MultipleForms.register(:PALKIA,{
+  "getForm"=>proc { |pokemon| isConst?(pokemon.item,PBItems,:LUSTROUSGLOBE) ? 1 : 0 },
+  "getBaseStats"=>proc { |pokemon| [90,100,100,120,150,120] if pokemon.form==1 },
+  "onSetForm"=>proc { |pokemon,_form| pbSeenForm(pokemon) }
+})
 ### Regional Variants ###
 MultipleForms.register(:RATTATA,{
     "dexEntry"=>proc{|pokemon|
@@ -1813,7 +2165,7 @@ MultipleForms.register(:RATTATA,{
       when 1; movelist=[# TMs
           :TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:ICEBEAM,:BLIZZARD,
           :PROTECT,:RAINDANCE,:FRUSTRATION,:RETURN,:SHADOWBALL,
-          :DOUBLETEAM,:SLUDGEBOMB,:TORMENT,:FACADE,:REST,:ATTRACT,
+          :DOUBLETEAM,:SLUDGEBOMB,:TORMENT,:FACADE,:REST,:ENCHANT,
           :ROUND,:QUASH,:EMBARGO,:SHADOWCLAW,:GRASSKNOT,:SWAGGER,
           :SLEEPTALK,:UTURN,:SUBSTITUTE,:SNARL,:DARKPULSE,:CONFIDE,
           # Move Tutors
@@ -1899,7 +2251,7 @@ MultipleForms.register(:RATICATE,{
           :ROAR,:TOXIC,:BULKUP,:VENOSHOCK,:HIDDENPOWER,:SUNNYDAY,
           :TAUNT,:ICEBEAM,:BLIZZARD,:HYPERBEAM,:PROTECT,:RAINDANCE,
           :FRUSTRATION,:RETURN,:SHADOWBALL,:DOUBLETEAM,:SLUDGEWAVE,
-          :SLUDGEBOMB,:TORMENT,:FACADE,:REST,:ATTRACT,:THIEF,:ROUND,
+          :SLUDGEBOMB,:TORMENT,:FACADE,:REST,:ENCHANT,:THIEF,:ROUND,
           :QUASH,:EMBARGO,:SHADOWCLAW,:GIGAIMPACT,:SWORDSDANCE,
           :GRASSKNOT,:SWAGGER,:SLEEPTALK,:UTURN,:SUBSTITUTE,:SNARL,
           :DARKPULSE,:CONFIDE,
@@ -1981,7 +2333,7 @@ MultipleForms.register(:RAICHU,{
           :PSYSHOCK,:CALMMIND,:TOXIC,:HIDDENPOWER,:HYPERBEAM,
           :LIGHTSCREEN,:PROTECT,:RAINDANCE,:SAFEGUARD,:FRUSTRATION,
           :THUNDERBOLT,:THUNDER,:RETURN,:PSYCHIC,:BRICKBREAK,
-          :DOUBLETEAM,:REFLECT,:FACADE,:REST,:ATTRACT,:THIEF,
+          :DOUBLETEAM,:REFLECT,:FACADE,:REST,:ENCHANT,:THIEF,
           :ROUND,:ECHOEDVOICE,:FOCUSBLAST,:FLING,:CHARGEBEAM,
           :GIGAIMPACT,:VOLTSWITCH,:THUNDERWAVE,:GRASSKNOT,:SWAGGER,
           :SLEEPTALK,:SUBSTITUTE,:WILDCHARGE,:CONFIDE,
@@ -2067,7 +2419,7 @@ MultipleForms.register(:SANDSHREW,{
           :WORKUP,:TOXIC,:HAIL,:HIDDENPOWER,:SUNNYDAY,:BLIZZARD,
           :PROTECT,:SAFEGUARD,:FRUSTRATION,:EARTHQUAKE,:RETURN,
           :LEECHLIFE,:BRICKBREAK,:DOUBLETEAM,:AERIALACE,:FACADE,:REST,
-          :ATTRACT,:THIEF,:ROUND,:FLING,:SHADOWCLAW,:AURORAVEIL,
+          :ENCHANT,:THIEF,:ROUND,:FLING,:SHADOWCLAW,:AURORAVEIL,
           :GYROBALL,:SWORDSDANCE,:BULLDOZE,:FROSTBREATH,:ROCKSLIDE,
           :XSCISSOR,:POISONJAB,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:CONFIDE,
           # Move Tutors
@@ -2155,7 +2507,7 @@ MultipleForms.register(:SANDSLASH,{
           :WORKUP,:TOXIC,:HAIL,:HIDDENPOWER,:SUNNYDAY,:BLIZZARD,
           :HYPERBEAM,:PROTECT,:SAFEGUARD,:FRUSTRATION,:EARTHQUAKE,
           :RETURN,:LEECHLIFE,:BRICKBREAK,:DOUBLETEAM,:AERIALACE,
-          :FACADE,:REST,:ATTRACT,:THIEF,:ROUND,:FOCUSBLAST,:FLING,
+          :FACADE,:REST,:ENCHANT,:THIEF,:ROUND,:FOCUSBLAST,:FLING,
           :SHADOWCLAW,:GIGAIMPACT,:AURORAVEIL,:GYROBALL,:SWORDSDANCE,
           :BULLDOZE,:FROSTBREATH,:ROCKSLIDE,:XSCISSOR,:POISONJAB,
           :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:CONFIDE,
@@ -2211,10 +2563,6 @@ MultipleForms.register(:VULPIX,{
       next if pokemon.form==0      # Normal
       next getID(PBTypes,:ICE)     # Alola
     },
-    "type2"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      next getID(PBTypes,:ICE)     # Alola
-    },
     "getMoveList"=>proc{|pokemon|
       next if pokemon.form==0      # Normal
       movelist=[]
@@ -2253,7 +2601,7 @@ MultipleForms.register(:VULPIX,{
       when 1; movelist=[# TMs
           :ROAR,:TOXIC,:HAIL,:HIDDENPOWER,:ICEBEAM,:BLIZZARD,:PROTECT,
           :RAINDANCE,:SAFEGUARD,:FRUSTRATION,:RETURN,:DOUBLETEAM,
-          :FACADE,:REST,:ATTRACT,:ROUND,:PAYBACK,:AURORAVEIL,:PSYCHUP,
+          :FACADE,:REST,:ENCHANT,:ROUND,:PAYBACK,:AURORAVEIL,:PSYCHUP,
           :FROSTBREATH,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:DARKPULSE,
           :CONFIDE,
           # Move Tutors
@@ -2324,7 +2672,7 @@ MultipleForms.register(:NINETALES,{
           :PSYCHOCK,:CALMMIND,:ROAR,:TOXIC,:HAIL,:HIDDENPOWER,
           :ICEBEAM,:BLIZZARD,:HYPERBEAM,:PROTECT,:RAINDANCE,
           :SAFEGUARD,:FRUSTRATION,:RETURN,:DOUBLETEAM,:FACADE,
-          :REST,:ATTRACT,:ROUND,:PAYBACK,:GIGAIMPACT,:AURORAVEIL,
+          :REST,:ENCHANT,:ROUND,:PAYBACK,:GIGAIMPACT,:AURORAVEIL,
           :PSYCHUP,:FROSTBREATH,:DREAMEATER,:SWAGGER,:SLEEPTALK,
           :SUBSTITUTE,:DARKPULSE,:DAZZLINGGLEAM,:CONFIDE,
           # Move Tutors
@@ -2415,7 +2763,7 @@ MultipleForms.register(:DIGLETT,{
       when 1; movelist=[# TMs
           :WORKUP,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:PROTECT,:FRUSTRATION,
           :EARTHQUAKE,:RETURN,:DOUBLETEAM,:SLUDGEBOMB,:SANDSTORM,
-          :ROCKTOMB,:AERIALACE,:FACADE,:REST,:ATTRACT,:THIEF,:ROUND,
+          :ROCKTOMB,:AERIALACE,:FACADE,:REST,:ENCHANT,:THIEF,:ROUND,
           :ECHOEDVOICE,:SHADOWCLAW,:BULLDOZE,:ROCKSLIDE,:SWAGGER,
           :SLEEPTALK,:SUBSTITUTE,:FLASHCANNON,:CONFIDE,:SLASHANDBURN,
           # Move Tutors
@@ -2441,7 +2789,7 @@ MultipleForms.register(:DIGLETT,{
       pbSeenForm(pokemon)
     },
     "getFormOnCreation"=>proc{|pokemon|
-      maps=[97,116,403,404]   # Map IDs for second form
+      maps=[117,121,122,123,124]   # Map IDs for second form
       if $game_map && maps.include?($game_map.map_id)
         next 1
       else
@@ -2487,7 +2835,7 @@ MultipleForms.register(:DUGTRIO,{
           :WORKUP,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:HYPERBEAM,:PROTECT,
           :FRUSTRATION,:EARTHQUAKE,:RETURN,:DOUBLETEAM,:SLUDGEWAVE,
           :SLUDGEBOMB,:SANDSTORM,:ROCKTOMB,:AERIALACE,:FACADE,:REST,
-          :ATTRACT,:THIEF,:ROUND,:ECHOEDVOICE,:SHADOWCLAW,:GIGAIMPACT,
+          :ENCHANT,:THIEF,:ROUND,:ECHOEDVOICE,:SHADOWCLAW,:GIGAIMPACT,
           :STONEEDGE,:BULLDOZE,:ROCKSLIDE,:SWAGGER,:SLEEPTALK,
           :SUBSTITUTE,:FLASHCANNON,:CONFIDE,:SLASHANDBURN,
           # Move Tutors
@@ -2577,22 +2925,12 @@ MultipleForms.register(:MEOWTH,{
           :WORKUP,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:PROTECT,
           :RAINDANCE,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,
           :SHADOWBALL,:DOUBLETEAM,:AERIALACE,:TORMENT,:FACADE,:REST,
-          :ATTRACT,:THIEF,:ROUND,:ECHOEDVOICE,:QUASH,:EMBARGO,
+          :ENCHANT,:THIEF,:ROUND,:ECHOEDVOICE,:QUASH,:EMBARGO,
           :SHADOWCLAW,:PAYBACK,:PSYCHUP,:DREAMEATER,:SWAGGER,
           :SLEEPTALK,:UTURN,:SUBSTITUTE,:DARKPULSE,:CONFIDE,
           # Move Tutors
           :COVET,:FOULPLAY,:GUNKSHOT,:HYPERVOICE,:ICEWIND,:IRONTAIL,
           :KNOCKOFF,:LASTRESORT,:SEEDBOMB,:SHOCKWAVE,:SNATCH,:SNORE,
-          :SPITE,:THROATCHOP,:UPROAR,:WATERPULSE]
-    when 2; movelist=[:TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:PROTECT,
-          :RAINDANCE,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,
-          :SHADOWBALL,:DOUBLETEAM,:AERIALACE,:TORMENT,:FACADE,:REST,:GYROBALL,
-          :ATTRACT,:THIEF,:ROUND,:ECHOEDVOICE,:SWORDSDANCE,:QUASH,:EMBARGO,
-          :SHADOWCLAW,:PAYBACK,:PSYCHUP,:DREAMEATER,:SWAGGER,
-          :SLEEPTALK,:UTURN,:SUBSTITUTE,:DARKPULSE,:CONFIDE,
-          # Move Tutors
-          :COVET,:CRUNCH,:FOULPLAY,:GUNKSHOT,:IRONDEFENSE,:HYPERVOICE,:ICEWIND,:IRONTAIL,
-          :KNOCKOFF,:LASTRESORT,:SEEDBOMB,:SHOCKWAVE,:SNATCH,:SNORE,:AMNESIA,:PAYDAY,
           :SPITE,:THROATCHOP,:UPROAR,:WATERPULSE]
       end
       for i in 0...movelist.length
@@ -2626,15 +2964,15 @@ MultipleForms.register(:MEOWTH,{
     },
     "getEvo"=>proc{|pokemon|
       next if pokemon.form==0                  # Normal
-      next [[1,0,53]] if pokemon.form==1                                    # Alola    [Happiness,,Persian]  
-      next [[4,28,863]] if pokemon.form==2                        # Galar    [Level,28,Perrserker]   
+      next [[4,28,53]]                          # Alola    [Happiness,,Persian]  
+      next [[4,28,863]]                        # Galar    [Level,28,Perrserker]   
     },
     "onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
     },
     "getFormOnCreation"=>proc{|pokemon|
-      aMaps=[24,82,91,390,391]   # Map IDs for second form
-      gMaps=[97,238]
+      aMaps=[123,124]   # Map IDs for second form
+      gMaps=[54,97,238]
       # Map IDs for alolan and galarian forms respectively
       if $game_map && aMaps.include?($game_map.map_id)
         next 1
@@ -2692,7 +3030,7 @@ MultipleForms.register(:PERSIAN,{
           :WORKUP,:ROAR,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,
           :HYPERBEAM,:PROTECT,:RAINDANCE,:FRUSTRATION,:THUNDERBOLT,
           :THUNDER,:RETURN,:SHADOWBALL,:DOUBLETEAM,:AERIALACE,:TORMENT,
-          :FACADE,:REST,:ATTRACT,:THIEF,:ROUND,:ECHOEDVOICE,:QUASH,
+          :FACADE,:REST,:ENCHANT,:THIEF,:ROUND,:ECHOEDVOICE,:QUASH,
           :EMBARGO,:SHADOWCLAW,:PAYBACK,:GIGAIMPACT,:PSYCHUP,
           :DREAMEATER,:SWAGGER,:SLEEPTALK,:UTURN,:SUBSTITUTE,:SNARL,
           :DARKPULSE,:CONFIDE,
@@ -2780,7 +3118,7 @@ MultipleForms.register(:GEODUDE,{
           :TOXIC,:HIDDENPOWER,:SUNNYDAY,:PROTECT,:FRUSTRATION,
           :SMACKDOWN,:THUNDERBOLT,:THUNDER,:EARTHQUAKE,:RETURN,
           :BRICKBREAK,:DOUBLETEAM,:FLAMETHROWER,:SANDSTORM,
-          :FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ATTRACT,:ROUND,
+          :FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ENCHANT,:ROUND,
           :FLING,:CHARGEBEAM,:BRUTALSWING,:EXPLOSION,:ROCKPOLISH,
           :STONEEDGE,:VOLTSWITCH,:GYROBALL,:BULLDOZE,:ROCKSLIDE,
           :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:NATUREPOWER,:CONFIDE,
@@ -2848,7 +3186,7 @@ MultipleForms.register(:GRAVELER,{
           :TOXIC,:HIDDENPOWER,:SUNNYDAY,:PROTECT,:FRUSTRATION,
           :SMACKDOWN,:THUNDERBOLT,:THUNDER,:EARTHQUAKE,:RETURN,
           :BRICKBREAK,:DOUBLETEAM,:FLAMETHROWER,:SANDSTORM,
-          :FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ATTRACT,:ROUND,
+          :FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ENCHANT,:ROUND,
           :FLING,:CHARGEBEAM,:BRUTALSWING,:EXPLOSION,:ROCKPOLISH,
           :STONEEDGE,:VOLTSWITCH,:GYROBALL,:BULLDOZE,:ROCKSLIDE,
           :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:NATUREPOWER,:CONFIDE,
@@ -2878,7 +3216,7 @@ MultipleForms.register(:GRAVELER,{
       pbSeenForm(pokemon)
     },
     "getFormOnCreation"=>proc{|pokemon|
-      maps=[269,289,419,489,569]   # Map IDs for second form
+      maps=[117,121,122]   # Map IDs for second form
       if $game_map && maps.include?($game_map.map_id)
         next 1
       else
@@ -2985,7 +3323,7 @@ MultipleForms.register(:GOLEM,{
           :ROAR,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:HYPERBEAM,:PROTECT,
           :FRUSTRATION,:SMACKDOWN,:THUNDERBOLT,:THUNDER,:EARTHQUAKE,
           :RETURN,:BRICKBREAK,:DOUBLETEAM,:FLAMETHROWER,:SANDSTORM,
-          :FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ATTRACT,:ROUND,
+          :FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ENCHANT,:ROUND,
           :ECHOEDVOICE,:FOCUSBLAST,:FLING,:CHARGEBEAM,:BRUTALSWING,
           :EXPLOSION,:GIGAIMPACT,:ROCKPOLISH,:STONEEDGE,:VOLTSWITCH,
           :GYROBALL,:BULLDOZE,:ROCKSLIDE,:SWAGGER,:SLEEPTALK,
@@ -3082,7 +3420,7 @@ MultipleForms.register(:GRIMER,{
           :TOXIC,:VENOSHOCK,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:PROTECT,
           :RAINDANCE,:FRUSTRATION,:RETURN,:SHADOWBALL,:DOUBLETEAM,
           :SLUDGEWAVE,:FLAMETHROWER,:SLUDGEBOMB,:FIREBLAST,:ROCKTOMB,
-          :TORMENT,:FACADE,:REST,:ATTRACT,:THIEF,:ROUND,:FLING,
+          :TORMENT,:FACADE,:REST,:ENCHANT,:THIEF,:ROUND,:FLING,
           :BRUTALSWING,:QUASH,:EMBARGO,:EXPLOSION,:PAYBACK,
           :ROCKPOLISH,:STONEEDGE,:ROCKSLIDE,:INFESTATION,:POISONJAB,
           :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:SNARL,:CONFIDE,
@@ -3098,7 +3436,7 @@ MultipleForms.register(:GRIMER,{
     "ability"=>proc{|pokemon|
       next if pokemon.form==0 # Normal
       if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0) # Alola
-        next getID(PBAbilities,:POISONTOUCH) 
+        next getID(PBAbilities,:POISONPOINT) 
       elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
         next getID(PBAbilities,:GLUTTONY)     
       elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
@@ -3159,7 +3497,7 @@ MultipleForms.register(:MUK,{
           :PROTECT,:RAINDANCE,:FRUSTRATION,:RETURN,:SHADOWBALL,
           :BRICKBREAK,:DOUBLETEAM,:SLUDGEWAVE,:FLAMETHROWER,
           :SLUDGEBOMB,:FIREBLAST,:ROCKTOMB,:TORMENT,:FACADE,:REST,
-          :ATTRACT,:THIEF,:ROUND,:FOCUSBLAST,:FLING,:BRUTALSWING,
+          :ENCHANT,:THIEF,:ROUND,:FOCUSBLAST,:FLING,:BRUTALSWING,
           :QUASH,:EMBARGO,:EXPLOSION,:PAYBACK,:GIGAIMPACT,:ROCKPOLISH,
           :STONEEDGE,:ROCKSLIDE,:INFESTATION,:POISONJAB,:SWAGGER,
           :SLEEPTALK,:SUBSTITUTE,:SNARL,:DARKPULSE,:CONFIDE,
@@ -3192,7 +3530,7 @@ MultipleForms.register(:MUK,{
       next if pokemon.form==0 # Normal
       next getID(PBAbilities,:PROTEAN) if pokemon.form==2 # PULSE
       if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0) # Alola
-        next getID(PBAbilities,:POISONTOUCH) 
+        next getID(PBAbilities,:POISONPOINT) 
       elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
         next getID(PBAbilities,:GLUTTONY)     
       elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
@@ -3251,7 +3589,7 @@ MultipleForms.register(:EXEGGUTOR,{
           :PSYSHOCK,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:HYPERBEAM,
           :LIGHTSCREEN,:PROTECT,:FRUSTRATION,:SOLARBEAM,
           :EARTHQUAKE,:RETURN,:PSYCHIC,:BRICKBREAK,:DOUBLETEAM,
-          :REFLECT,:FLAMETHROWER,:SLUDGEBOMB,:FACADE,:REST,:ATTRACT,
+          :REFLECT,:FLAMETHROWER,:SLUDGEBOMB,:FACADE,:REST,:ENCHANT,
           :THIEF,:ROUND,:ENERGYBALL,:BRUTALSWING,:EXPLOSION,
           :GIGAIMPACT,:SWORDSDANCE,:PSYCHUP,:BULLDOZE,:DRAGONTAIL,
           :INFESTATION,:DREAMEATER,:GRASSKNOT,:SWAGGER,:SLEEPTALK,
@@ -3328,7 +3666,7 @@ MultipleForms.register(:MAROWAK,{
           :PROTECT,:RAINDANCE,:FRUSTRATION,:SMACKDOWN,:THUNDERBOLT,
           :THUNDER,:EARTHQUAKE,:RETURN,:SHADOWBALL,:BRICKBREAK,
           :DOUBLETEAM,:REFLECT,:FLAMETHROWER,:SANDSTORM,:FIREBLAST,
-          :ROCKTOMB,:AERIALACE,:FACADE,:FLAMECHARGE,:REST,:ATTRACT,
+          :ROCKTOMB,:AERIALACE,:FACADE,:FLAMECHARGE,:REST,:ENCHANT,
           :THIEF,:ROUND,:ECHOEDVOICE,:FOCUSBLAST,:FALSESWIPE,
           :FLING,:BRUTALSWING,:WILLOWISP,:GIGAIMPACT,:STONEEDGE,
           :SWORDSDANCE,:BULLDOZE,:ROCKSLIDE,:DREAMEATER,:SWAGGER,
@@ -3403,24 +3741,6 @@ MultipleForms.register(:PONYTA,{
       end
       next movelist
     },
-    "getMoveCompatibility"=>proc{|pokemon|
-    next if pokemon.form==0 
-    movelist=[]
-    case pokemon.form
-    when 1; movelist=[# TMs
-        :HIDDENPOWER,:TOXIC,:REST,:SNORE,:PROTECT,:CHARM,:ATTRACT,:FACADE,
-        :SWIFT,:IMPRISON,:BOUNCE,:ROUND,:MYSTICALFIRE,:BODYSLAM,
-        :LOWKICK,:PSYCHIC,:AGILITY,:SUBSTITUTE,
-        :ENDURE,:SLEEPTALK,:IRONTAIL,:FUTURESIGHT,:CALMMIND,:ZENHEADBUTT,
-        :STOREDPOWER,:ALLYSWITCH,:WILDCHARGE,:PLAYROUGH,:DAZZLINGGLEAM,
-        :HIGHHORSEPOWER,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:DARKPULSE,
-        :CONFIDE]
-    end
-    for i in 0...movelist.length
-      movelist[i]=getConst(PBMoves,movelist[i])
-    end
-    next movelist
-    },
     "ability"=>proc{|pokemon|
       next if pokemon.form==0 # Normal
       if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
@@ -3479,24 +3799,6 @@ MultipleForms.register(:RAPIDASH,{
         i[1]=getConst(PBMoves,i[1])
       end
       next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-    next if pokemon.form==0 
-    movelist=[]
-    case pokemon.form
-    when 1; movelist=[# TMs
-        :HIDDENPOWER,:TOXIC,:REST,:SNORE,:PROTECT,:CHARM,:ATTRACT,:FACADE,
-        :SWIFT,:IMPRISON,:BOUNCE,:ROUND,:MYSTICALFIRE,:BODYSLAM,:SMARTSTRIKE,:MEGAHORN,
-        :LOWKICK,:PSYCHIC,:AGILITY,:SUBSTITUTE,:MISTYTERRAIN,:PSYCHICTERRAIN,
-        :ENDURE,:SLEEPTALK,:IRONTAIL,:FUTURESIGHT,:CALMMIND,:ZENHEADBUTT,:BOUNCE,:THROATCHOP,
-        :STOREDPOWER,:ALLYSWITCH,:WILDCHARGE,:PLAYROUGH,:DAZZLINGGLEAM,
-        :HIGHHORSEPOWER,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:DARKPULSE,
-        :CONFIDE]
-    end
-    for i in 0...movelist.length
-      movelist[i]=getConst(PBMoves,movelist[i])
-    end
-    next movelist
     },
     "ability"=>proc{|pokemon|
       next if pokemon.form==0 # Normal
@@ -3558,27 +3860,6 @@ MultipleForms.register(:FARFETCHD,{
       end
       for i in movelist
         i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[#TMs
-			:WORKUP,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:PROTECT,:SECRETPOWER,
-			:FRUSTRATION,:RETURN,:BRICKBREAK,:DOUBLETEAM,:FACADE,:REST,
-			:ATTRACT,:ROUND,:STEELWING,:SWORDSDANCE,:POISONJAB,:SWAGGER,
-			:SLEEPTALK,:SUBSTITUTE,:ROCKSMASH,:CONFIDE,:STACKINGSHOT,
-			:SLASHANDBURN,:BRUTALSWING,:SOLARBLADE,:ASSURANCE,:RETALIATE,
-			:CUT,
-          # Move Tutors
-			:SNORE,:HELPINGHAND,:COVET,:SKYATTACK,:THROATCHOP,:SUPERPOWER,
-			:KNOCKOFF,:BODYSLAM,:FOCUSENERGY,:ENDURE,:LEAFBLADE,
-			:CLOSECOMBAT,:BRAVEBIRD]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
@@ -3663,33 +3944,15 @@ MultipleForms.register(:WEEZING,{
       end
       next movelist
     },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:VENOSHOCK,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:HYPERBEAM,
-          :PROTECT,:RAINDANCE,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,
-          :SHADOWBALL,:DOUBLETEAM,:FLAMETHROWER,:FIREBLAST,
-          :TORMENT,:FACADE,:REST,:ATTRACT,:THIEF,:ROUND,
-          :WILLOWISP,:EXPLOSION,:PAYBACK,:GIGAIMPACT,:GYROBALL,
-          :INFESTATION,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:DARKPULSE,
-          :CONFIDE,
-          # Move Tutors
-          :PAINSPLIT,:SHOCKWAVE,:SPITE,:UPROAR,:WONDERROOM,:MISTYTERRAIN,:BRUTALSWING,
-          :OVERHEAT,:PLAYROUGH,:DAZZLINGGLEAM,:DEFOG,:TOXICSPIKES,:PLAYROUGH,:VENOMDRENCH]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    
     "ability"=>proc{|pokemon|
       next if pokemon.form==0 # Normal
       if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
         next getID(PBAbilities,:MISTYSURGE)  
       end
+    },
+    "wildHoldItems"=>proc{|pokemon|
+      next if pokemon.form==0                 # Normal
+      next [0,0,getID(PBItems,:ELEMENTALSEED)]   # Galar
     },
     "onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
@@ -3741,31 +4004,6 @@ MultipleForms.register(:CORSOLA,{
       end
       for i in movelist
         i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-	"getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-			:CALMMIND,:ROAR,:TOXIC,:HAIL,:HIDDENPOWER,:SUNNYDAY,
-			:ICEBEAM,:BLIZZARD,:LIGHTSCREEN,:PROTECT,:RAINDANCE,
-			:SECRETPOWER,:SAFEGUARD,:FRUSTRATION,:EARTHQUAKE,:RETURN,
-			:DIG,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:REFLECT,:SLUDGEBOMB,
-			:SANDSTORM,:FIREBLAST,:ROCKTOMB,:FACADE,:REST,:ATTRACT,
-			:ROUND,:SCALD,:WILLOWISP,:EXPLOSION,:STONEEDGE,:BULLDOZE,
-			:ROCKSLIDE,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:ROCKSMASH,
-			:NATUREPOWER,:CONFIDE,:IRRITATION,:SELFDESTRUCT,:WHIRLPOOL,
-			:ICICLESPEAR,:ROCKBLAST,:BRINE,:HEX,:SURF,
-			#Move Tutors
-			:SNORE,:SPITE,:GIGADRAIN,:GRAVITY,:STEALTHROCK,
-			:IRONDEFENSE,:WATERPULSE,:ICYWIND,:LIQUIDATION,:FOULPLAY,
-			:THROATCHOP,:STOMPINGTANTRUM,:EARTHPOWER,:BODYSLAM,
-			:HYDROPUMP,:AMNESIA,:ENDURE,:POWERGEM]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
@@ -3835,29 +4073,6 @@ MultipleForms.register(:ZIGZAGOON,{
       end
       next movelist
     },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-			:WORKUP,:ROAR,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,
-			:ICEBEAM,:BLIZZARD,:PROTECT,:RAINDANCE,:SECRETPOWER,
-			:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,:DIG,
-			:SHADOWBALL,:DOUBLETEAM,:FACADE,:REST,:ATTRACT,:ROUND,
-			:FLING,:PAYBACK,:THUNDERWAVE,:GRASSKNOT,:SWAGGER,
-			:SLEEPTALK,:SUBSTITUTE,:ROCKSMASH,:SNARL,:CONFIDE,
-			:PINMISSILE,:SCREECH,:SCARYFACE,:FAKETEARS,:MUDSHOT,
-			:ASSURANCE,:RETALIATE,:CUT,:SURF,
-			# Move Tutors
-			:SNORE,:HELPINGHAND,:IRONTAIL,:ICYWIND,:SEEDBOMB,
-			:TRICK,:SUPERFANG,:HYPERVOICE,:KNOCKOFF,:BODYSLAM,
-			:ENDURE]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
     "getEggMoves"=>proc{|pokemon|
       next if pokemon.form==0      # Normal
       eggmovelist=[]
@@ -3910,30 +4125,6 @@ MultipleForms.register(:LINOONE,{
       end
       for i in movelist
         i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-			:WORKUP,:ROAR,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,
-			:ICEBEAM,:BLIZZARD,:HYPERBEAM,:PROTECT,:RAINDANCE,
-			:SECRETPOWER,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,
-			:DIG,:SHADOWBALL,:DOUBLETEAM,:FACADE,:REST,:ATTRACT,
-			:ROUND,:FLING,:SHADOWCLAW,:PAYBACK,:GIGAIMPACT,:THUNDERWAVE,
-			:GRASSKNOT,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:ROCKSMASH,
-			:SNARL,:CONFIDE,:ROCKCLIMB,:POISONSWEEP,:SLASHANDBURN,
-			:PINMISSILE,:SCREECH,:SCARYFACE,:FAKETEARS,:MUDSHOT,
-			:ASSURANCE,:HONECLAWS,:RETALIATE,:CUT,:SURF,:STRENGTH,
-			# Move Tutors
-			:SNORE,:HELPINGHAND,:IRONTAIL,:ICYWIND,:SEEDBOMB,
-			:TRICK,:SUPERFANG,:THROATCHOP,:STOMPINGTANTRUM,:GUNKSHOT,
-			:HYPERVOICE,:KNOCKOFF,:BODYSLAM,:ENDURE,:BODYPRESS]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
@@ -3990,30 +4181,6 @@ MultipleForms.register(:DARUMAKA,{
       end
       next movelist
     },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-			:WORKUP,:TOXIC,:BULKUP,:HIDDENPOWER,:SUNNYDAY,:TAUNT,
-			:ICEBEAM,:BLIZZARD,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-			:SOLARBEAM,:RETURN,:DIG,:BRICKBREAK,:DOUBLETEAM,
-			:FLAMETHROWER,:FIREBLAST,:ROCKTOMB,:FACADE,:FLAMECHARGE,
-			:REST,:ATTRACT,:THIEF,:ROUND,:OVERHEAT,:FLING,:INCINERATE,
-			:WILLOWISP,:GYROBALL,:ROCKSLIDE,:GRASSKNOT,:SWAGGER,
-			:SLEEPTALK,:UTURN,:SUBSTITUTE,:POWERUPPUNCH,:CONFIDE,
-			:STACKINGSHOT,:LAVASURF,:MEGAPUNCH,:MEGAKICK,:FIRESPIN,
-			:ICEFANG,:FIREFANG,:AVALANCHE,:STRENGTH,
-			# Move Tutors
-			:SNORE,:UPROAR,:FIREPUNCH,:ICEPUNCH,:FOCUSPUNCH,
-			:ZENHEADBUTT,:HEATWAVE,:SUPERPOWER,:FOCUSENERGY,
-			:ENDURE,:ENCORE,:FLAREBLITZ]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
     "getEggMoves"=>proc{|pokemon|
       next if pokemon.form==0      # Normal
       eggmovelist=[]
@@ -4041,8 +4208,8 @@ MultipleForms.register(:YAMASK,{
       next "It's said that this Pokémon was formed when an ancient clay tablet was drawn to a vengeful spirit."     # Galarian
     },
     "getFormOnCreation"=>proc{|pokemon|
-      maps=[489,508]  
-      # Map IDs for Galariann form
+      maps=[117,121]  
+      # Map IDs for Galarian form
       if $game_map && maps.include?($game_map.map_id)
         next 1
       else
@@ -4076,27 +4243,6 @@ MultipleForms.register(:YAMASK,{
       end
       next movelist
     },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-			:CALMMIND,:TOXIC,:HIDDENPOWER,:PROTECT,:RAINDANCE,:SECRETPOWER,
-			:SAFEGUARD,:FRUSTRATION,:EARTHQUAKE,:RETURN,:PSYCHIC,
-			:SHADOWBALL,:DOUBLETEAM,:SANDSTORM,:ROCKTOMB,:FACADE,
-			:REST,:ATTRACT,:THIEF,:ROUND,:ENERGYBALL,:WILLOWISP,:PAYBACK,
-			:BULLDOZE,:ROCKSLIDE,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:TRICKROOM,
-			:CONFIDE,:ARENITEWALL,:IRRITATION,:BRUTALSWING,:FAKETEARS,:HEX,
-			# Move Tutors
-			:SNORE,:BLOCK,:ALLYSWITCH,:GRAVITY,:IRONDEFENSE,:PAINSPLIT,
-			:ZENHEADBUTT,:TRICK,:MAGICCOAT,:WONDERROOM,:SKILLSWAP,:EARTHPOWER,
-			:ENDURE,:TOXICSPIKES,:NASTYPLOT]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
     "getEggMoves"=>proc{|pokemon|
       next if pokemon.form==0      # Normal
       eggmovelist=[]
@@ -4126,15 +4272,6 @@ MultipleForms.register(:STUNFISK,{
       next if pokemon.form==0      # Normal
       next "Its conspicuous lips lure prey in as it lies in wait in the mud. When prey gets close, Stunfisk clamps its jagged steel fins down on them."     # Galarian
     },
-    "getFormOnCreation"=>proc{|pokemon|
-      maps=[]  
-      # Map IDs for Galariann form
-      if $game_map && maps.include?($game_map.map_id)
-        next 1
-      else
-        next 0
-      end
-    },
     "weight"=>proc{|pokemon|
       next if pokemon.form==0      # Normal
       next 20.5                    # Galarian
@@ -4162,28 +4299,6 @@ MultipleForms.register(:STUNFISK,{
       end
       for i in movelist
         i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[#TMs
-			:TOXIC,:HIDDENPOWER,:PROTECT,:RAINDANCE,:SECRETPOWER,
-			:FRUSTRATION,:EARTHQUAKE,:RETURN,:DIG,:DOUBLETEAM,:SLUDGEWAVE,
-			:SLUDGEBOMB,:SANDSTORM,:ROCKTOMB,:FACADE,:REST,:ATTRACT,
-			:ROUND,:SCALD,:PAYBACK,:STONEEDGE,:THUNDERWAVE,:BULLDOZE,
-			:ROCKSLIDE,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:FLASHCANNON,
-			:CONFIDE,:ARENITEWALL,:IRRITATION,:MUDSHOT,:ICEFANG,:SUCKERPUNCH,
-			:SURF,
-			#Move Tutors
-			:SNORE,:UPROAR,:BIND,:HELPINGHAND,:SPITE,:STEALTHROCK,
-			:IRONDEFENSE,:BOUNCE,:PAINSPLIT,:FOULPLAY,:STOMPINGTANTRUM,
-			:EARTHPOWER,:ENDURE,:CRUNCH,:MUDDYWATER]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
@@ -4259,7 +4374,7 @@ MultipleForms.register(:MRMIME,{
       case pokemon.form            # Galarian
       when 1 ; movelist=[[1,:COPYCAT],[1,:ENCORE],[1,:ROLEPLAY],[1,:PROTECT],
           [1,:RECYCLE],[1,:MIMIC],[1,:LIGHTSCREEN],[1,:REFLECT],
-          [1,:SAFEGUARD],[1,:DAZZLINGGLEAM],[1,:MISTYTERRAIN],
+          [1,:SAFEGUAR],[1,:DAZZLINGGLEAM],[1,:MISTYTERRAIN],
           [1,:POUND],[1,:RAPIDSPIN],[1,:BATONPASS],[1,:ICESHARD],
           [12,:CONFUSION],[16,:ALLYSWITCH],[20,:ICYWIND],
           [24,:DOUBLEKICK],[28,:PSYBEAM],[32,:HYPNOSIS],
@@ -4301,5065 +4416,9092 @@ MultipleForms.register(:MRMIME,{
     }
   })
 
-# Aevian Variants
+# Hisuian Forms
 
-MultipleForms.register(:LAPRAS,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Normal
-        next 
-      when 2  # Aevian
-        next "This unique Lapras was previously fossilized, but the strange energy the crystals in Amethyst cave seem to give off slowly revived it and altered its appearance."  # Aevian
-      end
-    },
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:LAPRASITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0 if pokemon.form==1
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Lapras") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1
-        next [130,135,105,90,70,105] 
-      when 2  # Aevian
-        next [135,95,80,60,85,85]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1 # Mega
-        next
-      when 2  # Aevian
-        next getID(PBTypes,:ROCK)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1 # Mega
-        next 
-      when 2  # Aevian
-        next getID(PBTypes,:PSYCHIC)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0  || pokemon.form==1     # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 2; movelist=[[1,:HARDEN],[1,:PSYWAVE],[5,:SING],[10,:ROCKPOLISH],
-          [15,:GRAVITY],[20,:POWERGEM],[25,:CONFUSERAY],[30,:ROCKSLIDE],
-          [35,:ZENHEADBUTT],[40,:BODYSLAM],[45,:PSYCHIC],[50,:SANDSTORM],
-          [55,:MIRACLEEYE],[60,:PERISHSONG],[65,:STONEEDGE]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0 || pokemon.form==1     # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 2 ; eggmovelist=[:ANCIENTPOWER,:CURSE,:DRAGONDANCE,:HEAVYSLAM,
-          :ROCKTOMB,:TELEPORT]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
+MultipleForms.register(:ZORUA,{
+"type1"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   next getID(PBTypes,:NORMAL)    # Hisuian
+},
+"type2"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   next getID(PBTypes,:GHOST)    # Hisuian
+},
+"getBaseStats"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   next [40,65,40,65,80,40]   # Hisuian
+},
+"getMoveList"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   movelist=[]
+   case pokemon.form            # Hisuian
+     when 1 ; movelist=[[1,:SCRATCH],[1,:LEER],[4,:TORMENT],[8,:HONECLAWS],
+                        [12,:SHADOWSNEAK],[16,:CURSE],[20,:TAUNT],
+                        [24,:KNOCKOFF],[28,:SPITE],[32,:AGILITY],[36,:SHADOWBALL],
+                        [40,:HEX],[44,:NASTYPLOT],[48,:FOULPLAY]]
+   end
+   for i in movelist
+     i[1]=getConst(PBMoves,i[1])
+   end
+   next movelist
+},
+"getFormOnCreation"=>proc{|pokemon|
+   maps=[]   # Map IDs for second form
+   if $game_map && maps.include?($game_map.map_id)
+     next 1
+   else
+     next 0
+   end
+},
+"onSetForm"=>proc{|pokemon,form|
+   pbSeenForm(pokemon)
+}
+})
+
+MultipleForms.register(:ZOROARK,{
+"type1"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   next getID(PBTypes,:NORMAL)    # Hisuian
+},
+"type2"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   next getID(PBTypes,:GHOST)    # Hisuian
+},
+"getBaseStats"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   next [60,105,60,105,120,60]   # Hisuian
+},
+"getMoveList"=>proc{|pokemon|
+   next if pokemon.form==0      # Normal
+   movelist=[]
+   case pokemon.form            # Hisuian
+     when 1 ; movelist=[[0,:SHADOWCLAW],[1,:SCRATCH],[1,:LEER],[4,:TORMENT],[8,:HONECLAWS],
+                        [12,:SHADOWSNEAK],[16,:CURSE],[20,:TAUNT],
+                        [24,:KNOCKOFF],[28,:SPITE],[34,:AGILITY],[40,:SHADOWBALL],
+                        [46,:HEX],[52,:NASTYPLOT],[58,:FOULPLAY]]
+   end
+   for i in movelist
+     i[1]=getConst(PBMoves,i[1])
+   end
+   next movelist
+},
+"getFormOnCreation"=>proc{|pokemon|
+   maps=[]   # Map IDs for second form
+   if $game_map && maps.include?($game_map.map_id)
+     next 1
+   else
+     next 0
+   end
+},
+"onSetForm"=>proc{|pokemon,form|
+   pbSeenForm(pokemon)
+}
+})
+
+# Mystic Forms (fully regenerated from Mystic Forms + Mystic Learnsets_TMs)
+
+MultipleForms.register(:TORCHIC,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 60, 70, 45, 40, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MERCILESS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:SCRATCH],[1,:GROWL],[5,:ROCKTHROW],[9,:PECK],
+                      [10,:POISONGAS],[14,:METALCLAW],[18,:FURYATTACK],[19,:ROCKTOMB],
+                      [23,:QUICKATTACK],[24,:SPIKECANNON],[28,:POWERGEM],[30,:BULKUP],
+                      [32,:FOCUSENERGY],[33,:IRONDEFENSE],[37,:SMARTSTRIKE],[39,:LITHOFORM],
+                      [41,:STEALTHROCK],[46,:STONEEDGE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
     "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 || pokemon.form==1
+      next if pokemon.form==0
       movelist=[]
       case pokemon.form
-      when 2; movelist=[# TMs
-          :PSYSHOCK,:CALMMIND,:ROAR,:TOXIC,:HIDDENPOWER,:ICEBEAM,
-          :BLIZZARD,:HYPERBEAM,:LIGHTSCREEN,:PROTECT,:SECRETPOWER,
-          :SAFEGUARD,:FRUSTRATION,:SMACKDOWN,:EARTHQUAKE,:RETURN,
-          :PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:REFLECT,:SANDSTORM,
-          :ROCKTOMB,:FACADE,:REST,:ATTRACT,:ROUND,:ECHOEDVOICE,
-          :FOCUSBLAST,:EXPLOSION,:GIGAIMPACT,:ROCKPOLISH,:FLASH,
-          :STONEEDGE,:THUNDERWAVE,:GYROBALL,:BULLDOZE,:FROSTBREATH,
-          :ROCKSLIDE,:DRAGONTAIL,:DREAMEATER,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:FLASHCANNON,:TRICKROOM,:ROCKSMASH,:NATUREPOWER,
-          :DAZZLINGGLEAM,:CONFIDE,:ROCKCLIMB,:ARENITEWALL,:LAVASURF,
-          :SMARTSTRIKE,:SCREECH,:SELFDESTRUCT,:CHARM,:WEATHERBALL,
-          :ROCKBLAST,:POWERSWAP,:GUARDSWAP,:SPEEDSWAP,:PSYCHOCUT,
-          :PSYCHICTERRAIN,:BREAKINGSWIPE,:AVALANCHE,:ZAPCANNON,
-          :STRENGTH,
-          # Move Tutors
-          :SNORE,:HEALBELL,:UPROAR,:HELPINGHAND,:SHOCKWAVE,:BLOCK,
-          :IRONTAIL,:AFTERYOU,:ALLYSWITCH,:GRAVITY,:STEALTHROCK,
-          :IRONDEFENSE,:TELEKINESIS,:IRONHEAD,:ZENHEADBUTT,:DRILLRUN,
-          :MAGICCOAT,:MAGICROOM,:WONDERROOM,:OUTRAGE,:STOMPINGTANTRUM,
-          :EARTHPOWER,:HYPERVOICE,:DRAGONPULSE,:BODYSLAM,:AMNESIA,
-          :ENDURE,:MEGAHORN,:ENCORE,:FUTURESIGHT,:COSMICPOWER,
-          :DRAGONDANCE,:POWERGEM,:HEAVYSLAM,:PSYCHICFANGS,:BODYPRESS]
+      when 1; movelist=[# TMs 
+	  :AGILITY,:ARENITEWALL,:BATONPASS,:CROSSPOISON,:CUT,:DISFIGURE,:EVISCERATE,:FALSESWIPE,:GUNKSHOT,:IRONDEFENSE,:KNOCKOFF,:LASERFOCUS,:LITHOFORM,:MEGAKICK,:MEGAPUNCH,:METEORBEAM,:PINMISSILE,:POISONSWEEP,:ROCKBLAST,:ROCKPOLISH,:SLASHANDBURN,:SLUDGEBOMB,:SLUDGEWAVE,:SMARTSTRIKE,:SPIKES,:STEALTHROCK,:STEELWING,:STONEEDGE,:SWIFT,:TOXIC,:TOXICSPIKES,:VENOMDRENCH,:VENOSHOCK,:VILEMERCY,:AERIALACE,:ENCHANT,:BRICKBREAK,:BULKUP,:BULLDOZE,:CONFIDE,:ENDURE,:FACADE,:FOCUSENERGY,:FRUSTRATION,:HIDDENPOWER,:POISONJAB,:PROTECT,:REST,:RETURN,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROCKYVERDICT,:ROUND,:SCARYFACE,:SECRETPOWER,:SLEEPTALK,:SMACKDOWN,:SNORE,:STRENGTH,:SUBSTITUTE,:SWORDSDANCE,:THUNDERPUNCH,:WORKUP]
       end
       for i in 0...movelist.length
         movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Mega
-        next getID(PBAbilities,:HYDRATION) 
-      when 2 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:SOLIDROCK)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:FOREWARN)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
-          next getID(PBAbilities,:NOGUARD)
-        end
-      end  
-    },
     "onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
     }
-  })
+})
 
-MultipleForms.register(:MAREEP,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "The cold climate of Neverwinter made Mareep's wool even thicker, making it a popular companion in the region."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [55,40,45,35,65,40]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:ICE)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:ELECTRIC)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:TACKLE],[1,:HAIL],[4,:THUNDERWAVE],[8,:THUNDERSHOCK],
-          [11,:COTTONSPORE],[15,:ICYWIND],[18,:TAKEDOWN],
-          [22,:ICEBALL],[25,:CONFUSERAY],[29,:POWERGEM],
-          [32,:DISCHARGE],[36,:COTTONGUARD],[39,:REST],[43,:REFLECT],
-          [46,:THUNDER]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:AFTERYOU,:AGILITY,:BODYSLAM,:CHARGE,:EERIEIMPULSE,
-          :ELECTRICTERRAIN,:FLATTER,:IRONTAIL,:FROSTBREATH,
-          :SANDATTACK,:SCREECH,:TAKEDOWN]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
+MultipleForms.register(:COMBUSKEN,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 85, 85, 60, 55, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MERCILESS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:POISONSWEEP],[1,:SCRATCH],[1,:GROWL],[1,:LITHOFORM],
+                      [1,:IRONDEFENSE],[1,:ROCKTHROW],[1,:POISONGAS],[5,:ROCKTHROW],
+                      [10,:PECK],[12,:POISONGAS],[14,:METALCLAW],[20,:FURYATTACK],
+                      [25,:ROCKTOMB],[30,:BANEFULBUNKER],[31,:BULKUP],[36,:FOCUSENERGY],
+                      [42,:ROCKSLIDE],[47,:SMARTSTRIKE],[50,:STEALTHROCK],[53,:POISONJAB],
+                      [58,:STONEEDGE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
     "getMoveCompatibility"=>proc{|pokemon|
       next if pokemon.form==0
       movelist=[]
       case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:HAIL,:HIDDENPOWER,:ICEBEAM,:BLIZZARD,:PROTECT,
-          :RAINDANCE,:SECRETPOWER,:SAFEGUARD,:FRUSTRATION,:THUNDERBOLT,
-          :THUNDER,:DOUBLETEAM,:REFLECT,:FACADE,:REST,:ROUND,
-          :ECHOEDVOICE,:CHARGEBEAM,:PAYBACK,:FLASH,:VOLTSWITCH,
-          :THUNDERWAVE,:FROSTBREATH,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,
-          :FLASHCANNON,:WILDCHARGE,:CONFIDE,:AURORAVEIL,:PAYDAY,
-          :WEATHERBALL,:ICICLESPEAR,:GUARDSWAP,:EERIEIMPULSE,
-          :AVALANCHE,:ZAPCANNON,
-          # Move Tutors
-          :SNORE,:HEALBELL,:ELECTROWEB,:SHOCKWAVE,:RECYCLE,:IRONTAIL,
-          :AFTERYOU,:SIGNALBEAM,:MAGNETRISE,:ROLEPLAY,:WATERPULSE,
-          :ENDEAVOR,:ICYWIND,:LASERFOCUS,:MAGICCOAT,:OUTRAGE,
-          :SKILLSWAP,:DRAGONPULSE,:ENDURE,:POWERGEM,:ELECTROBALL]
+      when 1; movelist=[# TMs 
+	  :AGILITY,:ARENITEWALL,:BATONPASS,:CROSSPOISON,:CUT,:DISFIGURE,:EVISCERATE,:FALSESWIPE,:GUNKSHOT,:IRONDEFENSE,:KNOCKOFF,:LASERFOCUS,:LITHOFORM,:MEGAKICK,:MEGAPUNCH,:METEORBEAM,:PINMISSILE,:POISONSWEEP,:ROCKBLAST,:ROCKPOLISH,:SLASHANDBURN,:SLUDGEBOMB,:SLUDGEWAVE,:SMARTSTRIKE,:SPIKES,:STEALTHROCK,:STEELWING,:STONEEDGE,:SWIFT,:TOXIC,:TOXICSPIKES,:VENOMDRENCH,:VENOSHOCK,:VILEMERCY,:AERIALACE,:ENCHANT,:BRICKBREAK,:BULKUP,:BULLDOZE,:CONFIDE,:ENDURE,:FACADE,:FOCUSENERGY,:FRUSTRATION,:HIDDENPOWER,:POISONJAB,:PROTECT,:REST,:RETURN,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROCKYVERDICT,:ROUND,:SCARYFACE,:SECRETPOWER,:SLEEPTALK,:SMACKDOWN,:SNORE,:STRENGTH,:SUBSTITUTE,:SWORDSDANCE,:THUNDERPUNCH,:WORKUP]
       end
       for i in 0...movelist.length
         movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:FILTER)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:COTTONDOWN)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
+	"onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:FLAAFFY,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "The frigid environment caused Flaaffy to not lose its fluffy coat upon evolution. Its horns and tail are warm to the touch due to the constant flow of electricity."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [70,55,60,45,80,50]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:ICE)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:ELECTRIC)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:TACKLE],[1,:HAIL],[1,:THUNDERWAVE],[1,:THUNDERSHOCK],[4,:THUNDERWAVE],[8,:THUNDERSHOCK],[11,:COTTONSPORE],[16,:ICYWIND],[20,:TAKEDOWN],[25,:ICEBALL],[29,:CONFUSERAY],[34,:POWERGEM],[38,:DISCHARGE],[43,:COTTONGUARD],[47,:REST],[52,:REFLECT],[56,:THUNDER]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:HAIL,:HIDDENPOWER,:ICEBEAM,:BLIZZARD,:PROTECT,
-          :RAINDANCE,:SECRETPOWER,:SAFEGUARD,:FRUSTRATION,
-          :THUNDERBOLT,:THUNDER,:RETURN,:DOUBLETEAM,:REFLECT,:FACADE,
-          :REST,:ROUND,:ECHOEDVOICE,:FLING,:CHARGEBEAM,:PAYBACK,
-          :FLASH,:VOLTSWITCH,:THUNDERWAVE,:FROSTBREATH,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:FLASHCANNON,:WILDCHARGE,:ROCKSMASH,:CONFIDE,:AURORAVEIL,:MEGAPUNCH,:MEGAKICK,:PAYDAY,:BEATUP,:WEATHERBALL,:FAKETEARS,:ICICLESPEAR,:GUARDSWAP,:ELECTRICTERRAIN,:EERIEIMPULSE,:BREAKINGSWIPE,:AVALANCHE,:ZAPCANNON,:METRONOME,:DYNAMICPUNCH,:STRENGTH,
-          # Move Tutors
-          :SNORE,:HEALBELL,:ELECTROWEB,:SHOCKWAVE,:SNATCH,:RECYCLE,:IRONTAIL,:AFTERYOU,:SIGNALBEAM,:MAGNETRISE,:ROLEPLAY,:WATERPULSE,:ICEPUNCH,:THUNDERPUNCH,:ENDEAVOR,:ICYWIND,:LASERFOCUS,:MAGICCOAT,:OUTRAGE,:SKILLSWAP,:DRAGONPULSE,:AGILITY,:ENDURE,:POWERGEM,:ELECTROBALL]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:FILTER)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:COTTONDOWN)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:MISDREAVUS,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "It knows the swamp it lives in like no other and blends in perfectly. It's more timid than its regular counterpart, and doesn't like showing itself to bypassers."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [60,85,60,85,85,60]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GRASS)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GHOST)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:GROWL],[1,:VINEWHIP],[5,:POISONPOWDER],[10,:ASTONISH],
-          [14,:CONFUSERAY],[19,:SNAPTRAP],[23,:HEX],[28,:GIGADRAIN],
-          [32,:INGRAIN],[37,:GRUDGE],[41,:SHADOWBALL],
-          [46,:PERISHSONG],[50,:POWERWHIP],[55,:POWERGEM]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:CURSE,:DESTINYBOND,:GROWTH,:MEFIRST,:MEMENTO,
-          :NASTYPLOT,:CLEARSMOG,:SCREECH,:SHADOWSNEAK,:LIFEDEW,
-          :TOXIC,:SUCKERPUNCH,:WONDERROOM]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :WORKUP,:TOXIC,:VENOSHOCK,:HIDDENPOWER,:SUNNYDAY,:TAUNT,
-          :PROTECT,:RAINDANCE,:SECRETPOWER,:FRUSTRATION,:SOLARBEAM,
-          :RETURN,:SHADOWBALL,:DOUBLETEAM,:AERIALACE,:FACADE,:REST,
-          :ATTRACT,:ROUND,:ECHOEDVOICE,:ENERGYBALL,:QUASH,:WILLOWISP,
-          :EMBARGO,:SWORDSDANCE,:PSYCHUP,:INFESTATION,:GRASSKNOT,
-          :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:NATUREPOWER,:CONFIDE,
-          :LEECHLIFE,:PINMISSILE,:MAGICALLEAF,:SCREECH,:SCARYFACE,
-          :BULLETSEED,:CROSSPOISON,:HEX,:PHANTOMFORCE,:DRAININGKISS,
-          :SUCKERPUNCH,:CUT,
-          # Move Tutors
-          :SNORE,:HEALBELL,:UPROAR,:BIND,:WORRYSEED,:SNATCH,:SPITE,
-          :GIGADRAIN,:SYNTHESIS,:ALLYSWITCH,:WATERPULSE,:PAINSPLIT,
-          :SEEDBOMB,:LASERFOCUS,:TRICK,:MAGICROOM,:WONDERROOM,
-          :GASTROACID,:THROATCHOP,:SKILLSWAP,:HYPERVOICE,:SPIKES,
-          :ENDURE,:BATONPASS,:FUTURESIGHT,:LEAFBLADE,:TOXICSPIKES,
-          :POWERGEM,:NASTYPLOT,:LEAFSTORM,:POWERWHIP,:VENOMDRENCH]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:MAGICBOUNCE)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:POISONPOINT)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
-          next getID(PBAbilities,:TANGLINGHAIR)
-        end
-      end  
-    },
-    "getEvo"=>proc{|pokemon|
-      next if pokemon.form==0                  # Normal
-      next [[7,15,429]]                        # Aevian    [Item,Leaf Stone,Mismagius]  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    },
-    "getFormOnCreation"=>proc{|pokemon|
-      maps=[221]   # Map IDs for Aevian form
-      if $game_map && maps.include?($game_map.map_id)
-        next 1
-      else
-        next 0
-      end   
-    }
-  })
-
-MultipleForms.register(:MISMAGIUS,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "A gentle but misleadingly strong Pokémon, it helps those who got lost in the wetlands find their way out... At the cost of a little of their life force."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [60,105,60,105,105,60]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GRASS)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GHOST)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1 ; movelist=[[1,:POISONJAB],[1,:POWERGEM],[1,:PHANTOMFORCE],[1,:LUCKYCHANT],[1,:MAGICALLEAF],[1,:GROWL],[1,:VINEWHIP],[1,:POISONPOWDER],[1,:ASTONISH],[0,:HEXINGSLASH]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :WORKUP,:TOXIC,:VENOSHOCK,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:HYPERBEAM,:PROTECT,:RAINDANCE,:SECRETPOWER,:FRUSTRATION,:SOLARBEAM,:SMACKDOWN,:RETURN,:SHADOWBALL,:DOUBLETEAM,:SLUDGEWAVE,:ROCKTOMB,:AERIALACE,:FACADE,:REST,:ATTRACT,:ROUND,:ECHOEDVOICE,:ENERGYBALL,:QUASH,:WILLOWISP,:ACROBATICS,:EMBARGO,:SHADOWCLAW,:GIGAIMPACT,:SWORDSDANCE,:PSYCHUP,:XSCISSOR,:INFESTATION,:POISONJAB,:GRASSKNOT,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:NATUREPOWER,:CONFIDE,:SLASHANDBURN,:LEECHLIFE,:PINMISSILE,:MAGICALLEAF,:SOLARBLADE,:SCREECH,:SCARYFACE,:BULLETSEED,:CROSSPOISON,:HEX,:PHANTOMFORCE,:DRAININGKISS,:GRASSYTERRAIN,:HONECLAWS,:SUCKERPUNCH,:CUT,:STRENGTH,
-          # Move Tutors
-          :SNORE,:HEALBELL,:UPROAR,:BIND,:WORRYSEED,:SNATCH,:SPITE,:GIGADRAIN,:SYNTHESIS,:ALLYSWITCH,:WATERPULSE,:PAINSPLIT,:SEEDBOMB,:LASERFOCUS,:TRICK,:MAGICROOM,:WONDERROOM,:GASTROACID,:THROATCHOP,:SKILLSWAP,:GUNKSHOT,:HYPERVOICE,:KNOCKOFF,:SPIKES,:ENDURE,:BATONPASS,:FUTURESIGHT,:MUDDYWATER,:LEAFBLADE,:TOXICSPIKES,:POWERGEM,:NASTYPLOT,:LEAFSTORM,:POWERWHIP,:VENOMDRENCH]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-    case pokemon.form
-    when 0 # Normal
-      next
-    when 1 # Aevian
-      if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-        next getID(PBAbilities,:MAGICBOUNCE)
-      elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-        next getID(PBAbilities,:POISONPOINT)
-      elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
-        next getID(PBAbilities,:TANGLINGHAIR)
-      end
-    end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:BUDEW,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "Having to suddenly adapt to the desert climate after the calamity lead to Budew drying out but barely surviving. It hides itself in sand dunes from predators."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [40,30,35,55,50,70]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GROUND)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GROUND)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1 ; movelist=[[1,:MUDSLAP],[4,:SANDATTACK],[7,:MUDSPORT],
-          [10,:CAMOUFLAGE],[13,:ROCKTHROW],[16,:CHARM]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:EARTHPOWER,:EXTRASENSORY,:FINALGAMBIT,:MINDREADER,
-          :MORNINGSUN,:MUDSHOT,:NATURALGIFT,:PINMISSILE,:REVENGE,
-          :ROCKBLAST,:SANDSTORM,:SPIKES,:WEATHERBALL,:YAWN]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:HIDDENPOWER,:SUNNYDAY,:PROTECT,:SECRETPOWER,
-          :FRUSTRATION,:SMACKDOWN,:EARTHQUAKE,:RETURN,:DOUBLETEAM,
-          :SANDSTORM,:ROCKTOMB,:FACADE,:REST,:ATTRACT,:THIEF,:LOWSWEEP,
-          :ROUND,:ECHOEDVOICE,:FOCUSBLAST,:BULLDOZE,:ROCKSLIDE,
-          :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:NATUREPOWER,:CONFIDE,
-          :ARENITEWALL,:PINMISSILE,:CHARM,:WEATHERBALL,:SANDTOMB,
-          :MUDSHOT,:ROCKBLAST,:VACUUMWAVE,:CUT,
-          # Move Tutors
-          :SNORE,:UPROAR,:COVET,:SNATCH,:STEALTHROCK,:ROLEPLAY,
-          :ENDEAVOR,:LASERFOCUS,:FOULPLAY,:THROATCHOP,:EARTHPOWER,
-          :REVERSAL,:SPIKES,:ENDURE,:ENCORE,:TOXICSPIKES,:AURASPHERE,
-          :POWERGEM]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:DRYSKIN)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:TECHNICIAN)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SANDVEIL)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    },
-    "getFormOnCreation"=>proc{|pokemon|
-      maps=[373,478,510,515,523,525]   # Map IDs for Aevian form
-      if $game_map && maps.include?($game_map.map_id)
-        next 1
-      else
-        next 0
-      end   
-    }
-  })
-
-MultipleForms.register(:ROSELIA,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "It fights dirty to survive; it blinds foes with the sand circling around its neck, then bludgeons them with crystals that formed in the desert sand it picked up."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [50,60,45,65,100,80]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GROUND)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:FIGHTING)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:MUDSLAP],[4,:SANDATTACK],[7,:ROCKSMASH],
-          [10,:CAMOUFLAGE],[13,:ROCKTHROW],[16,:KNOCKOFF],
-          [19,:MUDSHOT],[22,:VACUUMWAVE],[25,:ANCIENTPOWER],
-          [28,:TORMENT],[31,:SANDTOMB],[34,:TAUNT],[37,:LOWSWEEP],
-          [40,:FOULPLAY],[43,:AURASPHERE],[46,:MORNINGSUN],
-          [50,:CLOSECOMBAT]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:EARTHPOWER,:EXTRASENSORY,:FINALGAMBIT,:FOCUSBLAST,
-          :MINDREADER,:MORNINGSUN,:MUDSHOT,:NATURALGIFT,
-          :PINMISSILE,:REVENGE,:ROCKBLAST,:SANDSTORM,:SPIKES,
-          :WEATHERBALL,:YAWN]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:HIDDENPOWER,:SUNNYDAY,:PROTECT,:SECRETPOWER,
-          :FRUSTRATION,:SMACKDOWN,:EARTHQUAKE,:RETURN,:SHADOWBALL,
-          :BRICKBREAK,:DOUBLETEAM,:SANDSTORM,:ROCKTOMB,:AERIALACE,
-          :TORMENT,:FACADE,:REST,:ATTRACT,:THIEF,:LOWSWEEP,:ROUND,
-          :ECHOEDVOICE,:FOCUSBLAST,:BULLDOZE,:ROCKSLIDE,:POISONJAB,
-          :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:ROCKSMASH,:NATUREPOWER,
-          :DARKPULSE,:POWERUPPUNCH,:CONFIDE,:POISONSWEEP,:STACKINGSHOT,
-          :ARENITEWALL,:MEGAPUNCH,:PINMISSILE,:CHARM,:WEATHERBALL,
-          :SANDTOMB,:MUDSHOT,:ROCKBLAST,:DYNAMICPUNCH,:VACUUMWAVE,:CUT,
-          :STRENGTH,
-          # Move Tutors
-          :SNORE,:DEFOG,:LOWKICK,:UPROAR,:LASTRESORT,:COVET,:SNATCH,
-          :STEALTHROCK,:ROLEPLAY,:FIREPUNCH,:ENDEAVOR,:LASERFOCUS,
-          :FOULPLAY,:THROATCHOP,:EARTHPOWER,:GUNKSHOT,:DUALCHOP,
-          :DRAINPUNCH,:SUPERPOWER,:KNOCKOFF,:REVERSAL,:SPIKES,:ENDURE,
-          :ENCORE,:CLOSECOMBAT,:TOXICSPIKES,:AURASPHERE,:POWERGEM,
-          :STOREDPOWER]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "getEvo"=>proc{|pokemon|
-      next if pokemon.form==0                  # Normal
-      next [[7,17,407]]                        # Aevian     
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:DRYSKIN)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:TECHNICIAN)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SANDVEIL)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:ROSERADE,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "Now predator instead of prey, Roserade hunts for resources during sandstorms, its sand cloak allowing for perfect camouflage. It defends its territory fiercely."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [60,70,65,90,125,105]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GROUND)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:FIGHTING)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:EARTHPOWER],[1,:ROTOTILLER],[1,:POWERGEM],[1,:ROCKSMASH],[1,:ROCKTHROW],[1,:MUDSHOT],[1,:VACUUMWAVE]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :WORKUP,:TOXIC,:HIDDENPOWER,:SUNNYDAY,:HYPERBEAM,:PROTECT,:SECRETPOWER,:FRUSTRATION,:SMACKDOWN,:EARTHQUAKE,:RETURN,:DIG,:SHADOWBALL,:BRICKBREAK,:DOUBLETEAM,:SANDSTORM,:ROCKTOMB,:AERIALACE,:TORMENT,:FACADE,:REST,:ATTRACT,:THIEF,:LOWSWEEP,:ROUND,:ECHOEDVOICE,:FOCUSBLAST,:PAYBACK,:GIGAIMPACT,:ROCKPOLISH,:STONEEDGE,:BULLDOZE,:ROCKSLIDE,:POISONJAB,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:ROCKSMASH,:SNARL,:NATUREPOWER,:DARKPULSE,:POWERUPPUNCH,:CONFIDE,:POISONSWEEP,:STACKINGSHOT,:ARENITEWALL,:BRUTALSWING,:MEGAPUNCH,:PINMISSILE,:CHARM,:BEATUP,:WEATHERBALL,:SANDTOMB,:MUDSHOT,:ROCKBLAST,:METRONOME,:SUCKERPUNCH,:RETALIATE,:DYNAMICPUNCH,:VACUUMWAVE,:CUT,:STRENGTH,
-          # Move Tutors
-          :SNORE,:DEFOG,:LOWKICK,:UPROAR,:LASTRESORT,:COVET,:SNATCH,:STEALTHROCK,:ROLEPLAY,:FIREPUNCH,:ENDEAVOR,:FOCUSPUNCH,:LASERFOCUS,:FOULPLAY,:THROATCHOP,:STOMPINGTANTRUM,:EARTHPOWER,:GUNKSHOT,:DUALCHOP,:DRAINPUNCH,:SUPERPOWER,:KNOCKOFF,:REVERSAL,:SPIKES,:ENDURE,:ENCORE,:CLOSECOMBAT,:TOXICSPIKES,:AURASPHERE,:POWERGEM,:STOREDPOWER,:PLAYROUGH]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:DRYSKIN)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:TECHNICIAN)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SANDVEIL)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:LITWICK,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "It took on this form during the industrial era. If you see one in your house, take a break as these Litwick drain energy from overworked people."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [50,35,55,20,65,55]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GHOST)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:FIRE)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:EMBER],[1,:ASTONISH],[3,:CHARGE],[7,:SMOG],
-          [10,:EMBER],[13,:NIGHTSHADE],[16,:FLASH],[20,:FIRESPIN],
-          [24,:EERIEIMPULSE],[28,:HEX],[33,:MEMENTO],
-          [38,:CHARGEBEAM],[40,:ZAPCANNON],[43,:CURSE],[49,:SHADOWBALL],
-          [55,:PAINSPLIT],[60,:DISCHARGE]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:ACID,:ACIDARMOR,:CAPTIVATE,:CLEARSMOG,:ENDURE,:HAZE,
-          :DISCHARGE,:POWERSPLIT]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :CALMMIND,:TOXIC,:HIDDENPOWER,:TAUNT,:PROTECT,:SECRETPOWER,
-          :SAFEGUARD,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,
-          :PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:TORMENT,:FACADE,
-          :FLAMECHARGE,:REST,:ATTRACT,:THIEF,:ROUND,:OVERHEAT,
-          :WILLOWISP,:EMBARGO,:PAYBACK,:FLASH,:PSYCHUP,:DREAMEATER,
-          :SWAGGER,:SLEEPTALK,:SUBSTITUTE,:TRICKROOM,:DARKPULSE,
-          :CONFIDE,:FIRESPIN,:HEX,:EERIEIMPULSE,:ZAPCANNON,
-          # Move Tutors
-          :SNORE,:ELECTROWEB,:UPROAR,:SHOCKWAVE,:RECYCLE,:SPITE,
-          :ALLYSWITCH,:SIGNALBEAM,:IRONDEFENSE,:MAGNETRISE,:PAINSPLIT,
-          :ICYWIND,:LASERFOCUS,:TRICK,:MAGICROOM,:WONDERROOM,:FOULPLAY,
-          :SKILLSWAP,:SPIKES,:ENDURE,:FUTURESIGHT,:ELECTROBALL,
-          :STOREDPOWER]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:ILLUMINATE)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:FLASHFIRE)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:INFILTRATOR)
-        end
-      end  
-    },
-    "getEvo"=>proc{|pokemon|
-      next if pokemon.form==0                  # Normal
-      next [[20,67,608]]                       # Aevian    [HasMove,Zap Cannon,Lampent]  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    },
-    "getFormOnCreation"=>proc{|pokemon|
-      maps=[111]   # Map IDs for Aevian form
-      if $game_map && maps.include?($game_map.map_id)
-        next 1
-      else
-        next 0
-      end
-    }
-  })
-
-MultipleForms.register(:LAMPENT,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "Rumors amongst factory workers say that encountering these Lampent is a bad omen, as often accidents at the workplace thought to be caused by them follow suit."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [60,40,60,55,95,60]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GHOST)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:ELECTRIC)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1 ; movelist=[[1,:EMBER],[1,:ASTONISH],[3,:CHARGE],[7,:SMOG],[10,:EMBER],[13,:NIGHTSHADE],[16,:FLASH],[20,:FIRESPIN],[24,:EERIEIMPULSE],[28,:HEX],[33,:MEMENTO],[38,:CHARGEBEAM],[45,:CURSE],[53,:SHADOWBALL],[61,:PAINSPLIT],[69,:DISCHARGE],[75,:OVERHEAT]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :CALMMIND,:TOXIC,:HIDDENPOWER,:TAUNT,:PROTECT,:RAINDANCE,:SECRETPOWER,:SAFEGUARD,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:TORMENT,:FACADE,:FLAMECHARGE,:REST,:ATTRACT,:THIEF,:ROUND,:OVERHEAT,:CHARGEBEAM,:WILLOWISP,:EMBARGO,:PAYBACK,:FLASH,:VOLTSWITCH,:THUNDERWAVE,:PSYCHUP,:DREAMEATER,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:FLASHCANNON,:TRICKROOM,:DARKPULSE,:CONFIDE,:FIRESPIN,:HEX,:ELECTRICTERRAIN,:EERIEIMPULSE,:ZAPCANNON,
-          # Move Tutors
-          :SNORE,:ELECTROWEB,:UPROAR,:SHOCKWAVE,:RECYCLE,:SPITE,:ALLYSWITCH,:SIGNALBEAM,:IRONDEFENSE,:MAGNETRISE,:PAINSPLIT,:ICYWIND,:LASERFOCUS,:TRICK,:MAGICROOM,:WONDERROOM,:FOULPLAY,:SKILLSWAP,:SPIKES,:ENDURE,:FUTURESIGHT,:ELECTROBALL,:STOREDPOWER]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:ILLUMINATE)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:VOLTABSORB)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:LEVITATE)
-        end
-      end  
-    },
-    "getEvo"=>proc{|pokemon|
-      next if pokemon.form==0                  # Normal
-      next [[7,13,609]]                        # Aevian    [Item,Thunder Stone,Chandelure]  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:TOXTRICITY,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Normal
-        next
-      when 2  # Normal
-        next
-      when 4  # Aevian
-        next "This form of Toxtricity is newly discovered as Toxel only started appearing in Aevium in the last ten years. It burns the poison in its body and spews out the toxic fumes to attack."  # Aevian
-      end
-    },
-    "getMegaForm"=>proc{|pokemon|
-      next 3 if isConst?(pokemon.item,PBItems,:TOXTRICITITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0 if pokemon.form==3
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Toxtricity") if pokemon.form==3
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 3  # Mega
-        next [75,123,95,100,139,70]
-      when 4  # Aevian
-        next [70,75,70,98,114,70]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 3
-        next
-      when 4  # Aevian
-        next getID(PBTypes,:FIRE)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 3 
-        next
-      when 4  # Aevian
-        next getID(PBTypes,:POISON)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form!=4  # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 4 ; movelist=[[1,:FLAMEBURST],[1,:SUNNYDAY],[1,:BELCH],[1,:TEARFULLOOK],[1,:WILLOWISP],[1,:GROWL],[1,:FLAIL],[1,:ACID],[1,:EMBER],[1,:ACIDSPRAY],[1,:LEER],[1,:NOBLEROAR],[4,:EMBER],[8,:INCINERATE],[12,:SCARYFACE],[16,:TAUNT],[20,:VENOSHOCK],[24,:SCREECH],[28,:SWAGGER],[32,:TOXIC],[36,:LAVAPLUME],[40,:POISONJAB],[44,:OVERHEAT],[48,:BOOMBURST],[52,:SHIFTGEAR]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form!=4
-      movelist=[]
-      case pokemon.form
-      when 4; movelist=[# TMs
-          :WORKUP,:DRAGONCLAW,:ROAR,:TOXIC,:VENOSHOCK,:HIDDENPOWER,:SUNNYDAY,:HYPERBEAM,:PROTECT,:SECRETPOWER,:FRUSTRATION,:SOLARBEAM,:THUNDER,:RETURN,:DIG,:DOUBLETEAM,:SLUDGEWAVE,:FLAMETHROWER,:SLUDGEBOMB,:FIREBLAST,:FACADE,:FLAMECHARGE,:REST,:ATTRACT,:ROUND,:ECHOEDVOICE,:OVERHEAT,:INCINERATE,:WILLOWISP,:PAYBACK,:GIGAIMPACT,:STONEEDGE,:PSYCHUP,:POISONJAB,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:WILDCHARGE,:ROCKSMASH,:SNARL,:POWERUPPUNCH,:CONFIDE,:ROCKCLIMB,:POISONSWEEP,:LAVASURF,:MEGAPUNCH,:MEGAKICK,:SOLARBLADE,:FIRESPIN,:SCREECH,:SCARYFACE,:FIREFANG,:THUNDERFANG,:CROSSPOISON,:MYSTICALFIRE,:SUCKERPUNCH,:DYNAMICPUNCH,:STRENGTH,
-          # Move Tutors
-          :SNORE,:DEFOG,:UPROAR,:AFTERYOU,:SIGNALBEAM,:BOUNCE,:ROLEPLAY,:FIREPUNCH,:THUNDERPUNCH,:ENDEAVOR,:LASERFOCUS,:GASTROACID,:OUTRAGE,:THROATCHOP,:STOMPINGTANTRUM,:GUNKSHOT,:DUALCHOP,:DRAINPUNCH,:HEATWAVE,:HYPERVOICE,:KNOCKOFF,:AGILITY,:ENDURE,:BATONPASS,:ENCORE,:BLAZEKICK,:FLAREBLITZ,:STOREDPOWER,:HEATCRASH,:VENOMDRENCH]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 3
-        next getID(PBAbilities,:PUNKROCK)
-      when 4 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:GALVANIZE)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:PUNKROCK)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SOLIDROCK)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:PARAS,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "The environment caused the species of mushroom infesting Paras to mutate. Their poison is strong enough to shock the host back to life when on the brink of death."  # Aevian
-      when 2  # Aevian post-revival
-        next "The environment caused the species of mushroom infesting Paras to mutate. Their poison is strong enough to shock the host back to life when on the brink of death."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [35,70,55,25,45,55]
-      when 2  # Aevian post-revival
-        next [15,100,25,75,45,25]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:BUG)
-      when 2  # Aevian post-revival
-        next getID(PBTypes,:GHOST)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:POISON)
-      when 2  # Aevian
-        next getID(PBTypes,:POISON)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1 ; movelist=[[1,:SCRATCH],[6,:POISONPOWDER],[6,:STUNSPORE],[11,:POISONSTING],
-          [17,:FURYCUTTER],[22,:TOXIC],[27,:SLASH],
-          [33,:AROMATHERAPY],[38,:CROSSPOISON],[43,:VENOMDRENCH],
-          [49,:SLEEPPOWDER],[54,:XSCISSOR],[73,:GUNKSHOT]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:AGILITY,:BUGBITE,:METALCLAW,:CROSSPOISON,:ENDURE,
-          :LEECHSEED,:FLAIL,:KNOCKOFF,:PURSUIT,:PSYBEAM,:SCREECH,:DISABLE]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:VENOSHOCK,:HIDDENPOWER,:PROTECT,:RAINDANCE,:SECRETPOWER,
-          :FRUSTRATION,:RETURN,:DOUBLETEAM,:SLUDGEBOMB,:AERIALACE,:FACADE,
-          :REST,:ATTRACT,:THIEF,:ROUND,:FLING,:FALSESWIPE,
-          :STRUGGLEBUG,:XSCISSOR,:INFESTATION,:POISONJAB,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:ROCKSMASH,:CONFIDE,:POISONSWEEP,:IRRITATION,:LEECHLIFE,
-          :PINMISSILE,:SCREECH,:SCARYFACE,:MUDSHOT,:CROSSPOISON,
-          :CUT,
-          # Move Tutors
-          :SNORE,:ELECTROWEB,:BUGBITE,:RECYCLE,:SPITE,:GIGADRAIN,
-          :SIGNALBEAM,:WATERPULSE,:PAINSPLIT,:ENDEAVOR,:ICYWIND,
-          :LASERFOCUS,:MAGICROOM,:WONDERROOM,:GASTROACID,:GUNKSHOT,
-          :KNOCKOFF,:ENDURE,:TOXICSPIKES,:POLLENPUFF]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "getEvo"=>proc{|pokemon|
-      next if pokemon.form==0                  # Normal
-      next [[33,1041,47]]                        # Aevian    
-    },
-    "getFormOnCreation"=>proc{|pokemon|
-      maps=[64] # Map IDs for second form
-      if $game_map && maps.include?($game_map.map_id)
-        next 1
-      else
-        next 0
-      end
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:RESUSCITATION)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:RESUSCITATION)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:RESUSCITATION)
-        end
-      when 2 # Aevian post-revival
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:RESUSCITATION)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:RESUSCITATION)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:RESUSCITATION)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:PARASECT,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "The poisonous ooze dripping from the mushrooms on its back is postulated to have medicinal uses, however verification of this rumour's validity is still ongoing."  # Aevian
-      when 2  # Aevian post-revival
-        next "The poisonous ooze dripping from the mushrooms on its back is postulated to have medicinal uses, however verification of this rumour's validity is still ongoing."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [60,90,80,30,60,80]
-      when 2  # Aevian post-revival
-        next [40,130,40,105,50,40]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:BUG)
-      when 2  # Aevian post-revival
-        next getID(PBTypes,:GHOST)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:POISON)
-      when 2  # Aevian post-revival
-        next getID(PBTypes,:POISON)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1 ; movelist=[[0,:SHADOWCLAW],[1,:PHANTOMFORCE],[1,:SHADOWSNEAK],[1,:SCRATCH],[6,:POISONPOWDER],[6,:STUNSPORE],[11,:POISONSTING],
-          [17,:FURYCUTTER],[22,:TOXIC],[29,:SLASH],
-          [37,:AROMATHERAPY],[44,:CROSSPOISON],[51,:VENOMDRENCH],
-          [59,:SLEEPPOWDER],[66,:XSCISSOR],[73,:GUNKSHOT]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:VENOSHOCK,:HIDDENPOWER,:PROTECT,:RAINDANCE,:SECRETPOWER,
-          :FRUSTRATION,:SHADOWBALL,:BRICKBREAK,:RETURN,:DOUBLETEAM,:SLUDGEBOMB,:AERIALACE,:FACADE,
-          :REST,:ATTRACT,:THIEF,:ROUND,:FLING,:FALSESWIPE,:WILLOWISP,:SHADOWCLAW,:PAYBACK,:GIGAIMPACT,
-          :STRUGGLEBUG,:XSCISSOR,:INFESTATION,:POISONJAB,:SWAGGER,:SLEEPTALK,:UTURN,
-          :SUBSTITUTE,:ROCKSMASH,:CONFIDE,:ROCKCLIMB,:POISONSWEEP,:IRRITATION,:SLASHANDBURN,:LEECHLIFE,
-          :PINMISSILE,:SCREECH,:SCARYFACE,:MUDSHOT,:SPEEDSWAP,:CROSSPOISON,:PHANTOMFORCE,
-          :CUT,:RETALIATE,
-          # Move Tutors
-          :SNORE,:ELECTROWEB,:BUGBITE,:RECYCLE,:SPITE,:GIGADRAIN,
-          :SIGNALBEAM,:WATERPULSE,:PAINSPLIT,:ENDEAVOR,:ICYWIND,
-          :LASERFOCUS,:MAGICROOM,:WONDERROOM,:GASTROACID,:GUNKSHOT,
-          :KNOCKOFF,:ENDURE,:TOXICSPIKES,:POLLENPUFF]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        next getID(PBAbilities,:RESUSCITATION)
-      when 2 # Aevian post-revival
-        next getID(PBAbilities,:RESUSCITATION)
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:FEEBAS,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "A rare type of Feebas that has become particularly popular with collectors. The bright fins serve as a warning to predators about the toxins it carries in its body."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [20,15,20,80,10,55]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:POISON)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:FAIRY)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:SPLASH],[15,:TACKLE],[25,:FLAIL]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:BRINE,:CONFUSERAY,:CAPTIVATE,:TOXICSPIKES,:HAZE,
-          :MUDSPORT,:BELCH,:CAPTIVATE,:HYPNOSIS]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:VENOSHOCK,:HIDDENPOWER,:ICEBEAM,:BLIZZARD,:HYPERBEAM,
-          :PROTECT,:RAINDANCE,:FRUSTRATION,:DOUBLETEAM,:SLUDGEWAVE,
-          :SLUDGEBOMB,:FACADE,:REST,:ATTRACT,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:SNARL,:DAZZLINGGLEAM,:CONFIDE,:CHARM,:WHIRLPOOL,
-          :BRINE,:MISTYTERRAIN,:SURF,
-          # Move Tutors
-          :SNORE,:LASTRESORT,:BOUNCE,:AMNESIA,:ENCORE,:TOXICSPIKES]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:POISONPOINT)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:STENCH)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SCRAPPY)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MILOTIC,{
-    "dexEntry"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next "Beautiful but highly dangerous, it's seen as a status symbol among the wealthy. Its venom is potent enough to completely immobilize an adult within seconds."  # Aevian
-      end
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next [95,100,79,81,60,125]
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:POISON)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:FAIRY)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:POISONTAIL],[1,:WRAP],[1,:POISONSTING],[1,:FAIRYWIND],
-          [1,:REFRESH],[0,:POISONTAIL],[4,:FAIRYWIND],[7,:REFRESH],
-          [11,:DISARMINGVOICE],[14,:SLAM],[17,:VENOMDRENCH],
-          [21,:CHARM],[24,:DRAGONTAIL],
-          [31,:PLAYROUGH],[34,:ATTRACT],[37,:PAINSPLIT],[41,:POISONGAS],[44,:POISONJAB],[51,:TOXIC],[58,:GUNKSHOT],
-          [67,:COIL]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :WORKUP,:TOXIC,:HAIL,:VENOSHOCK,:HIDDENPOWER,:TAUNT,:ICEBEAM,
-          :BLIZZARD,:HYPERBEAM,:PROTECT,:RAINDANCE,:SECRETPOWER,
-          :FRUSTRATION,:DOUBLETEAM,:SLUDGEWAVE,:SLUDGEBOMB,:ROCKTOMB,
-          :TORMENT,:FACADE,:REST,:ATTRACT,:THIEF,:ROUND,:ECHOEDVOICE,
-          :QUASH,:EMBARGO,:PAYBACK,:GIGAIMPACT,:THUNDERWAVE,:PSYCHUP,
-          :BULLDOZE,:DRAGONTAIL,:INFESTATION,:DREAMEATER,:SWAGGER,
-          :SLEEPTALK,:SUBSTITUTE,:SNARL,:DAZZLINGGLEAM,:CONFIDE,
-          :ROCKCLIMB,:POISONSWEEP,:IRRITATION,:LEECHLIFE,:CHARM,
-          :WHIRLPOOL,:FAKETEARS,:MUDSHOT,:BRINE,:ASSURANCE,:POWERSWAP,
-          :TAILSLAP,:DRAININGKISS,:MISTYTERRAIN,:SURF,:STRENGTH,
-          :WATERFALL,:DIVE,
-          # Move Tutors
-          :SNORE,:UPROAR,:BIND,:LASTRESORT,:COVET,:SNATCH,:IRONTAIL,
-          :SPITE,:ALLYSWITCH,:SIGNALBEAM,:BOUNCE,:WATERPULSE,:AQUATAIL,
-          :PAINSPLIT,:ICYWIND,:MAGICCOAT,:GASTROACID,:SKILLSWAP,
-          :GUNKSHOT,:KNOCKOFF,:BODYSLAM,:DRAGONDANCE,:TOXICSPIKES,
-          :PLAYROUGH,:VENOMDRENCH]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:POISONPOINT)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:MERCILESS)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
-          next getID(PBAbilities,:DEFIANT)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:SANDYGAST,{
-    "dexEntry"=>proc{|pokemon|
-      next if pokemon.form==0
-      next "After floods from Route 5's river drove it into Mt. Valor, it has adapted to the whims of the mountain. The mood crystal particles it carries allow it to change forms."
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0
-      next [55,55,80,15,70,45] # Aevian
-    },
-    "type1"=>proc{|pokemon|
-      next if pokemon.form==0
-      next getID(PBTypes,:GHOST)
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian #1
-        next getID(PBTypes,:ROCK)
-      when 2  # Aevian #2
-        next getID(PBTypes,:FIRE)
-      when 3  # Aevian #3
-        next getID(PBTypes,:ICE)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal 0
-      movelist=[]
-      case pokemon.form            # Aevian 1-3
-      when 1 ; movelist=[[1,:HARDEN],[1,:ABSORB],[5,:ASTONISH],[9,:STEALTHROCK],
-          [14,:ROCKBLAST],[18,:MEGADRAIN],[23,:ROCKTOMB],[27,:HYPNOSIS],
-          [32,:IRONDEFENSE],[36,:GIGADRAIN],[41,:SHADOWBALL],[45,:POWERGEM],
-          [50,:MORNINGSUN],[54,:SANDSTORM]]
-      when 2 ; movelist=[[1,:HARDEN],[1,:ABSORB],[5,:ASTONISH],[9,:WILLOWISP],
-          [14,:FIRESPIN],[18,:MEGADRAIN],[23,:FLAMEBURST],[27,:HYPNOSIS],
-          [32,:IRONDEFENSE],[36,:GIGADRAIN],[41,:SHADOWBALL],[45,:LAVAPLUME],
-          [50,:MORNINGSUN],[54,:SUNNYDAY]]
-      when 3 ; movelist=[[1,:HARDEN],[1,:ABSORB],[5,:ASTONISH],[9,:HAZE],
-          [14,:ICESHARD],[18,:MEGADRAIN],[23,:AURORABEAM],[27,:HYPNOSIS],
-          [32,:IRONDEFENSE],[36,:GIGADRAIN],[41,:SHADOWBALL],[45,:FREEZEDRY],
-          [50,:MOONLIGHT],[54,:HAIL]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:AMNESIA,:ANCIENTPOWER,:CAMOUFLAGE,:CURSE,:DESTINYBOND,
-          :SPITUP,:STOCKPILE,:SWALLOW]
-      when 2 ; eggmovelist=[:AMNESIA,:ANCIENTPOWER,:CAMOUFLAGE,:CURSE,:DESTINYBOND,
-          :SPITUP,:STOCKPILE,:SWALLOW]
-      when 3 ; eggmovelist=[:AMNESIA,:ANCIENTPOWER,:CAMOUFLAGE,:CURSE,:DESTINYBOND,
-          :SPITUP,:STOCKPILE,:SWALLOW]
-      end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:HIDDENPOWER,:TAUNT,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SMACKDOWN,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:SLUDGEWAVE,
-          :SANDSTORM,:ROCKTOMB,:FACADE,:REST,:ATTRACT,:ROUND,
-          :ENERGYBALL,:EXPLOSION,:ROCKPOLISH,:STONEEDGE,:BULLDOZE,
-          :ROCKSLIDE,:DREAMEATER,:GRASSKNOT,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:NATUREPOWER,:CONFIDE,:ARENITEWALL,:SELFDESTRUCT,
-          :ROCKBLAST,:BRINE,:HEX,
-          # Move Tutors
-          :RECYCLE,:BLOCK,:SPITE,:AFTERYOU,:GIGADRAIN,
-          :WATERPULSE,:PAINSPLIT,:TRICK,:LASERFOCUS,:SNORE,
-          :STEALTHROCK,:SKILLSWAP,:ENDURE,:POWERGEM]
-      when 2; movelist=[# TMs
-          :TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SOLARBEAM,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:FLAMETHROWER,:SLUDGEWAVE,
-          :SANDSTORM,:FIREBLAST,:FACADE,:FLAMECHARGE,:REST,:ATTRACT,:ROUND,:OVERHEAT,:FOCUSBLAST,
-          :ENERGYBALL,:INCINERATE,:WILLOWISP,:EXPLOSION,:BULLDOZE,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:NATUREPOWER,:CONFIDE,:LAVASURF,:SELFDESTRUCT,
-          :ROCKBLAST,:FIRESPIN,:HEX,:PHANTOMFORCE,
-          # Move Tutors
-          :SHOCKWAVE,:RECYCLE,:BLOCK,:SPITE,:AFTERYOU,:GIGADRAIN,
-          :PAINSPLIT,:TRICK,:LASERFOCUS,:SNORE,
-          :STEALTHROCK,:SKILLSWAP,:ENDURE,:HEATWAVE]
-      when 3; movelist=[# TMs
-          :CALMMIND,:TOXIC,:HIDDENPOWER,:HAIL,:ICEBEAM,:BLIZZARD,:TAUNT,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SOLARBEAM,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:FACADE,:REST,:ATTRACT,:ROUND,:FOCUSBLAST,
-          :THUNDERWAVE,:FROSTBREATH,:GYROBALL,:EXPLOSION,:BULLDOZE,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:NATUREPOWER,:CONFIDE,:FLASHCANNON,:SELFDESTRUCT,
-          :ICICLESPEAR,:BRINE,:HEX,:PHANTOMFORCE,
-          # Move Tutors
-          :SHOCKWAVE,:RECYCLE,:BLOCK,:SPITE,:AFTERYOU,:GIGADRAIN,
-          :PAINSPLIT,:TRICK,:LASERFOCUS,:SNORE,:SKILLSWAP,:ENDURE,:ICYWIND]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian #1
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:CLEARBODY)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:STORMDRAIN)
-        end
-      when 2 # Aevian #2
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:FLAMEBODY)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:STEAMENGINE)
-        end
-      when 3 # Aevian #3
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:ICEBODY)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:BULLETPROOF)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    },
-    "getFormOnCreation"=>proc{|pokemon|
-      amaps=[6,139]# Map IDs for Aevian form
-      bmaps=[42,140]
-      cmaps=[45,146]
-      if $game_map && amaps.include?($game_map.map_id)
-        next 1
-      elsif $game_map && bmaps.include?($game_map.map_id)
-        next 2
-      elsif $game_map && cmaps.include?($game_map.map_id)
-        next 3
-      else
-        next 0
-      end 
-    }
-  })
-
-MultipleForms.register(:PALOSSAND,{
-    "dexEntry"=>proc{|pokemon|
-      next if pokemon.form==0
-      next "Palossand uses materials from the ruins within Mt. Valor to fortify itself. It's a mystery where it got the scarf and carrot it has in its Ice form, however."
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0
-      next [85,75,110,35,100,75] # Aevian
-    },
-    "type1"=>proc{|pokemon|
-      next if pokemon.form==0
-      next getID(PBTypes,:GHOST)
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian #1
-        next getID(PBTypes,:ROCK)
-      when 2  # Aevian #2
-        next getID(PBTypes,:FIRE)
-      when 3  # Aevian #3
-        next getID(PBTypes,:ICE)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1 ; movelist=[[1,:HARDEN],[1,:ABSORB],[1,:ASTONISH],[1,:STEALTHROCK],
-          [5,:ASTONISH],[9,:STEALTHROCK],[14,:ROCKBLAST],[18,:MEGADRAIN],[23,:ROCKTOMB],[27,:HYPNOSIS],
-          [32,:IRONDEFENSE],[36,:GIGADRAIN],[41,:SHADOWBALL],[47,:POWERGEM],
-          [57,:RECOVER],[60,:SANDSTORM]]
-      when 2 ; movelist=[[1,:HARDEN],[1,:ABSORB],[5,:ASTONISH],[9,:WILLOWISP],
-          [5,:ASTONISH],[9,:WILLOWISP],[14,:FIRESPIN],[18,:MEGADRAIN],[23,:FLAMEBURST],
-          [27,:HYPNOSIS],[32,:IRONDEFENSE],[36,:GIGADRAIN],[41,:SHADOWBALL],[47,:LAVAPLUME],
-          [57,:MORNINGSUN],[60,:SUNNYDAY]]
-      when 3 ; movelist=[[1,:HARDEN],[1,:ABSORB],[1,:ASTONISH],[1,:HAZE],
-          [5,:ASTONISH],[9,:HAZE],[14,:ICESHARD],[18,:MEGADRAIN],[23,:AURORABEAM],
-          [27,:HYPNOSIS],[32,:IRONDEFENSE],[36,:GIGADRAIN],[41,:SHADOWBALL],
-          [47,:FREEZEDRY],[57,:MOONLIGHT],[60,:HAIL]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0
-      movelist=[]
-      case pokemon.form
-      when 1; movelist=[# TMs
-          :TOXIC,:HIDDENPOWER,:TAUNT,:HYPERBEAM,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SMACKDOWN,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:SLUDGEWAVE,
-          :SANDSTORM,:ROCKTOMB,:FACADE,:REST,:ATTRACT,:ROUND,:EMBARGO,:FLING,
-          :ENERGYBALL,:EMBARGO,:EXPLOSION,:ROCKPOLISH,:GIGAIMPACT,:STONEEDGE,:BULLDOZE,
-          :ROCKSLIDE,:DREAMEATER,:GRASSKNOT,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:NATUREPOWER,:CONFIDE,:ARENITEWALL,:SELFDESTRUCT,
-          :ROCKBLAST,:BRINE,:HEX,
-          # Move Tutors
-          :RECYCLE,:BLOCK,:SPITE,:AFTERYOU,:GIGADRAIN,
-          :WATERPULSE,:PAINSPLIT,:TRICK,:LASERFOCUS,:SNORE,
-          :STEALTHROCK,:SKILLSWAP,:ENDURE,:POWERGEM,:STRENGTH]
-      when 2; movelist=[# TMs
-          :TOXIC,:HIDDENPOWER,:SUNNYDAY,:TAUNT,:HYPERBEAM,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SOLARBEAM,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:FLAMETHROWER,:SLUDGEWAVE,
-          :SANDSTORM,:FIREBLAST,:FACADE,:FLAMECHARGE,:REST,:ATTRACT,:ROUND,:OVERHEAT,:FOCUSBLAST,
-          :ENERGYBALL,:INCINERATE,:WILLOWISP,:EMBARGO,:EXPLOSION,:GIGAIMPACT,:BULLDOZE,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:NATUREPOWER,:CONFIDE,:LAVASURF,:SELFDESTRUCT,
-          :ROCKBLAST,:FIRESPIN,:HEX,:PHANTOMFORCE,
-          # Move Tutors
-          :SHOCKWAVE,:RECYCLE,:BLOCK,:SPITE,:AFTERYOU,:GIGADRAIN,
-          :PAINSPLIT,:TRICK,:LASERFOCUS,:SNORE,
-          :STEALTHROCK,:SKILLSWAP,:ENDURE,:HEATWAVE]
-      when 3; movelist=[# TMs
-          :CALMMIND,:TOXIC,:HIDDENPOWER,:HAIL,:ICEBEAM,:BLIZZARD,:TAUNT,:HYPERBEAM,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SOLARBEAM,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:FACADE,:REST,:ATTRACT,:ROUND,:FOCUSBLAST,
-          :THUNDERWAVE,:FROSTBREATH,:GYROBALL,:EMBARGO,:EXPLOSION,:GIGAIMPACT,:BULLDOZE,:SWAGGER,:SLEEPTALK,
-          :SUBSTITUTE,:NATUREPOWER,:CONFIDE,:FLASHCANNON,:SELFDESTRUCT,
-          :ICICLESPEAR,:BRINE,:HEX,:PHANTOMFORCE,:WHIRLPOOL,
-          # Move Tutors
-          :SHOCKWAVE,:RECYCLE,:BLOCK,:SPITE,:AFTERYOU,:GIGADRAIN,
-          :PAINSPLIT,:TRICK,:LASERFOCUS,:SNORE,:SKILLSWAP,:ENDURE,:ICYWIND]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian #1
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:CLEARBODY)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SOLIDROCK)
-        end
-      when 2 # Aevian #2
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:FLAMEBODY)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:STEAMENGINE)
-        end
-      when 3 # Aevian #3
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:ICEBODY)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:BULLETPROOF)
-        end
-      end  
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-## End of Regional Variants ##
-
-#### KUROTSUNE - 001 - START
-MultipleForms.register(:KYOGRE,{
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Primal Kyogre") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0     
-      next [100,150,90,90,180,160] # Primal
-    },
-    "ability"=>proc{|pokemon|
-      next if pokemon.form==0               
-      next getID(PBAbilities,:PRIMORDIALSEA) # Primal
-    },
-    "height"=>proc{|pokemon|
-      next 98 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 4300 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:GROUDON,{
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Primal Groudon") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0     
-      next [100,180,160,90,150,90] # Primal
-    },
-    "type2"=>proc{|pokemon|
-      next if pokemon.form==0     
-      next getID(PBTypes,:FIRE)  # Primal
-    },   
-    "ability"=>proc{|pokemon|
-      next if pokemon.form==0               
-      next getID(PBAbilities,:DESOLATELAND) # Primal
-    },
-    "height"=>proc{|pokemon|
-      next 50 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 9997 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-
-#### KUROTSUNE - 001 - END
-##### Mega Evolution forms #####################################################
-
-
-MultipleForms.register(:VENUSAUR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:VENUSAURITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Venusaur") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,100,123,80,122,120] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:THICKFAT) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 24 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1555 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:CHARIZARD,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:CHARIZARDITEX) || pokemon.isPreMega?)
-      next 2 if (isConst?(pokemon.item,PBItems,:CHARIZARDITEY) || pokemon.isPreMega?)
-      next 3 if (isConst?(pokemon.item,PBItems,:CHARIZARDITEG) || pokemon.isPreMega?)
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Charizard X") if pokemon.form==1
-      next _INTL("Mega Charizard Y") if pokemon.form==2
-      next _INTL("Mega Charizard G") if pokemon.form==3
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [78,130,111,100,130,85] if pokemon.form==1
-      next [78,104,78,100,159,115] if pokemon.form==2
-      next [78,119,98,105,134,105] if pokemon.form==3
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DRAGON) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TOUGHCLAWS) if pokemon.form==1
-      next getID(PBAbilities,:DROUGHT) if pokemon.form==2
-      next getID(PBAbilities,:SOLARPOWER) if pokemon.form==3
-    },
-    "weight"=>proc{|pokemon|
-      next 1105 if pokemon.form==1
-      next 1005 if pokemon.form==2
-      next 2216 if pokemon.form==3
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:BLASTOISE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:BLASTOISINITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Blastoise") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [79,103,120,78,135,115] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MEGALAUNCHER) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:ALAKAZAM,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:ALAKAZITE)|| pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Alakazam") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [55,50,65,150,175,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TRACE) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 480 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GENGAR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:GENGARITE) || pokemon.isPreMega?)
-      next 2 if isConst?(pokemon.item,PBItems,:GENGARITEG)
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Gengar") if pokemon.form==1
-      next _INTL("Mega Gengar G") if pokemon.form==2
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [60,65,80,130,170,95] if pokemon.form==1
-      next [90,150,100,110,65,115] if pokemon.form==2
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SHADOWTAG) if pokemon.form==1
-      next getID(PBAbilities,:CURSEDBODY) if pokemon.form==2
-    },
-    "height"=>proc{|pokemon|
-    next 611 if pokemon.form==1
-    next
-    },
-    "weight"=>proc{|pokemon|
-      next 405 if pokemon.form==1
-      next 611 if pokemon.form==2
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:KANGASKHAN,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:KANGASKHANITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Kangaskhan") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [105,125,100,100,60,100] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      #### KUROTSUNE - 004 - START
-      next getID(PBAbilities,:PARENTALBOND) if pokemon.form==1
-      #### KUROTSUNE - 004 - END
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1000 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:PINSIR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:PINSIRITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Pinsir") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [65,155,120,105,65,90] if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FLYING) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:AERILATE) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 590 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GYARADOS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:GYARADOSITE) || pokemon.isPreMega?)
-      next 2 if ((pokemon.item == PBItems::DEMONSTONE) && pokemon.form==0)
-      next 3 if ((pokemon.item == PBItems::DEMONSTONE) && pokemon.form==3)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-      next 3 if pokemon.form==3
-      next
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Gyarados") if pokemon.form==1
-      next _INTL("Rift Gyarados") if pokemon.form==2
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [95,155,109,81,70,130] if pokemon.form==1
-      next [70,110,100,100,90,78] if pokemon.form==2
-      next [300,110,150,51,100,150] if pokemon.form==3
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DARK) if pokemon.form==1
-      next getID(PBTypes,:GHOST) if pokemon.form==2
-      next getID(PBTypes,:STEEL) if pokemon.form==3
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MOLDBREAKER) if pokemon.form==1
-      next getID(PBAbilities,:INTIMIDATE2) if pokemon.form==2
-      next getID(PBAbilities,:LIQUIDVOICE) if pokemon.form==3
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 3050 if pokemon.form==1
-      next 3060 if pokemon.form==2
-      next 9060 if pokemon.form==3
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:AERODACTYL,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:AERODACTYLITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Aerodactyl") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,135,85,150,70,95] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TOUGHCLAWS) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 790 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MEWTWO,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:MEWTWONITEX) || pokemon.isPreMega?)
-      next 2 if (isConst?(pokemon.item,PBItems,:MEWTWONITEY) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Mewtwo X") if pokemon.form==1
-      next _INTL("Mega Mewtwo Y") if pokemon.form==2
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [106,190,100,130,154,100] if pokemon.form==1
-      next [106,150,70,140,194,120] if pokemon.form==2
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FIGHTING) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:STEADFAST) if pokemon.form==1
-      next getID(PBAbilities,:INSOMNIA) if pokemon.form==2
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1270 if pokemon.form==1
-      next 330 if pokemon.form==2
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:AMPHAROS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:AMPHAROSITE) || pokemon.isPreMega?)
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0 if pokemon.form==1
-      next 2 if pokemon.form==2
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Ampharos") if pokemon.form==1
-    },
-    "dexEntry"=>proc{|pokemon|
-      next "Its tail and horns glow bright enough to be clearly visible in even the harshest of snowstorms, making it invaluable for rescue missions during extreme weather." if pokemon.form==2 # Aevian
-      next 
-    },
-    
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Mega
-        next [90,95,105,45,165,110]
-      when 2 # Aevian
-        next [90,75,90,55,115,85]    
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Mega
-        next
-      when 2  # Aevian
-        next getID(PBTypes,:ICE)
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Mega
-        next getID(PBTypes,:DRAGON)
-      when 2  # Aevian
-        next getID(PBTypes,:ELECTRIC)
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0 || pokemon.form==1     # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 2 ; movelist=[[1,:THUNDERPUNCH],[1,:ZAPCANNON],[1,:HAZE],[1,:BLIZZARD],[1,:ICEPUNCH],[1,:TACKLE],[1,:HAIL],[1,:THUNDERWAVE],[1,:THUNDERSHOCK],[0,:THUNDERPUNCH],[4,:THUNDERWAVE],[8,:THUNDERSHOCK],[11,:COTTONSPORE],[16,:ICYWIND],[20,:TAKEDOWN],[25,:ICEBALL],[29,:CONFUSERAY],[35,:POWERGEM],[40,:DISCHARGE],[46,:COTTONGUARD],[51,:REST],[57,:REFLECT],[62,:THUNDER],[65,:BLIZZARD]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
-    "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 || pokemon.form==1
-      movelist=[]
-      case pokemon.form
-      when 2; movelist=[# TMs
-          :TOXIC,:HAIL,:HIDDENPOWER,:TAUNT,:ICEBEAM,:BLIZZARD,:HYPERBEAM,:PROTECT,:RAINDANCE,:SECRETPOWER,:SAFEGUARD,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,:SHADOWBALL,:DOUBLETEAM,:REFLECT,:FACADE,:REST,:ROUND,:ECHOEDVOICE,:FLING,:CHARGEBEAM,:PAYBACK,:GIGAIMPACT,:FLASH,:VOLTSWITCH,:THUNDERWAVE,:GYROBALL,:FROSTBREATH,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:FLASHCANNON,:WILDCHARGE,:ROCKSMASH,:CONFIDE,:ROCKCLIMB,:AURORAVEIL,:BRUTALSWING,:MEGAPUNCH,:MEGAKICK,:PAYDAY,:BEATUP,:WEATHERBALL,:FAKETEARS,:ICICLESPEAR,:GUARDSWAP,:TAILSLAP,:ELECTRICTERRAIN,:EERIEIMPULSE,:BREAKINGSWIPE,:AVALANCHE,:ZAPCANNON,:METRONOME,:DYNAMICPUNCH,:STRENGTH,
-          # Move Tutors
-          :SNORE,:HEALBELL,:ELECTROWEB,:SHOCKWAVE,:SNATCH,:RECYCLE,:IRONTAIL,:AFTERYOU,:SIGNALBEAM,:MAGNETRISE,:ROLEPLAY,:WATERPULSE,:ICEPUNCH,:THUNDERPUNCH,:ENDEAVOR,:FOCUSPUNCH,:ICYWIND,:LASERFOCUS,:MAGICCOAT,:OUTRAGE,:SKILLSWAP,:DRAGONPULSE,:BODYSLAM,:AGILITY,:ENDURE,:DRAGONDANCE,:POWERGEM,:ELECTROBALL,:PLAYROUGH,:BODYPRESS]
-      end
-      for i in 0...movelist.length
-        movelist[i]=getConst(PBMoves,movelist[i])
-      end
-      next movelist
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1
-        next getID(PBAbilities,:MOLDBREAKER)
-      when 2 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:FILTER)
-        elsif pokemon.abilityIndex!=0 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:COTTONDOWN)
-        end
-      end  
-    },
-    "weight"=>proc{|pokemon|
-      next 615 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SCIZOR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:SCIZORITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Scizor") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,150,140,75,65,100] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TECHNICIAN) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1250 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:HERACROSS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:HERACRONITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Heracross") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,185,115,75,40,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SKILLLINK) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 625 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:HOUNDOOM,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:HOUNDOOMINITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Houndoom") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [75,90,90,115,140,90] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SOLARPOWER) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 495 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:TYRANITAR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:TYRANITARITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Tyranitar") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [100,164,150,71,95,120] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SANDSTREAM) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2550 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
+  }
+})
 
 MultipleForms.register(:BLAZIKEN,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:BLAZIKENITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Blaziken") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,160,80,100,130,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SPEEDBOOST) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 520 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GARDEVOIR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:GARDEVOIRITE) || pokemon.isPreMega?
-      next 2 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Gardevoir") if pokemon.form==1
-      next _INTL("Rift Gardevoir") if pokemon.form==2
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [68,85,65,100,165,135] if pokemon.form==1
-      next [150,200,150,110,180,200] if pokemon.form==2
-      next [100,130,100,240,100,100] if pokemon.form==3
-      next [88,65,135,100,165,135] if pokemon.form==4
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PIXILATE) if pokemon.form==1
-      next getID(PBAbilities,:EXECUTION) if pokemon.form==2
-      next getID(PBAbilities,:EXECUTION) if pokemon.form==3
-      next getID(PBAbilities,:PIXILATE) if pokemon.form==4
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:FAIRY) if pokemon.form==2
-      next getID(PBTypes,:FAIRY) if pokemon.form==3
-      next getID(PBTypes,:FAIRY) if pokemon.form==4
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DARK) if pokemon.form==2
-      next getID(PBTypes,:DARK) if pokemon.form==3
-      next getID(PBTypes,:DARK) if pokemon.form==4
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 484 if pokemon.form==1
-      next 110 if pokemon.form==2
-      next 80 if pokemon.form==3
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MAWILE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:MAWILITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Mawile") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [50,105,125,50,55,95] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:HUGEPOWER) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 235 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:AGGRON,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:AGGRONITE) || pokemon.isPreMega?)
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Aggron") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,140,230,50,60,80] if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:STEEL) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:FILTER) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 3950 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MEDICHAM,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:MEDICHAMITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Medicham") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [60,100,85,100,80,85] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PUREPOWER) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 315 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MANECTRIC,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:MANECTITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Manectric") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,75,80,135,135,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:INTIMIDATE) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 440 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:BANETTE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:BANETTITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Banette") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [64,165,75,75,93,83] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PRANKSTER) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 130 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:ABSOL,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:ABSOLITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Absol") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [65,150,60,115,115,60] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MAGICBOUNCE) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 490 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GARCHOMP,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:GARCHOMPITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Garchomp") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [108,170,115,92,120,95] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SANDFORCE) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 950 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:LUCARIO,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:LUCARIONITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Lucario") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,145,88,112,140,70] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:ADAPTABILITY) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 575 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:ABOMASNOW,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:ABOMASITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Abomasnow") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [90,132,105,30,132,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SNOWWARNING) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1850 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:BEEDRILL,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:BEEDRILLITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Beedrill") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [65,150,40,145,15,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:ADAPTABILITY) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 14 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 405 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:PIDGEOT,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:PIDGEOTITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Pidgeot") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [83,80,80,121,135,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:NOGUARD) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 22 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 505 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SLOWBRO,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:SLOWBRONITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Slowbro") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [95,75,180,30,130,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SHELLARMOR) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 20 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1200 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:STEELIX,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:STEELIXITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Steelix") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [75,125,230,30,55,95] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SANDFORCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 105 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 7400 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SCEPTILE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:SCEPTILITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Sceptile") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,110,75,145,145,85] if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DRAGON) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:LIGHTNINGROD) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 19 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 552 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SWAMPERT,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:SWAMPERTITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Swampert") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [100,150,110,70,95,110] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SWIFTSWIM) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 19 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1020 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SABLEYE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:SABLENITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Sableye") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [50,85,125,20,85,115] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MAGICBOUNCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 5 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1610 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SHARPEDO,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:SHARPEDONITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Sharpedo") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,140,70,105,110,65] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:STRONGJAW) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 25 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1303 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:CAMERUPT,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:CAMERUPTITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Camerupt") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,120,100,20,145,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SHEERFORCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 25 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 3205 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:ALTARIA,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:ALTARIANITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Altaria") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [75,110,110,80,110,105] if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FAIRY) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PIXILATE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 15 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 206 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GLALIE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:GLALITITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Glalie") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,120,80,100,120,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:REFRIGERATE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 21 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 3502 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SALAMENCE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:SALAMENCITE) || pokemon.isPreMega?
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Salamence") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [95,145,130,120,120,90] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:AERILATE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 18 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1126 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:METAGROSS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:METAGROSSITE) || pokemon.isPreMega?
-      next 1 if pokemon.isPreMega?
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Metagross") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,145,150,110,105,110] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TOUGHCLAWS) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 25 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 9429 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:LATIAS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:LATIASITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Latias") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,100,120,110,140,150] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:LEVITATE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 18 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 520 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:LATIOS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:LATIOSITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Latios") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,130,100,110,160,120] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:LEVITATE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 23 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 700 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:RAYQUAZA,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if pokemon.knowsMove?(:DRAGONASCENT)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Rayquaza") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [105,180,100,115,180,100] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:DELTASTREAM) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 108 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 3920 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:LOPUNNY,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:LOPUNNITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Lopunny") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [65,136,94,135,54,96] if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FIGHTING) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SCRAPPY) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 13 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 283 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GALLADE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:GALLADITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Gallade") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [68,165,95,110,65,115] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:INNERFOCUS) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 16 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 564 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:AUDINO,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:AUDINITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Audino") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [103,60,126,50,80,126] if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FAIRY) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:HEALER) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 15 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 320 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:DIANCIE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DIANCITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Diancie") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [50,160,110,110,160,110] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MAGICBOUNCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 11 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 278 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-#######################GIGANTAMAX MEGAS##############################
-MultipleForms.register(:BUTTERFREE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:BUTTERFREENITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Butterfree") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [60,45,50,120,140,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TINTEDLENS) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 307 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 705 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MACHAMP,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:MACHAMPITE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Machamp") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [90,170,105,65,70,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:NOGUARD) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 503 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2866 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:KINGLER,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:KINGLERITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Kingler") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [55,169,135,96,60,60] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SHEERFORCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 403 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1332 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SNORLAX,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:SNORLAXITE) || pokemon.isPreMega?)
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Snorlax") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [160,140,95,20,75,150] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:THICKFAT) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 7111 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 100141 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GARBODOR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 2 if (isConst?(pokemon.item,PBItems,:GARBODORITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Garbodor") if pokemon.form==2
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,135,107,85,60,107] if pokemon.form==2
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:NEUTRALIZINGGAS) if pokemon.form==2
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 6033 if pokemon.form==2
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2366 if pokemon.form==2
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:MELMETAL,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:MELMETALITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Melmetal") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [135,183,163,45,85,85] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:IRONFIST) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 802 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 17637 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:CORVIKNIGHT,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:CORVIKNITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Corviknight") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [98,122,145,67,53,110] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MIRRORARMOR) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 703 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1653 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:ORBEETLE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:ORBEETLENITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Orbeetle") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [60,75,130,105,95,140] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PRANKSTER) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 899 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:DREDNAW,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:DREDNAWTITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Drednaw") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [90,155,110,94,48,88] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:STRONGJAW) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:COALOSSAL,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:COALOSSALITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Coalossal") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [110,135,150,35,80,100] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:STEAMENGINE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 13710 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 8845 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:FLAPPLE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:FLAPPLETITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Flapple") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,130,105,90,110,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:OWNTEMPO) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:APPLETUN,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:APPLETUNITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Appletun") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [110,95,110,20,140,110] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:THICKFAT) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:SANDACONDA,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:SANDACONDITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Sandaconda") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [72,127,125,91,105,90] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:THICKFAT) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-
-MultipleForms.register(:CENTISKORCH,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:CENTISKORCHITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Centiskorch") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [100,140,75,110,90,110] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:FLASHFIRE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:HATTERENE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:HATTERENITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Hatterene") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [57,107,115,25,166,130] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:MAGICBOUNCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:GRIMMSNARL,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:GRIMMSNARLITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Grimmsnarl") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [95,145,105,80,75,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PRANKSTER) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-
-MultipleForms.register(:ALCREMIE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 8 if (isConst?(pokemon.item,PBItems,:ALCREMITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Alcremie") if pokemon.form==8
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [65,80,105,74,130,141] if pokemon.form==8
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:AROMAVEIL) if pokemon.form==8
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==8
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==8
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:COPPERAJAH,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:COPPERAJITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Copperajah") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [122,155,84,40,94,105] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SHEERFORCE) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:DURALUDON,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if (isConst?(pokemon.item,PBItems,:DURALUDONITE) || pokemon.isPreMega?)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Mega Duraludon") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [70,95,130,110,150,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:LIGHTNINGROD) if pokemon.form==1
-      next
-    },
-    "height"=>proc{|pokemon|
-      next 303 if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2456 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-#######################DIMENSIONAL RIFT FORMS##############################
-MultipleForms.register(:GALVANTULA,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Galvantula") if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:POISON) if pokemon.form==1
-      next
-    },   
-    "getBaseStats"=>proc{|pokemon|
-      next [70,80,100,130,80,160] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:PARENTALBOND) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:VOLCANION,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("DEMON Volcanion") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [110,60,80,20,90,200] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:WATERABSORB) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:CHANDELURE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 2 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0 if pokemon.form==2
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Aevian Chandelure") if pokemon.form==1
-      next _INTL("Rift Chandelure") if pokemon.form==2
-    },
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 0
-        next
-      when 1
-        next [65,55,90,80,145,90]
-      when 2
-        next [110,25,69,100,200,110] 
-      end
-    },
-    "type1"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:GHOST)
-      when 2  # Rift
-        next 
-      end
-    },
-    "type2"=>proc{|pokemon|
-      case pokemon.form
-      when 0  # Normal
-        next
-      when 1  # Aevian
-        next getID(PBTypes,:ELECTRIC)
-      when 2  # Rift
-        next 
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0 || pokemon.form==1      # Normal
-      movelist=[]
-      case pokemon.form            # Alola
-      when 1; movelist=[[1,:THUNDERSHOCK],[1,:THUNDERWAVE],[1,:PAINSPLIT],[1,:CONFUSERAY],[1,:HEX],[1,:ZAPCANNON]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
-      end
-      next movelist
-    },
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 110, 120, 80, 70, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MERCILESS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:VILETOUCH],[1,:POISONSWEEP],[1,:PINMISSILE],[1,:SPIKECANNON],
+                      [1,:DISFIGURE],[1,:LITHOFORM],[1,:IRONDEFENSE],[1,:ACCELEROCK],
+                      [1,:SCRATCH],[1,:GROWL],[1,:ROCKTHROW],[1,:SANDATTACK],
+                      [5,:ROCKTHROW],[10,:SANDATTACK],[14,:METALCLAW],[20,:FURYATTACK],
+                      [25,:ROCKTOMB],[30,:BANEFULBUNKER],[31,:BULKUP],[37,:FOCUSENERGY],
+                      [44,:ROCKSLIDE],[50,:SMARTSTRIKE],[56,:STEALTHROCK],[57,:POISONJAB],
+                      [63,:STONEEDGE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
     "getMoveCompatibility"=>proc{|pokemon|
-      next if pokemon.form==0 || pokemon.form==1
+      next if pokemon.form==0
       movelist=[]
       case pokemon.form
-      when 1; movelist=[# TMs
-          :CALMMIND,:TOXIC,:HIDDENPOWER,:TAUNT,:HYPERBEAM,:PROTECT,:RAINDANCE,:SECRETPOWER,:SAFEGUARD,:FRUSTRATION,:THUNDERBOLT,:THUNDER,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:TORMENT,:FACADE,:FLAMECHARGE,:REST,:ATTRACT,:THIEF,:ROUND,:OVERHEAT,:CHARGEBEAM,:WILLOWISP,:EMBARGO,:PAYBACK,:GIGAIMPACT,:FLASH,:VOLTSWITCH,:THUNDERWAVE,:PSYCHUP,:DREAMEATER,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:FLASHCANNON,:TRICKROOM,:DARKPULSE,:CONFIDE,:FIRESPIN,:HEX,:ELECTRICTERRAIN,:EERIEIMPULSE,:ZAPCANNON,
-          # Move Tutors
-          :SNORE,:ELECTROWEB,:UPROAR,:SHOCKWAVE,:RECYCLE,:SPITE,:ALLYSWITCH,:SIGNALBEAM,:IRONDEFENSE,:MAGNETRISE,:PAINSPLIT,:ICYWIND,:LASERFOCUS,:TRICK,:MAGICROOM,:WONDERROOM,:FOULPLAY,:SKILLSWAP,:SPIKES,:ENDURE,:FUTURESIGHT,:ELECTROBALL,:STOREDPOWER]
+      when 1; movelist=[# TMs 
+	  :AGILITY,:ARENITEWALL,:BATONPASS,:CROSSPOISON,:CUT,:DISFIGURE,:EVISCERATE,:FALSESWIPE,:GUNKSHOT,:IRONDEFENSE,:KNOCKOFF,:LASERFOCUS,:LITHOFORM,:MEGAKICK,:MEGAPUNCH,:METEORBEAM,:PINMISSILE,:POISONSWEEP,:ROCKBLAST,:ROCKPOLISH,:SLASHANDBURN,:SLUDGEBOMB,:SLUDGEWAVE,:SMARTSTRIKE,:SPIKES,:STEALTHROCK,:STEELWING,:STONEEDGE,:SWIFT,:TOXIC,:TOXICSPIKES,:VENOMDRENCH,:VENOSHOCK,:VILEMERCY,:AERIALACE,:ENCHANT,:BRICKBREAK,:BULKUP,:BULLDOZE,:CONFIDE,:ENDURE,:FACADE,:FOCUSENERGY,:FRUSTRATION,:HIDDENPOWER,:POISONJAB,:PROTECT,:REST,:RETURN,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROCKYVERDICT,:ROUND,:SCARYFACE,:SECRETPOWER,:SLEEPTALK,:SMACKDOWN,:SNORE,:STRENGTH,:SUBSTITUTE,:SWORDSDANCE,:THUNDERPUNCH,:WORKUP]
       end
       for i in 0...movelist.length
         movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 0 # Normal
-        next
-      when 1 # Aevian
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
-          next getID(PBAbilities,:ILLUMINATE)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:VOLTABSORB)
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:LEVITATE)
-        end
-      when 2 # Rift
-        next getID(PBAbilities,:PROTEAN)
-      end  
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==2
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
+	"onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:CARNIVINE,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Carnivine") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [80,110,75,115,120,100] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:THICKFAT) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DRAGON) if pokemon.form==1
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:GARBODOR,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Garbodor") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [120,80,190,10,120,190] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:POISONHEAL) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DARK) if pokemon.form==1
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
+  }
+})
 
-MultipleForms.register(:FERROTHORN,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Ferrothorn") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [300,80,240,20,80,250] if pokemon.form==1
-      next [600,250,100,240,80,100] if pokemon.form==2
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SHIFT) if pokemon.form==1
-      next getID(PBAbilities,:SHIFT) if pokemon.form==2
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:FIRE) if pokemon.form==1
-      next getID(PBTypes,:FIRE) if pokemon.form==2
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:STEEL) if pokemon.form==1
-      next getID(PBTypes,:STEEL) if pokemon.form==2
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 110 if pokemon.form==1
-      next 2101 if pokemon.form==2
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:DARKRAI,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Puppet Master") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [500,50,300,1,60,300] if pokemon.form==1
-      next [500,1,80,1,80,1] if pokemon.form==2
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:WORLDOFNIGHTMARES) if pokemon.form==1
-      next getID(PBAbilities,:WORLDOFNIGHTMARES) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:DARK) if pokemon.form==1
-      next getID(PBTypes,:DARK) if pokemon.form==2
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:PSYCHIC) if pokemon.form==1
-      next getID(PBTypes,:PSYCHIC) if pokemon.form==2
-    },
-    "weight"=>proc{|pokemon|
-      next 1011 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:XERNEAS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Storm-9 Wind") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [450,70,150,20,140,150] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TEMPEST) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:FLYING) if pokemon.form==1
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FLYING) if pokemon.form==1
-    },
-    "weight"=>proc{|pokemon|
-      next 0001 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:REGIROCK,{
-    "getBaseStats"=>proc{|pokemon|
-      next [200,120,200,160,120,150] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:SAVAGERY) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:ROCK) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FIGHTING) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 110 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:TANGELA,{
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TANGLINGHAIR) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:GRASS) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:DARK) if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:TANGROWTH,{
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TANGLINGHAIR) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:GRASS) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:GHOST) if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:RALTS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Ralts") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [100,50,80,105,50,80] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:FRIENDGUARD) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:FAIRY) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:POISON) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 70 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-MultipleForms.register(:KIRLIA,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Kirlia") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [100,50,90,105,50,90] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:FRIENDGUARD) if pokemon.form==1
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:FAIRY) if pokemon.form==1
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FIRE) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 110 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:HIPPOWDON,{
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:POISON) if pokemon.form==1
-      next getID(PBTypes,:POISON) if pokemon.form==2
-      next
-    },  
-    "getBaseStats"=>proc{|pokemon|
-      next [200,152,180,47,152,142] if pokemon.form==1
-      next [158,162,158,47,118,122] if pokemon.form==2
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:ACCUMULATION) if pokemon.form==1
-      next getID(PBAbilities,:ACCUMULATION) if pokemon.form==2
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 2025 if pokemon.form==1
-      next 1855 if pokemon.form==2
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-MultipleForms.register(:FROSLASS,{
-    "getMegaForm"=>proc{|pokemon|
-      next 1 if isConst?(pokemon.item,PBItems,:DEMONSTONE)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Rift Froslass and Rotom") if pokemon.form==1
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [300,60,150,60,130,150] if pokemon.form==1 #Clefairy Doll
-      next [500,60,130,180,300,130] if pokemon.form==2 #Released Form
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:TEMPORALSHIFT) if pokemon.form==1
-      next getID(PBAbilities,:TEMPORALSHIFT) if pokemon.form==2
-      next
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:ELECTRIC) if pokemon.form==1
-      next getID(PBTypes,:ELECTRIC) if pokemon.form==2
-      next
-    },
-    "type2"=>proc{|pokemon|
-      next getID(PBTypes,:FAIRY) if pokemon.form==1
-      next getID(PBTypes,:ICE) if pokemon.form==2
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 10 if pokemon.form==1
-      next 60 if pokemon.form==2
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
-      pbSeenForm(pokemon)
-    }
-  })
-
-#### MECH Variants ############################################################
-MultipleForms.register(:MAGNETON,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                        # Standard Mode
-      next [80,1,90,40,150,120] if pokemon.form==1 # Amalgamation
-      
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,0,0,0,0,0] if pokemon.form==1 # Amalgamation
-      
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:ADAPTABILITY) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:CLAYDOL,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                       # Standard Mode
-      next [120,1,180,50,70,180] if pokemon.form==1 # Amalgamation
-      
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,0,0,0,0,0] if pokemon.form==1 # Amalgamation
-      
-    },
-    
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:STEEL) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:AFTERMATH) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:GOLURK,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                       # Standard Mode
-      next [120,180,90,40,90,90] if pokemon.form==1 # Amalgamation
-      
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,0,0,0,0,0] if pokemon.form==1 # Amalgamation
-      
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:STEEL) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:AFTERMATH) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:SIGILYPH,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                         # Standard Mode
-      next [80,50,70,80,150,90] if pokemon.form==1 # Amalgamation
-      
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,0,0,0,0,0] if pokemon.form==1 # Amalgamation
-      
-    },
-    "type1"=>proc{|pokemon|
-      next getID(PBTypes,:STEEL) if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:AFTERMATH) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:METANG,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                         # Standard Mode
-      next [80,120,120,80,60,90] if pokemon.form==1 # Amalgamation
-      
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,0,0,0,0,0] if pokemon.form==1 # Amalgamation
-      
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:IRONFIST) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:LAIRON,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                         # Standard Mode
-      next [80,110,90,140,70,70] if pokemon.form==1 # Amalgamation
-      
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,0,0,0,0,0] if pokemon.form==1 # Amalgamation
-      
-    },
-    "type2"=>proc{|pokemon|
-      next (PBTypes::STEEL) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 7500 if pokemon.form==1
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:STRONGJAW) if pokemon.form==1
-      next
-    }
-  })
-
-##### Misc forms ###############################################################
-MultipleForms.register(:MUNNA,{
-    "getBaseStats"=>proc{|pokemon|
-      next [76,67,45,24,25,45] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next if pokemon.form==0 # Normal
-      if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0) # Aevian
-        next getID(PBAbilities,:BADDREAMS)
-      elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-        next getID(PBAbilities,:SHEDSKIN)  
-      elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
-          next getID(PBAbilities,:TOUGHCLAWS)
+MultipleForms.register(:MUDKIP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 70, 50, 50, 50, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SCRAPPY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:THICKFAT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:TACKLE],[1,:GROWL],[4,:KARATECHOP],[6,:FORESIGHT],
+                      [9,:MUDSLAP],[9,:ROCKTHROW],[12,:FOCUSENERGY],[15,:ENDURE],
+                      [17,:BITE],[18,:VACUUMWAVE],[20,:BIDE],[21,:ROCKSLIDE],
+                      [27,:BULKUP],[28,:PROTECT],[30,:BRICKBREAK],[33,:CRUNCH],
+                      [33,:SCREECH],[36,:SLAM],[41,:HAMMERARM],[44,:DRAGONDANCE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "getMoveCompatibility"=>proc{|pokemon|
+    next if pokemon.form==0
+    movelist=[]
+    case pokemon.form
+    when 1; movelist=[# TMs 
+		:AERIALACE,:AQUATAIL,:ENCHANT,:AURASPHERE,:BATTLECRY,:BODYPRESS,:BODYSLAM,
+		:BREAKINGSWIPE,:BRICKBREAK,:BULKUP,:BULLDOZE,:COACHING,:CONFIDE,:DRAGONCHEER,
+		:DRAGONCLAW,:DRAGONPULSE,:DRAGONTAIL,:DRAINPUNCH,:DUALCHOP,:EARTHQUAKE,
+		:ENDEAVOR,:ENDURE,:FACADE,:FALSESWIPE,:FIREFANG,:FIREPUNCH,:FLING,:FOCUSBLAST,
+		:FOCUSENERGY,:FOCUSPUNCH,:FRUSTRATION,:GILDEDBARGAIN,:GYROBALL,:HAIL,:HEATCRASH,
+		:HEAVYSLAM,	:HELPINGHAND,:HIDDENPOWER,:HYPERVOICE,:ICEFANG,:ICEPUNCH,:IRONTAIL,
+		:LOWKICK,:OUTRAGE,:POISONJAB,:PROTECT,:REST,:RETURN,:REVERSAL,:ROAR,:ROCKSLIDE,
+		:ROCKSMASH,:ROCKTOMB,:ROCKYVERDICT,:ROUND,:SANDSTORM,:SCALESHOT,:SCARYFACE,
+		:SCREECH,:SECRETPOWER,:SHADOWCLAW,:SHOWSTOPPER,:SLEEPTALK,:SMACKDOWN,:SNORE,
+		:SOULJAVELIN,:STOMPINGTANTRUM,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SWORDSDANCE,
+		:TAILSLAP,:TAUNT,:THUNDERFANG,:THUNDERPUNCH,:VACUUMWAVE,:WORKUP,:XSCISSOR]
       end
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:DRAININGKISS],[1,:LEER],[5,:SCRATCH],[7,:YAWN],[11,:ASSURANCE],[13,:NIGHTMARE],[17,:MOONLIGHT],[19,:HYPNOSIS],
-          [23,:NIGHTSLASH],[25,:SLASH],[29,:PLAYROUGH],[31,:SHADOWCLAW],[35,:HONECLAWS],[41,:LOVELYKISS],[43,:GLARE]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:MARSHTOMP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 85, 70, 60, 70, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SCRAPPY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:THICKFAT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:BELLOW],[1,:DUALCHOP],[1,:SURF],[1,:TACKLE],
+                      [1,:GROWL],[1,:KARATECHOP],[1,:MUDSLAP],[1,:FORESIGHT],
+                      [4,:KARATECHOP],[9,:MUDSLAP],[12,:FOCUSENERGY],[18,:BITE],
+                      [22,:RANCOR],[28,:ROCKSLIDE],[32,:PROTECT],[35,:BULKUP],
+                      [38,:BRICKBREAK],[42,:SLAM],[45,:SCREECH],[48,:DUALCHOP],
+                      [52,:DRAGONDANCE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "getMoveCompatibility"=>proc{|pokemon|
+    next if pokemon.form==0
+    movelist=[]
+    case pokemon.form
+    when 1; movelist=[# TMs 
+		:AERIALACE,:AQUATAIL,:ENCHANT,:AURASPHERE,:BATTLECRY,:BODYPRESS,:BODYSLAM,
+		:BREAKINGSWIPE,:BRICKBREAK,:BULKUP,:BULLDOZE,:COACHING,:CONFIDE,:DRAGONCHEER,
+		:DRAGONCLAW,:DRAGONPULSE,:DRAGONTAIL,:DRAINPUNCH,:DUALCHOP,:EARTHQUAKE,
+		:ENDEAVOR,:ENDURE,:FACADE,:FALSESWIPE,:FIREFANG,:FIREPUNCH,:FLING,:FOCUSBLAST,
+		:FOCUSENERGY,:FOCUSPUNCH,:FRUSTRATION,:GILDEDBARGAIN,:GYROBALL,:HAIL,:HEATCRASH,
+		:HEAVYSLAM,	:HELPINGHAND,:HIDDENPOWER,:HYPERVOICE,:ICEFANG,:ICEPUNCH,:IRONTAIL,
+		:LOWKICK,:OUTRAGE,:POISONJAB,:PROTECT,:REST,:RETURN,:REVERSAL,:ROAR,:ROCKSLIDE,
+		:ROCKSMASH,:ROCKTOMB,:ROCKYVERDICT,:ROUND,:SANDSTORM,:SCALESHOT,:SCARYFACE,
+		:SCREECH,:SECRETPOWER,:SHADOWCLAW,:SHOWSTOPPER,:SLEEPTALK,:SMACKDOWN,:SNORE,
+		:SOULJAVELIN,:STOMPINGTANTRUM,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SWORDSDANCE,
+		:TAILSLAP,:TAUNT,:THUNDERFANG,:THUNDERPUNCH,:VACUUMWAVE,:WORKUP,:XSCISSOR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:SWAMPERT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 110, 80, 90, 100, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SCRAPPY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:THICKFAT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:DRAGONJAUNT],[1,:BELLOW],[1,:AURASPHERE],[1,:HAMMERARM],
+                      [1,:CRUNCH],[1,:DUALCHOP],[1,:FORESIGHT],[1,:ROCKTHROW],
+                      [1,:TACKLE],[1,:GROWL],[1,:KARATECHOP],[1,:MUDSLAP],
+                      [4,:KARATECHOP],[9,:MUDSLAP],[12,:FOCUSENERGY],[18,:BIDE],
+                      [22,:RANCOR],[28,:ROCKSLIDE],[32,:PROTECT],[39,:BRICKBREAK],
+                      [44,:SLAM],[49,:SCREECH],[51,:DUALCHOP],[56,:ENDEAVOR],
+                      [63,:CLOSECOMBAT]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "getMoveCompatibility"=>proc{|pokemon|
+    next if pokemon.form==0
+    movelist=[]
+    case pokemon.form
+    when 1; movelist=[# TMs 
+		:AERIALACE,:AQUATAIL,:ENCHANT,:AURASPHERE,:BATTLECRY,:BODYPRESS,:BODYSLAM,
+		:BREAKINGSWIPE,:BRICKBREAK,:BULKUP,:BULLDOZE,:COACHING,:CONFIDE,:DRAGONCHEER,
+		:DRAGONCLAW,:DRAGONPULSE,:DRAGONTAIL,:DRAINPUNCH,:DUALCHOP,:EARTHQUAKE,
+		:ENDEAVOR,:ENDURE,:FACADE,:FALSESWIPE,:FIREFANG,:FIREPUNCH,:FLING,:FOCUSBLAST,
+		:FOCUSENERGY,:FOCUSPUNCH,:FRUSTRATION,:GILDEDBARGAIN,:GYROBALL,:HAIL,:HEATCRASH,
+		:HEAVYSLAM,	:HELPINGHAND,:HIDDENPOWER,:HYPERBEAM,:HYPERVOICE,:ICEFANG,:ICEPUNCH,:IRONTAIL,
+		:LOWKICK,:OUTRAGE,:POISONJAB,:PROTECT,:REST,:RETURN,:REVERSAL,:ROAR,:ROCKSLIDE,
+		:ROCKSMASH,:ROCKTOMB,:ROCKYVERDICT,:ROUND,:SANDSTORM,:SCALESHOT,:SCARYFACE,
+		:SCREECH,:SECRETPOWER,:SHADOWCLAW,:SHOWSTOPPER,:SLEEPTALK,:SMACKDOWN,:SNORE,
+		:SOULJAVELIN,:STOMPINGTANTRUM,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SWORDSDANCE,
+		:TAILSLAP,:TAUNT,:THUNDERFANG,:THUNDERPUNCH,:VACUUMWAVE,:WORKUP,:XSCISSOR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:TREECKO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 55, 45, 65, 70, 35]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CLOUDNINE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:POUND],[1,:LEER],[3,:GUST],[6,:MIST],
+                      [9,:QUICKATTACK],[13,:FAIRYWIND],[17,:CONFUSION],[21,:AIRCUTTER],
+                      [25,:AGILITY],[27,:COTTONGUARD],[29,:HALLUCINATE],[33,:MIRRORMOVE],
+                      [37,:AIRSLASH],[41,:QUICKGUARD],[45,:EXTRASENSORY],[49,:CALMMIND]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
     "getMoveCompatibility"=>proc{|pokemon|
       next if pokemon.form==0
       movelist=[]
       case pokemon.form
       when 1; movelist=[# TMs
-          :WORKUP,:TOXIC,:HAIL,:HIDDENPOWER,:TAUNT,:HYPERBEAM,:PROTECT,:SECRETPOWER,:FRUSTRATION,
-          :SMACKDOWN,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:SANDSTORM,:ROCKTOMB,:AERIALACE,:TORMENT,
-          :FACADE,:REST,:ATTRACT,:FALSESWIPE,:FLING,:CHARGEBEAM,:QUASH,:SHADOWCLAW,:PAYBACK,:GIGAIMPACT,
-          :GYROBALL,:SWORDSDANCE,:PSYCHUP,:DREAMEATER,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,:TRICKROOM,:SNARL,
-          :DARKPULSE,:DAZZLINGGLEAM,:CONFIDE,:LEECHLIFE,:SCREECH,:SCARYFACE,:FAKETEARS,:ASSURANCE,
-          :POWERSWAP,:DRAININGKISS,:HONECLAWS,:CUT,
-        # Move Tutors
-          :SNORE,:UPROAR,:WORRYSEED,:SNATCH,:SPITE,:GRAVITY,:WATERPULSE,:PAINSPLIT,:LASERFOCUS,:TRICK,
-          :MAGICROOM,:WONDERROOM,:GASTROACID,:THROATCHOP,:SKILLSWAP,:KNOCKOFF,:AMNESIA,:BATONPASS,:ENCORE,
-          :FUTURESIGHT,:AURASPHERE,:PLAYROUGH]
-    end
-    for i in 0...movelist.length
-      movelist[i]=getConst(PBMoves,movelist[i])
-    end
-    next movelist
-  },
-  "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:ASSIST,:CURSE,:DISABLE,:ENCORE,
-          :MEANLOOK,:MEMENTO,:NIGHTSHADE,:SNORE,
-          :SONICBOOM]
+			:ACROBATICS,:AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:ALLURINGVOICE,:ALLYSWITCH,:ENCHANT,:AURASPHERE,:BATONPASS,:BOUNCE,:BREAKINGSWIPE,:BUGBUZZ,:CALMMIND,:CONDESCEND,:CONFIDE,:COVET,:CUT,:DAZZLINGGLEAM,:DEFOG,:DRAININGKISS,:DUALWINGBEAT,:FACADE,:FAERIEFIB,:FALSESWIPE,:FLING,:FLY,:FRUSTRATION,:HALLUCINATE,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HURRICANE,:HYPERVOICE,:ICYWIND,:INFESTATION,:IRONTAIL,:JETSTREAM,:MISTYEXPLOSION,:MISTYTERRAIN,:PROTECT,:PSYCHICNOISE,:PSYCHOCUT,:QUASH,:REST,:RETURN,:ROLEPLAY,:ROOST,:ROUND,:SCALESHOT,:SECRETPOWER,:SERAPHSEMBRACE,:SHADOWCLAW,:SIGNALBEAM,:SKITTERSMACK,:SKYDROP,:SLASHANDBURN,:SLEEPTALK,:SNORE,:SONICSCREAM,:STEELWING,:SUBSTITUTE,:TAILWIND,:TAUNT,:THIEF,:TRINITYFORCE,:UTURN,:WORKUP]
       end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
-      end
-      next eggmovelist
-    },
-  "type1"=>proc{|pokemon|
-    next getID(PBTypes,:DARK) if pokemon.form==1
-  },
-  "type2"=>proc{|pokemon|
-    next getID(PBTypes,:FAIRY) if  pokemon.form==1
-  },
-  "getEvo"=>proc{|pokemon|
-      next if pokemon.form==0                  # Normal
-      next [[33,1042,518]]                        # Aevian   
-  },
-  "weight"=>proc{|pokemon|
-    next 101 if pokemon.form==1
-    next
-  },
-  "getFormOnCreation"=>proc{|pokemon|
-      maps=[57] # Map IDs for second form
-      if $game_map && maps.include?($game_map.map_id)
-        next 1
-      else
-        next 0
-      end
-    },
-  "onSetForm"=>proc{|pokemon,form|
-    pbSeenForm(pokemon)
-  }
-})
-MultipleForms.register(:MUSHARNA,{
-    "getMegaForm"=>proc{|pokemon|
-      next 2 if isConst?(pokemon.item,PBItems,:PULSEPLUS)
-      next
-    },
-    "getUnmegaForm"=>proc{|pokemon|
-      next 0 if pokemon.form==2
-    },
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Pulse+ Musharna") if pokemon.form==2
-      next
-    },
-    "getBaseStats"=>proc{|pokemon|
-      next [116,107,85,29,65,85] if pokemon.form==1
-      next [115,50,90,10,90,80] if pokemon.form==2
-      next
-    },
-    
-    "ability"=>proc{|pokemon|
-      next if pokemon.form==0
-      if pokemon.form==1
-        if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0) # Alola
-          next getID(PBAbilities,:BADDREAMS)
-        elsif pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
-          next getID(PBAbilities,:SHEDSKIN)  
-        elsif pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
-            next getID(PBAbilities,:TOUGHCLAWS)
-        end
-      end
-      next getID(PBAbilities,:MISTYSURGE) if pokemon.form==2
-      next
-    },
-    "getMoveList"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      movelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; movelist=[[1,:MISTYTERRAIN],[1,:DRAININGKISS],[1,:LEER],
-        [1,:ASSURANCE],[1,:LOVELYKISS]]
-      end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
     },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:GROVYLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 65, 65, 85, 95, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CLOUDNINE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:MIMIC],[1,:POUND],[1,:LEER],[1,:MIST],
+                      [1,:EXTRASENSORY],[1,:GUST],[1,:AIRSLASH],[1,:QUICKATTACK],
+                      [6,:MIST],[9,:QUICKATTACK],[13,:FAIRYWIND],[18,:CONFUSION],
+                      [20,:DRAININGKISS],[23,:WINDVORTEX],[25,:AIRCUTTER],[28,:AGILITY],
+                      [33,:HALLUCINATE],[38,:MIRRORMOVE],[43,:EXTRASENSORY],[48,:AIRSLASH],
+                      [53,:QUICKGUARD],[58,:MOONBLAST],[63,:CALMMIND]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
     "getMoveCompatibility"=>proc{|pokemon|
       next if pokemon.form==0
       movelist=[]
       case pokemon.form
       when 1; movelist=[# TMs
-          :WORKUP,:TOXIC,:HAIL,:HIDDENPOWER,:TAUNT,:HYPERBEAM,:PROTECT,:SECRETPOWER,
-          :FRUSTRATION,:SMACKDOWN,:RETURN,:PSYCHIC,:SHADOWBALL,:DOUBLETEAM,:SANDSTORM,
-          :ROCKTOMB,:AERIALACE,:TORMENT,:FACADE,:REST,:ATTRACT,:FALSESWIPE,:FLING,:CHARGEBEAM,
-          :QUASH,:WILLOWISP,:EXPLOSION,:SHADOWCLAW,:PAYBACK,:GIGAIMPACT,:GYROBALL,:SWORDSDANCE,
-          :PSYCHUP,:ROCKSLIDE,:XSCISSOR,:POISONJAB,:DREAMEATER,:SWAGGER,:SLEEPTALK,:SUBSTITUTE,
-          :TRICKROOM,:ROCKSMASH,:SNARL,:DARKPULSE,:DAZZLINGGLEAM,:CONFIDE,:ROCKCLIMB,:SLASHANDBURN,
-          :BRUTALSWING,:LEECHLIFE,:SCREECH,:SELFDESTRUCT,:SCARYFACE,:BEATUP,:FAKETEARS,:ASSURANCE,
-          :POWERSWAP,:PSYCHOCUT,:CROSSPOISON,:PHANTOMFORCE,:DRAININGKISS,:MISTYTERRAIN,:EERIEIMPULSE,
-          :BREAKINGSWIPE,:HONECLAWS,:CUT,:FLY,:STRENGTH,
-        # Move Tutors
-        :SNORE,:UPROAR,:BLOCK,:WORRYSEED,:SNATCH,:SPITE,:GRAVITY,:WATERPULSE,
-        :PAINSPLIT,:ZENHEADBUTT,:LASERFOCUS,:TRICK,:MAGICROOM,:WONDERROOM,:GASTROACID,
-        :FOULPLAY,:THROATCHOP,:SKILLSWAP,:DUALCHOP,:KNOCKOFF,:BODYSLAM,:AMNESIA,:BATONPASS,:ENCORE,
-        :FUTURESIGHT,:AURASPHERE,:POWERGEM,:STOREDPOWER,:PLAYROUGH,:VENOMDRENCH,:DARKESTLARIAT,:BODYPRESS]
-    end
-    for i in 0...movelist.length
-      movelist[i]=getConst(PBMoves,movelist[i])
-    end
-    next movelist
-  },
-    "getEggMoves"=>proc{|pokemon|
-      next if pokemon.form==0      # Normal
-      eggmovelist=[]
-      case pokemon.form            # Aevian
-      when 1 ; eggmovelist=[:ASSIST,:CURSE,:DISABLE,:ENCORE,
-          :MEANLOOK,:MEMENTO,:NIGHTSHADE,:SNORE,
-          :SONICBOOM]
+			:ACROBATICS,:AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:ALLURINGVOICE,:ALLYSWITCH,:ENCHANT,:AURASPHERE,:BATONPASS,:BOUNCE,:BREAKINGSWIPE,:BUGBUZZ,:CALMMIND,:CONDESCEND,:CONFIDE,:COVET,:CUT,:DAZZLINGGLEAM,:DEFOG,:DRAININGKISS,:DUALWINGBEAT,:FACADE,:FAERIEFIB,:FALSESWIPE,:FLING,:FLY,:FRUSTRATION,:HALLUCINATE,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HURRICANE,:HYPERVOICE,:ICYWIND,:INFESTATION,:IRONTAIL,:JETSTREAM,:MISTYEXPLOSION,:MISTYTERRAIN,:PROTECT,:PSYCHICNOISE,:PSYCHOCUT,:QUASH,:REST,:RETURN,:ROLEPLAY,:ROOST,:ROUND,:SCALESHOT,:SECRETPOWER,:SERAPHSEMBRACE,:SHADOWCLAW,:SIGNALBEAM,:SKITTERSMACK,:SKYDROP,:SLASHANDBURN,:SLEEPTALK,:SNORE,:SONICSCREAM,:STEELWING,:SUBSTITUTE,:TAILWIND,:TAUNT,:THIEF,:TRINITYFORCE,:UTURN,:WORKUP]
       end
-      for i in eggmovelist
-        i=getID(PBMoves,i)
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
       end
-      next eggmovelist
+      next movelist
     },
-  "type1"=>proc{|pokemon|
-    next getID(PBTypes,:DARK) if pokemon.form==1
-  },
-  "type2"=>proc{|pokemon|
-    next getID(PBTypes,:FAIRY) if  pokemon.form==1
-    next getID(PBTypes,:FAIRY) if  pokemon.form==2
-  },
-  "weight"=>proc{|pokemon|
-    next 1011 if pokemon.form==2
-    next
-  },
-  "onSetForm"=>proc{|pokemon,form|
-    pbSeenForm(pokemon)
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
   }
 })
 
-
-MultipleForms.register(:SOLROCK,{
-    "getBaseStats"=>proc{|pokemon|
-      case pokemon.form
-      when 1; next [90,110,90,44,75,90] # Solrock Dominant
-      when 2; next [90,44,90,75,110,90] # Lunatone Dominant
-      else;   next                          
-      end
-    },
-    "ability"=>proc{|pokemon|
-      case pokemon.form
-      when 1; next getID(PBAbilities,:SOLARIDOL)
-      when 2; next getID(PBAbilities,:LUNARIDOL)
-      else;   next                                
-      end
-    },
-    "evYield"=>proc{|pokemon|
-      case pokemon.form
-      when 1; next [0,3,0,0,0,0] # Solrock dom
-      when 2; next [0,0,0,0,3,0] # Solrock dom
-      else;   next               # Kyurem
-      end
-    },
-    "getMoveList"=>proc{|pokemon|
+MultipleForms.register(:SCEPTILE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 85, 85, 105, 120, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CLOUDNINE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:MISTYSTEP],[1,:MIMIC],[1,:TAILWIND],[1,:AURASPHERE],
+                      [1,:POUND],[1,:GUST],[1,:EXTRASENSORY],[1,:LEER],
+                      [1,:MIST],[1,:QUICKATTACK],[6,:MIST],[9,:QUICKATTACK],
+                      [13,:FAIRYWIND],[18,:CONFUSION],[20,:DRAININGKISS],[23,:WINDVORTEX],
+                      [25,:AIRCUTTER],[28,:AGILITY],[33,:HALLUCINATE],[39,:MIRRORMOVE],
+                      [45,:EXTRASENSORY],[51,:AIRSLASH],[57,:QUICKGUARD],[63,:MOONBLAST],
+                      [69,:CALMMIND]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
       next if pokemon.form==0
       movelist=[]
       case pokemon.form
-      when 1; movelist=[[1,:FIRESPIN],[1,:ROCKTOMB],[8,:IMPRISON],
-          [15,:COSMICPOWER],[22,:SMACKDOWN],[29,:ROCKPOLISH],
-          [32,:STONEEDGE],[37,:TAKEDOWN],[43,:BULLDOZE],
-          [46,:PSYCHIC],[50,:ZENHEADBUTT],[58,:FLAREBLITZ],
-          [68,:SOLARBEAM],[80,:SOLARFLARE]]
+      when 1; movelist=[# TMs
+			:ACROBATICS,:AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:ALLURINGVOICE,:ALLYSWITCH,:ENCHANT,:AURASPHERE,:BATONPASS,:BOUNCE,:BREAKINGSWIPE,:BUGBUZZ,:CALMMIND,:CONDESCEND,:CONFIDE,:COVET,:CUT,:DAZZLINGGLEAM,:DEFOG,:DRAININGKISS,:DUALWINGBEAT,:FACADE,:FAERIEFIB,:FALSESWIPE,:FLING,:FLY,:FRUSTRATION,:HALLUCINATE,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HURRICANE,:HYPERVOICE,:ICYWIND,:INFESTATION,:IRONTAIL,:JETSTREAM,:MISTYEXPLOSION,:MISTYTERRAIN,:PROTECT,:PSYCHICNOISE,:PSYCHOCUT,:QUASH,:REST,:RETURN,:ROLEPLAY,:ROOST,:ROUND,:SCALESHOT,:SECRETPOWER,:SERAPHSEMBRACE,:SHADOWCLAW,:SIGNALBEAM,:SKITTERSMACK,:SKYDROP,:SLASHANDBURN,:SLEEPTALK,:SNORE,:SONICSCREAM,:STEELWING,:SUBSTITUTE,:TAILWIND,:TAUNT,:THIEF,:TRINITYFORCE,:UTURN,:WORKUP]
       end
-      for i in movelist
-        i[1]=getConst(PBMoves,i[1])
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
       end
       next movelist
-    }
-  })
-
-MultipleForms.register(:JIGGLYPUFF,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                       # Standard Mode
-      next [73,73,73,121,127,73] if pokemon.form==1 # Tuff Puff
     },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,2,0,0,2,0] if pokemon.form==1 # Tuff Puff
-    },
-    "ability"=>proc{|pokemon|
-      next if pokemon.form==0               # Normal
-      if pokemon.abilityflag && pokemon.abilityflag!=2
-        next getID(PBAbilities,:BEASTBOOST) if pokemon.form==1 # Tuff Puff
-      end
-    }
-  })
-
-MultipleForms.register(:GOOMY,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                           # Standard Mode
-      next [90,90,90,90,90,90] if pokemon.form==1       # Goomink
-      next [100,130,95,95,95,110] if pokemon.form==2    # Goomink Hero
-      next [120,150,140,100,100,140] if pokemon.form==3 # Goomink Actual Hero
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,2,0,0,2,0] if pokemon.form==1 # Goomink
-      next [0,4,0,0,0,0] if pokemon.form==2 # Goomink Actual Hero
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:JUSTIFIED) if pokemon.form==2
-      next getID(PBAbilities,:JUSTIFIED) if pokemon.form==3
-      next
-    }
-  })
-
-MultipleForms.register(:WAILORD,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                        # Standard Mode
-      next [800,100,80,80,90,100] if pokemon.form==1 # Kawopudunga
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [4,0,0,0,0,0] if pokemon.form==1 # Kawopudunga
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:WATERVEIL) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:EMBOAR,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0                        # Standard Mode
-      next [120,195,110,80,10,10] if pokemon.form==1 # Big Betty
-    },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [0,4,0,0,0,0] if pokemon.form==1 # Big Betty
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:RECKLESS) if pokemon.form==1
-      next
-    }
-  })
-
-MultipleForms.register(:PIKACHU,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0             # Normal
-      case pokemon.form
-      when 2; next [55,80,50,120,75,60] # Tazer/Partner Forme
-      end
-    },
-    "onSetForm"=>proc{|pokemon,form|
+	"onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
-    }
-  })
+  }
+})
 
-MultipleForms.register(:EEVEE,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0             # Normal
+MultipleForms.register(:FENNEKIN,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [62, 40, 45, 40, 60, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POWEROFALCHEMY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HEALER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:SCRATCH],[1,:TAILWHIP],[5,:BUBBLE],[11,:PLAYNICE],
+                      [14,:ESSENCEFEED],[17,:LIFEDEW],[20,:BUBBLEBEAM],[25,:HELPINGHAND],
+                      [27,:HEX],[31,:HEALPULSE],[35,:SCALD],[38,:HEALINGWISH],
+                      [41,:SHADOWBALL],[43,:FOLLOWME],[46,:WISH],[48,:WATERSPOUT]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
       case pokemon.form
-      when 2; next [65,75,70,75,65,85] # Tazer/Partner Forme
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ENCHANT,:AURASPHERE,:BRINE,:BURNINGJEALOUSY,:CALMMIND,:CONFIDE,:COSMICPOWER,:COVET,:DARKPULSE,:DAZZLINGGLEAM,:DELUGE,:DIVE,:DRAININGKISS,:DREAMEATER,:ECHOEDVOICE,:ENERGYBALL,:FACADE,:FAERIEFIB,:FAKETEARS,:FALSESWIPE,:FIREBLAST,:FIREFANG,:FIRESPIN,:FLAMECHARGE,:FLAMETHROWER,:FLASH,:FRUSTRATION,:GRASSKNOT,:HALLUCINATE,:HEALBELL,:HEATCRASH,:HEX,:HIDDENPOWER,:HYPERVOICE,:IRRITATION,:LIGHTSCREEN,:LIQUIDATION,:MAGICCOAT,:MAGICROOM,:MAGMADRIFT,:METRONOME,:NATUREPOWER,:OVERHEAT,:PERFORATE,:POWERGEM,:PROTECT,:PSYCHUP,:PSYCHICNOISE,:RAINDANCE,:REFLECT,:REST,:RETALIATE,:RETURN,:ROUND,:SAFEGUARD,:SCALD,:SCORCHINGSANDS,:SECRETPOWER,:SHADOWBALL,:SIGNALBEAM,:SKILLSWAP,:SLEEPTALK,:SNARL,:SNORE,:SUBSTITUTE,:SUNFURY,:SUNNYDAY,:SURF,:SWELTERINGSTRIKE,:SWIFT,:TEMPERFLARE,:TORMENT,:TRICK,:TRICKROOM,:TRINITYFORCE,:UNSTABLEMATTER,:WATERPULSE,:WHIRLPOOL,:WILLOWISP,:WONDERROOM,:WORKUP]
       end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
     },
-    "onSetForm"=>proc{|pokemon,form|
+	"onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
-    }
-  })
+  }
+})
 
-MultipleForms.register(:MELTAN,{
-    "getBaseStats"=>proc{|pokemon|
-      next if pokemon.form==0               # Standard Mode
-      next [5,5,5,5,5,5] if pokemon.form==1 # HP
-      next [5,5,5,5,5,5] if pokemon.form==2 # ATTACK
-      next [5,5,5,5,5,5] if pokemon.form==3 # DEFENSE
-      next [5,5,5,5,5,5] if pokemon.form==4 # SPEED
-      next [5,5,5,5,5,5] if pokemon.form==5 # SP. DEF
-      next [5,5,5,5,5,5] if pokemon.form==6 # SP ATT
+MultipleForms.register(:BRAIXEN,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 58, 59, 59, 73, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POWEROFALCHEMY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HEALER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:INCINERATE],[1,:SCRATCH],[1,:TAILWHIP],[1,:BUBBLE],
+                      [5,:BUBBLE],[11,:PLAYNICE],[14,:ESSENCEFEED],[18,:LIFEDEW],
+                      [22,:BUBBLEBEAM],[28,:BONFIRE],[31,:HEX],[36,:HEALPULSE],
+                      [41,:SCALD],[45,:HEALINGWISH],[49,:SHADOWBALL],[52,:HEATWAVE],
+                      [56,:WISH],[59,:WATERSPOUT]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ENCHANT,:AURASPHERE,:BRINE,:BURNINGJEALOUSY,:CALMMIND,:CONFIDE,:COSMICPOWER,:COVET,:DARKPULSE,:DAZZLINGGLEAM,:DELUGE,:DIVE,:DRAININGKISS,:DREAMEATER,:ECHOEDVOICE,:ENERGYBALL,:FACADE,:FAERIEFIB,:FAKETEARS,:FALSESWIPE,:FIREBLAST,:FIREFANG,:FIRESPIN,:FLAMECHARGE,:FLAMETHROWER,:FLASH,:FRUSTRATION,:GRASSKNOT,:HALLUCINATE,:HEALBELL,:HEATCRASH,:HEX,:HIDDENPOWER,:HYPERVOICE,:IRRITATION,:LIGHTSCREEN,:LIQUIDATION,:MAGICCOAT,:MAGICROOM,:MAGMADRIFT,:METRONOME,:NATUREPOWER,:OVERHEAT,:PERFORATE,:POWERGEM,:PROTECT,:PSYCHUP,:PSYCHICNOISE,:RAINDANCE,:REFLECT,:REST,:RETALIATE,:RETURN,:ROUND,:SAFEGUARD,:SCALD,:SCORCHINGSANDS,:SECRETPOWER,:SHADOWBALL,:SIGNALBEAM,:SKILLSWAP,:SLEEPTALK,:SNARL,:SNORE,:SUBSTITUTE,:SUNFURY,:SUNNYDAY,:SURF,:SWELTERINGSTRIKE,:SWIFT,:TEMPERFLARE,:TORMENT,:TRICK,:TRICKROOM,:TRINITYFORCE,:UNSTABLEMATTER,:WATERPULSE,:WHIRLPOOL,:WILLOWISP,:WONDERROOM,:WORKUP]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
     },
-    "evYield"=>proc{|pokemon|
-      next if pokemon.form==0 # Standard Mode
-      next [12,0,0,0,0,0] if pokemon.form==1 # HP
-      next [0,12,0,0,0,0] if pokemon.form==2 # ATT
-      next [0,0,12,0,0,0] if pokemon.form==3 # DEF
-      next [0,0,0,12,0,0] if pokemon.form==4 # SPEED
-      next [0,0,0,0,12,0] if pokemon.form==5 # SP DEF
-      next [0,0,0,0,0,12] if pokemon.form==6 # SP ATT
-    }
-  })
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
 
 MultipleForms.register(:DELPHOX,{
-    "getMegaName"=>proc{|pokemon|
-      next _INTL("Augmented Delphox") if pokemon.form==1
-      next
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [114, 69, 75, 72, 104, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POWEROFALCHEMY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HEALER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:PYROCLASM],[1,:INCINERATE],[1,:RECOVER],[1,:FOLLOWME],
+                      [1,:HELPINGHAND],[1,:MYSTICALFIRE],[1,:SCRATCH],[1,:TAILWHIP],
+                      [1,:BUBBLE],[1,:PLAYNICE],[5,:BUBBLE],[11,:PLAYNICE],
+                      [14,:ESSENCEFEED],[18,:LIFEDEW],[22,:BUBBLEBEAM],[28,:BONFIRE],
+                      [31,:HEX],[38,:HEALPULSE],[45,:SCALD],[51,:HEALINGWISH],
+                      [57,:SHADOWBALL],[62,:HEATWAVE],[68,:WISH],[74,:WATERSPOUT],
+                      [80,:INFERNO]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ENCHANT,:AURASPHERE,:BRINE,:BURNINGJEALOUSY,:CALMMIND,:CONFIDE,:COSMICPOWER,:COVET,:DARKPULSE,:DAZZLINGGLEAM,:DELUGE,:DIVE,:DRAININGKISS,:DREAMEATER,:ECHOEDVOICE,:ENERGYBALL,:FACADE,:FAERIEFIB,:FAKETEARS,:FALSESWIPE,:FIREBLAST,:FIREFANG,:FIRESPIN,:FLAMECHARGE,:FLAMETHROWER,:FLASH,:FRUSTRATION,:GRASSKNOT,:HALLUCINATE,:HEALBELL,:HEATCRASH,:HEX,:HIDDENPOWER,:HYPERVOICE,:IRRITATION,:LIGHTSCREEN,:LIQUIDATION,:MAGICCOAT,:MAGICROOM,:MAGMADRIFT,:METRONOME,:NATUREPOWER,:OVERHEAT,:PERFORATE,:POWERGEM,:PROTECT,:PSYCHUP,:PSYCHICNOISE,:RAINDANCE,:REFLECT,:REST,:RETALIATE,:RETURN,:ROUND,:SAFEGUARD,:SCALD,:SCORCHINGSANDS,:SECRETPOWER,:SHADOWBALL,:SIGNALBEAM,:SKILLSWAP,:SLEEPTALK,:SNARL,:SNORE,:SUBSTITUTE,:SUNFURY,:SUNNYDAY,:SURF,:SWELTERINGSTRIKE,:SWIFT,:TEMPERFLARE,:TORMENT,:TRICK,:TRICKROOM,:TRINITYFORCE,:UNSTABLEMATTER,:WATERPULSE,:WHIRLPOOL,:WILLOWISP,:WONDERROOM,:WORKUP]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
     },
-    "getBaseStats"=>proc{|pokemon|
-      next [95,145,95,120,153,98] if pokemon.form==1
-      next
-    },
-    "ability"=>proc{|pokemon|
-      next getID(PBAbilities,:ADAPTABILITY) if pokemon.form==1
-      next
-    },
-    "weight"=>proc{|pokemon|
-      next 86 if pokemon.form==1
-      next
-    },
-    "onSetForm"=>proc{|pokemon,form|
+	"onSetForm"=>proc{|pokemon,form|
       pbSeenForm(pokemon)
-    }
-  })
+  }
+})
+
+MultipleForms.register(:FROAKIE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 44, 41, 71, 62, 56]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AMPLIFY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:OBLIVIOUS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:POUND],[1,:GROWL],[5,:HELPINGHAND],[8,:DISARMINGVOICE],
+                      [10,:COTTONSPORE],[14,:SWIFT],[18,:ROUND],[21,:BATTLECRY],
+                      [25,:SING],[29,:FRACTURE],[35,:UPROAR],[39,:SONICSCREAM],
+                      [43,:COTTONGUARD],[48,:HYPERVOICE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ENCHANT,:AURASPHERE,:BATTLECRY,:BRICKBREAK,:BULLETSEED,:CALMMIND,:CONFIDE,:DOUBLETEAM,:ECHOEDVOICE,:EMBARGO,:ENERGYBALL,:FACADE,:FAKETEARS,:FALSESWIPE,:FRUSTRATION,:GIGADRAIN,:GRASSKNOT,:GRASSYTERRAIN,:HEALBELL,:HELPINGHAND,:HIDDENPOWER,:HYPERVOICE,:LEAFBLADE,:LIGHTSCREEN,:LOTUSBLOOM,:MAGICALLEAF,:METRONOME,:NATUREPOWER,:PROTECT,:PSYCHUP,:PSYCHICNOISE,:RAINDANCE,:RECYCLE,:REFLECT,:REST,:RETALIATE,:RETURN,:ROLEPLAY,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SLASHANDBURN,:SLEEPTALK,:SNARL,:SNORE,:SOLARBEAM,:SOLARBLADE,:SONICSCREAM,:SUBSTITUTE,:SUNNYDAY,:SWIFT,:SYNTHESIS,:TAUNT,:TRICK,:UTURN,:UPROAR,:WEATHERBALL,:WORKUP,:WORRYSEED,:XSCISSOR,:ZENHEADBUTT]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:FROGADIER,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [52, 56, 54, 97, 83, 63]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AMPLIFY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:OBLIVIOUS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:MEGADRAIN],[1,:POUND],[1,:GROWL],[1,:HELPINGHAND],
+                      [5,:HELPINGHAND],[8,:DISARMINGVOICE],[10,:COTTONSPORE],[14,:SWIFT],
+                      [19,:ROUND],[23,:BATTLECRY],[28,:GIGADRAIN],[33,:FRACTURE],
+                      [40,:UPROAR],[45,:SONICSCREAM],[50,:COTTONGUARD],[56,:HYPERVOICE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ENCHANT,:AURASPHERE,:BATTLECRY,:BRICKBREAK,:BULLETSEED,:CALMMIND,:CONFIDE,:DOUBLETEAM,:ECHOEDVOICE,:EMBARGO,:ENERGYBALL,:FACADE,:FAKETEARS,:FALSESWIPE,:FRUSTRATION,:GIGADRAIN,:GRASSKNOT,:GRASSYTERRAIN,:HEALBELL,:HELPINGHAND,:HIDDENPOWER,:HYPERVOICE,:LEAFBLADE,:LIGHTSCREEN,:LOTUSBLOOM,:MAGICALLEAF,:METRONOME,:NATUREPOWER,:PROTECT,:PSYCHUP,:PSYCHICNOISE,:RAINDANCE,:RECYCLE,:REFLECT,:REST,:RETALIATE,:RETURN,:ROLEPLAY,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SLASHANDBURN,:SLEEPTALK,:SNARL,:SNORE,:SOLARBEAM,:SOLARBLADE,:SONICSCREAM,:SUBSTITUTE,:SUNNYDAY,:SWIFT,:SYNTHESIS,:TAUNT,:TRICK,:UTURN,:UPROAR,:WEATHERBALL,:WORKUP,:WORRYSEED,:XSCISSOR,:ZENHEADBUTT]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:GRENINJA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [67, 72, 71, 122, 95, 103]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AMPLIFY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:OBLIVIOUS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:NATURALORDER],[1,:MEGADRAIN],[1,:PETALDANCE],[1,:SNARL],
+                      [1,:ROLEPLAY],[1,:NOBLEROAR],[1,:SING],[1,:POUND],[1,:GROWL],
+                      [1,:HELPINGHAND],[1,:DISARMINGVOICE],[5,:HELPINGHAND],[8,:DISARMINGVOICE],
+                      [10,:COTTONSPORE],[14,:SWIFT],[19,:ROUND],[23,:BATTLECRY],
+                      [28,:GIGADRAIN],[33,:FRACTURE],[42,:UPROAR],[49,:SONICSCREAM],
+                      [56,:COTTONGUARD],[68,:HYPERVOICE],[70,:PETALDANCE],[77,:BOOMBURST]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ENCHANT,:AURASPHERE,:BATTLECRY,:BRICKBREAK,:BULLETSEED,:CALMMIND,:CONFIDE,:DOUBLETEAM,:ECHOEDVOICE,:EMBARGO,:ENERGYBALL,:FACADE,:FAKETEARS,:FALSESWIPE,:FRUSTRATION,:GIGADRAIN,:GRASSKNOT,:GRASSYTERRAIN,:HEALBELL,:HELPINGHAND,:HIDDENPOWER,:HYPERVOICE,:LEAFBLADE,:LIGHTSCREEN,:LOTUSBLOOM,:MAGICALLEAF,:METRONOME,:NATUREPOWER,:PROTECT,:PSYCHUP,:PSYCHICNOISE,:RAINDANCE,:RECYCLE,:REFLECT,:REST,:RETALIATE,:RETURN,:ROLEPLAY,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SLASHANDBURN,:SLEEPTALK,:SNARL,:SNORE,:SOLARBEAM,:SOLARBLADE,:SONICSCREAM,:SUBSTITUTE,:SUNNYDAY,:SWIFT,:SYNTHESIS,:TAUNT,:TRICK,:UTURN,:UPROAR,:WEATHERBALL,:WORKUP,:WORRYSEED,:XSCISSOR,:ZENHEADBUTT]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:CHESPIN,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [56, 65, 61, 48, 38, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ELECTRICSURGE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:GROWL],[1,:TACKLE],[5,:PESTER],[8,:ROLLOUT],
+                      [11,:SANDTOMB],[15,:DEFENSECURL],[18,:BUGBITE],[27,:TAKEDOWN],
+                      [32,:PINMISSILE],[35,:DIG],[39,:CURSE],[42,:BODYSLAM],
+                      [45,:PAINSPLIT],[48,:MEGAHORN]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERSHOCK,:ENCHANT,:BIND,:BLOCK,:BODYSLAM,:BREAKINGSWIPE,:BRICKBREAK,:BRUTALSWING,:BUGBITE,:BUGBUZZ,:CHARGEBEAM,:CONFIDE,:DATASURF,:DIG,:DRILLRUN,:ELECTRICTERRAIN,:ELECTROBALL,:ELECTROWEB,:ENDURE,:EXPLOSION,:FACADE,:FALSESWIPE,:FLASH,:FRUSTRATION,:GYROBALL,:HIDDENPOWER,:INFESTATION,:IRONDEFENSE,:IRONTAIL,:LEECHLIFE,:MEGAPUNCH,:MEGAHORN,:OVERCHARGE,:PAINSPLIT,:PINMISSILE,:PINCERGRIP,:POWERUPPUNCH,:PROTECT,:REST,:RETURN,:ROCKCLIMB,:ROCKSMASH,:ROUND,:SANDTOMB,:SCARYFACE,:SECRETPOWER,:SELFDESTRUCT,:SHOCKWAVE,:SIGNALBEAM,:SKITTERSMACK,:SLEEPTALK,:SMARTSTRIKE,:SNORE,:SPIKES,:STEELROLLER,:STRENGTH,:STRUGGLEBUG,:SUBSTITUTE,:SUPERCELLSLAM,:THUNDER,:THUNDERPUNCH,:THUNDERBOLT,:UTURN,:VOLTSWITCH,:WILDCHARGE,:WORKUP,:XSCISSOR,:ZAPCANNON]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:QUILLADIN,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [61, 95, 78, 57, 56, 58]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ELECTRICSURGE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:SPARK],[1,:GROWL],[1,:TACKLE],[5,:PESTER],
+                      [8,:ROLLOUT],[11,:SANDTOMB],[15,:DEFENSECURL],[19,:BUGBITE],
+                      [29,:ZINGZAP],[35,:PINMISSILE],[39,:DIG],[44,:CURSE],
+                      [48,:WILDCHARGE],[52,:PAINSPLIT],[56,:MEGAHORN]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERSHOCK,:ENCHANT,:BIND,:BLOCK,:BODYSLAM,:BREAKINGSWIPE,:BRICKBREAK,:BRUTALSWING,:BUGBITE,:BUGBUZZ,:CHARGEBEAM,:CONFIDE,:DATASURF,:DIG,:DRILLRUN,:ELECTRICTERRAIN,:ELECTROBALL,:ELECTROWEB,:ENDURE,:EXPLOSION,:FACADE,:FALSESWIPE,:FLASH,:FRUSTRATION,:GYROBALL,:HIDDENPOWER,:INFESTATION,:IRONDEFENSE,:IRONTAIL,:LEECHLIFE,:MEGAPUNCH,:MEGAHORN,:OVERCHARGE,:PAINSPLIT,:PINMISSILE,:PINCERGRIP,:POWERUPPUNCH,:PROTECT,:REST,:RETURN,:ROCKCLIMB,:ROCKSMASH,:ROUND,:SANDTOMB,:SCARYFACE,:SECRETPOWER,:SELFDESTRUCT,:SHOCKWAVE,:SIGNALBEAM,:SKITTERSMACK,:SLEEPTALK,:SMARTSTRIKE,:SNORE,:SPIKES,:STEELROLLER,:STRENGTH,:STRUGGLEBUG,:SUBSTITUTE,:SUPERCELLSLAM,:THUNDER,:THUNDERPUNCH,:THUNDERBOLT,:UTURN,:VOLTSWITCH,:WILDCHARGE,:WORKUP,:XSCISSOR,:ZAPCANNON]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:CHESNAUGHT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [88, 122, 107, 74, 64, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ELECTRICSURGE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:STORMHOLD],[1,:SPARK],[1,:GYROBALL],[1,:SPIKECANNON],
+                      [1,:BELLYDRUM],[1,:TACKLE],[1,:GROWL],[1,:PESTER],
+                      [1,:ROLLOUT],[5,:PESTER],[8,:ROLLOUT],[11,:SANDTOMB],
+                      [15,:DEFENSECURL],[19,:BUGBITE],[29,:ZINGZAP],[35,:PINMISSILE],
+                      [41,:DIG],[48,:CURSE],[54,:WILDCHARGE],[60,:PAINSPLIT],
+                      [66,:MEGAHORN],[72,:GYROBALL],[78,:AFTERSHOCK]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERSHOCK,:ENCHANT,:BIND,:BLOCK,:BODYSLAM,:BREAKINGSWIPE,:BRICKBREAK,:BRUTALSWING,:BUGBITE,:BUGBUZZ,:CHARGEBEAM,:CONFIDE,:DATASURF,:DIG,:DRILLRUN,:ELECTRICTERRAIN,:ELECTROBALL,:ELECTROWEB,:ENDURE,:EXPLOSION,:FACADE,:FALSESWIPE,:FLASH,:FRUSTRATION,:GYROBALL,:HIDDENPOWER,:INFESTATION,:IRONDEFENSE,:IRONTAIL,:LEECHLIFE,:MEGAPUNCH,:MEGAHORN,:OVERCHARGE,:PAINSPLIT,:PINMISSILE,:PINCERGRIP,:POWERUPPUNCH,:PROTECT,:REST,:RETURN,:ROCKCLIMB,:ROCKSMASH,:ROUND,:SANDTOMB,:SCARYFACE,:SECRETPOWER,:SELFDESTRUCT,:SHOCKWAVE,:SIGNALBEAM,:SKITTERSMACK,:SLEEPTALK,:SMARTSTRIKE,:SNORE,:SPIKES,:STEELROLLER,:STRENGTH,:STRUGGLEBUG,:SUBSTITUTE,:SUPERCELLSLAM,:THUNDER,:THUNDERPUNCH,:THUNDERBOLT,:UTURN,:VOLTSWITCH,:WILDCHARGE,:WORKUP,:XSCISSOR,:ZAPCANNON]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:FUECOCO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [59, 36, 63, 45, 67, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==0) || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:UNNERVE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REVERB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:TACKLE],[1,:LEER],[5,:MUDSLAP],[7,:ASTONISH],
+                      [12,:ROUND],[15,:MUDSHOT],[17,:CONFIDE],[21,:SNARL],
+                      [25,:TORMENT],[28,:FRACTURE],[32,:HYPERVOICE],[36,:SCORCHINGSANDS]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ARENITEWALL,:BATTLECRY,:BLOCK,:BREAKINGSWIPE,:BURNINGJEALOUSY,:CONFIDE,:CRUNCH,:DARKPULSE,:DIG,:DRILLRUN,:DUSTBOWL,:EARTHPOWER,:ECHOEDVOICE,:ENCORE,:ENDEAVOR,:ENDURE,:FACADE,:FAKETEARS,:FALSESWIPE,:FIREFANG,:FOULGAMBIT,:FOULPLAY,:FRUSTRATION,:GASTROACID,:GUNKSHOT,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HYPERVOICE,:ICEFANG,:IRRITATION,:KNOCKOFF,:LASHOUT,:METRONOME,:MUDSHOT,:OUTRAGE,:PAINSPLIT,:PAYDAY,:PAYBACK,:PHANTOMFORCE,:PINMISSILE,:PROTECT,:PSYCHICNOISE,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROLEPLAY,:ROUND,:SANDTOMB,:SANDSTORM,:SCARYFACE,:SCORCHINGSANDS,:SCREECH,:SECRETPOWER,:SHADOWBALL,:SIGNALBEAM,:SLEEPTALK,:SNARL,:SNORE,:SNUFFOUT,:SONICSCREAM,:STEALTHROCK,:STOMPINGTANTRUM,:SUBSTITUTE,:SUPERFANG,:SWAGGER,:THIEF,:THUNDERFANG,:TORMENT,:UPROAR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:CROCALOR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [78, 49, 81, 58, 90, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==0) || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:UNNERVE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REVERB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:PURSUIT],[1,:TACKLE],[1,:LEER],[5,:MUDSLAP],
+                      [7,:ASTONISH],[10,:BELLOW],[12,:ROUND],[15,:MUDSHOT],
+                      [17,:CONFIDE],[24,:SNARL],[28,:TORMENT],[32,:FRACTURE],
+                      [38,:HYPERVOICE],[42,:DARKPULSE],[47,:SCORCHINGSANDS]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ARENITEWALL,:BATTLECRY,:BLOCK,:BREAKINGSWIPE,:BURNINGJEALOUSY,:CONFIDE,:CRUNCH,:DARKPULSE,:DIG,:DRILLRUN,:DUSTBOWL,:EARTHPOWER,:ECHOEDVOICE,:ENCORE,:ENDEAVOR,:ENDURE,:FACADE,:FAKETEARS,:FALSESWIPE,:FIREFANG,:FOULGAMBIT,:FOULPLAY,:FRUSTRATION,:GASTROACID,:GUNKSHOT,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HYPERVOICE,:ICEFANG,:IRRITATION,:KNOCKOFF,:LASHOUT,:METRONOME,:MUDSHOT,:OUTRAGE,:PAINSPLIT,:PAYDAY,:PAYBACK,:PHANTOMFORCE,:PINMISSILE,:PROTECT,:PSYCHICNOISE,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROLEPLAY,:ROUND,:SANDTOMB,:SANDSTORM,:SCARYFACE,:SCORCHINGSANDS,:SCREECH,:SECRETPOWER,:SHADOWBALL,:SIGNALBEAM,:SLEEPTALK,:SNARL,:SNORE,:SNUFFOUT,:SONICSCREAM,:STEALTHROCK,:STOMPINGTANTRUM,:SUBSTITUTE,:SUPERFANG,:SWAGGER,:THIEF,:THUNDERFANG,:TORMENT,:UPROAR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:SKELEDIRGE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [100, 66, 104, 75, 110, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==0) || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:UNNERVE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REVERB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:PHANTOMCALL],[1,:PURSUIT],[1,:SING],[1,:PAINSPLIT],
+                      [1,:ALLURINGVOICE],[1,:TACKLE],[1,:LEER],[5,:MUDSLAP],
+                      [7,:ASTONISH],[10,:BELLOW],[12,:ROUND],[15,:MUDSHOT],
+                      [17,:CONFIDE],[24,:SNARL],[28,:TORMENT],[32,:FRACTURE],
+                      [38,:DARKPULSE],[42,:HYPERVOICE],[47,:SCORCHINGSANDS],[47,:NASTYPLOT],
+                      [58,:EARTHPOWER],[64,:SNUFFOUT]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ALLURINGVOICE,:ARENITEWALL,:BATTLECRY,:BLOCK,:BREAKINGSWIPE,:BURNINGJEALOUSY,:CONFIDE,:CRUNCH,:DARKPULSE,:DIG,:DRILLRUN,:DUSTBOWL,:EARTHPOWER,:ECHOEDVOICE,:ENCORE,:ENDEAVOR,:ENDURE,:FACADE,:FAKETEARS,:FALSESWIPE,:FIREFANG,:FOULGAMBIT,:FOULPLAY,:FRUSTRATION,:GASTROACID,:GUNKSHOT,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HYPERVOICE,:ICEFANG,:IRRITATION,:KNOCKOFF,:LASHOUT,:METRONOME,:MUDSHOT,:OUTRAGE,:PAINSPLIT,:PAYDAY,:PAYBACK,:PHANTOMFORCE,:PINMISSILE,:PROTECT,:PSYCHICNOISE,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROLEPLAY,:ROUND,:SANDTOMB,:SANDSTORM,:SCARYFACE,:SCORCHINGSANDS,:SCREECH,:SECRETPOWER,:SHADOWBALL,:SIGNALBEAM,:SLEEPTALK,:SNARL,:SNORE,:SNUFFOUT,:SONICSCREAM,:STEALTHROCK,:STOMPINGTANTRUM,:SUBSTITUTE,:SUPERFANG,:SWAGGER,:THIEF,:THUNDERFANG,:TORMENT,:UPROAR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:QUAXLY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 55, 45, 65, 50, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HALCYON)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:GROWL],[1,:POUND],[5,:POWDERSNOW],[7,:FEATHERDANCE],
+                      [10,:GUST],[13,:ICEBALL],[17,:DOUBLEHIT],[21,:ICYWIND],
+                      [24,:DUALWINGBEAT],[28,:MIRRORMOVE],[31,:AIRSLASH],[35,:TRIPLEAXEL]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:ENCHANT,:AURORAVEIL,:AVALANCHE,:BATONPASS,:BEATUP,:BLIZZARD,:BODYSLAM,:BOUNCE,:BRICKBREAK,:BULKUP,:CALMMIND,:CHARM,:CONFIDE,:DUALWINGBEAT,:ECHOEDVOICE,:ENCORE,:FACADE,:FALSESWIPE,:FLASHFREEZE,:FRUSTRATION,:GLACIALSLAM,:HAIL,:HELPINGHAND,:HIDDENPOWER,:ICEBEAM,:ICEPUNCH,:ICICLESPEAR,:ICYWIND,:KNOCKOFF,:LOWSWEEP,:MEGAKICK,:METRONOME,:PHRENICASSAULT,:POISONSWEEP,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:RAINDANCE,:REST,:RETURN,:ROCKSMASH,:ROOST,:ROUND,:SCRUTINIZE,:SECRETPOWER,:SLEEPTALK,:SLEETSTORM,:SNORE,:SPEEDSWAP,:STEELWING,:SUBSTITUTE,:SUCKERPUNCH,:SWIFT,:SWORDSDANCE,:TAILWIND,:TAUNT,:UTURN,:WORKUP,:ZENHEADBUTT]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:QUAXWELL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 70, 60, 85, 65, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HALCYON)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:HEARTSTAMP],[1,:GROWL],[1,:POUND],[5,:POWDERSNOW],
+                      [7,:FEATHDERDANCE],[10,:GUST],[13,:ICEBALL],[17,:TEETERDANCE],
+                      [19,:ICYWIND],[23,:PSYBEAM],[27,:DUALWINGBEAT],[32,:MIRRORMOVE],
+                      [38,:AIRSLASH],[43,:PSYCHIC],[48,:TRIPLEAXEL]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:ENCHANT,:AURORAVEIL,:AVALANCHE,:BATONPASS,:BEATUP,:BLIZZARD,:BODYSLAM,:BOUNCE,:BRICKBREAK,:BULKUP,:CALMMIND,:CHARM,:CONFIDE,:DUALWINGBEAT,:ECHOEDVOICE,:ENCORE,:FACADE,:FALSESWIPE,:FLASHFREEZE,:FRUSTRATION,:GLACIALSLAM,:HAIL,:HELPINGHAND,:HIDDENPOWER,:ICEBEAM,:ICEPUNCH,:ICICLESPEAR,:ICYWIND,:KNOCKOFF,:LOWSWEEP,:MEGAKICK,:METRONOME,:PHRENICASSAULT,:POISONSWEEP,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:RAINDANCE,:REST,:RETURN,:ROCKSMASH,:ROOST,:ROUND,:SCRUTINIZE,:SECRETPOWER,:SLEEPTALK,:SLEETSTORM,:SNORE,:SPEEDSWAP,:STEELWING,:SUBSTITUTE,:SUCKERPUNCH,:SWIFT,:SWORDSDANCE,:TAILWIND,:TAUNT,:UTURN,:WORKUP,:ZENHEADBUTT]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:QUAQUAVAL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [85, 85, 75, 120, 85, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HALCYON)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:SWANDIVE],[1,:HEARTSTAMP],[1,:STOREDPOWER],[1,:EARTHPOWER],
+                      [1,:GROWL],[1,:POUND],[5,:POWDERSNOW],[7,:FEATHERDANCE],
+                      [10,:GUST],[13,:ICEBALL],[17,:TEETERDANCE],[21,:ICYWIND],
+                      [27,:DUALWINGBEAT],[32,:MIRRORMOVE],[38,:ZENHEADBUTT],[43,:AIRSLASH],
+                      [47,:PSYCHIC],[52,:ROOST],[58,:TRIPLEAXEL],[64,:BLIZZARD]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:ENCHANT,:AURORAVEIL,:AVALANCHE,:BATONPASS,:BEATUP,:BLIZZARD,:BODYSLAM,:BOUNCE,:BRICKBREAK,:BULKUP,:CALMMIND,:CHARM,:CONFIDE,:DUALWINGBEAT,:ECHOEDVOICE,:ENCORE,:FACADE,:FALSESWIPE,:FLASHFREEZE,:FRUSTRATION,:GLACIALSLAM,:HAIL,:HELPINGHAND,:HIDDENPOWER,:ICEBEAM,:ICEPUNCH,:ICICLESPEAR,:ICYWIND,:KNOCKOFF,:LOWSWEEP,:MEGAKICK,:METRONOME,:PHRENICASSAULT,:POISONSWEEP,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:RAINDANCE,:REST,:RETURN,:ROCKSMASH,:ROOST,:ROUND,:SCRUTINIZE,:SECRETPOWER,:SLEEPTALK,:SLEETSTORM,:SNORE,:SPEEDSWAP,:STEELWING,:SUBSTITUTE,:SUCKERPUNCH,:SWIFT,:SWORDSDANCE,:TAILWIND,:TAUNT,:UTURN,:WORKUP,:ZENHEADBUTT]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:SPRIGATITO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 65, 45, 54, 40, 61]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PINPOINT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SKILLLINK)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:SCRATCH],[1,:TAILWHIP],[5,:RAM],[7,:POISONSTING],
+                      [10,:LOCKON],[13,:FURYSWIPES],[15,:METALCLAW],[17,:FURYATTACK],
+                      [21,:SPIKECANNON],[25,:AUTOTOMIZE],[28,:PINMISSILE],[32,:SMARTSTRIKE],
+                      [36,:SHARPEN]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AGILITY,:ASSURANCE,:ENCHANT,:BRICKBREAK,:BULLETSEED,:CONFIDE,:COVET,:EMBARGO,:ENCORE,:ERGOPROXY,:FACADE,:FAKETEARS,:FALSESWIPE,:FLASHCANNON,:FLING,:FOCUSENERGY,:FOULPLAY,:FRUSTRATION,:HEX,:HIDDENPOWER,:HONECLAWS,:ICICLESPEAR,:KNOCKOFF,:LASHOUT,:LASTRESORT,:LOWKICK,:PAINSPLIT,:PAYDAY,:PAYBACK,:PERFORATE,:PINMISSILE,:POISONJAB,:POLTERGEIST,:PROTECT,:PSYCHOCUT,:QUASH,:REST,:RETALIATE,:RETURN,:REVERSAL,:ROUND,:SCARYFACE,:SECRETPOWER,:SHADOWCLAW,:SKITTERSMACK,:SLASHANDBURN,:SLEEPTALK,:SMARTSTRIKE,:SNARL,:SNORE,:SNUFFOUT,:SOULJAVELIN,:SPIKES,:SPITE,:STARDESTROYER,:STEALTHROCK,:SUBSTITUTE,:SUCKERPUNCH,:SWORDSDANCE,:TALESEND,:THIEF,:TORMENT,:TOXIC,:TRICK,:UTURN,:WORKUP,:XSCISSOR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:FLORAGATO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [63, 83, 61, 63, 60, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PINPOINT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SKILLLINK)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:ASTONISH],[1,:SCRATCH],[1,:TAILWHIP],[5,:RAM],
+                      [7,:POISONSTING],[10,:LOCKON],[13,:FURYSWIPES],[15,:METALCLAW],
+                      [21,:SPIKECANNON],[24,:AUTOTOMIZE],[28,:SHADOWSNEAK],[33,:SHADOWCLAW],
+                      [38,:PINMISSILE],[42,:SHARPEN],[46,:PERFORATE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AGILITY,:ASSURANCE,:ENCHANT,:BRICKBREAK,:BULLETSEED,:CONFIDE,:COVET,:EMBARGO,:ENCORE,:ERGOPROXY,:FACADE,:FAKETEARS,:FALSESWIPE,:FLASHCANNON,:FLING,:FOCUSENERGY,:FOULPLAY,:FRUSTRATION,:HEX,:HIDDENPOWER,:HONECLAWS,:ICICLESPEAR,:KNOCKOFF,:LASHOUT,:LASTRESORT,:LOWKICK,:PAINSPLIT,:PAYDAY,:PAYBACK,:PERFORATE,:PINMISSILE,:POISONJAB,:POLTERGEIST,:PROTECT,:PSYCHOCUT,:QUASH,:REST,:RETALIATE,:RETURN,:REVERSAL,:ROUND,:SCARYFACE,:SECRETPOWER,:SHADOWCLAW,:SKITTERSMACK,:SLASHANDBURN,:SLEEPTALK,:SMARTSTRIKE,:SNARL,:SNORE,:SNUFFOUT,:SOULJAVELIN,:SPIKES,:SPITE,:STARDESTROYER,:STEALTHROCK,:SUBSTITUTE,:SUCKERPUNCH,:SWORDSDANCE,:TALESEND,:THIEF,:TORMENT,:TOXIC,:TRICK,:UTURN,:WORKUP,:XSCISSOR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:MEOWSCARADA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [76, 123, 70, 81, 70, 110]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PINPOINT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SKILLLINK)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:CURTAINCALL],[1,:ASTONISH],[1,:FELLSTINGER],[1,:NEEDLEARM],[1,:ENCORE],
+                      [1,:SPIRITSHACKLE],[1,:FLING],[1,:SCRATCH],[1,:TAILWHIP],[5,:RAM],
+                      [7,:POISONSTING],[10,:LOCKON],[13,:FURYSWIPES],[15,:METALCLAW],
+                      [21,:SPIKECANNON],[24,:AUTOTOMIZE],[29,:SHADOWSNEAK],[33,:SHADOWCLAW],
+                      [38,:PINMISSILE],[42,:SMARTSTRIKE],[47,:LASTRESORT],[52,:PERFORATE],
+                      [58,:SHARPEN],[64,:GUILLOTINE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AGILITY,:ASSURANCE,:ENCHANT,:BRICKBREAK,:BULLETSEED,:CONFIDE,:COVET,:EMBARGO,:ENCORE,:ERGOPROXY,:FACADE,:FAKETEARS,:FALSESWIPE,:FLASHCANNON,:FLING,:FOCUSENERGY,:FOULPLAY,:FRUSTRATION,:HEX,:HIDDENPOWER,:HONECLAWS,:ICICLESPEAR,:KNOCKOFF,:LASHOUT,:LASTRESORT,:LOWKICK,:PAINSPLIT,:PAYDAY,:PAYBACK,:PERFORATE,:PINMISSILE,:POISONJAB,:POLTERGEIST,:PROTECT,:PSYCHOCUT,:QUASH,:REST,:RETALIATE,:RETURN,:REVERSAL,:ROUND,:SCARYFACE,:SECRETPOWER,:SHADOWCLAW,:SKITTERSMACK,:SLASHANDBURN,:SLEEPTALK,:SMARTSTRIKE,:SNARL,:SNORE,:SNUFFOUT,:SOULJAVELIN,:SPIKES,:SPITE,:STARDESTROYER,:STEALTHROCK,:SUBSTITUTE,:SUCKERPUNCH,:SWORDSDANCE,:TALESEND,:THIEF,:TORMENT,:TOXIC,:TRICK,:UTURN,:WORKUP,:XSCISSOR]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:POOCHYENA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 30, 35, 55, 30, 35]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:INTIMIDATE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SHADOWTAG)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MERCILESS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:TACKLE],[4,:GROWL],[7,:EMBER],[10,:ESSENCEFEED],
+                      [13,:SCARYFACE],[13,:INCINERATE],[16,:ROAR],[19,:CONFUSERAY],
+                      [22,:OMINOUSWIND],[25,:WILLOWISP],[28,:SHADOWSNEAK],[28,:GRUDGE],
+                      [31,:TORMENT],[34,:MYSTICALFIRE],[37,:CURSE],[40,:SHADOWBALL],
+                      [43,:FIREBLAST],[46,:SNUFFOUT]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ENCHANT,:BODYSLAM,:BURNINGJEALOUSY,:CONFIDE,:COVET,:CRUNCH,:DIG,:EMBARGO,:ENDURE,:EVISCERATE,:FACADE,:FIREBLAST,:FIREFANG,:FIRESPIN,:FLAMECHARGE,:FLAMETHROWER,:FOULGAMBIT,:FRUSTRATION,:HEX,:HIDDENPOWER,:ICEFANG,:INCINERATE,:IRONTAIL,:KNOCKOFF,:MAGMADRIFT,:MYSTICALFIRE,:OVERHEAT,:PAYBACK,:POLTERGEIST,:PROTECT,:REST,:RETALIATE,:RETURN,:ROAR,:ROCKSMASH,:ROUND,:SHADOWBALL,:SLEEPTALK,:SNARL,:SNUFFOUT,:SPITE,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SUPERFANG,:SWAGGER,:TEMPERFLARE,:THUNDERFANG,:TORMENT,:TOXIC,:WILLOWISP]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:MIGHTYENA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 60, 70, 70, 90, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:INTIMIDATE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SHADOWTAG)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MERCILESS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:SMOG],[1,:GLARE],[1,:INFERNO],[1,:DARKPULSE],
+                      [1,:MYSTICALFIRE],[1,:IMPRISON],[1,:TACKLE],[1,:GROWL],
+                      [1,:EMBER],[1,:ESSENCEFEED],[4,:GROWL],[7,:EMBER],
+                      [10,:ESSENCEFEED],[13,:INCINERATE],[16,:ROAR],[20,:CONFUSERAY],
+                      [24,:OMINOUSWIND],[28,:WILLOWISP],[32,:SHADOWSNEAK],[32,:GRUDGE],
+                      [36,:TORMENT],[40,:MYSTICALFIRE],[44,:CURSE],[48,:SHADOWBALL],
+                      [52,:FIREBLAST],[56,:SNUFFOUT]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ENCHANT,:BODYSLAM,:BURNINGJEALOUSY,:CONFIDE,:COVET,:CRUNCH,:DARKPULSE,:DIG,:EMBARGO,:ENDURE,:EVISCERATE,:FACADE,:FIREBLAST,:FIREFANG,:FIRESPIN,:FLAMECHARGE,:FLAMETHROWER,:FOULGAMBIT,:FRUSTRATION,:GIGAIMPACT,:HEX,:HIDDENPOWER,:ICEFANG,:INCINERATE,:IRONTAIL,:KNOCKOFF,:MAGMADRIFT,:MYSTICALFIRE,:OVERHEAT,:PAYBACK,:POLTERGEIST,:PROTECT,:REST,:RETALIATE,:RETURN,:ROAR,:ROCKSMASH,:ROUND,:SCARYFACE,:SHADOWBALL,:SLEEPTALK,:SNARL,:SNUFFOUT,:SPITE,:STRENGTH,:SUBSTITUTE,:SUNFURY,:SUNNYDAY,:SUPERFANG,:SWAGGER,:TEMPERFLARE,:THUNDERFANG,:TORMENT,:TOXIC,:WILLOWISP]
+      end
+      for i in 0...movelist.length
+        movelist[i]=getConst(PBMoves,movelist[i])
+      end
+      next movelist
+    },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:RIOLU,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 40, 40, 35, 60, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OBLIVIOUS)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:INNERFOCUS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STEELWORKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Riolu movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LUCARIO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [115, 90, 70, 70, 110, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:INNERFOCUS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STEELWORKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lucario movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GASTLY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 100, 30, 35, 35, 30]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ILLUSION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INFILTRATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gastly movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HAUNTER,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [95, 115, 45, 55, 50, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ILLUSION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INFILTRATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Haunter movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GENGAR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [110, 130, 60, 75, 65, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ILLUSION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MAJESTY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gengar movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ABRA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [25, 15, 90, 20, 55, 105]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHIELDDUST)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WONDERSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:POWEROFALCHEMY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Abra movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:KADABRA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 30, 105, 35, 70, 120]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHIELDDUST)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WONDERSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:POWEROFALCHEMY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Kadabra movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ALAKAZAM,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 45, 120, 50, 95, 135]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHIELDDUST)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WONDERSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:POWEROFALCHEMY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Alakazam movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MACHOP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 70, 35, 80, 50, 35]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRESSURE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Machop movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MACHOKE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 80, 60, 100, 70, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRESSURE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Machoke movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MACHAMP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 90, 80, 130, 85, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRESSURE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Machamp movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:STUFFUL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 70, 50, 45, 50, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CURSEDBODY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:UNAWARE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CUTEINFATUATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Stufful movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BEWEAR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [125, 120, 60, 55, 60, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CURSEDBODY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:UNAWARE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:UNNERVE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Bewear movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:VOLTORB,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 30, 40, 55, 55, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:TELEPATHY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SYNCHRONIZE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LEVITATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:MIRACLEEYE],[1,:PSYWAVE],[4,:CONFUSION],[6,:POISONGAS],
+                      [9,:CLEARSMOG],[11,:ROLLOUT],[13,:MIST],[16,:PSYBEAM],
+                      [20,:HEX],[22,:SYNCHRONOISE],[26,:MEMENTO],[29,:SLUDGEBOMB],
+                      [34,:REFLECT],[34,:LIGHTSCREEN],[41,:CORROSIVEGAS],[46,:GYROBALL],
+                      [50,:DESTINYBOND]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AGILITY,:ALLYSWITCH,:AMNESIA,:AURASPHERE,:CALMMIND,:CHARGEBEAM,:CONDESCEND,:CONFIDE,:CORROSIVEGAS,:COSMICPOWER,:ENDURE,:ERGOPROXY,:EXPLOSION,:FACADE,:FLASH,:FRUSTRATION,:GASTROACID,:GUARDSWAP,:GYROBALL,:HALLUCINATE,:HEX,:HIDDENPOWER,:LIGHTSCREEN,:MAGICCOAT,:MAGICROOM,:METRONOME,:MISTYEXPLOSION,:MYSTICALFIRE,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:PSYSHOCK,:REFLECT,:REST,:RETURN,:ROUND,:SAFEGUARD,:SCREECH,:SCRUTINIZE,:SECRETPOWER,:SELFDESTRUCT,:SHADOWBALL,:SHOCKWAVE,:SLEEPTALK,:SLUDGEBOMB,:SNORE,:SOULJAVELIN,:SUBSTITUTE,:SUNNYDAY,:SWIFT,:TELEKINESIS,:TOXIC,:TRICKROOM,:UNSTABLEMATTER,:VENOSHOCK]
+      end
+	  },
+	"onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:ELECTRODE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 50, 60, 80, 80, 150]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:TELEPATHY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SYNCHRONIZE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LEVITATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:MISTBALL],[1,:MIRACLEEYE],[1,:PSYWAVE],[4,:CONFUSION],
+                      [6,:POISONGAS],[9,:CLEARSMOG],[11,:ROLLOUT],[13,:MIST],
+                      [16,:PSYBEAM],[20,:HEX],[22,:SYNCHRONOISE],[26,:MEMENTO],
+                      [29,:SLUDGEBOMB],[34,:REFLECT],[34,:LIGHTSCREEN],[41,:CORROSIVEGAS],
+                      [46,:GYROBALL],[50,:DESTINYBOND]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AGILITY,:ALLYSWITCH,:AMNESIA,:AURASPHERE,:CALMMIND,:CHARGEBEAM,:CONDESCEND,:CONFIDE,:CORROSIVEGAS,:COSMICPOWER,:ENDURE,:ERGOPROXY,:EXPLOSION,:FACADE,:FLASH,:FOCUSBLAST,:FRUSTRATION,:GASTROACID,:GIGAIMPACT,:GUARDSWAP,:GYROBALL,:HALLUCINATE,:HEX,:HIDDENPOWER,:HYPERBEAM,:LIGHTSCREEN,:MAGICCOAT,:MAGICROOM,:METRONOME,:MISTYEXPLOSION,:MYSTICALFIRE,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:PSYSHOCK,:REFLECT,:REST,:RETURN,:ROUND,:SAFEGUARD,:SCREECH,:SCRUTINIZE,:SECRETPOWER,:SELFDESTRUCT,:SHADOWBALL,:SHOCKWAVE,:SLEEPTALK,:SLUDGEBOMB,:SNORE,:SOULJAVELIN,:SUBSTITUTE,:SUNNYDAY,:SWIFT,:TELEKINESIS,:TOXIC,:TRICKROOM,:UNSTABLEMATTER,:VENOSHOCK]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	  
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:SOLOSIS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 20, 45, 30, 105, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FILTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Solosis movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DUOSION,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 30, 60, 40, 125, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FILTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Duosion movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:REUNICLUS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [110, 30, 85, 65, 125, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FILTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Reuniclus movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GOTHITA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 30, 50, 65, 55, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CHLOROPHYLL)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NATURALSHROUD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DANCER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gothita movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GOTHORITA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 45, 70, 85, 75, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CHLOROPHYLL)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NATURALSHROUD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DANCER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gothorita movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GOTHITELLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 55, 95, 110, 95, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CHLOROPHYLL)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NATURALSHROUD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DANCER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gothitelle movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SKORUPI,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 50, 90, 30, 40, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CONTRARY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:RANCOR],[1,:POISONSTING],[1,:GROWL],[5,:BELLOW],
+                      [9,:BEATUP],[13,:ROAR],[16,:PINMISSILE],[20,:BREAKINGSWIPE],
+                      [23,:POISONFANG],[27,:INCINERATE],[30,:SCREECH],[34,:TOXICSPIKES],
+                      [38,:DRAGONCLAW],[41,:FELLSTINGER],[45,:SLUDGEBOMB],[47,:DRAGONDARTS],
+                      [49,:SUPERPOWER]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AQUATAIL,:ASSURANCE,:ENCHANT,:BEATUP,:BREAKINGSWIPE,:BRICKBREAK,:BRUTALSWING,:BUGBUZZ,:BULLDOZE,:CONFIDE,:CUT,:DIG,:DRAGONCHEER,:DRAGONCLAW,:DRAGONPULSE,:DRAGONTAIL,:DUALCHOP,:ENDURE,:FACADE,:FALSESWIPE,:FIREFANG,:FLASH,:FRUSTRATION,:HIDDENPOWER,:HONECLAWS,:ICEFANG,:INCINERATE,:IRONDEFENSE,:IRONTAIL,:IRRITATION,:KNOCKOFF,:LASHOUT,:LOCUSTSWARM,:OUTRAGE,:PINMISSILE,:PINCERGRIP,:POISONSWEEP,:PROTECT,:RAINDANCE,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROUND,:SCALESHOT,:SCARYFACE,:SCREECH,:SECRETPOWER,:SHADOWCLAW,:SKITTERSMACK,:SLEEPTALK,:SLUDGEBOMB,:SNORE,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SWAGGER,:TAUNT,:THIEF,:THUNDERFANG,:TOXICSPIKES,:TRIATTACK,:UPROAR,:WORKUP,:XSCISSOR]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:DRAPION,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [95, 90, 110, 60, 70, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CONTRARY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:CRUNCH],[1,:CRUNCH],[1,:FLAMETHROWER],[1,:OUTRAGE],
+                      [1,:HAMMERARM],[1,:ICEFANG],[1,:FIREFANG],[1,:THUNDERFANG],
+                      [1,:RANCOR],[1,:POISONSTING],[1,:GROWL],[1,:BELLOW],
+                      [5,:BELLOW],[9,:BEATUP],[13,:ROAR],[16,:PINMISSILE],
+                      [20,:BREAKINGSWIPE],[23,:POISONFANG],[27,:INCINERATE],[30,:SCREECH],
+                      [34,:TOXICSPIKES],[38,:DRAGONCLAW],[43,:FELLSTINGER],[49,:SLUDGEBOMB],
+                      [53,:DRAGONDARTS],[57,:SUPERPOWER]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AQUATAIL,:ASSURANCE,:ENCHANT,:BEATUP,:BREAKINGSWIPE,:BRICKBREAK,:BRUTALSWING,:BUGBUZZ,:BULLDOZE,:CONFIDE,:CUT,:DIG,:DRACOMETEOR,:DRAGONCHEER,:DRAGONCLAW,:DRAGONPULSE,:DRAGONTAIL,:DUALCHOP,:EARTHQUAKE,:ENDURE,:FACADE,:FALSESWIPE,:FIREFANG,:FLAMETHROWER,:FLASH,:FRUSTRATION,:GIGAIMPACT,:HIDDENPOWER,:HONECLAWS,:HYPERBEAM,:ICEFANG,:INCINERATE,:IRONDEFENSE,:IRONTAIL,:IRRITATION,:KNOCKOFF,:LASHOUT,:LOCUSTSWARM,:OUTRAGE,:PINMISSILE,:PINCERGRIP,:POISONSWEEP,:PROTECT,:RAINDANCE,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROUND,:SCALESHOT,:SCARYFACE,:SCREECH,:SECRETPOWER,:SHADOWCLAW,:SHOWSTOPPER,:SKITTERSMACK,:SLEEPTALK,:SLUDGEBOMB,:SNORE,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SWAGGER,:TAUNT,:THIEF,:THUNDERFANG,:TOXICSPIKES,:TRIATTACK,:TRINITYFORCE,:UPROAR,:WORKUP,:XSCISSOR]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:CLAMPERL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [85, 55, 35, 32, 74, 64]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRISMARMOR)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SHELLARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Clamperl movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HUNTAIL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 105, 52, 94, 104, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRISMARMOR)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SHEERFORCE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Huntail movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GOREBYSS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 52, 84, 114, 75, 105]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRISMARMOR)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DAZZLING)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gorebyss movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LITWICK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [20, 30, 55, 50, 65, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FLAMEBODY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MAGICGUARD)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Litwick movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LAMPENT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 40, 60, 60, 95, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FLAMEBODY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MAGICGUARD)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lampent movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CHANDELURE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 55, 90, 60, 145, 90]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FLAMEBODY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MAGICGUARD)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Chandelure movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:AXEW,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [46, 40, 57, 30, 87, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SANDFORCE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GRENADIER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Axew movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FRAXURE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [66, 50, 67, 40, 117, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SANDFORCE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GRENADIER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Fraxure movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HAXORUS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [76, 70, 90, 60, 147, 97]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SANDFORCE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GRENADIER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Haxorus movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MIMEJR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 60, 20, 90, 70, 25]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PRANKSTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ELDRITCH)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:TECHNICIAN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Mime Jr. movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:PARAS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 70, 55, 55, 45, 25]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:RUNAWAY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ANGERPOINT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Paras movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HONEDGE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [28, 100, 45, 37, 35, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:LEVITATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Honedge movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CHINGLING,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 30, 45, 50, 65, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SOUNDPROOF)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PURIFYING)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Chingling movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CHIMECHO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 50, 65, 90, 95, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SOUNDPROOF)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PURIFYING)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Chimecho movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:RELLOR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [30, 58, 41, 60, 31, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Rellor movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:RAPIDASH,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=2
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=2
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=2
+    next [105, 100, 80, 65, 70, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=2 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:THICKFAT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STAMINA)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALWART)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Rapidash movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==2
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MUDSDALE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [85, 100, 55, 125, 100, 35]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:WINDRIDER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:RUNAWAY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DEFIANT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Mudsdale movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ELDEGOSS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 80, 50, 120, 90, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:COTTONMOLT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:OMINOUSWIND],[1,:OMINOUSWIND],[1,:LEAFAGE],[1,:STUNSPORE],
+                      [4,:RAPIDSPIN],[8,:SPITE],[12,:RAZORLEAF],[16,:ESSENCEFEED],
+                      [23,:LEAFTORNADO],[28,:PAINSPLIT],[34,:SHADOWBALL],[40,:CURSE],
+                      [46,:LEAFSTORM],[52,:SING]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ACROBATICS,:AIRSLASH,:ENCHANT,:BULLETSEED,:CHARM,:ENDURE,:ENERGYBALL,:ERGOPROXY,:FACADE,:FRUSTRATION,:GIGADRAIN,:GIGAIMPACT,:GRASSKNOT,:GRASSYTERRAIN,:HELPINGHAND,:HEX,:HIDDENPOWER,:HURRICANE,:HYPERBEAM,:HYPERVOICE,:JETSTREAM,:LIGHTSCREEN,:LOTUSBLOOM,:MAGICALLEAF,:PAINSPLIT,:PERFORATE,:POLLENPUFF,:POLTERGEIST,:PROTECT,:REST,:RETRIBUTION,:SEEDBOMB,:SHADOWBALL,:SLASHANDBURN,:SLEEPTALK,:SOLARBEAM,:SONICSCREAM,:SPITE,:SUBSTITUTE,:SUNNYDAY,:SYNTHESIS,:TAILWIND,:WILLOWISP,:WORRYSEED]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	  
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MUK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=3
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=3
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=3
+    next [105, 65, 105, 50, 100, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=3 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CURSEDBODY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SOLIDROCK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WANDERINGSPIRIT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Muk movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==3
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LIEPARD,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [64, 106, 88, 88, 50, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STRONGJAW)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:UNBURDEN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PITCHBLACK)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:ROCKTOMB],[1,:ROCKTOMB],[1,:THUNDERFANG],[1,:FIREFANG],
+                      [1,:ICEFANG],[1,:SCRATCH],[1,:GROWL],[1,:ASSIST],
+                      [1,:SANDATTACK],[3,:GROWL],[6,:ASSIST],[10,:SANDATTACK],
+                      [12,:FURYSWIPES],[15,:PURSUIT],[19,:TORMENT],[22,:BITE],
+                      [26,:IRONDEFENSE],[31,:ROCKSLIDE],[34,:CRUNCH],[38,:SHARPEN],
+                      [43,:SUCKERPUNCH],[47,:STEALTHROCK],[50,:ROCKPOLISH],[55,:PSYCHICFANGS],
+                      [58,:STONEEDGE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AERIALACE,:ASSURANCE,:ENCHANT,:CHARM,:CONFIDE,:COVET,:CRUNCH,:CUT,:DARKPULSE,:DOUBLETEAM,:DYNAMICPUNCH,:EARTHQUAKE,:ECHOEDVOICE,:EMBARGO,:ENCORE,:ENDURE,:EVISCERATE,:FACADE,:FAKETEARS,:FIREFANG,:FLASH,:FOULPLAY,:FRUSTRATION,:GIGAIMPACT,:GRASSKNOT,:GUNKSHOT,:HIDDENPOWER,:HONECLAWS,:HYPERBEAM,:HYPERVOICE,:ICEFANG,:IRONDEFENSE,:IRONTAIL,:KNOCKOFF,:LASHOUT,:LITHOFORM,:METEORBEAM,:PAYDAY,:PAYBACK,:POWERGEM,:PROTECT,:PSYCHUP,:RAINDANCE,:REST,:RETURN,:ROCKPOLISH,:ROCKSLIDE,:ROCKTOMB,:ROLEPLAY,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SHADOWBALL,:SHADOWCLAW,:SLEEPTALK,:SMACKDOWN,:SNARL,:SNORE,:SNUFFOUT,:SPITE,:STEALTHROCK,:STONEEDGE,:SUBSTITUTE,:SUCKERPUNCH,:SUNNYDAY,:SWAGGER,:SWORDSDANCE,:TAUNT,:THIEF,:THUNDERFANG,:THUNDERWAVE,:TORMENT,:TOXIC,:TRICK,:UTURN]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:ROCKRUFF,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 65, 40, 60, 30, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SPIRITED)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SLUSHRUSH)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Rockruff movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LYCANROCMIDDAY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 55, 65, 112, 115, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SPIRITED)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SCRAPPY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lycanroc-Midday movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LYCANROCMIDNIGHT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 115, 85, 82, 55, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STRONGJAW)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:LIMBER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SLUSHRUSH)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lycanroc-Midnight movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LYCANROCDUSK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [110, 117, 65, 75, 55, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STEADFAST)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:FURCOAT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lycanroc-Dusk movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CHARCADET,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 50, 40, 40, 50, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Charcadet movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CERULEDGE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 60, 75, 85, 125, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:NOGUARD)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Ceruledge movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ARMAROUGE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 125, 100, 75, 60, 85]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ROCKHEAD)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Armarouge movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GIMMIGHOUL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 45, 70, 10, 30, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MAGNETPULL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:FRIENDGUARD)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:MAGNETBOMB],[1,:MAGNETRISE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ENDURE,:FLASHCANNON,:FRUSTRATION,:HIDDENPOWER,:LIGHTSCREEN,:MAGNETRISE,:PROTECT,:PSYCHIC,:PSYSHOCK,:REFLECT,:REST,:RETURN,:SUBSTITUTE,:TRICK,:ZENHEADBUTT]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:GHOLDENGO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [133, 84, 91, 87, 60, 95]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ESOTERIC)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:MAGNETBOMB],[1,:MAGNETRISE],[7,:PSYWAVE],[14,:GRAVITY],
+                      [21,:PROTECT],[28,:CALMMIND],[35,:PSYCHIC],[42,:RECOVER],
+                      [49,:METEORBEAM],[56,:REDSUNSZENITH],[63,:STARFALL],[70,:STARDESTROYER]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :CALMMIND,:CHARGEBEAM,:ELECTROBALL,:ENDURE,:FLASHCANNON,:FRUSTRATION,:GIGAIMPACT,:GRAVITY,:HEAVYSLAM,:HIDDENPOWER,:HYPERBEAM,:IRONDEFENSE,:IRONHEAD,:LIGHTSCREEN,:LOWKICK,:MAGICCOAT,:MAGNETRISE,:METEORBEAM,:PHRENICASSAULT,:POWERGEM,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:PSYCHOCUT,:PSYSHOCK,:RAINDANCE,:REFLECT,:REST,:RETURN,:SANDSTORM,:SCRUTINIZE,:SHADOWBALL,:SHOCKWAVE,:SLEEPTALK,:STARDESTROYER,:SUBSTITUTE,:TELEKINESIS,:THIEF,:THUNDER,:THUNDERPUNCH,:THUNDERWAVE,:THUNDERBOLT,:TRICK,:UNSTABLEMATTER,:ZENHEADBUTT]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	  
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:AMAURA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [67, 59, 63, 50, 77, 46]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MOTORDRIVE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SPEEDBOOST)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Amaura movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:AURORUS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [99, 77, 92, 72, 123, 58]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MOTORDRIVE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SPEEDBOOST)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Aurorus movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TYRUNT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [89, 77, 45, 58, 45, 48]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CORROSION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:UNBURDEN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tyrunt movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TYRANTRUM,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [121, 119, 69, 82, 59, 71]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CORROSION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:UNBURDEN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tyrantrum movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CUFANT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [49, 49, 72, 40, 40, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SPIRITED)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Cufant movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:COPPERAJAH,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 80, 122, 69, 30, 130]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SPIRITED)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Copperajah movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FALINKS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 65, 100, 60, 75, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:DRIZZLE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STORMDRAIN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Falinks movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ARROKUDA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 66, 41, 63, 30, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNIPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Arrokuda movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BARRASKEWDA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 136, 61, 123, 50, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:LACERATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNIPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Barraskewda movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TOXEL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 35, 35, 40, 54, 38]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SOUNDPROOF)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INSOMNIA)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Toxel movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TOXTRICITYTRANCE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 70, 75, 70, 114, 98]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SEGUE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Toxtricity-Trance movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TOXTRICITYDUBSTEP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 70, 70, 114, 98, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SEGUE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Toxtricity-Dubstep movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SHIELDON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [30, 118, 42, 30, 88, 42]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:DISGUISE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Shieldon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BASTIODON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 168, 52, 30, 138, 47]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:DISGUISE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Bastiodon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CRANIDOS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [67, 58, 30, 125, 30, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ARENATRAP)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Cranidos movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:RAMPARDOS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [97, 65, 58, 165, 50, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ARENATRAP)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STALL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Rampardos movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TINKATINK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 35, 64, 50, 58, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SNIPER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MEGALAUNCHER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tinkatink movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TINKATUFF,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 45, 82, 65, 78, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SNIPER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MEGALAUNCHER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tinkatuff movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TINKATON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 70, 105, 85, 94, 77]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SNIPER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MEGALAUNCHER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tinkaton movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TOGEPI,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 65, 65, 20, 20, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WONDERSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CLEARBODY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Togepi movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TOGETIC,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 105, 40, 85, 40, 85]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PIXILATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Togetic movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TOGEKISS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [85, 120, 80, 115, 50, 95]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PERPETUAL)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:DAZZLING)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PIXILATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Togekiss movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MIMIKYU,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [96, 50, 80, 90, 105, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:DISGUISE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SANDVEIL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Mimikyu movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CARBINKSHELL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 50, 150, 50, 50, 150]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHIELDSDOWN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Carbink-Shell movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CARBINKCORE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 100, 50, 150, 100, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHIELDSDOWN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Carbink-Core movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TANDEMAUS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 40, 45, 50, 75, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:COMPOUNDEYES)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SYMBIOSIS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:DOUBLEHIT],[1,:BABYDOLLEYES],[5,:CONFUSION],[8,:ALLYSWITCH],
+                      [11,:HIDDENPOWER],[14,:CELLSPLITTER],[18,:SWITCHEROO],[22,:PAINSPLIT],
+                      [26,:VACUUMWAVE],[30,:PSYSHOCK],[33,:SKILLSWAP],[37,:AURASPHERE],
+                      [41,:RECOVER],[46,:PSYCHIC]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AERIALACE,:AGILITY,:ALLYSWITCH,:ENCHANT,:AURASPHERE,:BEATUP,:CALMMIND,:CHARGEBEAM,:CHARM,:CONFIDE,:COVET,:CRUNCH,:DIG,:ECHOEDVOICE,:ENCORE,:ENDURE,:ENERGYBALL,:FACADE,:FAKETEARS,:FIREFANG,:FRUSTRATION,:GRASSKNOT,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:ICEFANG,:MAGICCOAT,:MAGICROOM,:MAGICALLEAF,:METRONOME,:PAINSPLIT,:PHRENICASSAULT,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:PSYSHOCK,:RAINDANCE,:REST,:RETURN,:ROUND,:SCRUTINIZE,:SEEDBOMB,:SHADOWBALL,:SHADOWCLAW,:SKILLSWAP,:SLEEPTALK,:SNORE,:SOULJAVELIN,:SUBSTITUTE,:SUNNYDAY,:SUPERFANG,:SWIFT,:TAUNT,:THIEF,:THUNDERFANG,:THUNDERWAVE,:TRIATTACK,:TRICK,:TRINITYFORCE,:UTURN,:UNSTABLEMATTER,:WONDERROOM,:WORKUP]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:MAUSHOLD,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 65, 70, 75, 111, 74]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:COMPOUNDEYES)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SYMBIOSIS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:FOLLOWME],[1,:CALMMIND],[1,:DOUBLEHIT],[1,:BABYDOLLEYES],
+                      [5,:CONFUSION],[8,:ALLYSWITCH],[11,:HIDDENPOWER],[14,:CELLSPLITTER],
+                      [18,:SWITCHEROO],[22,:PAINSPLIT],[29,:VACUUMWAVE],[33,:PSYSHOCK],
+                      [37,:SKILLSWAP],[41,:AURASPHERE],[46,:RECOVER],[53,:PSYCHIC]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AERIALACE,:AGILITY,:ALLYSWITCH,:ENCHANT,:AURASPHERE,:BEATUP,:CALMMIND,:CHARGEBEAM,:CHARM,:CONFIDE,:COVET,:CRUNCH,:DIG,:ECHOEDVOICE,:ENCORE,:ENDURE,:ENERGYBALL,:FACADE,:FAKETEARS,:FIREFANG,:FRUSTRATION,:GIGAIMPACT,:GRASSKNOT,:HELPINGHAND,:HIDDENPOWER,:HONECLAWS,:HYPERBEAM,:ICEFANG,:MAGICCOAT,:MAGICROOM,:MAGICALLEAF,:METRONOME,:PAINSPLIT,:PHRENICASSAULT,:PROTECT,:PSYCHIC,:PSYCHICNOISE,:PSYCHICTERRAIN,:PSYSHOCK,:RAINDANCE,:REST,:RETURN,:ROUND,:SCRUTINIZE,:SEEDBOMB,:SHADOWBALL,:SHADOWCLAW,:SKILLSWAP,:SLEEPTALK,:SNORE,:SOULJAVELIN,:SUBSTITUTE,:SUNNYDAY,:SUPERFANG,:SWIFT,:TAUNT,:THIEF,:THUNDERFANG,:THUNDERWAVE,:TRIATTACK,:TRICK,:TRINITYFORCE,:UTURN,:UNSTABLEMATTER,:WONDERROOM,:WORKUP]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:HELIOPTILE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [44, 61, 38, 70, 33, 43]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STAKEOUT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:INSOMNIA)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SCAVENGER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Helioptile movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HELIOLISK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [62, 109, 55, 109, 52, 94]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STAKEOUT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:INSOMNIA)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SCAVENGER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Heliolisk movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BOUNSWEET,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [32, 30, 38, 42, 30, 38]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POISONPOINT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MAJESTY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LIQUIDOOZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Bounsweet movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:STEENEE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [62, 40, 48, 52, 40, 48]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POISONPOINT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MAJESTY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LIQUIDOOZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Steenee movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TSAREENA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [72, 50, 98, 72, 120, 98]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POISONPOINT)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:MAJESTY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LIQUIDOOZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tsareena movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:NACLI,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [25, 55, 35, 55, 35, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PURIFYING)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:RAINDISH)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CONTRARY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Nacli movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:NACLSTACK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 65, 35, 60, 35, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PURIFYING)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:RAINDISH)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CONTRARY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Naclstack movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GARGANACL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 100, 45, 100, 35, 130]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:PURIFYING)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:RAINDISH)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CONTRARY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Garganacl movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SKIDDO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 62, 52, 66, 48, 57]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INNERFOCUS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:TACKLE],[1,:CHARGE],[7,:NUZZLE],[9,:TAILWHIP],
+                      [12,:ELECTRIFY],[13,:SPARK],[16,:STEALTHROCK],[20,:SPIKYSHIELD],
+                      [22,:TRAILBLAZE],[26,:ROCKTOMB],[30,:ZINGZAP],[34,:CURSE],
+                      [38,:ROCKSLIDE],[42,:WILDCHARGE],[45,:HORNLEECH],[50,:ELECTRICTERRAIN]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AERIALACE,:AFTERYOU,:AFTERSHOCK,:ENCHANT,:BATTLECRY,:BODYSLAM,:BOUNCE,:BRICKBREAK,:BULKUP,:BULLDOZE,:CHARGEBEAM,:CHARM,:CONFIDE,:DIG,:DOUBLETEAM,:ELECTRICTERRAIN,:ELECTROBALL,:ENDURE,:FACADE,:FRUSTRATION,:HELPINGHAND,:HIDDENPOWER,:IRONTAIL,:LIGHTSCREEN,:MEGAKICK,:OVERCHARGE,:POWERGEM,:PROTECT,:RAINDANCE,:REFLECT,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROUND,:SAFEGUARD,:SHOCKWAVE,:SLEEPTALK,:SNORE,:SONICSCREAM,:SPEEDSWAP,:STEALTHROCK,:STRENGTH,:SUBSTITUTE,:SUPERCELLSLAM,:SURF,:SWAGGER,:THUNDER,:THUNDERWAVE,:THUNDERBOLT,:TOXIC,:UPROAR,:VOLTSWITCH,:WILDCHARGE,:WORKUP,:ZAPCANNON,:ZENHEADBUTT]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:GOGOAT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [100, 97, 68, 123, 62, 81]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STATIC)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ELECTROMORPHOSIS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:ENDURE],[1,:HEADSMASH],[1,:TACKLE],[1,:CHARGE],
+                      [1,:NUZZLE],[1,:TAILWHIP],[7,:NUZZLE],[9,:TAILWHIP],
+                      [12,:ELECTRIFY],[13,:SPARK],[16,:STEALTHROCK],[20,:SPIKYSHIELD],
+                      [22,:TRAILBLAZE],[26,:ROCKTOMB],[30,:ZINGZAP],[34,:CURSE],
+                      [40,:ROCKSLIDE],[47,:WILDCHARGE],[55,:HORNLEECH],[58,:ELECTRICTERRAIN]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AERIALACE,:AFTERYOU,:AFTERSHOCK,:ENCHANT,:BATTLECRY,:BODYSLAM,:BOUNCE,:BRICKBREAK,:BULKUP,:BULLDOZE,:CHARGEBEAM,:CHARM,:CONFIDE,:DIG,:DOUBLETEAM,:EARTHQUAKE,:ELECTRICTERRAIN,:ELECTROBALL,:ENDURE,:FACADE,:FRUSTRATION,:GIGAIMPACT,:HELPINGHAND,:HIDDENPOWER,:HYPERBEAM,:IRONTAIL,:LIGHTSCREEN,:MEGAKICK,:OVERCHARGE,:POWERGEM,:PROTECT,:RAINDANCE,:REFLECT,:REST,:RETURN,:ROAR,:ROCKSLIDE,:ROCKSMASH,:ROCKTOMB,:ROUND,:SAFEGUARD,:SHOCKWAVE,:SLEEPTALK,:SNORE,:SONICSCREAM,:SPEEDSWAP,:STEALTHROCK,:STRENGTH,:SUBSTITUTE,:SUPERCELLSLAM,:SURF,:SWAGGER,:THUNDER,:THUNDERWAVE,:THUNDERBOLT,:TOXIC,:UPROAR,:VOLTSWITCH,:WILDCHARGE,:WORKUP,:ZAPCANNON,:ZENHEADBUTT]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+      pbSeenForm(pokemon)
+  }
+})
+
+MultipleForms.register(:SKRELP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [30, 60, 60, 60, 60, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:PRESSURE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ABYSSAL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Skrelp movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRAGALGE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [44, 75, 97, 90, 123, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:PRESSURE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ABYSSAL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dragalge movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DEDENNE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [67, 81, 67, 101, 58, 57]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CHEEKPOUCH)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:FLUFFY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNOWWARNING)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dedenne movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:CRAMORANT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 85, 70, 95, 85, 85]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AFTERLIFE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:RECKLESS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Cramorant movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FEEBAS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 20, 10, 55, 20, 15]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OBLIVIOUS)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:RUNAWAY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Feebas movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MILOTIC,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [125, 95, 79, 60, 100, 81]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OBLIVIOUS)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NOGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SERENEGRACE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Milotic movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MOTHIM,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 94, 66, 94, 50, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OVERCOAT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:FURCOAT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:ENDURE],[1,:SUCKERPUNCH],[1,:DEFENSECURL],[1,:ROLLOUT],
+                      [1,:BUGBITE],[10,:ROLLOUT],[15,:BUGBITE],[20,:HEADBUTT],
+                      [23,:SILVERWIND],[26,:FACADE],[29,:SKITTERSMACK],[32,:AGILITY],
+                      [35,:BEAUTIFY],[38,:QUICKATTACK],[41,:AMNESIA],[44,:ZENHEADBUTT],
+                      [47,:BODYSLAM],[50,:FLAIL]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AERIALACE,:AFTERYOU,:AGILITY,:AIRSLASH,:AMNESIA,:ENCHANT,:BODYSLAM,:BUGBITE,:BUGBUZZ,:CHARM,:CONFIDE,:COVET,:DEFOG,:DOUBLETEAM,:DREAMEATER,:DUALWINGBEAT,:ELECTROWEB,:ENDURE,:ENERGYBALL,:FACADE,:FLASH,:FRUSTRATION,:GIGAIMPACT,:HAIL,:HELPINGHAND,:HIDDENPOWER,:HYPERBEAM,:HYPERVOICE,:ICYWIND,:INFESTATION,:IRRITATION,:LEECHLIFE,:MAGICCOAT,:PINMISSILE,:PINCERGRIP,:PROTECT,:PSYCHUP,:RAINDANCE,:REST,:RETRIBUTION,:RETURN,:ROOST,:ROUND,:SAFEGUARD,:SECRETPOWER,:SERAPHSEMBRACE,:SHADOWBALL,:SIGNALBEAM,:SKILLSWAP,:SKITTERSMACK,:SLEEPTALK,:SNORE,:STEELWING,:STRUGGLEBUG,:SUBSTITUTE,:SUCKERPUNCH,:SUNNYDAY,:SWAGGER,:SWIFT,:TAILWIND,:THIEF,:TOXIC,:TRINITYFORCE,:UTURN,:ZENHEADBUTT]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	      if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRILBUR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [85, 68, 45, 60, 30, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HYPERCUTTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:TOUGHCLAWS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DRYSKIN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Drilbur movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:EXCADRILL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [135, 110, 65, 88, 50, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HYPERCUTTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:TOUGHCLAWS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SWIFTSWIM)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Excadrill movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:VAPOREON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [95, 65, 60, 130, 65, 110]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CLOUDNINE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:UNAWARE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Vaporeon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:JOLTEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 65, 130, 60, 95, 110]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HEAVYMETAL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SPIRITED)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Jolteon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FLAREON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [130, 95, 110, 65, 60, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GUTS)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Flareon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ESPEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [110, 60, 130, 65, 95, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MAGICGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:DAZZLING)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Espeon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:UMBREON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [110, 95, 65, 130, 60, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:TINTEDLENS)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:POISONPOINT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Umbreon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LEAFEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 65, 95, 110, 60, 130]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SANDVEIL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Leafeon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GLACEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [130, 110, 60, 95, 65, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ELDRITCH)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:FROSTPOINT)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Glaceon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SYLVEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 130, 65, 110, 65, 95]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SCRAPPY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LIMBER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Sylveon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:WYVEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 130, 95, 65, 110, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ANTICIPATION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:FLUFFY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Wyveon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SILICOBRA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [46, 35, 50, 52, 75, 57]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BEACON)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:FLOWERVEIL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MANAECHOES)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Silicobra movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SANDACONDA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 65, 71, 72, 125, 107]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BEACON)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:FLOWERVEIL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MANAECHOES)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Sandaconda movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LICKITUNG,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 75, 90, 30, 55, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:UNNERVE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STALWART)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WELLBAKEDBODY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lickitung movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LICKILICKY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [95, 95, 110, 50, 80, 85]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:UNNERVE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STALWART)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WELLBAKEDBODY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lickilicky movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LEDYBA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 80, 30, 55, 20, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:JUSTIFIED)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SUPERLUCK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:IRONFIST)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Ledyba movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LEDIAN,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [55, 110, 50, 85, 35, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:JUSTIFIED)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SUPERLUCK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:IRONFIST)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Ledian movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GLIGAR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 105, 65, 75, 85, 35]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BLOODTHIRSTY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SPIRITED)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:IMMOLATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gligar movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GLISCOR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 125, 75, 95, 95, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BLOODTHIRSTY)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SPIRITED)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:IMMOLATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gliscor movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:PINECO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 65, 90, 35, 15, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WEAKARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Pineco movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FORRETRESS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 90, 140, 60, 40, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SKILLLINK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Forretress movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SEEDOT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [30, 40, 30, 50, 40, 30]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:EARLYBIRD)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WINDRIDER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MOODY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Seedot movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:NUZLEAF,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 60, 40, 70, 70, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:EARLYBIRD)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WINDRIDER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MOODY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Nuzleaf movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SHIFTRY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 80, 60, 100, 90, 60]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:EARLYBIRD)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WINDRIDER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MOODY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Shiftry movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FINNEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [56, 49, 49, 66, 61, 49]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FLASHFIRE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MAGMAARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Finneon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LUMINEON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [76, 69, 69, 91, 86, 69]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FLASHFIRE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MAGMAARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lumineon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TYMPOLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 50, 40, 64, 50, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SWIFTSWIM)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HYDRATION)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:ABSORB],[1,:TAILWHIP],[5,:LEECHSEED],
+                      [9,:WATERGUN],[12,:MEGADRAIN],[16,:SLUDGE],[20,:AQUARING],
+                      [23,:WATERPULSE],[27,:GIGADRAIN],[31,:RAINDANCE],[34,:POISONJAB],
+                      [38,:MUDDYWATER],[42,:LEAFSTORM],[45,:SLUDGEBOMB]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERYOU,:ENCHANT,:BOUNCE,:BULLDOZE,:BULLETSEED,:CONFIDE,:DELUGE,:DIG,:ECHOEDVOICE,:ENDURE,:ENERGYBALL,:FACADE,:FRUSTRATION,:GASTROACID,:GIGADRAIN,:GRASSKNOT,:GUNKSHOT,:HIDDENPOWER,:LOTUSBLOOM,:MAGICCOAT,:MAGICALLEAF,:PAYBACK,:POISONJAB,:POISONSWEEP,:PROTECT,:RAINDANCE,:REST,:RETURN,:ROCKSMASH,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SLASHANDBURN,:SLEEPTALK,:SLUDGEWAVE,:SNORE,:SUBSTITUTE,:TOXIC,:UPROAR,:VENOSHOCK,:VILEMERCY,:WATERPULSE]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:PALPITOAD,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [69, 65, 55, 75, 65, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SWIFTSWIM)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:NATURALCURE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:ABSORB],[1,:TAILWHIP],[1,:LEECHSEED],
+                      [1,:WATERGUN],[5,:LEECHSEED],[9,:WATERGUN],[12,:MEGADRAIN],
+                      [16,:SLUDGE],[20,:AQUARING],[23,:WATERPULSE],[28,:GIGADRAIN],
+                      [33,:RAINDANCE],[37,:POISONJAB],[42,:MUDDYWATER],[47,:LEAFSTORM],
+                      [51,:SLUDGEBOMB]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERYOU,:ENCHANT,:BATTLECRY,:BOUNCE,:BRICKBREAK,:BULLDOZE,:BULLETSEED,:CONFIDE,:CORROSIVEGAS,:DELUGE,:DIG,:ECHOEDVOICE,:ENDURE,:ENERGYBALL,:EXPLOSION,:FACADE,:FLING,:FRUSTRATION,:GASTROACID,:GIGADRAIN,:GRASSKNOT,:GRASSYTERRAIN,:GUNKSHOT,:HIDDENPOWER,:HYPERVOICE,:KNOCKOFF,:LOTUSBLOOM,:LOWKICK,:MAGICCOAT,:MAGICALLEAF,:MISTYEXPLOSION,:MUDDYWATER,:PAYBACK,:POISONJAB,:POISONSWEEP,:PROTECT,:RAINDANCE,:REST,:RETURN,:ROCKSMASH,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SELFDESTRUCT,:SLASHANDBURN,:SLEEPTALK,:SLUDGEBOMB,:SLUDGEWAVE,:SNORE,:STOMPINGTANTRUM,:STRENGTH,:SUBSTITUTE,:TOXIC,:UPROAR,:VENOSHOCK,:VILEMERCY,:WATERPULSE]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	      if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SEISMITOAD,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [74, 85, 75, 105, 95, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SWIFTSWIM)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:WATERABSORB)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:NATURALCURE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:LIQUIDATION],[1,:ABSORB],[1,:TAILWHIP],
+                      [1,:GASTROACID],[1,:LEECHSEED],[1,:WATERGUN],[5,:LEECHSEED],
+                      [9,:WATERGUN],[12,:MEGADRAIN],[16,:SLUDGE],[20,:AQUARING],
+                      [23,:WATERPULSE],[28,:GIGADRAIN],[33,:RAINDANCE],[39,:POISONJAB],
+                      [44,:LIQUIDATION],[49,:MUDDYWATER],[53,:LEAFSTORM],[59,:SLUDGEBOMB]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERYOU,:ENCHANT,:BATTLECRY,:BOUNCE,:BRICKBREAK,:BULLDOZE,:BULLETSEED,:CONFIDE,:CORROSIVEGAS,:DELUGE,:DIG,:DRAINPUNCH,:ECHOEDVOICE,:ENDURE,:ENERGYBALL,:EXPLOSION,:FACADE,:FLING,:FOCUSBLAST,:FRUSTRATION,:GASTROACID,:GIGADRAIN,:GIGAIMPACT,:GRASSKNOT,:GRASSYTERRAIN,:GUNKSHOT,:HIDDENPOWER,:HYPERBEAM,:HYPERVOICE,:ICEPUNCH,:KNOCKOFF,:LIQUIDATION,:LOTUSBLOOM,:LOWKICK,:MAGICCOAT,:MAGICALLEAF,:MEGAKICK,:MEGAPUNCH,:MISTYEXPLOSION,:MUDDYWATER,:PAYBACK,:POISONJAB,:POISONSWEEP,:PROTECT,:RAINDANCE,:REST,:RETURN,:ROCKSMASH,:ROUND,:SCREECH,:SECRETPOWER,:SEEDBOMB,:SELFDESTRUCT,:SLASHANDBURN,:SLEEPTALK,:SLUDGEBOMB,:SLUDGEWAVE,:SNORE,:STOMPINGTANTRUM,:STRENGTH,:SUBSTITUTE,:THUNDERPUNCH,:TOXIC,:UPROAR,:VENOSHOCK,:VILEMERCY,:WATERPULSE]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	      if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:PIDOVE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 55, 50, 36, 30, 43]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HYPERCUTTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:HEAVYMETAL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WEAKARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Pidove movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TRANQUILL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [62, 77, 65, 50, 42, 62]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HYPERCUTTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:HEAVYMETAL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WEAKARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tranquill movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:UNFEZANT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 115, 93, 65, 55, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HYPERCUTTER)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:HEAVYMETAL)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WEAKARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Unfezant movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:KLEFKI,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 57, 80, 87, 91, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:POWERSPOT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PROTEAN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Klefki movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BLIPBUG,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [20, 45, 25, 45, 20, 25]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HALCYON)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:RUNAWAY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:CUTEINFATUATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Blipbug movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DOTTLER,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [30, 50, 90, 50, 35, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HALCYON)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STALWART)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dottler movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ORBEETLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 90, 120, 80, 60, 110]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HALCYON)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STALWART)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Orbeetle movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SPOINK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 80, 70, 60, 25, 35]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ROCKHEAD)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:WEAKARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Spoink movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GRUMPIG,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 110, 90, 80, 45, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ILLUMINATE)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:STURDY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:PRESSURE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Grumpig movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SCATTERBUG,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [27, 35, 35, 40, 38, 25]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SWARM)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:NATURALCURE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:TACKLE],[1,:SCARYFACE],[6,:GLARE],[15,:POUNCE]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :IRRITATION,:SCARYFACE,:STRUGGLEBUG]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	  
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SPEWPA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [27, 29, 60, 22, 30, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:OVERCOAT)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:PROTECT],[1,:RAGE],[25,:RANCOR]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :HURRICANE,:IRONDEFENSE,:IRRITATION,:SCARYFACE,:STRUGGLEBUG]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	  
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+
+MultipleForms.register(:SALANDIT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 71, 48, 77, 40, 44]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:AERILATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Salandit movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SALANDITPRIMORDIAL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 71, 48, 77, 40, 44]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:AERILATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Salandit-Primordial movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SALAZZLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 111, 68, 117, 60, 64]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:AERILATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Salazzle movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SALAZZLEPRIMORDIAL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 111, 68, 117, 60, 64]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SAPSIPPER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:AERILATE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Salazzle-Primordial movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SLUGMA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 20, 40, 40, 70, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CORROSION)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:AFTERMATH)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:LIQUIDOOZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[1,:CHARGE],[1,:SMOG],[6,:FIRESPIN],[8,:CHARGEBEAM],
+                      [13,:MINIMIZE],[15,:SLUDGE],[20,:INCINERATE],[22,:SHOCKWAVE],
+                      [27,:VENOSHOCK],[29,:PARABOLICCHARGE],[34,:VOLTSWITCH],[36,:ACIDARMOR],
+                      [41,:SLUDGEWAVE],[43,:EXPLOSION],[48,:DISCHARGE],[50,:SHELLSMASH]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :ENCHANT,:BODYSLAM,:CHARGEBEAM,:CONFIDE,:CORROSIVEGAS,:CROSSPOISON,:ELECTROWEB,:ENDURE,:FACADE,:FLASH,:FRUSTRATION,:GASTROACID,:GUNKSHOT,:HIDDENPOWER,:INCINERATE,:INFESTATION,:IRONDEFENSE,:MAGNETRISE,:OVERCHARGE,:PAINSPLIT,:PROTECT,:RAINDANCE,:REST,:RETURN,:ROUND,:SECRETPOWER,:SHOCKWAVE,:SLEEPTALK,:SLUDGEBOMB,:SLUDGEWAVE,:SNORE,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:THUNDERWAVE,:TOXIC,:TOXICSPIKES,:VENOMDRENCH,:VENOSHOCK,:VOLTSWITCH]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	      if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MAGCARGO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 30, 50, 50, 120, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CORROSION)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:BATTERY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:REGENERATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    case pokemon.form            # Mystic
+    when 1 ; movelist=[[0,:IONDELUGE],[1,:IONDELUGE],[1,:HEATWAVE],[1,:ENERGYBALL],
+                      [1,:CHARGE],[1,:SMOG],[1,:FIRESPIN],[1,:CHARGEBEAM],
+                      [6,:FIRESPIN],[8,:CHARGEBEAM],[13,:AUTOTOMIZE],[15,:SLUDGE],
+                      [20,:FLAMEWHEEL],[22,:SHOCKWAVE],[27,:VENOSHOCK],[29,:PARABOLICCHARGE],
+                      [34,:VOLTSWITCH],[36,:ACIDARMOR],[43,:SLUDGEWAVE],[47,:EXPLOSION],
+                      [54,:DISCHARGE],[58,:SHELLSMASH]]
+    end
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+    "getMoveCompatibility"=>proc{|pokemon|
+      next if pokemon.form==0
+      movelist=[]
+      case pokemon.form
+      when 1; movelist=[# TMs
+		  :AFTERSHOCK,:ENCHANT,:BODYSLAM,:CHARGEBEAM,:CONFIDE,:CORROSIVEGAS,:CROSSPOISON,:DATASURF,:EARTHQUAKE,:ELECTRICTERRAIN,:ELECTROBALL,:ELECTROWEB,:ENDURE,:ENERGYBALL,:EXPLOSION,:FACADE,:FIRESPIN,:FLASH,:FRUSTRATION,:GASTROACID,:GIGAIMPACT,:GUNKSHOT,:HIDDENPOWER,:HYPERBEAM,:INCINERATE,:INFESTATION,:IRONDEFENSE,:LIGHTSCREEN,:MAGNETRISE,:OVERCHARGE,:OVERHEAT,:PAINSPLIT,:PROTECT,:RAINDANCE,:REFLECT,:REST,:RETURN,:ROCKSMASH,:ROUND,:SECRETPOWER,:SELFDESTRUCT,:SHOCKWAVE,:SLEEPTALK,:SLUDGEBOMB,:SLUDGEWAVE,:SNORE,:STRENGTH,:SUBSTITUTE,:SUNNYDAY,:SUPERCELLSLAM,:THUNDER,:THUNDERWAVE,:THUNDERBOLT,:TOXIC,:TOXICSPIKES,:VENOMDRENCH,:VENOSHOCK,:VOLTSWITCH,:WILDCHARGE,:ZAPCANNON]
+      end
+	  },
+  "onSetForm"=>proc{|pokemon,form|	      if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GIBLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [45, 70, 40, 45, 58, 42]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AIRLOCK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INFILTRATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gible movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GABITE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 90, 50, 82, 68, 55]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AIRLOCK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INFILTRATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Gabite movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GARCHOMP,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ELECTRIC)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FLYING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [95, 130, 80, 102, 108, 85]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:AIRLOCK)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:INFILTRATOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Garchomp movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LARVITAR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 64, 50, 45, 41, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SWARM)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNIPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Larvitar movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:PUPITAR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 84, 70, 65, 51, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SWARM)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNIPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Pupitar movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:TYRANITAR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:BUG)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DARK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [100, 134, 110, 95, 61, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ADAPTABILITY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNIPER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Tyranitar movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DEINO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 50, 52, 38, 45, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:EARTHEATER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ABYSSAL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Deino movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ZWEILOUS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [85, 70, 72, 58, 65, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:EARTHEATER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ABYSSAL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Zweilous movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HYDREIGON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [125, 98, 105, 90, 90, 92]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:EARTHEATER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:ABYSSAL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Hydreigon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DREEPY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [28, 30, 40, 82, 60, 30]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:KEENEYE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNOWVEIL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dreepy movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRAKLOAK,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [68, 50, 60, 102, 80, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:KEENEYE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNOWVEIL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Drakloak movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRAGAPULT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [88, 75, 100, 142, 120, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:BEACON)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SNOWVEIL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dragapult movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRATINI,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 64, 45, 50, 50, 41]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SYNCHRONIZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dratini movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRAGONAIR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 84, 65, 70, 70, 61]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SYNCHRONIZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dragonair movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:DRAGONITE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FAIRY)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:NORMAL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [100, 134, 100, 80, 95, 91]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FRIENDGUARD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MULTISCALE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Dragonite movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BAGON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [30, 75, 45, 60, 50, 40]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STRONGJAW)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Bagon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SHELGON,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [50, 100, 95, 60, 50, 50]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:SHEDSKIN)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:BATTLEARMOR)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Shelgon movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SALAMENCE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:POISON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:PSYCHIC)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [80, 135, 80, 110, 95, 100]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ARENATRAP)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:STRONGJAW)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Salamence movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BELDUM,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 30, 55, 35, 60, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:LEVITATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SPIRITED)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Beldum movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:METANG,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [60, 50, 75, 55, 100, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:LEVITATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SPIRITED)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Metang movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:METAGROSS,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIGHTING)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 70, 95, 80, 135, 130]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:LEVITATE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SPIRITED)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Metagross movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GOOMY,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [35, 55, 50, 45, 40, 75]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MAGMAARMOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ROCKYPAYLOAD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GOOEY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Goomy movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:SLIGGOO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [40, 83, 83, 75, 58, 113]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MAGMAARMOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ROCKYPAYLOAD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GOOEY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Sliggoo movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:GOODRA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [70, 110, 100, 90, 80, 150]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MAGMAARMOR)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:ROCKYPAYLOAD)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:GOOEY)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Goodra movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:JANGMOO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 45, 45, 45, 55, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:INNERFOCUS)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:HYDRATION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SERENEGRACE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Jangmo-o movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HAKAMOO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 75, 55, 65, 70, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:INNERFOCUS)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:HYDRATION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SERENEGRACE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Hakamo-o movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:KOMMOO,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [125, 105, 75, 100, 110, 85]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:INNERFOCUS)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:HYDRATION)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SERENEGRACE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Kommo-o movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:FRIGIBAX,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [65, 75, 35, 55, 45, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MARVELSCALE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SUNBATHE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Frigibax movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ARCTIBAX,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [90, 95, 45, 66, 62, 65]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MARVELSCALE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:SUNBATHE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Arctibax movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:BAXCALIBUR,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [115, 145, 75, 92, 86, 87]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:MARVELSCALE)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:HEATSINK)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Baxcalibur movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:YANMA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 65, 45, 95, 65, 45]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ARENATRAP)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SCAVENGER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Yanma movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:YANMEGA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ROCK)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [86, 56, 86, 116, 95, 76]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:ARENATRAP)
+    end
+    if pokemon.abilityIndex==1 || (pokemon.abilityflag && pokemon.abilityflag==1)
+      next getID(PBAbilities,:SCAVENGER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:OWNTEMPO)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Yanmega movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:POIPOLE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [67, 73, 67, 73, 73, 67]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:CLEARBODY)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:MOLDBREAKER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Poipole movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:NAGANADEL,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:FIRE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [73, 121, 73, 127, 73, 73]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:FLAMEEATER)
+    end
+    if pokemon.abilityIndex==2 || (pokemon.abilityflag && pokemon.abilityflag==2)
+      next getID(PBAbilities,:TURBOBLAZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Naganadel movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:ZERAORA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:ICE)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [88, 143, 102, 75, 80, 112]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:DEEPFREEZE)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Zeraora movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:MESPRIT,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GHOST)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [105, 105, 80, 105, 105, 80]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:KEYHOLDER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Mesprit movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:UXIE,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:STEEL)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [75, 75, 75, 95, 130, 130]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:KEYHOLDER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Uxie movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:AZELF,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:WATER)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [115, 125, 125, 75, 70, 70]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:KEYHOLDER)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Azelf movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:HOOH,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GRASS)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [106, 130, 154, 110, 90, 90]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:HARVESTMOON)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Ho-Oh movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})
+
+MultipleForms.register(:LUGIA,{
+  "type1"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:GROUND)    # Mystic
+  },
+  "type2"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next getID(PBTypes,:DRAGON)    # Mystic
+  },
+  "getBaseStats"=>proc{|pokemon|
+    next if pokemon.form!=1
+    next [106, 90, 110, 90, 130, 154]   # Mystic
+  },
+  "ability"=>proc{|pokemon|
+    next if pokemon.form!=1 # Only Mystic form
+    if pokemon.abilityIndex==0 || (pokemon.abilityflag && pokemon.abilityflag==0)
+      next getID(PBAbilities,:DUSTDEVIL)
+    end
+  },
+  "getMoveList"=>proc{|pokemon|
+    next if pokemon.form==0      # Use default moveset for base form
+    movelist=[]
+    # TODO: Fill Mystic Lugia movelist as [level,:MOVE] entries
+    for i in movelist
+      i[1]=getConst(PBMoves,i[1])
+    end
+    next movelist
+  },
+  "onSetForm"=>proc{|pokemon,form|
+    if form==1
+      pbSeenForm(pokemon)
+    end
+  }
+})

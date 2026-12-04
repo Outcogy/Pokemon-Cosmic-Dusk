@@ -307,7 +307,7 @@ class TextField < UIControl
     self.changed=false
     self.invalidate if ((@frame%10)==0)
     # Moving cursor
-    if Input.triggerex?(:LEFT) || Input.repeatex?(:LEFT)
+    if Input.repeat?(Input::LEFT)
       if @cursor > 0
         @cursor-=1
         @frame=0
@@ -315,7 +315,7 @@ class TextField < UIControl
       end
       return
     end
-    if Input.triggerex?(:LEFT) || Input.repeatex?(:RIGHT)
+    if Input.repeat?(Input::RIGHT)
       if @cursor < self.text.scan(/./m).length
         @cursor+=1
         @frame=0
@@ -324,13 +324,49 @@ class TextField < UIControl
       return
     end
     # Backspace
-    if Input.triggerex?(:BACKSPACE) || Input.repeatex?(:BACKSPACE) ||
-       Input.triggerex?(:DELETE)  || Input.repeatex?(:DELETE)
+    if Input.repeatex?(8) || Input.repeatex?(0x2E)
       self.delete if @cursor > 0
       return
     end
-    # Letter & Number keys
-    Input.gets.each_char{|c|insert(c)}
+    # Letter keys
+    for i in 65..90
+      if Input.repeatex?(i)
+        shift=(Input.press?(Input::SHIFT)) ? 0x41 : 0x61
+        insert((shift+(i-65)).chr)
+        return
+      end
+    end
+    # Number keys
+    shifted=")!@\#$%^&*("
+    unshifted="0123456789"
+    for i in 48..57
+      if Input.repeatex?(i)
+        insert((Input.press?(Input::SHIFT)) ? shifted[i-48].chr : unshifted[i-48].chr)
+        return
+      end
+    end
+    keys=[
+       [32," "," "],
+       [106,"*","*"],
+       [107,"+","+"],
+       [109,"-","-"],
+       [111,"/","/"],
+       [186,";",":"],
+       [187,"=","+"],
+       [188,",","<"],
+       [189,"-","_"],
+       [190,".",">"],
+       [191,"/","?"],
+       [219,"[","{"],
+       [221,"]","}"],
+       [222,"\"","'"]
+    ]
+    for i in keys
+      if Input.repeatex?(i[0])
+        insert((Input.press?(Input::SHIFT)) ? i[2] : i[1])
+        return
+      end
+    end
   end
 
   def refresh
@@ -1772,7 +1808,7 @@ class AnimationCanvas < Sprite
       end
     end
     currentFrame=getCurrentFrame
-    if currentFrame && !@selecting && (Input.triggerex?(:TAB) || Input.repeatex?(:TAB))
+    if currentFrame && !@selecting && Input.repeatex?(0x09) # Tab
       currentFrame.length.times {
          @currentcel+=1
          @currentcel=0 if @currentcel>=currentFrame.length
@@ -1790,38 +1826,38 @@ class AnimationCanvas < Sprite
       @selecting=false
     end
     if cel
-      if (Input.triggerex?(:DELETE) || Input.repeatex?(:DELETE)) && self.deletable?(@currentcel)
+      if Input.repeatex?(0x2E) && self.deletable?(@currentcel) # "Delete"
         @animation[@currentframe][@currentcel]=nil
         @dirty[@currentcel]=true
         return
       end
-      if Input.triggerex?(:P) || Input.repeatex?(:P)   # Properties
+      if Input.repeatex?(0x50) # "P" for properties
         pbCellProperties(self)
         @dirty[@currentcel]=true
         return
       end
-      if Input.triggerex?(:L) || Input.repeatex?(:L)   # Lock
+      if Input.repeatex?(0x4C) # "L" for lock
         cel[AnimFrame::LOCKED]=(cel[AnimFrame::LOCKED]==0) ? 1 : 0
         @dirty[@currentcel]=true
-      end
-      if Input.triggerex?(:R) || Input.repeatex?(:R)   # Rotate right
+      end  
+      if Input.repeatex?(0x52) # "R" for rotate left
         cel[AnimFrame::ANGLE]+=10
         cel[AnimFrame::ANGLE]%=360
         @dirty[@currentcel]=true
       end
-      if Input.triggerex?(:E) || Input.repeatex?(:E)   # Rotate left
+      if Input.repeatex?(0x45) # "E" for rotate left
         cel[AnimFrame::ANGLE]-=10
         cel[AnimFrame::ANGLE]%=360
         @dirty[@currentcel]=true
       end
-      if Input.triggerex?(:KP_PLUS) || Input.repeatex?(:KP_PLUS)   # Zoom in
+      if Input.repeatex?(0x6B) # "+" for zoom in
         cel[AnimFrame::ZOOMX]+=10
         cel[AnimFrame::ZOOMX]=1000 if cel[AnimFrame::ZOOMX]>1000
         cel[AnimFrame::ZOOMY]+=10
         cel[AnimFrame::ZOOMY]=1000 if cel[AnimFrame::ZOOMY]>1000
         @dirty[@currentcel]=true
       end
-      if Input.triggerex?(:KP_MINUS) || Input.repeatex?(:KP_MINUS)   # Zoom out
+      if Input.repeatex?(0x6D) # "-" for zoom in
         cel[AnimFrame::ZOOMX]-=10
         cel[AnimFrame::ZOOMX]=10 if cel[AnimFrame::ZOOMX]<10
         cel[AnimFrame::ZOOMY]-=10
@@ -3449,11 +3485,11 @@ class PointPath
   end
 
   def inspect
-    p=[]
+    i=[]
     for point in @points
-      p.push([point[0].to_i,point[1].to_i])
+      i.push([point[0].to_i,point[1].to_i])
     end
-    return p.inspect
+    return i.inspect
   end
 
   def isEndPoint?(x,y)
@@ -3963,7 +3999,9 @@ def animationEditorMain(animation)
     if Input.trigger?(Input::B)
       if Kernel.pbConfirmMessage(_INTL("Save changes?"))
         save_data(animation,"Data/PkmnAnimations.rxdata")
+        AzureBattleAnimationPack.write(animation)
         $pkmn_animations = animation
+        pbInvalidateBattleAnimationIndex
       end
       if Kernel.pbConfirmMessage(_INTL("Exit from the editor?"))
         Graphics.resize_screen(DEFAULTSCREENWIDTH + 2*$ResizeOffsetX,DEFAULTSCREENHEIGHT+2*$ResizeOffsetY)
@@ -4146,6 +4184,7 @@ end
 
 def pbAnimationEditor
   pbBGMStop()
+  $pkmn_animations=$pkmn_animations.materialize if $pkmn_animations.is_a?(AzureRuntimeBattleAnimations)
   if !$pkmn_animations
     $pkmn_animations=tryLoadData("Data/PkmnAnimations.rxdata")
   end
@@ -4155,6 +4194,7 @@ def pbAnimationEditor
     animation[0].graphic=""
   end
   animationEditorMain(animation)
+  pbInvalidateBattleAnimationIndex
   $game_map.autoplay if $game_map
 end
 
@@ -4229,7 +4269,9 @@ def pbAnimationsOrganiser
         if cmd2==0
           # Save animations here
           save_data(list,"Data/PkmnAnimations.rxdata")
+          AzureBattleAnimationPack.write(list)
           $pkmn_animations = list
+          pbInvalidateBattleAnimationIndex
           Kernel.pbMessage(_INTL("Data saved."))
         end
         break
@@ -4293,7 +4335,11 @@ def pbConvertAnimsToNewFormat
     ret=pbConvertAnimToNewFormat(animations[k])
     count+=1 if ret
   end
-  save_data(animations,"Data/PkmnAnimations.rxdata") if count>0
-  $pkmn_animations = animation if count>0
+  if count>0
+    save_data(animations,"Data/PkmnAnimations.rxdata")
+    AzureBattleAnimationPack.write(animations)
+  end
+  $pkmn_animations = animations if count>0
+  pbInvalidateBattleAnimationIndex if count>0
   Kernel.pbMessage(_INTL("{1} animations converted to new format.",count))
 end

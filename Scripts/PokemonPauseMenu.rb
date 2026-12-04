@@ -113,8 +113,9 @@ class PokemonMenu
       end
       return
     end
-    commands[cmdPokedex=commands.length]=_INTL("Pokédex") if $Trainer.pokedex && $PokemonGlobal.pokedexViable.length>0
-    commands[cmdPokemon=commands.length]=_INTL("Pokémon") if $Trainer.party.length>0 #&& $game_switches[986]==false
+    # Pokedex moved to CyberNav
+    # commands[cmdPokedex=commands.length]=_INTL("Pokédex") if $Trainer.pokedex && $PokemonGlobal.pokedexViable.length>0
+    commands[cmdPokemon=commands.length]=_INTL("Pokémon") if $Trainer.party.length>0 && $game_switches[986]==false
     commands[cmdBag=commands.length]=_INTL("Bag") if !pbInBugContest?
     commands[cmdPokegear=commands.length]=_INTL("CyberNav") if $Trainer.pokegear
     commands[cmdAchievements=commands.length]=_INTL("Achievements")
@@ -140,33 +141,34 @@ class PokemonMenu
       commands[cmdSave=commands.length]=_INTL("Save") if !$game_system || !$game_system.save_disabled
     end
     commands[cmdOption=commands.length]=_INTL("Options")
-    commands[cmdDebug=commands.length]=_INTL("Debug") if $DEBUG
+    commands[cmdDebug=commands.length]=_INTL("Debug") if ($DEBUG || $game_switches[1495] == true)
     commands[cmdEndGame=commands.length]=_INTL("Quit Game")
     loop do
       command=@scene.pbShowCommands(commands)
-      if cmdPokedex>=0 && command==cmdPokedex
-        if DEXDEPENDSONLOCATION
-          pbFadeOutIn(99999) {
-             scene=PokemonPokedexScene.new
-             screen=PokemonPokedex.new(scene)
-             screen.pbStartScreen
-             @scene.pbRefresh
-          }
-        else
-          if $PokemonGlobal.pokedexViable.length==1
-            $PokemonGlobal.pokedexDex=$PokemonGlobal.pokedexViable[0]
-            $PokemonGlobal.pokedexDex=-1 if $PokemonGlobal.pokedexDex==$PokemonGlobal.pokedexUnlocked.length-1
-            pbFadeOutIn(99999) {
-               scene=PokemonPokedexScene.new
-               screen=PokemonPokedex.new(scene)
-               screen.pbStartScreen
-               @scene.pbRefresh
-            }
-          else
-            pbLoadRpgxpScene(Scene_PokedexMenu.new)
-          end
-        end
-      elsif cmdPokegear>=0 && command==cmdPokegear
+      # Pokedex moved to CyberNav
+      # if cmdPokedex>=0 && command==cmdPokedex
+      #   if DEXDEPENDSONLOCATION
+      #     pbFadeOutIn(99999) {
+      #        scene=PokemonPokedexScene.new
+      #        screen=PokemonPokedex.new(scene)
+      #        screen.pbStartScreen
+      #        @scene.pbRefresh
+      #     }
+      #   else
+      #     if $PokemonGlobal.pokedexViable.length==1
+      #       $PokemonGlobal.pokedexDex=$PokemonGlobal.pokedexViable[0]
+      #       $PokemonGlobal.pokedexDex=-1 if $PokemonGlobal.pokedexDex==$PokemonGlobal.pokedexUnlocked.length-1
+      #       pbFadeOutIn(99999) {
+      #          scene=PokemonPokedexScene.new
+      #          screen=PokemonPokedex.new(scene)
+      #          screen.pbStartScreen
+      #          @scene.pbRefresh
+      #       }
+      #     else
+      #       pbLoadRpgxpScene(Scene_PokedexMenu.new)
+      #     end
+      #   end
+      if cmdPokegear>=0 && command==cmdPokegear
         pbFadeOutIn(99999){
           pbLoadRpgxpScene(Scene_Pokegear.new)
         }
@@ -272,9 +274,7 @@ class PokemonMenu
         if Kernel.pbConfirmMessage(_INTL("Are you sure you want to quit the game?"))
           scene=PokemonSaveScene.new
           screen=PokemonSave.new(scene)
-          if screen.pbSaveScreen
-            @scene.pbEndScene
-          end
+          screen.pbSaveScreen
           @scene.pbEndScene
           $scene=nil
           return

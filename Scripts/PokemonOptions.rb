@@ -329,12 +329,29 @@ class PokemonSystem
   attr_accessor :font
   attr_accessor :screensize
   attr_accessor :language
+  attr_accessor :difficulty
+  attr_accessor :expall
+  attr_accessor :photosensitivity
   attr_accessor :border
   attr_accessor :backup
   attr_accessor :maxBackup
   attr_accessor :backupNames
   attr_accessor :autosave
   attr_accessor :turbospeed
+  attr_writer :field_move_animation
+
+  def field_move_animation
+    return @field_move_animation || 0
+  end
+
+  def frameskip
+    return @frameskip ? @frameskip : 0
+  end
+
+  def frameskip=(value)
+    @frameskip=value.to_i==1 ? 1 : 0
+    pbApplyFrameSkipSetting(self)
+  end
 
   def language
     return (!@language) ? 0 : @language
@@ -346,7 +363,68 @@ class PokemonSystem
 
   def border
     return (!@border) ? 0 : @border
-  end  
+  end
+
+  def battlestyle
+    return 0
+  end
+
+  def battlestyle=(value)
+    @battlestyle = 0
+  end
+
+  def difficulty
+    v = @difficulty
+    if defined?($game_variables) && $game_variables
+      v = $game_variables[200]
+    end
+    v = 0 if v.nil?
+    v = 0 if v < 0
+    v = 2 if v > 2
+    return v
+  end
+
+  def difficulty=(value)
+    value = value.to_i
+    value = 0 if value < 0
+    value = 2 if value > 2
+    @difficulty = value
+    $game_variables[200] = value if defined?($game_variables) && $game_variables
+  end
+
+  def expall
+    v = @expall
+    if v.nil? && defined?($game_switches) && $game_switches
+      v = $game_switches[1501]
+    end
+
+    return true if v.nil?
+    return v ? true : false
+  end
+
+  def expall=(value)
+    v = (value ? true : false)
+    @expall = v
+    $game_switches[1501] = v if defined?($game_switches) && $game_switches
+  end
+
+  def photosensitivity
+    v = @photosensitivity
+    if v.nil? && defined?($game_switches) && $game_switches
+      v = $game_switches[1425]
+    end
+    # Default OFF if unset (intro prompt may set it)
+    return false if v.nil?
+    return v ? true : false
+  end
+
+  def photosensitivity=(value)
+    v = (value ? true : false)
+    @photosensitivity = v
+    $game_switches[1425] = v if defined?($game_switches) && $game_switches
+  end
+
+  
   
   def tilemap; return MAPVIEWMODE; end
 
@@ -355,7 +433,9 @@ class PokemonSystem
     @volume      = 100.00 # Volume (0 - 100 )
     @sevolume    = 100.00 # Volume (0 - 100 )
     @battlescene = 0   # Battle scene (animations) (0=on, 1=off)
-    @battlestyle = 0   # Battle style (0=shift, 1=set)
+    @field_move_animation = 0  # Hidden move cut-in (0=on, 1=off)
+    @battlestyle = 1   # Battle style (0=shift, 1=set)
+    @expall      = true   # EXP All (default ON)
     @frame       = 0   # Default window frame (see also $TextFrames)
     @textskin    = 0   # Speech frame
     @font        = 0   # Font (see also $VersionStyles)
@@ -367,6 +447,7 @@ class PokemonSystem
     @backupNames = []
     @autosave    = 0
     @turbospeed  = 2
+    @frameskip   = 0
   end
 end
 
@@ -403,6 +484,22 @@ class PokemonOptionScene
              MessageConfig.pbSetTextSpeed(pbSettingToTextSpeed(value)) 
           }
        ),
+
+       #---------------------------------------------------------------------------
+       # Gameplay / Accessibility
+       #---------------------------------------------------------------------------
+       EnumOption.new(_INTL("Difficulty"),[_INTL("Easy"),_INTL("Normal"),_INTL("Intense")],
+          proc { [1,0,2][$PokemonSystem.difficulty] },
+          proc {|value| $PokemonSystem.difficulty = [1,0,2][value] }
+       ),
+       EnumOption.new(_INTL("EXP All"),[_INTL("On"),_INTL("Off")],
+          proc { $PokemonSystem.expall ? 0 : 1 },
+          proc {|value| $PokemonSystem.expall = (value == 0) }
+       ),
+       EnumOption.new(_INTL("Photosensitivity"),[_INTL("Off"),_INTL("On")],
+          proc { $PokemonSystem.photosensitivity ? 1 : 0 },
+          proc {|value| $PokemonSystem.photosensitivity = (value == 1) }
+       ),
        NumberOption.new(_INTL("BGM Volume"),_INTL("Type %d"),0,100,
           proc { $PokemonSystem.volume },
           proc {|value|  $PokemonSystem.volume=value
@@ -423,14 +520,15 @@ class PokemonOptionScene
           proc { $PokemonSystem.battlescene },
           proc {|value|  $PokemonSystem.battlescene=value }
        ),
-       EnumOption.new(_INTL("Battle Style"),[_INTL("Shift"),_INTL("Set")],
-          proc { $PokemonSystem.battlestyle },
-          proc {|value|  $PokemonSystem.battlestyle=value }
+       EnumOption.new(_INTL("Field Move Animation"),[_INTL("On"),_INTL("Off")],
+          proc { $PokemonSystem.field_move_animation },
+          proc {|value| $PokemonSystem.field_move_animation=value }
        ),
        NumberOption.new(_INTL("Speech Frame"),_INTL("Type %d"),1,$SpeechFrames.length,
           proc { $PokemonSystem.textskin },
           proc {|value|  $PokemonSystem.textskin=value;
-             MessageConfig.pbSetSpeechFrame("Graphics/Windowskins/"+$SpeechFrames[value]) }
+             MessageConfig.pbSetSpeechFrame(
+                "Graphics/Windowskins/"+$SpeechFrames[value]) }
        ),
        NumberOption.new(_INTL("Menu Frame"),_INTL("Type %d"),1,$TextFrames.length,
           proc { $PokemonSystem.frame },
@@ -454,34 +552,36 @@ class PokemonOptionScene
           proc { $PokemonSystem.maxBackup },
           proc {|value|  $PokemonSystem.maxBackup=value #+1
          }    
-       ),
+       ),       
 # Quote this section out if you don't want to allow players to change the screen
 # size.
-       EnumOption.new(_INTL("Screen Size"),[_INTL("S"),_INTL("M"),_INTL("L")],
-          proc { $PokemonSystem.screensize },
-          proc {|value|
-             oldvalue=$PokemonSystem.screensize
-             $PokemonSystem.screensize=value
-             if value!=oldvalue
-               pbSetResizeFactor($PokemonSystem.screensize)
-               ObjectSpace.each_object(TilemapLoader){|o| next if o.disposed?; o.updateClass }
-             end
-          }
-       ),   
-# -----------------------------------------------------------------------------
-=begin
-       EnumOption.new(_INTL("Screen Border"),[_INTL("Off"),_INTL("On")],
-          proc { $PokemonSystem.border },
-          proc {|value|
-             oldvalue=$PokemonSystem.border
-             $PokemonSystem.border=value
-             if value!=oldvalue
-               pbSetResizeFactor($PokemonSystem.screensize)
-               ObjectSpace.each_object(TilemapLoader){|o| next if o.disposed?; o.updateClass }
-             end
-          }
+#       EnumOption.new(_INTL("Screen Size"),[_INTL("S"),_INTL("M"),_INTL("L"),_INTL("Full")],
+#          proc { $PokemonSystem.screensize },
+#          proc {|value|
+#             oldvalue=$PokemonSystem.screensize
+#             $PokemonSystem.screensize=value
+#             if value!=oldvalue
+#               pbSetResizeFactor($PokemonSystem.screensize)
+#               ObjectSpace.each_object(TilemapLoader){|o| next if o.disposed?; o.updateClass }
+#             end
+#          }
+#       ),   
+# ------------------------------------------------------------------------------   
+#       EnumOption.new(_INTL("Screen Border"),[_INTL("Off"),_INTL("On")],
+#          proc { $PokemonSystem.border },
+#          proc {|value|
+#             oldvalue=$PokemonSystem.border
+#             $PokemonSystem.border=value
+#             if value!=oldvalue
+#               pbSetResizeFactor($PokemonSystem.screensize)
+#               ObjectSpace.each_object(TilemapLoader){|o| next if o.disposed?; o.updateClass }
+#             end
+#          }
+#       ),
+       EnumOption.new(_INTL("Frame Skip"),[_INTL("Off"),_INTL("On")],
+          proc { $PokemonSystem.frameskip },
+          proc {|value| $PokemonSystem.frameskip=value }
        ),
-=end
        EnumOption.new(_INTL("Turbo Speed"),[_INTL("2x"),_INTL("2.5x"),_INTL("3x"),_INTL("4x")],
           proc { $PokemonSystem.turbospeed },
           proc {|value|  $PokemonSystem.turbospeed=value }
@@ -513,11 +613,6 @@ class PokemonOptionScene
          Graphics.update
          Input.update
          pbUpdate
-         if @sprites["option"].index != (@PokemonOptions.length - 2) 
-          @sprites["textbox"].text=_INTL("Speech frame {1}.",1+$PokemonSystem.textskin)
-         else
-          @sprites["textbox"].text=_INTL("Alt+Enter will enable fullscreen.")
-         end
          if @sprites["option"].mustUpdateOptions
            # Set the values of each option
            for i in 0...@PokemonOptions.length
@@ -526,6 +621,7 @@ class PokemonOptionScene
            @sprites["textbox"].setSkin(MessageConfig.pbGetSpeechFrame())
            @sprites["textbox"].width=@sprites["textbox"].width  # Necessary evil
            pbSetSystemFont(@sprites["textbox"].contents)
+           @sprites["textbox"].text=_INTL("Speech frame {1}.",1+$PokemonSystem.textskin)
          end
          if Input.trigger?(Input::B)
            break

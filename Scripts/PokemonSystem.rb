@@ -24,6 +24,12 @@ def pbChooseLanguage
   return Kernel.pbShowCommands(nil,commands)
 end
 
+def pbApplyFrameSkipSetting(settings=$PokemonSystem)
+  return if !Graphics.respond_to?(:frameskip=)
+  enabled=settings && settings.respond_to?(:frameskip) && settings.frameskip==1
+  Graphics.frameskip=enabled
+end
+
 #############
 #############
 
@@ -86,6 +92,7 @@ def pbSetUpSystem(tempsave=0,autosave=nil)
   if !$INEDITOR
     $PokemonSystem=pokemonSystem
     $game_system=Game_System
+    pbApplyFrameSkipSetting($PokemonSystem)
     $ResizeOffsetX=0 #[0,0][$PokemonSystem.screensize]
     $ResizeOffsetY=0 #[0,0][$PokemonSystem.screensize]
     resizefactor=[0.5,1.0,2.0][$PokemonSystem.screensize]
@@ -112,6 +119,36 @@ def pbSetUpSystem(tempsave=0,autosave=nil)
   end
 end
 
+module AzureDeveloperTools
+  def self.path(scriptName)
+    return File.expand_path(File.join("Scripts",scriptName),Dir.pwd)
+  end
+
+  def self.present?(scriptName)
+    return File.exist?(path(scriptName))
+  end
+
+  # Developer tools are intentionally absent from !script_order.csv. Loading
+  # them on demand keeps release startup free of profiling/validation code and
+  # lets a release package omit the files without changing gameplay scripts.
+  def self.load(scriptName,constantName)
+    symbol=constantName.to_sym
+    return true if Object.const_defined?(symbol)
+    toolPath=path(scriptName)
+    return false if !File.exist?(toolPath)
+    code=File.open(toolPath,"rb") {|file| file.read }
+    eval(code,TOPLEVEL_BINDING,toolPath)
+    return Object.const_defined?(symbol)
+  rescue Exception
+    if defined?(pbPrintException)
+      pbPrintException($!)
+    else
+      puts "Unable to load developer tool #{scriptName}: #{($!.message rescue '')}"
+    end
+    return false
+  end
+end
+
 module Input
   unless defined?(update_KGC_ScreenCapture)
     class << Input
@@ -127,17 +164,21 @@ module Input
     if trigger?(:F7)
       pbDebugF7
     end
-    if triggerex?(:LALT) || triggerex?(:M)
+    if triggerex?(:F)
       pbTurbo()
     end
-    if triggerex?(:F10)
+    if triggerex?(:F10) && $DEBUG
       if $is_profile != true
-        $is_profile = true
-        Kernel.pbMessage("Begin profiling")
-        CP_Profiler.begin
+        if AzureDeveloperTools.load("Profiler.rb",:CP_Profiler)
+          $is_profile = true
+          Kernel.pbMessage("Begin profiling")
+          CP_Profiler.begin
+        else
+          Kernel.pbMessage("The optional profiler tool is not installed.")
+        end
       end
     end
-    if triggerex?(:F11)
+    if triggerex?(:F11) && $DEBUG && $is_profile==true && defined?(CP_Profiler)
       CP_Profiler.print
       $is_profile = false
     end
@@ -155,6 +196,21 @@ module Input
   end
 end
 
+#for a soft-reset, let the speed-up persist
+if $speed_up
+  $PokemonSystem.turbospeed = 2 if !$PokemonSystem.turbospeed
+  case $PokemonSystem.turbospeed
+  when 0
+    Graphics.frame_rate=88
+  when 1
+    Graphics.frame_rate=110
+  when 2
+    Graphics.frame_rate=132
+  when 3
+    Graphics.frame_rate=176
+  end
+end
+
 def pbTurbo()  
   if Graphics.frame_rate==44
     $PokemonSystem.turbospeed = 2 if !$PokemonSystem.turbospeed
@@ -168,8 +224,10 @@ def pbTurbo()
     when 3
       Graphics.frame_rate=176
     end
+    $speed_up = true
   else
     Graphics.frame_rate=44
+    $speed_up = false
   end
 end
 

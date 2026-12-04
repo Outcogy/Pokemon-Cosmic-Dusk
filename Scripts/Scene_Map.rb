@@ -4,11 +4,19 @@
 #  
 #===============================================================================
 class Scene_Map
+  #pk code
   def spriteset
-    for i in @spritesets.values
-      return i if i.map==$game_map
+    if $game_map && $game_map.respond_to?(:map_id)
+      current_spriteset=@spritesets[$game_map.map_id]
+      return current_spriteset if current_spriteset && current_spriteset.map==$game_map
     end
-    return @spritesets.values[0]
+    @spritesets.each_value do |spriteset|
+      return spriteset if spriteset.map==$game_map
+    end
+    @spritesets.each_value do |spriteset|
+      return spriteset
+    end
+    return nil
   end
 
   def disposeSpritesets
@@ -44,14 +52,16 @@ class Scene_Map
 
   def updateSpritesets
     @spritesets={} if !@spritesets
-    keys=@spritesets.keys.clone
-    for i in keys
-      if !$MapFactory.hasMap?(i)
-        @spritesets[i].dispose if @spritesets[i]
-        @spritesets[i]=nil
-        @spritesets.delete(i)
-      else
-        @spritesets[i].update
+    #pk code
+    PBDayNight.with_map_tint do
+      @spritesets.delete_if do |map_id,spriteset|
+        if !$MapFactory.hasMap?(map_id)
+          spriteset.dispose if spriteset
+          true
+        else
+          spriteset.update
+          false
+        end
       end
     end
 #    @spritesetglobal.update
@@ -73,6 +83,7 @@ class Scene_Map
       if $scene != self
         break
       end
+      offer_mystic_gimmighoul_move
     end
     Graphics.freeze
     disposeSpritesets
@@ -81,6 +92,24 @@ class Scene_Map
       Graphics.freeze
     end
   end
+
+  #pk code
+  def offer_mystic_gimmighoul_move
+    progress=$game_variables[695].to_i
+    return if progress<5 || !$Trainer || $game_temp.in_battle
+    return if $game_temp.message_window_showing || $game_temp.player_transferring ||
+              $game_temp.transition_processing || pbMapInterpreterRunning? ||
+              $game_player.moving? || $game_player.move_route_forcing
+    return if $game_switches[1235] && !$game_switches[1408]
+
+    $Trainer.party.each do |pokemon|
+      move=pokemon&.takeMysticGimmighoulMoveOffer(progress)
+      next if !move
+      pbLearnMove(pokemon,move,true)
+      break
+    end
+  end
+  private :offer_mystic_gimmighoul_move
 
   def miniupdate
     $PokemonTemp.miniupdate=true if $PokemonTemp
@@ -134,16 +163,21 @@ class Scene_Map
       return
     end    
     if Input.trigger?(Input::C)
-      unless pbMapInterpreterRunning?
-        $PokemonTemp.hiddenMoveEventCalling=true
-      end
-    end      
-    if Input.trigger?(Input::B)
-      unless pbMapInterpreterRunning? or $game_system.menu_disabled or $game_player.moving?
-        $game_temp.menu_calling = true
-        $game_temp.menu_beep = true
-      end
-    end
+	  unless pbMapInterpreterRunning?
+		unless $PokemonTemp && $PokemonTemp.rematch_menu_lock
+          $PokemonTemp.hiddenMoveEventCalling = true
+		end
+	  end
+	end
+	if Input.trigger?(Input::B)
+	  unless pbMapInterpreterRunning? or $game_system.menu_disabled or $game_player.moving?
+		unless $PokemonTemp && $PokemonTemp.rematch_menu_lock
+		  $game_temp.menu_calling = true
+		  $game_temp.menu_beep = true
+		end
+	  end
+	end
+
      if Input.trigger?(Input::Y)
       $game_switches[392] = !$game_switches[392]
     end
@@ -205,8 +239,10 @@ class Scene_Map
     $game_map.update
     sscene=PokemonMenu_Scene.new
     sscreen=PokemonMenu.new(sscene) 
+    $game_screen.aUpdateClock #####SWM
     sscreen.pbStartPokemonMenu
     $game_temp.menu_calling = false 
+    $game_screen.aUpdateClock #####SWM
   end
 
   def call_debug
@@ -217,10 +253,11 @@ class Scene_Map
   end
 
   def autofade(mapid)
+    AzureMapTransferHandoff.clear
     playingBGS=$game_system.playing_bgs
     playingBGM=$game_system.playing_bgm
     return if !playingBGM && !playingBGS
-    map=pbLoadRxData(sprintf("Data/Map%03d", mapid))
+    map=AzureMapTransferHandoff.preload(mapid)
     if playingBGM && map.autoplay_bgm
       if (PBDayNight.isNight?(pbGetTimeNow) rescue false)
         if playingBGM.name!=map.bgm.name && playingBGM.name!=map.bgm.name+"n"
@@ -249,6 +286,8 @@ class Scene_Map
 #    pbBridgeOff
     if $game_map.map_id!=$game_temp.player_new_map_id
       $MapFactory.setup($game_temp.player_new_map_id)
+    else
+      AzureMapTransferHandoff.clear
     end
     $game_player.moveto($game_temp.player_new_x, $game_temp.player_new_y)
     case $game_temp.player_new_direction
@@ -259,9 +298,11 @@ class Scene_Map
     end
     $game_player.straighten
     $game_map.update
-    disposeSpritesets
-    #GC.start
-    createSpritesets
+    #pk code
+    BitmapCache.with_retained_map_bitmaps do
+      disposeSpritesets
+      createSpritesets
+    end
     if $game_temp.transition_processing
       $game_temp.transition_processing = false
       Graphics.transition(20)

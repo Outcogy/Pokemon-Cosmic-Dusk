@@ -7,18 +7,39 @@ class TilemapLoader
     updateClass
   end
 
-  def updateClass
-    case $PokemonSystem.tilemap
-      when 1
-        setClass(Tilemap)
-      when 2
-        setClass(Draw_Tilemap)
-      else
-        if Tilemap.method_defined?(:passages)
-          setClass(Tilemap)
+  if !$MKXP
+    def updateClass
+      case $PokemonSystem.tilemap
+        when 1
+          setClass(CustomTilemap)
+        when 2
+          setClass(Draw_Tilemap)
         else
-          setClass($ResizeFactor==1.0 ? SynchronizedTilemap : Tilemap)
-        end
+          if Tilemap.method_defined?(:passages)
+            setClass(CustomTilemap)
+          else
+            setClass($ResizeFactor==1.0 ? SynchronizedTilemap : CustomTilemap)
+          end
+      end
+    end
+  else
+    def updateClass
+      case $PokemonSystem.tilemap
+        when 1
+          if System.platform[/Windows/]
+            setClass(Tilemap)
+          else
+            setClass(CustomTilemap)
+          end
+        when 2
+          setClass(Draw_Tilemap)
+        else
+          if Tilemap.method_defined?(:passages)
+            setClass(Tilemap)
+          else
+            setClass($ResizeFactor==1.0 ? SynchronizedTilemap : Tilemap)
+          end
+      end
     end
   end
 

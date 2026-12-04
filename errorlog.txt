@@ -7,3 +7,22 @@ Export/Import Scripts:333:in `each_with_index'
 Export/Import Scripts:333:in `each'
 Export/Import Scripts:333:in `each_with_index'
 Export/Import Scripts:333
+Exception: SyntaxError
+Message: SpriteWindow:4874: syntax error, unexpected end-of-input, expecting `end'
+Export/Import Scripts:211:in `eval'
+Export/Import Scripts:211:in `block in run_playtest'
+Export/Import Scripts:204:in `each'
+Export/Import Scripts:204:in `each_with_index'
+Export/Import Scripts:204:in `run_playtest'
+Export/Import Scripts:334:in `<main>'
+-e:in `eval'
+Exception: NameError
+Message: uninitialized constant SpriteWindow_Base
+PokemonMessages:1106:in `<main>'
+Export/Import Scripts:211:in `eval'
+Export/Import Scripts:211:in `block in run_playtest'
+Export/Import Scripts:204:in `each'
+Export/Import Scripts:204:in `each_with_index'
+Export/Import Scripts:204:in `run_playtest'
+Export/Import Scripts:334:in `<main>'
+-e:in `eval'

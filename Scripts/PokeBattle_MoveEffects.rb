@@ -47,12 +47,25 @@ class PokeBattle_Confusion < PokeBattle_Move
     @id=0
   end
 
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    @attacker = attacker
+    super
+  end
+
   def pbIsPhysical?(type)
-    return true
+    if @attacker.attack >= @attacker.spatk
+      return true
+    else
+      return false
+    end
   end
 
   def pbIsSpecial?(type)
-    return false
+    if @attacker.attack < @attacker.spatk
+      return true
+    else
+      return false
+    end
   end
 
   def pbCalcDamage(attacker,opponent)
@@ -102,11 +115,25 @@ class PokeBattle_Struggle < PokeBattle_Move
   end
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=false)
+    if attacker.hasWorkingItem(:HOPOBERRY)
+      unnerver = !attacker.opposingAbilityHolder(:UNNERVE).nil?
+      if !unnerver
+        restored=attacker.pbRestoreAllMovesPP(2*attacker.pbHeldItemDose)
+        if restored>0
+          itemname=PBItems.getName(attacker.item)
+          @battle.pbDisplay(_INTL("{1}'s {2} restored its PP!",attacker.pbThis,itemname))
+          attacker.pbUseConsumableHeldItem
+        end
+      end
+    end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    ret=super(attacker,opponent,hitnum,alltargets,showanimation=false)    
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation=false)
     if opponent.damagestate.calcdamage>0
-      attacker.pbReduceHP((attacker.totalhp/4).floor)
-      @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage((attacker.totalhp/4).floor)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
     end
     return ret
   end
@@ -122,29 +149,8 @@ end
 # No additional effect.
 ################################################################################
 class PokeBattle_Move_000 < PokeBattle_Move
-
 #  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-def pbAdditionalEffect(attacker,opponent)
-    if isConst?(@id,PBMoves,:ATTACKORDER) && isConst?(attacker.species,PBSpecies,:VESPIQUEN) && attacker.hasWorkingItem(:VESPICREST)
-       if attacker.effects[PBEffects::VespiCrest] == 1
-        if (opponent.effects[PBEffects::MultiTurn]==0 && !opponent.isBoss)
-         opponent.effects[PBEffects::MultiTurn]=4+@battle.pbRandom(2)
-         opponent.effects[PBEffects::MultiTurnAttack]=@id
-         opponent.effects[PBEffects::MultiTurnUser]=attacker.index
-         @battle.pbDisplay(_INTL("{1} has been afflicted with an infestation by {2}'s swarm!",opponent.pbThis,attacker.pbThis(true)))   
-        end
-        if (opponent.pbPartner.effects[PBEffects::MultiTurn]==0 && @battle.doublebattle)
-         opponent.pbPartner.effects[PBEffects::MultiTurn]=4+@battle.pbRandom(2)
-         opponent.pbPartner.effects[PBEffects::MultiTurnAttack]=@id
-         opponent.pbPartner.effects[PBEffects::MultiTurnUser]=attacker.index
-         @battle.pbDisplay(_INTL("{1} has been afflicted with an infestation by {2}'s swarm!",opponent.pbPartner.pbThis,attacker.pbThis(true)))   
-        end
-       end
-     end
-   end
 end
-
-
 
 ################################################################################
 # Does absolutely nothing (Splash).
@@ -153,9 +159,9 @@ class PokeBattle_Move_001 < PokeBattle_Move
   def pbMoveFailed(attacker,opponent)
     return @battle.field.effects[PBEffects::Gravity]>0
   end
- 
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if $fefieldeffect != 21 
+    if $fefieldeffect != 21
       pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
       @battle.pbDisplay(_INTL("But nothing happened!"))
       return 0
@@ -163,7 +169,7 @@ class PokeBattle_Move_001 < PokeBattle_Move
       return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
       return -1 if !opponent.pbCanReduceStatStage?(PBStats::ACCURACY,true)
       pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-      ret=opponent.pbReduceStat(PBStats::ACCURACY,1,false)
+      ret=opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
       return ret ? 0 : -1
     end
   end
@@ -192,41 +198,35 @@ class PokeBattle_Move_003 < PokeBattle_Move
       return true
     end
   end
-  
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     if opponent.pbCanSleep?(true)
       if isConst?(@id,PBMoves,:DARKVOID) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if attacker.pbPartner.pbCanSleep?(true)
-           pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
-           attacker.pbPartner.pbSleep
-           @battle.pbDisplay(_INTL("{1} went to sleep!",attacker.pbPartner.pbThis))
-         end
-        @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
-      end      
-      if isConst?(@id,PBMoves,:SPORE) || isConst?(@id,PBMoves,:SLEEPPOWDER)
-        if opponent.pbHasType?(:GRASS)
-          @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
-          return -1
-        elsif opponent.hasWorkingAbility(:OVERCOAT) && !(opponent.moldbroken)
-          @battle.pbDisplay(_INTL("{1}'s {2} made the attack ineffective!",
-          opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
-          return -1
-        elsif isConst?(opponent.item,PBItems,:SAFETYGOGGLES)
-          @battle.pbDisplay(_INTL("{1} avoided the move with its {2}!",
-          opponent.pbThis,PBItems.getName(opponent.item),self.name))
-          return -1
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if !ally.pbCanSleep?(true)
+          pbShowAnimation(@id,opponent,ally,hitnum,alltargets,showanimation)
+          ally.pbSleep
+          @battle.pbDisplay(_INTL("{1} went to sleep!",ally.pbThis))
         end
+        @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
+        attacker.effects[PBEffects::MagicBounced]=false
       end
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       opponent.pbSleep
+      # Hypnosis on Psychic Field and Haunted Field causes 2-turn sleep
+      if isConst?(@id,PBMoves,:HYPNOSIS) && ($fefieldeffect == 37 || $fefieldeffect == 40)
+        opponent.pbSleepSelf(2)
+      end
       @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))
-      if isConst?(@id,PBMoves,:DARKVOID) && attacker.effects[PBEffects::MagicBounced] && opponent.pbPartner.pbCanSleep?(true) && (attacker.index == 2 || attacker.index == 3)
+      if isConst?(@id,PBMoves,:DARKVOID) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 2 || attacker.index == 3)
         attacker.effects[PBEffects::MagicBounced]=false
-        opponent.pbPartner.pbSleep
-        @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbPartner.pbThis))
-      end            
+        opponent.sameSideLivingBattlers(false).each do |ally|
+          next if !ally.pbCanSleep?(true)
+          ally.pbSleep
+          @battle.pbDisplay(_INTL("{1} went to sleep!",ally.pbThis))
+        end
+      end
       return 0
     end
     return -1
@@ -249,15 +249,56 @@ end
 ################################################################################
 class PokeBattle_Move_004 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    return -1 if !opponent.pbCanSleep?(true)
+    if @id==PBMoves::YAWN
+      pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+      affected=false
+      @battle.eachActiveBattlerIndex do |index|
+        battler=@battle.battlers[index]
+        next unless battler.effects[PBEffects::Yawn]==0 && battler.pbCanSleep?(false)
+        make_drowsy(battler)
+        affected=true
+      end
+      return 0 if affected
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+
+    if @id==PBMoves::SPORE || @id==PBMoves::SLEEPPOWDER
+      if opponent.pbHasType?(:GRASS)
+        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+        @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
+        return -1
+      elsif opponent.hasWorkingAbility(:OVERCOAT) && !(opponent.moldbroken)
+        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+        @battle.pbDisplay(_INTL("{1}'s {2} made the attack ineffective!",
+        opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
+        return -1
+      elsif opponent.hasWorkingItem(:SAFETYGOGGLES)
+        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+        @battle.pbDisplay(_INTL("{1} avoided the move with its {2}!",
+        opponent.pbThis,PBItems.getName(opponent.item),self.name))
+        return -1
+      end
+    end
+
+    return -1 unless opponent.pbCanSleep?(true)
     if opponent.effects[PBEffects::Yawn]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::Yawn]=2
-    @battle.pbDisplay(_INTL("{1} made {2} drowsy!",attacker.pbThis,opponent.pbThis(true)))
+    make_drowsy(opponent)
     return 0
+  end
+
+  def make_drowsy(battler)
+    if battler.opposingLivingBattlers.any? { |foe| foe.effects[PBEffects::NightmareAura] }
+      battler.pbSleepSelf(2)
+      @battle.pbDisplay(_INTL("{1} went to sleep!",battler.pbThis))
+    else
+      battler.effects[PBEffects::Yawn]=2
+      @battle.pbDisplay(_INTL("{1} became drowsy!",battler.pbThis))
+    end
   end
 end
 
@@ -270,19 +311,20 @@ class PokeBattle_Move_005 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
       if isConst?(@id,PBMoves,:POISONGAS) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if attacker.pbPartner.pbCanPoison?(true)
-          pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if !ally.pbCanPoison?(true)
+          pbShowAnimation(@id,opponent,ally,hitnum,alltargets,showanimation)
           if $fefieldeffect == 16
-            attacker.pbPartner.pbPoison(attacker,true)
-            @battle.pbDisplay(_INTL("{1} is badly poisoned!",attacker.pbPartner.pbThis))
+            ally.pbPoison(attacker,true)
+            @battle.pbDisplay(_INTL("{1} is badly poisoned!",ally.pbThis))
           else
-            attacker.pbPartner.pbPoison(attacker)
-            @battle.pbDisplay(_INTL("{1} is poisoned!",attacker.pbPartner.pbThis))
+            ally.pbPoison(attacker)
+            @battle.pbDisplay(_INTL("{1} is poisoned!",ally.pbThis))
           end
         end
         @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
-      end       
+        attacker.effects[PBEffects::MagicBounced]=false
+      end
     if isConst?(@id,PBMoves,:POISONPOWDER)
       if opponent.pbHasType?(:GRASS)
         @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
@@ -291,22 +333,25 @@ class PokeBattle_Move_005 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s {2} made the attack ineffective!",
         opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
         return -1
-      elsif isConst?(opponent.item,PBItems,:SAFETYGOGGLES)
+      elsif opponent.hasWorkingItem(:SAFETYGOGGLES)
         @battle.pbDisplay(_INTL("{1} avoided the move with its {2}!",
         opponent.pbThis,PBItems.getName(opponent.item),self.name))
         return -1
       end
     end
-    if isConst?(@id,PBMoves,:POISONGAS) && attacker.effects[PBEffects::MagicBounced] && opponent.pbPartner.pbCanPoison?(true) && (attacker.index == 2 || attacker.index == 3)
+    if isConst?(@id,PBMoves,:POISONGAS) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 2 || attacker.index == 3)
       attacker.effects[PBEffects::MagicBounced]=false
-      if $fefieldeffect == 16
-        opponent.pbPartner.pbPoison(attacker,true)
-        @battle.pbDisplay(_INTL("{1} is badly poisoned!",opponent.pbPartner.pbThis))
-      else
-        opponent.pbPartner.pbPoison(attacker)
-        @battle.pbDisplay(_INTL("{1} is poisoned!",opponent.pbPartner.pbThis))
+      opponent.sameSideLivingBattlers(false).each do |ally|
+        next if !ally.pbCanPoison?(true)
+        if $fefieldeffect == 16
+          ally.pbPoison(attacker,true)
+          @battle.pbDisplay(_INTL("{1} is badly poisoned!",ally.pbThis))
+        else
+          ally.pbPoison(attacker)
+          @battle.pbDisplay(_INTL("{1} is poisoned!",ally.pbThis))
+        end
       end
-    end     
+    end
     return -1 if !opponent.pbCanPoison?(true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if isConst?(@id,PBMoves,:POISONGAS) && $fefieldeffect == 16
@@ -318,11 +363,11 @@ class PokeBattle_Move_005 < PokeBattle_Move
     end
     return 0
   end
- 
+
   def pbAdditionalEffect(attacker,opponent)
-    if $fefieldeffect==19 && (isConst?(@id,PBMoves,:GUNKSHOT) || 
+    if $fefieldeffect==19 && (isConst?(@id,PBMoves,:GUNKSHOT) ||
      isConst?(@id,PBMoves,:SLUDGEBOMB) || isConst?(@id,PBMoves,:SLUDGEWAVE) ||
-     isConst?(@id,PBMoves,:SLUDGE)) && 
+     isConst?(@id,PBMoves,:SLUDGE)) &&
      ((!opponent.pbHasType?(:POISON) && !opponent.pbHasType?(:STEEL)) || opponent.corroded) &&
      !isConst?(opponent.ability,PBAbilities,:TOXICBOOST) &&
      !isConst?(opponent.ability,PBAbilities,:POISONHEAL) &&
@@ -350,31 +395,45 @@ class PokeBattle_Move_005 < PokeBattle_Move
       return false if !opponent.pbCanPoison?(false)
       opponent.pbPoison(attacker)
       @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
-        
-    end   
+
+    end
     return true
   end
 end
 
 
 ################################################################################
-# Badly poisons the target.
+# Badly poisons the target if Poison-type, otherwise user becomes Poison-type.
 ################################################################################
 class PokeBattle_Move_006 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-    return -1 if !opponent.pbCanPoison?(true)
-    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.pbPoison(attacker,true)
-    @battle.pbDisplay(_INTL("{1} is badly poisoned!",opponent.pbThis))
-    return 0
+  def pbAddTarget(targets,attacker)
+    targets.push(attacker) unless attacker.pbHasType?(:POISON)
   end
 
-  def pbAdditionalEffect(attacker,opponent)
-    return false if !opponent.pbCanPoison?(false)
-    opponent.pbPoison(attacker,true)
-    @battle.pbDisplay(_INTL("{1} was badly poisoned!",opponent.pbThis))
-    return true
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    user_is_poison = attacker.pbHasType?(:POISON)
+    if user_is_poison
+      # Poison-type user badly poisons the target
+      if !opponent.pbCanPoison?(false) || opponent.status==PBStatuses::POISON
+        @battle.pbDisplay(_INTL("But it failed!"))
+        return -1
+      end
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+      opponent.pbPoison(attacker,true)
+      @battle.pbDisplay(_INTL("{1} was badly poisoned!",opponent.pbThis))
+      return 0
+    else
+      # Non-Poison-type user becomes Poison-type
+      if attacker.hasWorkingAbility(:MULTITYPE) || attacker.hasWorkingAbility(:RKSSYSTEM)
+        @battle.pbDisplay(_INTL("But it failed!"))
+        return -1
+      end
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+      attacker.type1=PBTypes::POISON
+      attacker.type2=PBTypes::POISON
+      @battle.pbDisplay(_INTL("{1} transformed into the Poison type!",attacker.pbThis))
+      return 0
+    end
   end
 end
 
@@ -395,14 +454,14 @@ class PokeBattle_Move_007 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s {2} made the attack ineffective!",
         opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
         return -1
-      elsif isConst?(opponent.item,PBItems,:SAFETYGOGGLES)
+      elsif opponent.hasWorkingItem(:SAFETYGOGGLES)
         @battle.pbDisplay(_INTL("{1} avoided the move with its {2}!",
         opponent.pbThis,PBItems.getName(opponent.item),self.name))
         return -1
       end
     else
       if isConst?(@id,PBMoves,:THUNDERWAVE)
-        typemod=pbTypeModifier(@type,attacker,opponent) 
+        typemod=pbTypeModifier(@type,attacker,opponent)
         if typemod==0
           @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
           return -1
@@ -411,17 +470,17 @@ class PokeBattle_Move_007 < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     opponent.pbParalyze(attacker)
-    @battle.pbDisplay(_INTL("{1} is paralyzed!  It may be unable to move!",opponent.pbThis))
+    @battle.pbDisplay(_INTL("{1} is paralyzed! It may be unable to move!",opponent.pbThis))
     return 0
   end
-  
+
   def pbModifyDamage(damagemult,attacker,opponent)
     if opponent.effects[PBEffects::Minimize] && isConst?(@id,PBMoves,:BODYSLAM)
       return (damagemult*2.0).round
     end
     return damagemult
   end
-  
+
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanParalyze?(false)
     opponent.pbParalyze(attacker)
@@ -448,25 +507,26 @@ end
 
 
 ################################################################################
-# Paralyzes the target.  May cause the target to flinch.
+# These fangs roll separately for their status and Defense drop.
 ################################################################################
+module AzureFangEffects
+  def pbApplyAdditionalEffects(attacker,opponent,chance)
+    return if opponent.damagestate.substitute
+    super
+    if @battle.pbRandom(100)<chance && opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
+      opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
+    end
+  end
+end
+
 class PokeBattle_Move_009 < PokeBattle_Move
+  include AzureFangEffects
+
   def pbAdditionalEffect(attacker,opponent)
-    hadeffect=false
-    if @battle.pbRandom(10)==0 && opponent.pbCanParalyze?(false)
-      opponent.pbParalyze(attacker)
-      @battle.pbDisplay(_INTL("{1} was paralyzed!  It may be unable to move!",opponent.pbThis))
-      hadeffect=true
-    end
-    if @battle.pbRandom(10)==0
-      if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-       opponent.effects[PBEffects::Substitute]==0 &&
-       opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-        opponent.effects[PBEffects::Flinch]=true
-        hadeffect=true
-      end
-    end
-    return hadeffect
+    return false unless opponent.pbCanParalyze?(false)
+    opponent.pbParalyze(attacker)
+    @battle.pbDisplay(_INTL("{1} was paralyzed!  It may be unable to move!",opponent.pbThis))
+    return true
   end
 end
 
@@ -476,24 +536,6 @@ end
 # Burns the target.
 ################################################################################
 class PokeBattle_Move_00A < PokeBattle_Move
-  def pbOnStartUse(attacker)
-    if $fefieldeffect == 11
-      if isConst?(@id,PBMoves,:LAVAPLUME) || isConst?(@id,PBMoves,:HEATWAVE) ||
-        isConst?(@id,PBMoves,:SEARINGSHOT)
-        bearer=@battle.pbCheckGlobalAbility(:DAMP)
-        if bearer && $fefieldeffect == 11 #Corrosive Mist Field
-          @battle.pbDisplay(_INTL("{1}'s {2} prevents {3} from using {4}!",
-          bearer.pbThis,PBAbilities.getName(bearer.ability),attacker.pbThis(true),@name))
-          return false
-        end
-        for i in 0...4
-          @battle.battlers[i].pbReduceHP(@battle.battlers[i].hp)
-        end
-      end
-    end
-    return true
-  end   
-  
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum) if @basedamage>0
     return -1 if !opponent.pbCanBurn?(true)
@@ -502,7 +544,7 @@ class PokeBattle_Move_00A < PokeBattle_Move
     @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
     return 0
   end
- 
+
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanBurn?(false)
     opponent.pbBurn(attacker)
@@ -514,25 +556,16 @@ end
 
 
 ################################################################################
-# Burns the target.  May cause the target to flinch.
+# Fire Fang.
 ################################################################################
 class PokeBattle_Move_00B < PokeBattle_Move
+  include AzureFangEffects
+
   def pbAdditionalEffect(attacker,opponent)
-    hadeffect=false
-    if @battle.pbRandom(10)==0 && opponent.pbCanBurn?(true)
-      opponent.pbBurn(attacker)
-      @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
-      hadeffect=true
-    end
-    if @battle.pbRandom(10)==0
-      if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-         opponent.effects[PBEffects::Substitute]==0 &&
-         opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-        opponent.effects[PBEffects::Flinch]=true
-        hadeffect=true
-      end
-    end
-    return hadeffect
+    return false unless opponent.pbCanBurn?(false)
+    opponent.pbBurn(attacker)
+    @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+    return true
   end
 end
 
@@ -590,39 +623,28 @@ end
 
 
 ################################################################################
-# Freezes the target.  May cause the target to flinch.
+# Freezes the target.  May lower defense.
 ################################################################################
 class PokeBattle_Move_00E < PokeBattle_Move
+  include AzureFangEffects
+
   def pbAdditionalEffect(attacker,opponent)
-    hadeffect=false
-    if @battle.pbRandom(10)==0 && opponent.pbCanFreeze?(false)
-      opponent.pbFreeze
-      @battle.pbDisplay(_INTL("{1} was frozen solid!",opponent.pbThis))
-      hadeffect=true
-    end
-    if @battle.pbRandom(10)==0
-      if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-         opponent.effects[PBEffects::Substitute]==0 &&
-         opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-        opponent.effects[PBEffects::Flinch]=true
-        hadeffect=true
-      end
-    end
-    return hadeffect
+    return false unless opponent.pbCanFreeze?(false)
+    opponent.pbFreeze
+    @battle.pbDisplay(_INTL("{1} was frozen solid!",opponent.pbThis))
+    return true
   end
 end
 
 
 
 ################################################################################
-# Causes the target to flinch.
+# Wounds the target for 3 turns.
 ################################################################################
 class PokeBattle_Move_00F < PokeBattle_Move
   def pbAdditionalEffect(attacker,opponent)
-    if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-       opponent.effects[PBEffects::Substitute]==0 &&
-       opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-      opponent.effects[PBEffects::Flinch]=true
+    if opponent.effects[PBEffects::Wounded]==0 && opponent.pbApplyGrievousWounds(pbMoveDuration(attacker,3))
+      @battle.pbDisplay(_INTL("{1} was wounded!",opponent.pbThis))
       return true
     end
     return false
@@ -656,7 +678,7 @@ end
 
 
 ################################################################################
-# Causes the target to flinch.  Fails if the user is not asleep.
+# Snore lowers Special Defense and only works while the user is asleep.
 ################################################################################
 class PokeBattle_Move_011 < PokeBattle_Move
   def pbCanUseWhileAsleep?
@@ -664,21 +686,14 @@ class PokeBattle_Move_011 < PokeBattle_Move
   end
 
   def pbAdditionalEffect(attacker,opponent)
-    if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-       opponent.effects[PBEffects::Substitute]==0 &&
-       opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-      opponent.effects[PBEffects::Flinch]=true
-      return true
-    end
-    return false
+    return false unless opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
+    return opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
   end
 
   def pbMoveFailed(attacker,opponent)
     return (attacker.status!=PBStatuses::SLEEP && (!attacker.hasWorkingAbility(:COMATOSE) || $fefieldeffect==1))
   end
 end
-
-
 
 ################################################################################
 # Causes the target to flinch.  Fails if this isn't the user's first turn.
@@ -699,22 +714,15 @@ class PokeBattle_Move_012 < PokeBattle_Move
   end
 end
 
-
-
 ################################################################################
 # Confuses the target.
 ################################################################################
 class PokeBattle_Move_013 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-    if $fefieldeffect == 31 && isConst?(@id,PBMoves,:SWEETKISS) 
-      if !opponent.damagestate.substitute && opponent.status==PBStatuses::SLEEP
-        opponent.pbCureStatus
-      end
-    end
     if opponent.pbCanConfuse?(true)
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       return 0
@@ -724,7 +732,7 @@ class PokeBattle_Move_013 < PokeBattle_Move
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanConfuse?(false)
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       return true
@@ -752,7 +760,7 @@ class PokeBattle_Move_014 < PokeBattle_Move
           chance+=attacker.pokemon.chatter.intensity*10/127
         end
         if rand(100)<chance
-          opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+          opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
           @battle.pbCommonAnimation("Confusion",opponent,nil)
           @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
           return true
@@ -775,7 +783,7 @@ class PokeBattle_Move_015 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     if opponent.pbCanConfuse?(true)
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       return 0
@@ -785,7 +793,7 @@ class PokeBattle_Move_015 < PokeBattle_Move
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanConfuse?(false)
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       return true
@@ -801,6 +809,7 @@ end
 ################################################################################
 class PokeBattle_Move_016 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     if !opponent.pbCanAttract?(attacker)
       return -1
     end
@@ -809,22 +818,22 @@ class PokeBattle_Move_016 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::Attract]=attacker.index
-    @battle.pbCommonAnimation("Attract",opponent,nil)
-    @battle.pbDisplay(_INTL("{1} fell in love!",opponent.pbThis))
-    if opponent.hasWorkingItem(:DESTINYKNOT) &&
-     !attacker.hasWorkingAbility(:OBLIVIOUS) &&
-      attacker.effects[PBEffects::Attract]<0
-      attacker.effects[PBEffects::Attract]=user.index
-      @battle.pbCommonAnimation("Attract",attacker,nil)
-      pbDisplay(_INTL("{1}'s {2} infatuated {3}!",opponent.pbThis,
-      PBItems.getName(opponent.item),attacker.pbThis(true)))
-    end
+    opponent.pbApplyTimedAttract(attacker)
     return 0
   end
+
+  def pbAdditionalEffect(attacker,opponent)
+    if !opponent.pbCanAttract?(attacker,false)
+      return false
+    end
+    if @battle.pbCheckSideAbility(:AROMAVEIL,opponent)!=nil && !(opponent.moldbroken)
+      @battle.pbDisplay(_INTL("The Aroma Veil prevents #{opponent.pbThis} from infatuation!"))
+      return false
+    end
+    opponent.pbApplyTimedAttract(attacker)
+    return true
+  end
 end
-
-
 
 ################################################################################
 # Burns, freezes or paralyzes the target.
@@ -851,7 +860,6 @@ class PokeBattle_Move_017 < PokeBattle_Move
 end
 
 
-
 ################################################################################
 # Cures user of burn, poison and paralysis.
 ################################################################################
@@ -862,17 +870,20 @@ class PokeBattle_Move_018 < PokeBattle_Move
        attacker.status!=PBStatuses::PARALYSIS
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
+    elsif attacker.effects[PBEffects::Spritz] == 1
+      @battle.pbDisplay(_INTL("{1}'s spritz prevented status cure!",attacker.pbThis))
+      return -1
     else
       t=attacker.status
       attacker.status=0
       attacker.statusCount=0
       pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
       if t==PBStatuses::BURN
-        @battle.pbDisplay(_INTL("{1} was cured of its burn.",attacker.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was cured of its burn.",attacker.pbThis))
       elsif t==PBStatuses::POISON
-        @battle.pbDisplay(_INTL("{1} was cured of its poisoning.",attacker.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was cured of its poisoning.",attacker.pbThis))
       elsif t==PBStatuses::PARALYSIS
-        @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",attacker.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",attacker.pbThis))
       end
       return 0
     end
@@ -882,7 +893,7 @@ end
 
 
 ################################################################################
-# Cures all party Pokémon of permanent status problems.
+# Cures all party PokÃ©mon of permanent status problems.
 ################################################################################
 class PokeBattle_Move_019 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -895,6 +906,7 @@ class PokeBattle_Move_019 < PokeBattle_Move
     activepkmn=[]
     for i in @battle.battlers
       next if attacker.pbIsOpposing?(i.index)
+      next if attacker.effects[PBEffects::Spritz] == 1
       case i.status
         when PBStatuses::PARALYSIS
           @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",i.pbThis))
@@ -945,7 +957,7 @@ class PokeBattle_Move_01A < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    attacker.pbOwnSide.effects[PBEffects::Safeguard]=5
+    attacker.pbOwnSide.effects[PBEffects::Safeguard]=pbMoveDuration(attacker,5)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("Your team became cloaked in a mystical veil!"))
@@ -968,19 +980,27 @@ class PokeBattle_Move_01B < PokeBattle_Move
       (attacker.status==PBStatuses::SLEEP && !opponent.pbCanSleep?(false)) ||
       (attacker.status==PBStatuses::POISON && !opponent.pbCanPoison?(false)) ||
       (attacker.status==PBStatuses::BURN && !opponent.pbCanBurn?(false)) ||
-      (attacker.status==PBStatuses::FROZEN && !opponent.pbCanFreeze?(false))
+      (attacker.status==PBStatuses::FROZEN && !opponent.pbCanFreeze?(false)) ||
+      (attacker.status==PBStatuses::CRUSHED && !opponent.pbCanCrush?(false))
       @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    if attacker.effects[PBEffects::Spritz] == 1
+      @battle.pbDisplay(_INTL("{1}'s spritz prevents status swap!",attacker.pbThis))
+      return -1
+    elsif opponent.effects[PBEffects::Spritz] == 1
+      @battle.pbDisplay(_INTL("{1}'s spritz prevents status swap!",opponent.pbThis))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     case attacker.status
       when PBStatuses::PARALYSIS
         opponent.pbParalyze(attacker)
-        @battle.pbDisplay(_INTL("{1} is paralyzed!  It may be unable to move!",opponent.pbThis))
+        @battle.pbDisplay(_INTL("{1} is paralyzed!",opponent.pbThis))
         opponent.pbAbilityCureCheck
         @battle.synchronize=[-1,-1,0] if opponent.status!=PBStatuses::PARALYSIS
         attacker.status=0
-        @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",attacker.pbThis))
+        @battle.pbDisplay(_INTL("{1} was cured.",attacker.pbThis))
       when PBStatuses::SLEEP
         opponent.pbSleep(attacker)
         @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))
@@ -1007,14 +1027,21 @@ class PokeBattle_Move_01B < PokeBattle_Move
         opponent.pbAbilityCureCheck
         @battle.synchronize=[-1,-1,0] if opponent.status!=PBStatuses::BURN
         attacker.status=0
-        @battle.pbDisplay(_INTL("{1} was cured of its burn.",attacker.pbThis))
+        @battle.pbDisplay(_INTL("{1} was cured.",attacker.pbThis))
       when PBStatuses::FROZEN
         opponent.pbFreeze(attacker)
-        @battle.pbDisplay(_INTL("{1} was frozen solid!",opponent.pbThis))
+        @battle.pbDisplay(_INTL("{1} was frozen!",opponent.pbThis))
         opponent.pbAbilityCureCheck
         @battle.synchronize=[-1,-1,0] if opponent.status!=PBStatuses::FROZEN
         attacker.status=0
         @battle.pbDisplay(_INTL("{1} was defrosted.",attacker.pbThis))
+      when PBStatuses::CRUSHED
+        opponent.pbCrush(attacker)
+        @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+        opponent.pbAbilityCureCheck
+        @battle.synchronize=[-1,-1,0] if opponent.status!=PBStatuses::CRUSHED
+        attacker.status=0
+        @battle.pbDisplay(_INTL("{1} was cured.",attacker.pbThis))
     end
     return 0
   end
@@ -1032,17 +1059,18 @@ class PokeBattle_Move_01C < PokeBattle_Move
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if ($fefieldeffect == 9 || $fefieldeffect == 20) &&
        isConst?(@id,PBMoves,:MEDITATE)  # Rainbow/Ashen Field
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,3,false)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,3,false,@id,attacker)
     elsif $fefieldeffect == 37 && isConst?(@id,PBMoves,:MEDITATE)  # Psychic Terrain
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,2,false)
-      ret=attacker.pbIncreaseStat(PBStats::SPATK,2,false)
-    elsif $fefieldeffect == 44 && isConst?(@id,PBMoves,:HOWL)  
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,2,false)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker)
+      ret=attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
+    elsif $fefieldeffect == 44 && isConst?(@id,PBMoves,:HOWL)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker)
     else
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,1,false)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
       if isConst?(@id,PBMoves,:HOWL)
-        if attacker.pbPartner && attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::ATTACK,true)
-          attacker.pbPartner.pbIncreaseStat(PBStats::ATTACK,1,false)
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if !ally.pbCanIncreaseStatStage?(PBStats::ATTACK,true)
+          ally.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
         end
       end
     end
@@ -1051,7 +1079,7 @@ class PokeBattle_Move_01C < PokeBattle_Move
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false)
+      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
     end
     return true
   end
@@ -1067,13 +1095,17 @@ class PokeBattle_Move_01D < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::DEFENSE,1,false)
+    ret=attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
+    if @id==PBMoves::HARDEN
+      attacker.effects[PBEffects::HardenGuard]=@battle.turncount+1
+      @battle.pbDisplay(_INTL("{1} hardened its defenses against critical hits!",attacker.pbThis))
+    end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
     end
     return true
   end
@@ -1088,7 +1120,7 @@ class PokeBattle_Move_01E < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::DEFENSE,1,false)
+    ret=attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
     attacker.effects[PBEffects::DefenseCurl]=true if ret
     if $fefieldeffect==13 || ($fefieldeffect==32 && @basefield==13) # Icy Field/Dragon's Den
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED)
@@ -1111,13 +1143,14 @@ class PokeBattle_Move_01F < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPEED,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::SPEED,1,false)
+    ret=attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
+
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,1,false)
+      attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
     end
     return true
   end
@@ -1133,19 +1166,29 @@ class PokeBattle_Move_020 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPATK,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::SPATK,1,false)
+    ret=attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,1,false)
+      attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker)
     end
     return true
   end
 end
 
-
+################################################################################
+# Increases the user's Special Defense by 1 stage.
+################################################################################
+class PokeBattle_Move_2FF < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
+    end
+    return true
+  end
+end
 
 ################################################################################
 # Increases the user's Special Defense by 1 stage.  Charges up Electric attacks.
@@ -1155,12 +1198,12 @@ class PokeBattle_Move_021 < PokeBattle_Move
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if $fefieldeffect == 1 # Electric Field
-    ret=attacker.pbIncreaseStat(PBStats::SPDEF,2,false)
+    ret=attacker.pbIncreaseStat(PBStats::SPDEF,2,false,@id,attacker)
     else
-    ret=attacker.pbIncreaseStat(PBStats::SPDEF,1,false)
+    ret=attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
     end
     if ret
-      attacker.effects[PBEffects::Charge]=2
+      attacker.effects[PBEffects::Charge] = true
       @battle.pbDisplay(_INTL("{1} began charging power!",attacker.pbThis))
     end
     return ret ? 0 : -1
@@ -1178,16 +1221,16 @@ class PokeBattle_Move_022 < PokeBattle_Move
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::EVASION,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if $fefieldeffect == 30
-      ret=attacker.pbIncreaseStat(PBStats::EVASION,2,false)
+      ret=attacker.pbIncreaseStat(PBStats::EVASION,2,false,@id,attacker)
     else
-      ret=attacker.pbIncreaseStat(PBStats::EVASION,1,false)
+      ret=attacker.pbIncreaseStat(PBStats::EVASION,1,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::EVASION,false)
-      attacker.pbIncreaseStat(PBStats::EVASION,1,false)
+      attacker.pbIncreaseStat(PBStats::EVASION,1,false,@id,attacker)
     end
     return true
   end
@@ -1196,29 +1239,23 @@ end
 
 
 ################################################################################
-# Increases the user's critical hit rate.
+# Increases the user's critical hit rate and prevents flinching/immobilization next turn.
 ################################################################################
 class PokeBattle_Move_023 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-    if attacker.effects[PBEffects::FocusEnergy]>=2
+    stage=$fefieldeffect==47 ? 3 : 2
+    if attacker.effects[PBEffects::FocusEnergy]>=stage
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.effects[PBEffects::FocusEnergy]=2
-    attacker.effects[PBEffects::FocusEnergy]=2 if $fefieldeffect ==20
-    @battle.pbDisplay(_INTL("{1} is getting pumped!",attacker.pbThis))
+    attacker.effects[PBEffects::FocusEnergy]=stage
+    attacker.effects[PBEffects::FocusEnergyGuard]=@battle.turncount+1
+    @battle.pbDisplay(_INTL("{1} is getting pumped and braced!",attacker.pbThis))
     return 0
   end
- 
-  def pbAdditionalEffect(attacker,opponent)
-    if attacker.effects[PBEffects::FocusEnergy]<2
-      attacker.effects[PBEffects::FocusEnergy]=2
-      @battle.pbDisplay(_INTL("{1} is getting pumped!",attacker.pbThis))
-    end
-    return true
-  end
+
 end
 
 ################################################################################
@@ -1234,11 +1271,11 @@ class PokeBattle_Move_024 < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
@@ -1262,44 +1299,45 @@ class PokeBattle_Move_025 < PokeBattle_Move
     showanim=true
     if $fefieldeffect == 2 # Grassy Field
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
-        attacker.pbIncreaseStat(PBStats::ACCURACY,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ACCURACY,2,false,@id,attacker,showanim)
         showanim=false
       end
     elsif $fefieldeffect == 32 # Dragon's Den
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
-        attacker.pbIncreaseStat(PBStats::ACCURACY,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ACCURACY,2,false,@id,attacker,showanim)
         showanim=false
-      end      
-    else      
+      end
+    else
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
-        attacker.pbIncreaseStat(PBStats::ACCURACY,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ACCURACY,1,false,@id,attacker,showanim)
         showanim=false
       end
     end
+    attacker.pbDisplayStatCapMessages
     return 0
   end
 end
@@ -1317,25 +1355,25 @@ class PokeBattle_Move_026 < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     showanim=true
-    if ($fefieldeffect == 6 || $fefieldeffect == 32) &&   
+    if ($fefieldeffect == 6 || $fefieldeffect == 32) &&
      isConst?(@id,PBMoves,:DRAGONDANCE)
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-        attacker.pbIncreaseStat(PBStats::SPEED,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker,showanim)
         showanim=false
-      end    
+      end
     else
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-        attacker.pbIncreaseStat(PBStats::SPEED,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker,showanim)
         showanim=false
-      end    
+      end
     end
     return 0
   end
@@ -1356,11 +1394,11 @@ class PokeBattle_Move_027 < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
@@ -1389,13 +1427,13 @@ class PokeBattle_Move_028 < PokeBattle_Move
      $fefieldeffect == 33) # Grassy/Forest/Flower Garden Field
       increment = 2
       increment = 3 if $fefieldeffect == 33 && $fecounter >= 2
-    end 
+    end
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,increment,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,increment,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,increment,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPATK,increment,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
@@ -1417,18 +1455,16 @@ class PokeBattle_Move_029 < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
-      attacker.pbIncreaseStat(PBStats::ACCURACY,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ACCURACY,1,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
   end
 end
-
-
 
 ################################################################################
 # Increases the user's Defense and Special Defense by 1 stage each.
@@ -1442,25 +1478,25 @@ class PokeBattle_Move_02A < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     showanim=true
-    if (($fefieldeffect == 3 || $fefieldeffect == 9 || $fefieldeffect == 29 ||
-      $fefieldeffect == 34 || $fefieldeffect == 35 || $fefieldeffect == 37) && 
-      isConst?(@id,PBMoves,:COSMICPOWER)) || 
+    if (($fefieldeffect == 9 || $fefieldeffect == 29 ||
+      $fefieldeffect == 34 || $fefieldeffect == 35 || $fefieldeffect == 37) &&
+      isConst?(@id,PBMoves,:COSMICPOWER)) ||
       ($fefieldeffect == 15 && isConst?(@id,PBMoves,:DEFENDORDER))
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        attacker.pbIncreaseStat(PBStats::SPDEF,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPDEF,2,false,@id,attacker,showanim)
         showanim=false
       end
     else
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
         showanim=false
       end
     end
@@ -1468,8 +1504,6 @@ class PokeBattle_Move_02A < PokeBattle_Move
     return 0
   end
 end
-
-
 
 ################################################################################
 # Increases the user's Special Attack, Special Defense and Speed  by 1 stage each.
@@ -1485,31 +1519,31 @@ class PokeBattle_Move_02B < PokeBattle_Move
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     showanim=true
       if $fefieldeffect == 6 &&   isConst?(@id,PBMoves,:QUIVERDANCE)
- 
+
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPDEF,2,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker,showanim)
       showanim=false
     end
     else
- 
+
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker,showanim)
       showanim=false
     end
     end
@@ -1530,24 +1564,24 @@ class PokeBattle_Move_02C < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     showanim=true
-    if $fefieldeffect == 5 || $fefieldeffect == 20 || $fefieldeffect == 37 # Chess/Ashen/Psychic Field
-   if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
-      showanim=false
-    end
-    if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,2,false,showanim)
-      showanim=false
-    end
+    if $fefieldeffect == 5 || $fefieldeffect == 20 || $fefieldeffect == 37 || $fefieldeffect == 47 # Chess/Ashen/Psychic/Library Field
+      if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker,showanim)
+        showanim=false
+      end
+      if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+        attacker.pbIncreaseStat(PBStats::SPDEF,2,false,@id,attacker,showanim)
+        showanim=false
+      end
     else
-    if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
-      showanim=false
-    end
-    if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-      showanim=false
-    end
+      if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker,showanim)
+        showanim=false
+      end
+      if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+        attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
+        showanim=false
+      end
     end
     return 0
   end
@@ -1555,34 +1589,9 @@ end
 
 
 ################################################################################
-# Increases the user's Attack, Defense, Speed, Special Attack and Special Defense
-# by 1 stage each.
+# Uses higher offensive stat (handled in pbCalcDamage).
 ################################################################################
 class PokeBattle_Move_02D < PokeBattle_Move
-  def pbAdditionalEffect(attacker,opponent)
-    showanim=true
-    if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,nil,nil,showanim)
-      showanim=false
-    end
-    if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,nil,nil,showanim)
-      showanim=false
-    end
-    if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,1,false,nil,nil,showanim)
-      showanim=false
-    end
-    if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,nil,nil,showanim)
-      showanim=false
-    end
-    if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,1,false,nil,nil,showanim)
-      showanim=false
-    end
-    return true
-  end
 end
 
 
@@ -1595,18 +1604,18 @@ class PokeBattle_Move_02E < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    if ($fefieldeffect == 6 || $fefieldeffect == 31 || $fefieldeffect == 44) && 
+    if ($fefieldeffect == 6 || $fefieldeffect == 31 || $fefieldeffect == 44) &&
      isConst?(@id,PBMoves,:SWORDSDANCE)
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,3,false)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,3,false,@id,attacker)
     else
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,2,false)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
- 
+
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,2,false)
+      attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker)
     end
     return true
   end
@@ -1620,21 +1629,25 @@ class PokeBattle_Move_02F < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    if (($fefieldeffect == 10 || $fefieldeffect == 11 || 
-     $fefieldeffect == 26 || $fefieldeffect == 31) && 
+    if (($fefieldeffect == 10 || $fefieldeffect == 11 ||
+     $fefieldeffect == 26 || $fefieldeffect == 31) &&
      isConst?(@id,PBMoves,:ACIDARMOR)) || # Corro Fields
-     ($fefieldeffect == 17 && 
-     isConst?(@id,PBMoves,:IRONDEFENSE)) 
-      ret=attacker.pbIncreaseStat(PBStats::DEFENSE,3,false)
+     ($fefieldeffect == 17 &&
+     isConst?(@id,PBMoves,:IRONDEFENSE))
+      ret=attacker.pbIncreaseStat(PBStats::DEFENSE,3,false,@id,attacker)
     else
-      ret=attacker.pbIncreaseStat(PBStats::DEFENSE,2,false)
+      ret=attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,@id,attacker)
+    end
+    # Set Shelter effect for Cave Field rock-type damage reduction
+    if isConst?(@id,PBMoves,:SHELTER)
+      attacker.effects[PBEffects::Shelter] = 1
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,2,false)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,@id,attacker)
     end
     return true
   end
@@ -1650,20 +1663,23 @@ class PokeBattle_Move_030 < PokeBattle_Move
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPEED,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if $fefieldeffect == 14 && isConst?(@id,PBMoves,:ROCKPOLISH) # Rocky Field
-      ret=attacker.pbIncreaseStat(PBStats::SPEED,3,false)
+      ret=attacker.pbIncreaseStat(PBStats::SPEED,3,false,@id,attacker)
+    elsif isConst?(@id,PBMoves,:AGILITY) && attacker.item<=0
+      ret=attacker.pbIncreaseStat(PBStats::SPEED,3,false,@id,attacker)
     elsif $fefieldeffect == 25 && isConst?(@id,PBMoves,:ROCKPOLISH) # Crystal Cavern
-      ret=attacker.pbIncreaseStat(PBStats::SPEED,2,false)
-      ret=attacker.pbIncreaseStat(PBStats::ATTACK,1,false)
-      ret=attacker.pbIncreaseStat(PBStats::SPATK,1,false)
+      ret=attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker)
+      ret=attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
+      ret=attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker)
     else
-      ret=attacker.pbIncreaseStat(PBStats::SPEED,2,false)
+      ret=attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,2,false)
+      increment = isConst?(@id,PBMoves,:AGILITY) && attacker.item<=0 ? 3 : 2
+      attacker.pbIncreaseStat(PBStats::SPEED,increment,false,@id,attacker)
     end
     return true
   end
@@ -1678,9 +1694,9 @@ class PokeBattle_Move_031 < PokeBattle_Move
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPEED,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if $fefieldeffect == 17
-     ret=attacker.pbIncreaseStat(PBStats::SPEED,3,false)   
+     ret=attacker.pbIncreaseStat(PBStats::SPEED,3,false,@id,attacker)
     else
-    ret=attacker.pbIncreaseStat(PBStats::SPEED,2,false)
+    ret=attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker)
     end
     if ret
       attacker.effects[PBEffects::WeightMultiplier]/=2
@@ -1700,18 +1716,18 @@ class PokeBattle_Move_032 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPATK,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    if $fefieldeffect == 5 || $fefieldeffect == 37 ||  
+    if $fefieldeffect == 5 || $fefieldeffect == 37 ||
        $fefieldeffect == 45 # Chess Field, Psychic Terrain, Infernal Field
-      ret=attacker.pbIncreaseStat(PBStats::SPATK,3,false)
+      ret=attacker.pbIncreaseStat(PBStats::SPATK,3,false,@id,attacker)
     else
-      ret=attacker.pbIncreaseStat(PBStats::SPATK,2,false)
+      ret=attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,2,false)
+      attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
     end
     return true
   end
@@ -1727,13 +1743,15 @@ class PokeBattle_Move_033 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::SPDEF,2,false)
+    stages = ($fefieldeffect == 47) ? 3 : 2
+    ret=attacker.pbIncreaseStat(PBStats::SPDEF,stages,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,2,false)
+      stages = ($fefieldeffect == 47) ? 3 : 2
+      attacker.pbIncreaseStat(PBStats::SPDEF,stages,false,@id,attacker)
     end
     return true
   end
@@ -1742,26 +1760,39 @@ end
 
 
 ################################################################################
-# Increases the user's evasion by 2 stages.  Minimizes the user.
+# Minimizes user or target.
 ################################################################################
 class PokeBattle_Move_034 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-    return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::EVASION,true)
+    return -1 unless opponent
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::EVASION,2,false)
-    attacker.effects[PBEffects::Minimize]=true if ret
-    return ret ? 0 : -1
+    if attacker.index == opponent.index
+      return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::EVASION,true)
+      ret = attacker.pbIncreaseStat(PBStats::EVASION,2,false,@id,attacker)
+      attacker.effects[PBEffects::Minimize] = true if ret
+      return ret ? 0 : -1
+    else
+      success = false
+      if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
+        opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
+        success = true
+      end
+      if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
+        opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
+        success = true
+      end
+      if success
+        opponent.effects[PBEffects::Minimize] = true
+        return 0
+      else
+        @battle.pbDisplay(_INTL("But it failed!"))
+        return -1
+      end
+    end
   end
 
-  def pbAdditionalEffect(attacker,opponent)
-    if attacker.pbCanIncreaseStatStage?(PBStats::EVASION,false)
-      attacker.pbIncreaseStat(PBStats::EVASION,2,false)
-      attacker.effects[PBEffects::Minimize]=true
-    end
-    return true
-  end
 end
+
 
 
 
@@ -1780,24 +1811,24 @@ class PokeBattle_Move_035 < PokeBattle_Move
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     showanim=true
     if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
-      attacker.pbReduceStat(PBStats::DEFENSE,1,false,showanim,true,true,true)
+      attacker.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,showanim,true)
       showanim=false
     end
     if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false,true)
-      attacker.pbReduceStat(PBStats::SPDEF,1,false,showanim,true,true,true)
+      attacker.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker,showanim,true)
       showanim=false
     end
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
@@ -1819,14 +1850,14 @@ class PokeBattle_Move_036 < PokeBattle_Move
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
       if $fefieldeffect == 17
-      attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
       else
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
       end
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,2,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
@@ -1845,8 +1876,7 @@ class PokeBattle_Move_037 < PokeBattle_Move
       return -1
     end
     array=[]
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
       array.push(i) if opponent.pbCanIncreaseStatStage?(i)
     end
     if array.length==0
@@ -1855,7 +1885,7 @@ class PokeBattle_Move_037 < PokeBattle_Move
     end
     stat=array[@battle.pbRandom(array.length)]
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=opponent.pbIncreaseStat(stat,2,false)
+    ret=opponent.pbIncreaseStat(stat,2,false,@id,attacker)
     return 0
   end
 end
@@ -1870,13 +1900,13 @@ class PokeBattle_Move_038 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::DEFENSE,3,false)
+    ret=attacker.pbIncreaseStat(PBStats::DEFENSE,3,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,3,false)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,3,false,@id,attacker)
     end
     return true
   end
@@ -1892,13 +1922,13 @@ class PokeBattle_Move_039 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !attacker.pbCanIncreaseStatStage?(PBStats::SPATK,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=attacker.pbIncreaseStat(PBStats::SPATK,3,false)
+    ret=attacker.pbIncreaseStat(PBStats::SPATK,3,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,3,false)
+      attacker.pbIncreaseStat(PBStats::SPATK,3,false,@id,attacker)
     end
     return true
   end
@@ -1919,22 +1949,26 @@ class PokeBattle_Move_03A < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     attacker.pbReduceHP((attacker.totalhp/2).floor)
-    attacker.stages[PBStats::ATTACK]=6
+    if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+      attacker.effects[PBEffects::StatChangeHolder][PBStats::ATTACK] = 3
+    else
+      attacker.stages[PBStats::ATTACK] = 3
+    end
     @battle.pbCommonAnimation("StatUp",attacker,nil)
     @battle.pbDisplay(_INTL("{1} cut its own HP and maximized its Attack!",attacker.pbThis))
     if $fefieldeffect == 6
        if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
       attacker.effects[PBEffects::StockpileDef]+=1
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
       attacker.effects[PBEffects::StockpileSpDef]+=1
       showanim=false
     end
     end
-    
+
     return 0
   end
 end
@@ -1953,11 +1987,11 @@ class PokeBattle_Move_03B < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s stats can't be lowered due to Temporal Shift!",attacker.pbThis))
       else
         if attacker.pbCanReduceStatStage?(PBStats::ATTACK,false,true)
-          attacker.pbReduceStat(PBStats::ATTACK,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker,showanim,true)
           showanim=false
         end
         if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
-          attacker.pbReduceStat(PBStats::DEFENSE,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,showanim,true)
           showanim=false
         end
       end
@@ -1979,11 +2013,11 @@ class PokeBattle_Move_03C < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s stats can't be lowered due to Temporal Shift!",attacker.pbThis))
       else
         if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
-          attacker.pbReduceStat(PBStats::DEFENSE,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,showanim,true)
           showanim=false
         end
         if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false,true)
-          attacker.pbReduceStat(PBStats::SPDEF,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker,showanim,true)
           showanim=false
         end
       end
@@ -2006,15 +2040,15 @@ class PokeBattle_Move_03D < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s stats can't be lowered due to Temporal Shift!",attacker.pbThis))
       else
         if attacker.pbCanReduceStatStage?(PBStats::SPEED,false,true)
-          attacker.pbReduceStat(PBStats::SPEED,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,showanim,true)
           showanim=false
         end
         if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
-          attacker.pbReduceStat(PBStats::DEFENSE,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,showanim,true)
           showanim=false
         end
         if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false,true)
-          attacker.pbReduceStat(PBStats::SPDEF,1,false,showanim,true,true,true)
+          attacker.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker,showanim,true)
           showanim=false
         end
       end
@@ -2036,7 +2070,7 @@ class PokeBattle_Move_03E < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s stats can't be lowered due to Temporal Shift!",attacker.pbThis))
       else
         if attacker.pbCanReduceStatStage?(PBStats::SPEED,false,true)
-          attacker.pbReduceStat(PBStats::SPEED,1,false,true,true,true,true)
+          attacker.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,true,true)
         end
       end
     end
@@ -2057,7 +2091,7 @@ class PokeBattle_Move_03F < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s stats can't be lowered due to Temporal Shift!",attacker.pbThis))
       else
         if attacker.pbCanReduceStatStage?(PBStats::SPATK,false,true)
-          attacker.pbReduceStat(PBStats::SPATK,2,false,true,true,true,true)
+          attacker.pbReduceStat(PBStats::SPATK,2,false,@id,attacker,true,true)
         end
       end
     end
@@ -2079,15 +2113,15 @@ class PokeBattle_Move_040 < PokeBattle_Move
     ret=-1
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.pbCanIncreaseStatStage?(PBStats::SPATK)
-      if $fefieldeffect == 44  
-        opponent.pbIncreaseStat(PBStats::SPATK,2,false)  
-      else  
-        opponent.pbIncreaseStat(PBStats::SPATK,1,false)  
+      if $fefieldeffect == 44
+        opponent.pbIncreaseStat(PBStats::SPATK,3,false,@id,attacker)
+      else
+        opponent.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
       end
       ret=0
     end
     if opponent.pbCanConfuse?(true)
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       ret=0
@@ -2110,15 +2144,15 @@ class PokeBattle_Move_041 < PokeBattle_Move
     ret=-1
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.pbCanIncreaseStatStage?(PBStats::ATTACK)
-      if $fefieldeffect == 44  
-        opponent.pbIncreaseStat(PBStats::ATTACK,3,false)  
-      else  
-        opponent.pbIncreaseStat(PBStats::ATTACK,2,false)  
+      if $fefieldeffect == 44
+        opponent.pbIncreaseStat(PBStats::ATTACK,3,false,@id,attacker)
+      else
+        opponent.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker)
       end
       ret=0
     end
     if opponent.pbCanConfuse?(true)
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       ret=0
@@ -2135,27 +2169,16 @@ end
 class PokeBattle_Move_042 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-      if isConst?(@id,PBMoves,:GROWL) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if attacker.pbPartner.pbCanReduceStatStage?(PBStats::ATTACK,false)
-           pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
-           attacker.pbPartner.pbReduceStat(PBStats::ATTACK,1,false)          
-        end
-        @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
-      end        
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::ATTACK,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    if isConst?(@id,PBMoves,:GROWL) && attacker.effects[PBEffects::MagicBounced] && opponent.pbPartner.pbCanReduceStatStage?(PBStats::ATTACK,false) && (attacker.index == 2 || attacker.index == 3)
-      attacker.effects[PBEffects::MagicBounced]=false
-      opponent.pbPartner.pbReduceStat(PBStats::ATTACK,1,false)
-    end     
-    ret=opponent.pbReduceStat(PBStats::ATTACK,1,false)
+    ret=opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
+
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::ATTACK,false)
-      opponent.pbReduceStat(PBStats::ATTACK,1,false)         
+      opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker)
     end
     return true
   end
@@ -2163,37 +2186,24 @@ end
 
 
 
-################################################################################
 # Decreases the target's Defense by 1 stage.
 ################################################################################
 class PokeBattle_Move_043 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-      if (isConst?(@id,PBMoves,:LEER) || isConst?(@id,PBMoves,:TAILWHIP))  && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if attacker.pbPartner.pbCanReduceStatStage?(PBStats::DEFENSE,true)
-           pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
-           attacker.pbPartner.pbReduceStat(PBStats::DEFENSE,1,false)        
-        end
-        @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
-      end        
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::DEFENSE,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    if (isConst?(@id,PBMoves,:LEER) || isConst?(@id,PBMoves,:TAILWHIP)) && attacker.effects[PBEffects::MagicBounced] && opponent.pbPartner.pbCanReduceStatStage?(PBStats::DEFENSE,true) && (attacker.index == 2 || attacker.index == 3)
-      attacker.effects[PBEffects::MagicBounced]=false
-      opponent.pbPartner.pbReduceStat(PBStats::DEFENSE,1,false)
-    end      
-    ret=opponent.pbReduceStat(PBStats::DEFENSE,1,false)
+    ret=opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
-      opponent.pbReduceStat(PBStats::DEFENSE,1,false)
+      opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
     end
     return true
   end
-  
+
   def pbBaseDamage(basedmg,attacker,opponent)
     if isConst?(@id,PBMoves,:GRAVAPPLE) && $fefieldeffect == 15
       return 120
@@ -2217,13 +2227,13 @@ class PokeBattle_Move_044 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPEED,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=opponent.pbReduceStat(PBStats::SPEED,1,false)
+    ret=opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
-      opponent.pbReduceStat(PBStats::SPEED,1,false)
+      opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
     end
     return true
   end
@@ -2239,20 +2249,20 @@ class PokeBattle_Move_045 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     if isConst?(@id,PBMoves,:CONFIDE) && $fefieldeffect == 37
       @battle.pbDisplay(_INTL("Psst... This field is pretty weird, huh?"))
-    end    
+    end
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPATK,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if isConst?(@id,PBMoves,:SNARL) && $fefieldeffect == 39
-      ret=opponent.pbReduceStat(PBStats::SPATK,2,false)
+      ret=opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker)
       return ret ? 0 : -1
     end
-    ret=opponent.pbReduceStat(PBStats::SPATK,1,false)
+    ret=opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)
-      opponent.pbReduceStat(PBStats::SPATK,1,false)
+      opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker)
     end
     return true
   end
@@ -2268,13 +2278,13 @@ class PokeBattle_Move_046 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPDEF,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=opponent.pbReduceStat(PBStats::SPDEF,1,false)
+    ret=opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
-      opponent.pbReduceStat(PBStats::SPDEF,1,false)
+      opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
     end
     return true
   end
@@ -2292,30 +2302,20 @@ class PokeBattle_Move_047 < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if (($fefieldeffect == 7 || $fefieldeffect == 11 || $fefieldeffect == 16) &&
      isConst?(@id,PBMoves,:SMOKESCREEN)) ||
-     (($fefieldeffect == 12 || $fefieldeffect == 20) &&
+     (($fefieldeffect == 12 || $fefieldeffect == 20 || $fefieldeffect == 46) &&
      isConst?(@id,PBMoves,:SANDATTACK)) ||
      (($fefieldeffect == 18 || $fefieldeffect == 4 || $fefieldeffect == 30 ||
      $fefieldeffect == 34 || $fefieldeffect == 35) &&
-     isConst?(@id,PBMoves,:FLASH)) ||
-     ($fefieldeffect == 20 &&
-     isConst?(@id,PBMoves,:KINESIS))
-      ret=opponent.pbReduceStat(PBStats::ACCURACY,2,false)    
-    elsif $fefieldeffect == 37 && isConst?(@id,PBMoves,:KINESIS)
-      opponent.pbReduceStat(PBStats::ACCURACY,2,false)    
-      opponent.pbReduceStat(PBStats::ATTACK,2,false) if opponent.pbCanReduceStatStage?(PBStats::ATTACK,false)
-      opponent.pbReduceStat(PBStats::SPATK,2,false) if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)   
-      return 0
-    else      
-      ret=opponent.pbReduceStat(PBStats::ACCURACY,1,false)
-      if $fefieldeffect == 5 && isConst?(@id,PBMoves,:KINESIS)  
-        attacker.effects[PBEffects::KinesisBoost] = true  
-      end
+     isConst?(@id,PBMoves,:FLASH))
+      ret=opponent.pbReduceStat(PBStats::ACCURACY,2,false,@id,attacker)
+    else
+      ret=opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
-    if $fefieldeffect==19 && isConst?(@id,PBMoves,:OCTAZOOKA) && 
+    if $fefieldeffect==19 && isConst?(@id,PBMoves,:OCTAZOOKA) &&
       opponent.pbHasType?(:POISON) && opponent.pbHasType?(:STEEL)
       rnd=@battle.pbRandom(5)
       case rnd
@@ -2337,12 +2337,12 @@ class PokeBattle_Move_047 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
       when 4
         if opponent.pbCanReduceStatStage?(PBStats::ACCURACY,false)
-          opponent.pbReduceStat(PBStats::ACCURACY,1,false)
+          opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
         end
       end
     else
       if opponent.pbCanReduceStatStage?(PBStats::ACCURACY,false)
-        opponent.pbReduceStat(PBStats::ACCURACY,1,false)
+        opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
       end
     end
     return true
@@ -2359,47 +2359,51 @@ class PokeBattle_Move_048 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
       if isConst?(@id,PBMoves,:SWEETSCENT) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if attacker.pbPartner.pbCanReduceStatStage?(PBStats::EVASION,false)
-           pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
-           attacker.pbPartner.pbReduceStat(PBStats::EVASION,1,false)          
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if !ally.pbCanReduceStatStage?(PBStats::EVASION,false)
+          pbShowAnimation(@id,opponent,ally,hitnum,alltargets,showanimation)
+          ally.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
         end
         @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
-      end     
+        attacker.effects[PBEffects::MagicBounced]=false
+      end
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::EVASION,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if $fefieldeffect == 33 && $fecounter > 1
       case $fecounter
         when 2
-          ret=opponent.pbReduceStat(PBStats::EVASION,1,false)
-          ret=opponent.pbReduceStat(PBStats::DEFENSE,1,false)
-          ret=opponent.pbReduceStat(PBStats::SPDEF,1,false)
+          ret=opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
+          ret=opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
+          ret=opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
         when 3
-          ret=opponent.pbReduceStat(PBStats::EVASION,2,false)
-          ret=opponent.pbReduceStat(PBStats::DEFENSE,2,false)
-          ret=opponent.pbReduceStat(PBStats::SPDEF,2,false)
+          ret=opponent.pbReduceStat(PBStats::EVASION,2,false,@id,attacker)
+          ret=opponent.pbReduceStat(PBStats::DEFENSE,2,false,@id,attacker)
+          ret=opponent.pbReduceStat(PBStats::SPDEF,2,false,@id,attacker)
         when 4
-          ret=opponent.pbReduceStat(PBStats::EVASION,3,false)
-          ret=opponent.pbReduceStat(PBStats::DEFENSE,3,false)
-          ret=opponent.pbReduceStat(PBStats::SPDEF,3,false)
+          ret=opponent.pbReduceStat(PBStats::EVASION,3,false,@id,attacker)
+          ret=opponent.pbReduceStat(PBStats::DEFENSE,3,false,@id,attacker)
+          ret=opponent.pbReduceStat(PBStats::SPDEF,3,false,@id,attacker)
       end
     elsif $fefieldeffect == 3
-      ret=opponent.pbReduceStat(PBStats::EVASION,2,false)
-      ret=opponent.pbReduceStat(PBStats::DEFENSE,1,false)
-      ret=opponent.pbReduceStat(PBStats::SPDEF,1,false)      
+      ret=opponent.pbReduceStat(PBStats::EVASION,2,false,@id,attacker)
+      ret=opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
+      ret=opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
     else
-      ret=opponent.pbReduceStat(PBStats::EVASION,2,false)
+      ret=opponent.pbReduceStat(PBStats::EVASION,2,false,@id,attacker)
     end
-    if isConst?(@id,PBMoves,:GSWEETSCENT) && attacker.effects[PBEffects::MagicBounced] && opponent.pbPartner.pbCanReduceStatStage?(PBStats::EVASION,false) && (attacker.index == 2 || attacker.index == 3)
+    if isConst?(@id,PBMoves,:GSWEETSCENT) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 2 || attacker.index == 3)
       attacker.effects[PBEffects::MagicBounced]=false
-      opponent.pbPartner.pbReduceStat(PBStats::EVASION,1,false)
-    end    
+      opponent.sameSideLivingBattlers(false).each do |ally|
+        next if !ally.pbCanReduceStatStage?(PBStats::EVASION,false)
+        ally.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
+      end
+    end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::EVASION,false)
-      opponent.pbReduceStat(PBStats::EVASION,2,false)
+      opponent.pbReduceStat(PBStats::EVASION,2,false,@id,attacker)
     end
     return true
   end
@@ -2415,7 +2419,7 @@ class PokeBattle_Move_049 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=opponent.pbReduceStat(PBStats::EVASION,1,false)
+    ret=opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
      ####
     if attacker.pbOpposingSide.effects[PBEffects::Reflect]>0
       attacker.pbOpposingSide.effects[PBEffects::Reflect]=0
@@ -2476,12 +2480,12 @@ class PokeBattle_Move_049 < PokeBattle_Move
       end
     end
     if attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]>0 || opponent.pbOwnSide.effects[PBEffects::ToxicSpikes]>0
-      attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]=0
-      opponent.pbOwnSide.effects[PBEffects::ToxicSpikes]=0
+      attacker.pbOwnSide.effects[PBEffects::ToxicSpikes] = 0
+      opponent.pbOwnSide.effects[PBEffects::ToxicSpikes] = 0
       if !@battle.pbIsOpposing?(attacker.index)
-        @battle.pbDisplay(_INTL("The poison spikes disappeared from around your opponent's team's feet!"))
+        @battle.pbDisplay(_INTL("The poison barbs disappeared from around your opponent's team's feet!"))
       else
-        @battle.pbDisplay(_INTL("The poison spikes disappeared from around your team's feet!"))
+        @battle.pbDisplay(_INTL("The poison barbs disappeared from around your team's feet!"))
       end
     end
     if attacker.pbOwnSide.effects[PBEffects::StickyWeb] || opponent.pbOwnSide.effects[PBEffects::StickyWeb]
@@ -2493,13 +2497,22 @@ class PokeBattle_Move_049 < PokeBattle_Move
         @battle.pbDisplay(_INTL("The sticky web has disappeared from beneath your team's feet!"))
       end
     end
+    if @battle.sides.any? { |side| side.effects[PBEffects::Undertow]>0 }
+      @battle.sides.each { |side| side.effects[PBEffects::Undertow]=0 }
+      @battle.pbDisplay(_INTL("The undertow dispersed!"))
+    end
+    if attacker.pbOwnSide.effects[PBEffects::MysticTree]>0 || opponent.pbOwnSide.effects[PBEffects::MysticTree]>0
+      attacker.pbOwnSide.effects[PBEffects::MysticTree]=0
+      opponent.pbOwnSide.effects[PBEffects::MysticTree]=0
+      @battle.pbDisplay(_INTL("The mystic trees disappeared from around you!"))
+    end
    ####
     return 0
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::EVASION,false)
-      opponent.pbReduceStat(PBStats::EVASION,1,false)
+      opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
     end
     opponent.pbOwnSide.effects[PBEffects::Reflect] = 0
     opponent.pbOwnSide.effects[PBEffects::LightScreen] = 0
@@ -2508,8 +2521,9 @@ class PokeBattle_Move_049 < PokeBattle_Move
     opponent.pbOwnSide.effects[PBEffects::Safeguard] = 0
     opponent.pbOwnSide.effects[PBEffects::Spikes] = 0
     opponent.pbOwnSide.effects[PBEffects::StealthRock] = false
-    opponent.pbOwnSide.effects[PBEffects::Toxic] = 0
+    opponent.pbOwnSide.effects[PBEffects::ToxicSpikes] = 0
     opponent.pbOwnSide.effects[PBEffects::StickyWeb] = false
+    opponent.pbOwnSide.effects[PBEffects::MysticTree] = 0
     return true
   end
 end
@@ -2534,7 +2548,7 @@ class PokeBattle_Move_04A < PokeBattle_Move
       @battle.pbDisplay(_INTL("{1} is protected by Mist!",opponent.pbThis))
       return -1
     end
-    if ((opponent.hasWorkingAbility(:CLEARBODY) || opponent.hasWorkingAbility(:TEMPORALSHIFT) || 
+    if ((opponent.hasWorkingAbility(:CLEARBODY) || opponent.hasWorkingAbility(:TEMPORALSHIFT) ||
        opponent.hasWorkingAbility(:WHITESMOKE)) && !(opponent.moldbroken)) || opponent.hasWorkingAbility(:FULLMETALBODY)
       @battle.pbDisplay(_INTL("{1}'s {2} prevents stat loss!",opponent.pbThis,
          PBAbilities.getName(opponent.ability)))
@@ -2542,10 +2556,10 @@ class PokeBattle_Move_04A < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     ret=-1; showanim=true
-    if opponent.pbReduceStat(PBStats::ATTACK,1,false,showanim)
+    if opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
       ret=0; showanim=false
     end
-    if opponent.pbReduceStat(PBStats::DEFENSE,1,false,showanim)
+    if opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
       ret=0; showanim=false
     end
     return ret
@@ -2563,16 +2577,16 @@ class PokeBattle_Move_04B < PokeBattle_Move
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::ATTACK,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if $fefieldeffect == 6 && (@id == PBMoves::FEATHERDANCE)
-    ret=opponent.pbReduceStat(PBStats::ATTACK,3,false)
+    ret=opponent.pbReduceStat(PBStats::ATTACK,3,false,@id,attacker)
     else
-    ret=opponent.pbReduceStat(PBStats::ATTACK,2,false)
+    ret=opponent.pbReduceStat(PBStats::ATTACK,2,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
- 
+
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::ATTACK,false)
-      opponent.pbReduceStat(PBStats::ATTACK,2,false)
+      opponent.pbReduceStat(PBStats::ATTACK,2,false,@id,attacker)
     end
     return true
   end
@@ -2585,16 +2599,16 @@ end
 ################################################################################
 class PokeBattle_Move_04C < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
+    return super(attacker,opponent,hitnum=0,alltargets,showanimation) if @basedamage>0
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::DEFENSE,true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=opponent.pbReduceStat(PBStats::DEFENSE,2,false)
+    ret=opponent.pbReduceStat(PBStats::DEFENSE,2,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
-      opponent.pbReduceStat(PBStats::DEFENSE,2,false)
+      opponent.pbReduceStat(PBStats::DEFENSE,2,false,@id,attacker)
     end
     return true
   end
@@ -2611,14 +2625,15 @@ class PokeBattle_Move_04D < PokeBattle_Move
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPEED,true)
     if isConst?(@id,PBMoves,:COTTONSPORE) || isConst?(@id,PBMoves,:STRINGSHOT)
       if attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if attacker.pbPartner.pbCanReduceStatStage?(PBStats::SPEED,false)
-          pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
-          attacker.pbPartner.pbReduceStat(PBStats::SPEED,2,false)
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if !ally.pbCanReduceStatStage?(PBStats::SPEED,false)
+          pbShowAnimation(@id,opponent,ally,hitnum,alltargets,showanimation)
+          ally.pbReduceStat(PBStats::SPEED,2,false,@id,attacker)
         end
         @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
+        attacker.effects[PBEffects::MagicBounced]=false
       end
-    end    
+    end
     if isConst?(@id,PBMoves,:COTTONSPORE)
       if opponent.pbHasType?(:GRASS)
         @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
@@ -2627,7 +2642,7 @@ class PokeBattle_Move_04D < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s {2} made the attack ineffective!",
         opponent.pbThis,PBAbilities.getName(opponent.ability),self.name))
         return -1
-      elsif isConst?(opponent.item,PBItems,:SAFETYGOGGLES)
+      elsif opponent.hasWorkingItem(:SAFETYGOGGLES)
         @battle.pbDisplay(_INTL("{1} avoided the move with its {2}!",
         opponent.pbThis,PBItems.getName(opponent.item),self.name))
         return -1
@@ -2637,17 +2652,20 @@ class PokeBattle_Move_04D < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     decrement = 2
     decrement = 4 if (isConst?(@id,PBMoves,:SCARYFACE) && $fefieldeffect==40)
-    ret=opponent.pbReduceStat(PBStats::SPEED,decrement,false)
-    if (isConst?(@id,PBMoves,:COTTONSPORE) || isConst?(@id,PBMoves,:STRINGSHOT)) && attacker.effects[PBEffects::MagicBounced] && opponent.pbPartner.pbCanReduceStatStage?(PBStats::SPEED,false) && (attacker.index == 2 || attacker.index == 3)
+    ret=opponent.pbReduceStat(PBStats::SPEED,decrement,false,@id,attacker)
+    if (isConst?(@id,PBMoves,:COTTONSPORE) || isConst?(@id,PBMoves,:STRINGSHOT)) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 2 || attacker.index == 3)
       attacker.effects[PBEffects::MagicBounced]=false
-      opponent.pbPartner.pbReduceStat(PBStats::SPEED,2,false)
+      opponent.sameSideLivingBattlers(false).each do |ally|
+        next if !ally.pbCanReduceStatStage?(PBStats::SPEED,false)
+        ally.pbReduceStat(PBStats::SPEED,2,false,@id,attacker)
+      end
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
-      opponent.pbReduceStat(PBStats::SPEED,2,false)
+      opponent.pbReduceStat(PBStats::SPEED,2,false,@id,attacker)
     end
     return true
   end
@@ -2668,22 +2686,22 @@ class PokeBattle_Move_04E < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if opponent.hasWorkingAbility(:OBLIVIOUS) && !(opponent.moldbroken) 
+    if opponent.hasWorkingAbility(:OBLIVIOUS) && !(opponent.moldbroken)
       @battle.pbDisplay(_INTL("{1}'s {2} prevents romance!",opponent.pbThis,
          PBAbilities.getName(opponent.ability)))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    ret=opponent.pbReduceStat(PBStats::SPATK,2,false)
+    ret=opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker)
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     return false if attacker.gender==2 || opponent.gender==2 ||
                     attacker.gender==opponent.gender
-    return false if opponent.hasWorkingAbility(:OBLIVIOUS) && !(opponent.moldbroken) 
+    return false if opponent.hasWorkingAbility(:OBLIVIOUS) && !(opponent.moldbroken)
     if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)
-      opponent.pbReduceStat(PBStats::SPATK,2,false)
+      opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker)
     end
     return true
   end
@@ -2701,16 +2719,16 @@ class PokeBattle_Move_04F < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if isConst?(@id,PBMoves,:METALSOUND) && ($fefieldeffect == 17 ||
      $fefieldeffect == 18)
-      ret=opponent.pbReduceStat(PBStats::SPDEF,3,false)
+      ret=opponent.pbReduceStat(PBStats::SPDEF,3,false,@id,attacker)
     else
-      ret=opponent.pbReduceStat(PBStats::SPDEF,2,false)
+      ret=opponent.pbReduceStat(PBStats::SPDEF,2,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
 
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
-      opponent.pbReduceStat(PBStats::SPDEF,2,false)
+      opponent.pbReduceStat(PBStats::SPDEF,2,false,@id,attacker)
     end
     return true
   end
@@ -2724,13 +2742,15 @@ class PokeBattle_Move_050 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute
-      opponent.stages[PBStats::ATTACK]   = 0
-      opponent.stages[PBStats::DEFENSE]  = 0
-      opponent.stages[PBStats::SPEED]    = 0
-      opponent.stages[PBStats::SPATK]    = 0
-      opponent.stages[PBStats::SPDEF]    = 0
-      opponent.stages[PBStats::ACCURACY] = 0
-      opponent.stages[PBStats::EVASION]  = 0
+      if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+          opponent.effects[PBEffects::StatChangeHolder][i] = 0
+        end
+      else
+        for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+          opponent.stages[i] = 0
+        end
+      end
       @battle.pbDisplay(_INTL("{1}'s stat changes were removed!",opponent.pbThis))
     end
     return ret
@@ -2740,7 +2760,7 @@ end
 def pbAdditionalEffect(attacker,opponent)
   if (@id == PBMoves::HEAVENLYWING)
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,1,false)
+      attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
     end
     return true
   end
@@ -2752,18 +2772,23 @@ end
 ################################################################################
 class PokeBattle_Move_051 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    for i in 0...4
-      next if @battle.battlers[i].isBoss
-      @battle.battlers[i].stages[PBStats::ATTACK]   = 0
-      @battle.battlers[i].stages[PBStats::DEFENSE]  = 0
-      @battle.battlers[i].stages[PBStats::SPEED]    = 0
-      @battle.battlers[i].stages[PBStats::SPATK]    = 0
-      @battle.battlers[i].stages[PBStats::SPDEF]    = 0
-      @battle.battlers[i].stages[PBStats::ACCURACY] = 0
-      @battle.battlers[i].stages[PBStats::EVASION]  = 0
+    @battle.eachActiveBattlerIndex do |index|
+      battler=@battle.battlers[index]
+      next if battler.isFainted?
+      battler.stages.fill(0)
+      battler.effects[PBEffects::StatChangeHolder].fill(0)
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     @battle.pbDisplay(_INTL("All stat changes were eliminated!"))
+    # On Misty Field, boost Defense and Sp. Def of user and allies
+    if $fefieldeffect == 3
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
+      attacker.sameSideLivingBattlers(false).each do |ally|
+        ally.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
+        ally.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
+      end
+    end
     return 0
   end
 end
@@ -2776,10 +2801,21 @@ end
 class PokeBattle_Move_052 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    astage=attacker.stages
-    ostage=opponent.stages
-    astage[PBStats::ATTACK],ostage[PBStats::ATTACK]=ostage[PBStats::ATTACK],astage[PBStats::ATTACK]
-    astage[PBStats::SPATK],ostage[PBStats::SPATK]=ostage[PBStats::SPATK],astage[PBStats::SPATK]
+    for i in [PBStats::ATTACK,PBStats::SPATK]
+      if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+          attacker.effects[PBEffects::StatChangeHolder][i],opponent.effects[PBEffects::StatChangeHolder][i]=opponent.effects[PBEffects::StatChangeHolder][i],attacker.effects[PBEffects::StatChangeHolder][i]
+        else
+          attacker.effects[PBEffects::StatChangeHolder][i],opponent.stages[i]=opponent.stages[i],attacker.effects[PBEffects::StatChangeHolder][i]
+        end
+      else
+        if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+          attacker.stages[i],opponent.effects[PBEffects::StatChangeHolder][i]=opponent.effects[PBEffects::StatChangeHolder][i],attacker.stages[i]
+        else
+          attacker.stages[i],opponent.stages[i]=opponent.stages[i],attacker.stages[i]
+        end
+      end
+    end
     @battle.pbDisplay(_INTL("{1} switched all changes to its Attack and Sp. Atk with the target!",attacker.pbThis))
     return 0
   end
@@ -2793,10 +2829,21 @@ end
 class PokeBattle_Move_053 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    astage=attacker.stages
-    ostage=opponent.stages
-    astage[PBStats::DEFENSE],ostage[PBStats::DEFENSE]=ostage[PBStats::DEFENSE],astage[PBStats::DEFENSE]
-    astage[PBStats::SPDEF],ostage[PBStats::SPDEF]=ostage[PBStats::SPDEF],astage[PBStats::SPDEF]
+    for i in [PBStats::DEFENSE,PBStats::SPDEF]
+      if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+          attacker.effects[PBEffects::StatChangeHolder][i],opponent.effects[PBEffects::StatChangeHolder][i]=opponent.effects[PBEffects::StatChangeHolder][i],attacker.effects[PBEffects::StatChangeHolder][i]
+        else
+          attacker.effects[PBEffects::StatChangeHolder][i],opponent.stages[i]=opponent.stages[i],attacker.effects[PBEffects::StatChangeHolder][i]
+        end
+      else
+        if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+          attacker.stages[i],opponent.effects[PBEffects::StatChangeHolder][i]=opponent.effects[PBEffects::StatChangeHolder][i],attacker.stages[i]
+        else
+          attacker.stages[i],opponent.stages[i]=opponent.stages[i],attacker.stages[i]
+        end
+      end
+    end
     @battle.pbDisplay(_INTL("{1} switched all changes to its Defense and Sp. Def with the target!",attacker.pbThis))
     return 0
   end
@@ -2810,15 +2857,26 @@ end
 class PokeBattle_Move_054 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
-      attacker.stages[i],opponent.stages[i]=opponent.stages[i],attacker.stages[i]
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+      if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+          attacker.effects[PBEffects::StatChangeHolder][i],opponent.effects[PBEffects::StatChangeHolder][i]=opponent.effects[PBEffects::StatChangeHolder][i],attacker.effects[PBEffects::StatChangeHolder][i]
+        else
+          attacker.effects[PBEffects::StatChangeHolder][i],opponent.stages[i]=opponent.stages[i],attacker.effects[PBEffects::StatChangeHolder][i]
+        end
+      else
+        if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+          attacker.stages[i],opponent.effects[PBEffects::StatChangeHolder][i]=opponent.effects[PBEffects::StatChangeHolder][i],attacker.stages[i]
+        else
+          attacker.stages[i],opponent.stages[i]=opponent.stages[i],attacker.stages[i]
+        end
+      end
     end
     @battle.pbDisplay(_INTL("{1} switched stat changes with the target!",attacker.pbThis))
-    
+
     if $fefieldeffect == 35
       if opponent.effects[PBEffects::Substitute]>0
-        @battle.pbDisplay(_INTL("But it failed!"))  
+        @battle.pbDisplay(_INTL("But it failed!"))
         return -1
       end
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -2843,35 +2901,39 @@ end
 class PokeBattle_Move_055 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
-      attacker.stages[i]=opponent.stages[i]
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+      if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        attacker.effects[PBEffects::StatChangeHolder][i] = opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD ? opponent.effects[PBEffects::StatChangeHolder][i] : opponent.stages[i]
+      else
+        attacker.stages[i] = opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD ? opponent.effects[PBEffects::StatChangeHolder][i] : opponent.stages[i]
+      end
     end
     @battle.pbDisplay(_INTL("{1} copied {2}'s stat changes!",attacker.pbThis,opponent.pbThis(true)))
-    
+    if $fefieldeffect == 20 && attacker.effects[PBEffects::Spritz] != 1
       t=attacker.status
       attacker.status=0
       attacker.statusCount=0
       pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
       if $fefieldeffect == 20
         if t==PBStatuses::BURN
-          @battle.pbDisplay(_INTL("{1} was cured of its burn.",attacker.pbThis))  
+          @battle.pbDisplay(_INTL("{1} was cured of its burn.",attacker.pbThis))
         elsif t==PBStatuses::POISON
-          @battle.pbDisplay(_INTL("{1} was cured of its poisoning.",attacker.pbThis))  
+          @battle.pbDisplay(_INTL("{1} was cured of its poisoning.",attacker.pbThis))
         elsif t==PBStatuses::PARALYSIS
-          @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",attacker.pbThis))  
+          @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",attacker.pbThis))
         end
       end
+    end
     if $fefieldeffect == 37
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,2,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
       end
     end
     return 0
   end
 end
 
-
+#pkmisty
 ################################################################################
 # For 5 rounds, user's and ally's stat stages cannot be lowered by foes.
 ################################################################################
@@ -2882,31 +2944,22 @@ class PokeBattle_Move_056 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.pbOwnSide.effects[PBEffects::Mist]=5
+    attacker.pbOwnSide.effects[PBEffects::Mist]=pbMoveDuration(attacker,5)
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("Your team became shrouded in mist!"))
     else
       @battle.pbDisplay(_INTL("The foe's team became shrouded in mist!"))
     end
-    if $febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0 && !($game_map.map_id==53)  && !$fefieldeffect==35
-      if @battle.field.effects[PBEffects::MistyTerrain]>0 || $fefieldeffect==3
-        @battle.pbDisplay(_INTL("But the field is already misty!"))
-      else
-        @battle.field.effects[PBEffects::MistyTerrain]=3
-        @battle.pbDisplay(_INTL("The terrain became misty!"))
-      end  
-    else      
-      if !isConst?(attacker.item,PBItems,:EVERSTONE) && !($fefieldeffect == 11 || $fefieldeffect == 22 || $fefieldeffect == 35 || $fefieldeffect == 38 || $fefieldeffect == 39 || $fefieldeffect == 43)
-        $fetempfield = 3 #Configure this per move
-        $fefieldeffect = $fetempfield
-        @battle.pbChangeBGSprite
-        @battle.field.effects[PBEffects::Terrain]=3
-        @battle.field.effects[PBEffects::MistyTerrain]=3
-        @battle.pbDisplay(_INTL("The terrain became misty!"))
-        @battle.seedCheck
+    # On Misty Field, also boost Defense and Sp. Def of user and allies
+    if $fefieldeffect == 3
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
+      attacker.sameSideLivingBattlers(false).each do |ally|
+        ally.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
+        ally.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
       end
-      return 0
-    end  
+    end
+    return 0
   end
 end
 
@@ -2918,7 +2971,11 @@ class PokeBattle_Move_057 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
  #   attacker.attack,attacker.defense=attacker.defense,attacker.attack
-    attacker.stages[PBStats::ATTACK],attacker.stages[PBStats::DEFENSE]=attacker.stages[PBStats::DEFENSE],attacker.stages[PBStats::ATTACK]  
+    if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+      attacker.effects[PBEffects::StatChangeHolder][PBStats::ATTACK],attacker.effects[PBEffects::StatChangeHolder][PBStats::DEFENSE]=attacker.effects[PBEffects::StatChangeHolder][PBStats::DEFENSE],attacker.effects[PBEffects::StatChangeHolder][PBStats::ATTACK]
+    else
+      attacker.stages[PBStats::ATTACK],attacker.stages[PBStats::DEFENSE]=attacker.stages[PBStats::DEFENSE],attacker.stages[PBStats::ATTACK]
+    end
     attacker.effects[PBEffects::PowerTrick]=!attacker.effects[PBEffects::PowerTrick]
     @battle.pbDisplay(_INTL("{1} switched its Attack and Defense!",attacker.pbThis))
     return 0
@@ -2933,7 +2990,7 @@ end
 class PokeBattle_Move_058 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -2956,7 +3013,7 @@ end
 class PokeBattle_Move_059 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -2978,8 +3035,8 @@ end
 ################################################################################
 class PokeBattle_Move_05A < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.effects[PBEffects::Substitute]>0 || opponent.isBoss
-      @battle.pbDisplay(_INTL("But it failed!"))  
+    if opponent.effects[PBEffects::Substitute]>0
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -3007,21 +3064,22 @@ class PokeBattle_Move_05B < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    attacker.pbOwnSide.effects[PBEffects::Tailwind]=4
-    attacker.pbOwnSide.effects[PBEffects::Tailwind]=6 if ($fefieldeffect == 16 || $fefieldeffect == 27 ||
+    attacker.pbOwnSide.effects[PBEffects::Tailwind]=pbMoveDuration(attacker,4)
+    attacker.pbOwnSide.effects[PBEffects::Tailwind]=pbMoveDuration(attacker,6) if ($fefieldeffect == 16 || $fefieldeffect == 27 ||
      $fefieldeffect == 28)
-    attacker.pbOwnSide.effects[PBEffects::Tailwind]=8 if $fefieldeffect == 43
+    attacker.pbOwnSide.effects[PBEffects::Tailwind]=pbMoveDuration(attacker,8) if $fefieldeffect == 43
+    attacker.sameSideLivingBattlers.each { |battler| battler.pbWindAbilityBoost }
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("The tailwind blew from behind your team!"))
     else
       @battle.pbDisplay(_INTL("The tailwind blew from behind the opposing team!"))
     end
-    
+
     if ($fefieldeffect == 16 || $fefieldeffect == 27 || $fefieldeffect == 28) &&
      !@battle.field.effects[PBEffects::HeavyRain] &&
      !@battle.field.effects[PBEffects::HarshSunlight]
       @battle.weather=PBWeather::STRONGWINDS
-      @battle.weatherduration=6
+      @battle.weatherduration=pbMoveDuration(attacker,6)
       @battle.pbCommonAnimation("Wind",nil,nil)
       @battle.pbDisplay(_INTL("Strong winds kicked up around the field!"))
     end
@@ -3029,7 +3087,7 @@ class PokeBattle_Move_05B < PokeBattle_Move
      !@battle.field.effects[PBEffects::HeavyRain] &&
      !@battle.field.effects[PBEffects::HarshSunlight]
       @battle.weather=PBWeather::STRONGWINDS
-      @battle.weatherduration=8
+      @battle.weatherduration=pbMoveDuration(attacker,8)
       @battle.pbCommonAnimation("Wind",nil,nil)
       @battle.pbDisplay(_INTL("Strong winds kicked up around the field!"))
     end
@@ -3060,7 +3118,7 @@ class PokeBattle_Move_05C < PokeBattle_Move
     for i in attacker.moves
       if i.id==opponent.lastMoveUsed
         @battle.pbDisplay(_INTL("But it failed!"))
-        return -1 
+        return -1
       end
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -3100,7 +3158,7 @@ class PokeBattle_Move_05D < PokeBattle_Move
     for i in attacker.moves
       if i.id==opponent.lastMoveUsedSketch
         @battle.pbDisplay(_INTL("But it failed!"))
-        return -1 
+        return -1
       end
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -3127,21 +3185,18 @@ end
 ################################################################################
 class PokeBattle_Move_05E < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if isConst?(attacker.ability,PBAbilities,:MULTITYPE) || 
+    if isConst?(attacker.ability,PBAbilities,:MULTITYPE) ||
       isConst?(attacker.ability,PBAbilities,:RKSSYSTEM)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     types=[]
-    found=false
     for i in attacker.moves
       next if i.id==@id
       next if PBTypes.isPseudoType?(i.type)
       next if attacker.pbHasType?(i.type)
-      if !types.include?(i.type) && found==false
-        types.push(i.type) 
-        found=true
-      end
+      found=false
+      types.push(i.type) if !types.include?(i.type)
     end
     if types.length==0
       @battle.pbDisplay(_INTL("But it failed!"))
@@ -3153,23 +3208,23 @@ class PokeBattle_Move_05E < PokeBattle_Move
     attacker.type2=newtype
     typename=PBTypes.getName(newtype)
     @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",attacker.pbThis,typename))
-    if $fefieldeffect != 35 && !isConst?(attacker.item,PBItems,:EVERSTONE)
+    if $fefieldeffect != 35 && (!isConst?(attacker.item,PBItems,:EVERSTONE) || !isConst?(attacker.item,PBItems,:EVIOLITE))
       if $feconversionuse == 2  # Conversion 2
         # Glitch Field Creation
         $feconversionuse = 0
         $fetempfield = 24 #Configure this per move
-        $fefieldeffect = $fetempfield        
-        @battle.field.effects[PBEffects::Terrain]=5
-        @battle.field.effects[PBEffects::Terrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)       
+        $fefieldeffect = $fetempfield
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,5)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("TH~ R0GUE DAa/ta cor$upt?@####"))
         @battle.seedCheck
       else
         # Conversion lingering
-        $feconversionuse = 1 # Conversion 
+        $feconversionuse = 1 # Conversion
         @battle.pbDisplay(_INTL("Some rogue data remains..."))
       end
-    end    
+    end
   end
 end
 
@@ -3216,14 +3271,14 @@ class PokeBattle_Move_05F < PokeBattle_Move
     attacker.type2=newtype
     typename=PBTypes.getName(newtype)
     @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",attacker.pbThis,typename))
-    if $fefieldeffect != 35 && !isConst?(attacker.item,PBItems,:EVERSTONE)
-      if $feconversionuse == 1  # Conversion 
+    if $fefieldeffect != 35 && (!isConst?(attacker.item,PBItems,:EVERSTONE) || !isConst?(attacker.item,PBItems,:EVIOLITE))
+      if $feconversionuse == 1  # Conversion
         # Glitch Field Creation
         $feconversionuse = 0
         $fetempfield = 24 #Configure this per move
-        $fefieldeffect = $fetempfield        
-        @battle.field.effects[PBEffects::Terrain]=5
-        @battle.field.effects[PBEffects::Terrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)       
+        $fefieldeffect = $fetempfield
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,5)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("TH~ R0GUE DAa/ta cor$upt?@####"))
         @battle.seedCheck
@@ -3232,7 +3287,7 @@ class PokeBattle_Move_05F < PokeBattle_Move
         $feconversionuse = 2 # Conversion 2
         @battle.pbDisplay(_INTL("Some rogue data remains..."))
       end
-    end     
+    end
     return 0
   end
 end
@@ -3242,185 +3297,62 @@ end
 # Changes user's type depending on the environment.
 ################################################################################
 class PokeBattle_Move_060 < PokeBattle_Move
+  CAMOUFLAGE_FIELD_TYPES=[nil,:ELECTRIC,:GRASS,:FAIRY,:DARK,:PSYCHIC,:NORMAL,:FIRE,:WATER,:DRAGON,
+    :POISON,:POISON,:GROUND,:ICE,:ROCK,:BUG,:FIRE,:STEEL,:ELECTRIC,:POISON,:GROUND,:WATER,:WATER,
+    :ROCK,:FLYING,nil,:POISON,:ROCK,:ICE,:NORMAL,:STEEL,:FAIRY,:DRAGON,:GRASS,:DARK,nil,:NORMAL,
+    :PSYCHIC,:DARK,:ICE,:GHOST,:POISON,:FAIRY,:FLYING,:STEEL,:FIRE,:GROUND,:NORMAL].freeze #pk code
+  CAMOUFLAGE_CHESS_TYPES=[:GRASS,:WATER,:FIRE,:PSYCHIC].freeze
+  CAMOUFLAGE_NEW_WORLD_TYPES=[:NORMAL,:WATER,:FIRE,:ELECTRIC,:GRASS,:ICE,:FIGHTING,:POISON,:GROUND,
+    :PSYCHIC,:ROCK,:FLYING,:BUG,:GHOST,:DRAGON,:DARK,:STEEL,:FAIRY].freeze
+
+  def pbCamouflageTypeChoices
+    return CAMOUFLAGE_CHESS_TYPES if $fefieldeffect==25
+    return CAMOUFLAGE_NEW_WORLD_TYPES if $fefieldeffect==35
+    field=$fefieldeffect.to_i
+    type=CAMOUFLAGE_FIELD_TYPES[field] if field>=0
+    return [type || :NORMAL]
+  end
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
    if attacker.hasWorkingAbility(:MULTITYPE) ||
      attacker.hasWorkingAbility(:RKSSYSTEM)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    type = 0
-     case $fefieldeffect
-      when 1
-        type = :ELECTRIC || 0
-      when 2
-        type = :GRASS || 0
-      when 3
-        type = :FAIRY || 0
-      when 4
-        type = :DARK || 0
-      when 5
-        type = :PSYCHIC || 0
-      when 6
-        type = :NORMAL || 0
-      when 7
-        type = :FIRE || 0
-      when 8
-        type = :WATER || 0
-      when 9
-        type = :DRAGON || 0
-      when 10
-        type = :POISON || 0
-      when 11
-        type = :POISON || 0
-      when 12
-        type = :GROUND || 0
-      when 13
-        type = :ICE || 0
-      when 14
-        type = :ROCK || 0
-      when 15
-        type = :BUG || 0
-      when 16
-        type = :FIRE || 0
-      when 17
-        type = :STEEL || 0
-      when 18
-        type = :ELECTRIC || 0
-      when 19
-        type = :POISON || 0
-      when 20
-        type = :GROUND || 0
-      when 21
-        type = :WATER || 0
-      when 22
-        type = :WATER || 0
-      when 23
-        type = :ROCK || 0
-      when 24
-        type = :FLYING || 0
-      when 25
-        rnd=@battle.pbRandom(4)
-        case rnd
-          when 0
-            type = :GRASS || 0
-          when 1
-            type = :WATER || 0
-          when 2
-            type = :FIRE || 0
-          when 3
-            type = :PSYCHIC || 0
-        end
-      when 26
-        type = :POISON || 0
-      when 27
-        type = :ROCK || 0
-      when 28
-        type = :ICE || 0
-      when 29
-        type = :NORMAL || 0
-      when 30
-        type = :STEEL || 0
-      when 31
-        type = :FAIRY || 0
-      when 32
-        type = :DRAGON || 0
-      when 33
-        type = :GRASS || 0
-      when 34
-        type = :DARK || 0
-      when 35
-        rnd=@battle.pbRandom(18)
-        case rnd
-          when 0
-            type = :NORMAL || 0
-          when 1
-            type = :WATER || 0
-          when 2
-            type = :FIRE || 0
-          when 3
-            type = :ELECTRIC || 0
-          when 4
-            type = :GRASS || 0
-          when 5
-            type = :ICE || 0
-          when 6
-            type = :FIGHTING || 0
-          when 7
-            type = :POISON || 0
-          when 8
-            type = :GROUND || 0
-          when 9
-            type = :PSYCHIC|| 0
-          when 10
-            type = :ROCK || 0
-          when 11
-            type = :FLYING || 0
-          when 12
-            type = :BUG || 0
-          when 13
-            type = :GHOST || 0
-          when 14
-            type = :DRAGON || 0
-          when 15
-            type = :DARK || 0
-          when 16
-            type = :STEEL || 0
-          when 17
-            type = :FAIRY || 0
-        end
-      when 36
-        type = :NORMAL || 0
-      when 37
-        type = :PSYCHIC || 0 
-      when 38
-        type = :DARK || 0   
-      when 39
-        type = :ICE || 0  
-      when 40
-        type = :GHOST || 0  
-      when 41
-        type = :POISON || 0  
-      when 42
-        type = :FAIRY || 0
-      when 43
-        type = :FLYING || 0
-      when 44
-        type = :STEEL || 0
-      when 45
-        type = :FIRE || 0
-      else
-        type = :NORMAL || 0
-      end      
+    oldtype=attacker.type1
+    types=pbCamouflageTypeChoices
+    type=types.length==1 ? types.first : types[@battle.pbRandom(types.length)]
     if type==0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if attacker.pbHasType?(type)
       @battle.pbDisplay(_INTL("But it failed!"))
-      return -1  
+      return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    newtype=getConst(PBTypes,type) || 0
-    attacker.type1=newtype
-    attacker.type2=newtype
-    typename=PBTypes.getName(newtype)    
+	newtype = getConst(PBTypes, type) || 0
+    return 0 if newtype == 0 || newtype == oldtype
+    attacker.type1 = newtype
+    typename=PBTypes.getName(newtype)
     if $fefieldeffect == 24
-      @battle.pbDisplay(_INTL("{1} transformed into the BIRD type!",attacker.pbThis,typename))        
+      @battle.pbDisplay(_INTL("{1} transformed into the BIRD type!",attacker.pbThis,typename))
     else
-      @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",attacker.pbThis,typename))  
+      @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",attacker.pbThis,typename))
     end
+    attacker.pbApplyCamouflageMoveTypes(newtype)
     return 0
   end
 end
- 
+
 
 ################################################################################
 # Target becomes Water type.
 ################################################################################
 class PokeBattle_Move_061 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.effects[PBEffects::Substitute]>0 || opponent.isBoss
-      @battle.pbDisplay(_INTL("But it failed!"))  
+    if opponent.effects[PBEffects::Substitute]>0
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
@@ -3471,8 +3403,8 @@ end
 ################################################################################
 class PokeBattle_Move_063 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.effects[PBEffects::Substitute]>0 || opponent.isBoss
-      @battle.pbDisplay(_INTL("But it failed!"))  
+    if opponent.effects[PBEffects::Substitute]>0
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
@@ -3497,7 +3429,7 @@ class PokeBattle_Move_063 < PokeBattle_Move
       @battle.pbDisplay(_INTL("{1}'s {2} was broken!",opponent.pbThis,
       PBAbilities.getName(opponent.ability)))
     end #ILLUSION
-    #### JERICHO - 001 - END        
+    #### JERICHO - 001 - END
     return 0
   end
 end
@@ -3509,13 +3441,9 @@ end
 ################################################################################
 class PokeBattle_Move_064 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
 
-    if opponent.effects[PBEffects::Substitute]>0 
-      @battle.pbDisplay(_INTL("But it failed!"))  
+    if opponent.effects[PBEffects::Substitute]>0
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
@@ -3540,7 +3468,7 @@ class PokeBattle_Move_064 < PokeBattle_Move
       @battle.pbDisplay(_INTL("{1}'s {2} was broken!",opponent.pbThis,
       PBAbilities.getName(opponent.ability)))
       end #ILLUSION
-    #### JERICHO - 001 - END        
+    #### JERICHO - 001 - END
     return 0
   end
 end
@@ -3552,10 +3480,6 @@ end
 ################################################################################
 class PokeBattle_Move_065 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
     if opponent.ability==0 || attacker.ability==opponent.ability ||
       (PBStuff::ABILITYBLACKLIST).include?(opponent.ability) ||
       (PBStuff::FIXEDABILITIES).include?(attacker.ability)
@@ -3577,13 +3501,9 @@ end
 ################################################################################
 class PokeBattle_Move_066 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
 
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if attacker.ability==0 || attacker.ability==opponent.ability ||
@@ -3608,10 +3528,6 @@ end
 ################################################################################
 class PokeBattle_Move_067 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
 
     if (attacker.ability==0 && opponent.ability==0) ||
        attacker.ability==opponent.ability ||
@@ -3650,16 +3566,11 @@ end
 ################################################################################
 class PokeBattle_Move_068 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
-
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if isConst?(opponent.ability,PBAbilities,:MULTITYPE) || 
+    if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
       isConst?(opponent.ability,PBAbilities,:COMATOSE) ||
       isConst?(opponent.ability,PBAbilities,:SCHOOLING) ||
       isConst?(opponent.ability,PBAbilities,:RKSSYSTEM)
@@ -3667,9 +3578,7 @@ class PokeBattle_Move_068 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::GastroAcid]=true
-    opponent.effects[PBEffects::Truant]=false
-    @battle.pbDisplay(_INTL("{1}'s ability was suppressed!",opponent.pbThis))
+    opponent.pbSuppressAbility
     #### JERICHO - 001 - START
     if opponent.effects[PBEffects::Illusion]!=nil #ILLUSION
       # Animation should go here
@@ -3679,7 +3588,7 @@ class PokeBattle_Move_068 < PokeBattle_Move
       @battle.pbDisplay(_INTL("{1}'s {2} was broken!",opponent.pbThis,
       PBAbilities.getName(opponent.ability)))
     end #ILLUSION
-    #### JERICHO - 001 - END        
+    #### JERICHO - 001 - END
     return 0
   end
 end
@@ -3691,10 +3600,6 @@ end
 ################################################################################
 class PokeBattle_Move_069 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
 
     blacklist=[
        0xC9,   # Fly
@@ -3702,7 +3607,8 @@ class PokeBattle_Move_069 < PokeBattle_Move
        0xCB,   # Dive
        0xCC,   # Bounce
        0xCD,   # Shadow Force
-       0xCE    # Sky Drop
+       0xCE,   # Sky Drop
+       0x23C   # Swan Dive
     ]
     if attacker.effects[PBEffects::Transform] ||
        opponent.effects[PBEffects::Transform] ||
@@ -3735,36 +3641,39 @@ class PokeBattle_Move_069 < PokeBattle_Move
         count+=1
       end
       stat1=opponent.ev.max
-      stat2=opponent.ev.max_nth(2)  
+      stat2=opponent.ev.max_nth(2)
       for i in 1...6
         irregularcopy.ev[i]=0
       end
       if stat1>252
-        irregularcopy.ev[ev1]=252 
+        irregularcopy.ev[ev1]=252
       else
         irregularcopy.ev[ev1]=stat1
       end
       if stat2>252
-        irregularcopy.ev[ev2]=252 
+        irregularcopy.ev[ev2]=252
       else
         irregularcopy.ev[ev2]=stat2
-      end    
+      end
     else
       for i in 1...6
         if irregularcopy.ev[i]>252
           irregularcopy.ev[i]=252
         end
-      end    
+      end
     end
-    irregularcopy.pbUpdate(true)  
+    irregularcopy.pbUpdate(true)
     attacker.attack=irregularcopy.attack
     attacker.defense=irregularcopy.defense
     attacker.speed=irregularcopy.speed
     attacker.spatk=irregularcopy.spatk
-    attacker.spdef=irregularcopy.spdef   
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::EVASION,PBStats::ACCURACY]
-      attacker.stages[i]=opponent.stages[i]
+    attacker.spdef=irregularcopy.spdef
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::EVASION,PBStats::ACCURACY]
+      if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        attacker.effects[PBEffects::StatChangeHolder][i] = opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD ? opponent.effects[PBEffects::StatChangeHolder][i] : opponent.stages[i]
+      else
+        attacker.stages[i] = opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD ? opponent.effects[PBEffects::StatChangeHolder][i] : opponent.stages[i]
+      end
     end
     for i in 0...4
       attacker.moves[i]=PokeBattle_Move.pbFromPBMove(
@@ -3786,8 +3695,8 @@ end
 ################################################################################
 class PokeBattle_Move_06A < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if ($fefieldeffect == 9 || @battle.field.effects[PBEffects::Rainbow]>0)# Rainbow Field
-      @battle.pbDisplay(_INTL("It's a Sonic Rainboom!"))  
+    if $fefieldeffect == 9 # Rainbow Field
+      @battle.pbDisplay(_INTL("It's a Sonic Rainboom!"))
       return pbEffectFixedDamage(140,attacker,opponent,hitnum,alltargets,showanimation)
     else
       return pbEffectFixedDamage(20,attacker,opponent,hitnum,alltargets,showanimation)
@@ -3813,17 +3722,14 @@ end
 ################################################################################
 class PokeBattle_Move_06C < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if !opponent.isBoss
-      if isConst?(@id,PBMoves,:NATURESMADNESS) && ($fefieldeffect == 2 || #Grassy terrain
-        $fefieldeffect == 15 || $fefieldeffect == 29 || $fefieldeffect == 35) # Forest Field, Holy Field, New World
-        hploss = (opponent.hp*(3/4)).floor
-      else
-        hploss = (opponent.hp/2).floor
-      end 
-      return pbEffectFixedDamage(hploss,attacker,opponent,hitnum,alltargets,showanimation) 
+    if isConst?(@id,PBMoves,:NATURESMADNESS) && ($fefieldeffect == 2 || #Grassy terrain
+      $fefieldeffect == 15 || $fefieldeffect == 29 || $fefieldeffect == 35) # Forest Field, Holy Field, New World
+      hploss = (opponent.hp*(3/4)).floor
     else
-      return -1
-    end 
+      hploss = (opponent.hp/2).floor
+    end
+    return 0 if @id==PBMoves::SCAPESHIFT && hploss==0
+    return pbEffectFixedDamage(hploss,attacker,opponent,hitnum,alltargets,showanimation)
   end
 end
 
@@ -3849,11 +3755,6 @@ end
 ################################################################################
 class PokeBattle_Move_06E < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight 
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
-
     if attacker.hp>=opponent.hp
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
@@ -3869,7 +3770,7 @@ end
 ################################################################################
 class PokeBattle_Move_06F < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if $game_variables[200]==2 && !(@battle.pbOwnedByPlayer?(attacker.index))
+    if $game_variables[:Difficulty_Mode]==2
        roll=@battle.pbRandom(101)
        if roll<=85
         roll=85
@@ -3885,90 +3786,38 @@ end
 
 
 ################################################################################
-# OHKO.  Accuracy increases by difference between levels of user and target.
-################################################################################
-class PokeBattle_Move_070 < PokeBattle_Move
-  def pbAccuracyCheck(attacker,opponent)
-    if opponent.hasWorkingAbility(:STURDY) && !(opponent.moldbroken)
-      return false
-    end
-    if opponent.level>attacker.level || (isConst?(@id,PBMoves,:SHEERCOLD) && opponent.pbHasType?(:ICE))
-      return false
-    end    
-    acc=@accuracy+attacker.level-opponent.level
-    return @battle.pbRandom(100)<acc
-  end
-
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight && opponent.isBoss
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end
-    damage=pbEffectFixedDamage(opponent.totalhp,attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.hp<=0
-      @battle.pbDisplay(_INTL("It's a one-hit KO!"))
-    end
-    return damage
-  end
-end
-
-
-################################################################################
-# Counters a physical move used against the user this round, with 2x the power.
+# Counter Stance - For the next 5 turns, physical attacks against the user
+# have 1/4th recoil damage.
 ################################################################################
 class PokeBattle_Move_071 < PokeBattle_Move
-  def pbAddTarget(targets,attacker)
-    if attacker.effects[PBEffects::CounterTarget]>=0 &&
-       attacker.pbIsOpposing?(attacker.effects[PBEffects::CounterTarget])
-      if !attacker.pbAddTarget(targets,@battle.battlers[attacker.effects[PBEffects::CounterTarget]])
-        attacker.pbRandomTarget(targets)
-      end
-    end
-  end
-
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.effects[PBEffects::Counter]<=0 || !opponent || opponent.isBoss
+    if attacker.effects[PBEffects::CounterStance] > 0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    ret=pbEffectFixedDamage(attacker.effects[PBEffects::Counter]*2,attacker,opponent,hitnum,alltargets,showanimation)
-    return ret
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    attacker.effects[PBEffects::CounterStance] = 5
+    @battle.pbDisplay(_INTL("{1} adopted a counter stance!",attacker.pbThis))
+    return 0
   end
 end
 
 
 
 ################################################################################
-# Counters a specical move used against the user this round, with 2x the power.
+# Mirror Coat - For the next 5 turns, special attacks against the user
+# have 1/4th recoil damage.
 ################################################################################
 class PokeBattle_Move_072 < PokeBattle_Move
-  def pbAddTarget(targets,attacker)
-    if attacker.effects[PBEffects::MirrorCoatTarget]>=0 && 
-       attacker.pbIsOpposing?(attacker.effects[PBEffects::MirrorCoatTarget])
-      if !attacker.pbAddTarget(targets,@battle.battlers[attacker.effects[PBEffects::MirrorCoatTarget]])
-        attacker.pbRandomTarget(targets)
-      end
-    end
-  end
-
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.effects[PBEffects::MirrorCoat]<=0 || !opponent || opponent.isBoss
+    if attacker.effects[PBEffects::MirrorCoatBuff] > 0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if $fefieldeffect  == 30
-      if attacker.pbCanIncreaseStatStage?(PBStats::EVASION,false)
-        attacker.pbIncreaseStat(PBStats::EVASION,1,false)
-      end
-      if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false)
-      end
-      if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        attacker.pbIncreaseStat(PBStats::SPDEF,1,false)
-      end
-    end
-    ret=pbEffectFixedDamage(attacker.effects[PBEffects::MirrorCoat]*2,attacker,opponent,hitnum,alltargets,showanimation)
-    return ret
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    attacker.effects[PBEffects::MirrorCoatBuff] = 5
+    @battle.pbDisplay(_INTL("{1} is coated in reflective psychic energy!",attacker.pbThis))
+    return 0
   end
 end
 
@@ -3988,7 +3837,7 @@ class PokeBattle_Move_073 < PokeBattle_Move
   end
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.lastHPLost==0 || !opponent || opponent.isBoss
+    if attacker.lastHPLost==0 || !opponent
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
@@ -4004,28 +3853,33 @@ end
 ################################################################################
 class PokeBattle_Move_074 < PokeBattle_Move
   def pbOnStartUse(attacker)
-    if $fefieldeffect == 11
-      bearer=@battle.pbCheckGlobalAbility(:DAMP)
-      if bearer && $fefieldeffect == 11 #Corrosive Mist Field
-        @battle.pbDisplay(_INTL("{1}'s {2} prevents {3} from using {4}!",
-        bearer.pbThis,PBAbilities.getName(bearer.ability),attacker.pbThis(true),@name))
-        return false
-      end
-      for i in 0...4
-        @battle.battlers[i].pbReduceHP(@battle.battlers[i].hp)
-      end
-    end
     return true
   end
-  
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret = super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-    if opponent.pbPartner && !opponent.pbPartner.isFainted?
-      opponent.pbPartner.pbReduceHP(opponent.pbPartner.hp / 16)
-      @battle.pbDisplay(_INTL("The bursting flame hit {1}!", opponent.pbPartner.pbThis))
-      (opponent.pbPartner).pbFaint if (opponent.pbPartner).isFainted?
+    opponent.sameSideLivingBattlers(false).each do |ally|
+      ally.pbReduceHP(ally.hp / 16)
+      @battle.pbDisplay(_INTL("The bursting flame hit {1}!", ally.pbThis))
+      ally.pbFaint if ally.isFainted?
     end
     return ret
+  end
+end
+
+class PokeBattle_Move_3B6 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    result=super
+    return result if opponent.damagestate.calcdamage<=0
+    opponent.sameSideLivingBattlers(false).each do |neighbor|
+      next if !@battle.nearBattlers?(opponent.index,neighbor.index) ||
+        !attacker.pbIsOpposing?(neighbor.index) || neighbor.hasWorkingAbility(:MAGICGUARD)
+      @battle.scene.pbDamageAnimation(neighbor,0)
+      neighbor.pbReduceHP([1,neighbor.totalhp/16].max)
+      @battle.pbDisplay(_INTL("{1} was caught in the splash!",neighbor.pbThis))
+      neighbor.pbFaint if neighbor.isFainted?
+    end
+    return result
   end
 end
 
@@ -4036,7 +3890,7 @@ end
 ################################################################################
 class PokeBattle_Move_075 < PokeBattle_Move
   def pbModifyDamage(damagemult,attacker,opponent)
-    if PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCB # Dive
+    if [0xCB,0x23C].include?(PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function) # Dive, Swan Dive
       return (damagemult*2.0).round
     end
     return damagemult
@@ -4049,7 +3903,7 @@ end
 # Power is doubled if the target is using Dig.
 # (Handled in Battler's pbSuccessCheck): Hits some semi-invulnerable targets.
 ################################################################################
-class PokeBattle_Move_076 < PokeBattle_Move  
+class PokeBattle_Move_076 < PokeBattle_Move
   def pbModifyDamage(damagemult,attacker,opponent)
     if PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCA # Dig
       return (damagemult*2.0).round
@@ -4079,28 +3933,17 @@ end
 
 
 ################################################################################
-# Power is doubled if the target is using Bounce, Fly or Sky Drop.
-# May make the target flinch.
+# Power is doubled against airborne targets and if the target is using Bounce, Fly or Sky Drop.
 # (Handled in Battler's pbSuccessCheck): Hits some semi-invulnerable targets.
 ################################################################################
 class PokeBattle_Move_078 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    if PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xC9 || # Fly
-       PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCC || # Bounce
-       PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCE    # Sky Drop
-      return basedmg*2
+    return basedmg*2 if opponent.isAirborne? || opponent.effects[PBEffects::SkyDrop]
+    if opponent.effects[PBEffects::TwoTurnAttack]>0
+      airborne_move=PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function
+      return basedmg*2 if [0xC9,0xCC,0xCE].include?(airborne_move) # Fly, Bounce, Sky Drop
     end
     return basedmg
-  end
-
-  def pbAdditionalEffect(attacker,opponent)
-    if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-       opponent.effects[PBEffects::Substitute]==0 &&
-       opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-      opponent.effects[PBEffects::Flinch]=true
-      return true
-    end
-    return false
   end
 end
 
@@ -4118,9 +3961,9 @@ def pbBaseDamageMultiplier(damagemult, attacker, opponent)
     end
   end
 end
- 
- 
- 
+
+
+
 ################################################################################
 # Power is doubled if the target has already used Fusion Bolt this round.
 ################################################################################
@@ -4149,7 +3992,6 @@ class PokeBattle_Move_07B < PokeBattle_Move
     return basedmg
   end
 end
- 
 
 
 ################################################################################
@@ -4166,8 +4008,8 @@ class PokeBattle_Move_07C < PokeBattle_Move
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute && 
-       opponent.status==PBStatuses::PARALYSIS
+    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+       opponent.status==PBStatuses::PARALYSIS && opponent.effects[PBEffects::Spritz] != 1
       opponent.status=0
       @battle.pbDisplay(_INTL("{1} was cured of paralysis.",opponent.pbThis))
     end
@@ -4191,8 +4033,8 @@ class PokeBattle_Move_07D < PokeBattle_Move
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute && 
-       opponent.status==PBStatuses::SLEEP
+    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+       opponent.status==PBStatuses::SLEEP && opponent.effects[PBEffects::Spritz]!=1
       opponent.pbCureStatus
     end
     return ret
@@ -4222,7 +4064,7 @@ end
 ################################################################################
 class PokeBattle_Move_07F < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    if (opponent.status>0 || (opponent.hasWorkingAbility(:COMATOSE) && $fefieldeffect!=1) ||  
+    if (opponent.status>0 || (opponent.hasWorkingAbility(:COMATOSE) && $fefieldeffect!=1) ||
        (isConst?(@id,PBMoves,:HEX) && $fefieldeffect == 45)) &&
        opponent.effects[PBEffects::Substitute]==0
       return basedmg*2
@@ -4259,6 +4101,13 @@ class PokeBattle_Move_081 < PokeBattle_Move
   end
 end
 
+class PokeBattle_Move_301 < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    damaged=attacker.effects[PBEffects::DamagingMoveThisTurn] ||
+            attacker.effects[PBEffects::TributeDamageTaken]>0
+    return damaged ? basedmg*2 : basedmg
+  end
+end
 
 
 ################################################################################
@@ -4278,23 +4127,25 @@ end
 ################################################################################
 # Power is doubled if the user's ally has already used this move this round.
 # This move goes immediately after the ally, ignoring priority.
+# Round inflicts damage. If another PokÃ©mon uses Round before the user this turn,
+# the user will use Round directly after it (regardless of Speed); all but the
+# first Round within a turn will double in power to 120.
 ################################################################################
 class PokeBattle_Move_083 < PokeBattle_Move
 ##### KUROTSUNE - 010 - START
-  def pbBaseDamage(basedmg,attacker,opponent)    
-    if attacker.pbPartner.hasMovedThisRound? &&
-       attacker.pbPartner.effects[PBEffects::Round]
-       return basedmg*2
-    elsif !attacker.pbPartner.hasMovedThisRound?
-      # Partner hasn't moved yet,
-      # so we flag the user with the
-      # Round effect
-      attacker.effects[PBEffects::Round] = true
-      return basedmg
-    else
-      # Return base damage with no alterations
-      return basedmg
+  def pbBaseDamage(basedmg,attacker,opponent)
+    # Always set Round effect so turn loop can trigger allies to move immediately
+    attacker.effects[PBEffects::Round] = true
+    # Check if any ally has already used Round this turn - if so, double power
+    attacker_side = attacker.index % 2
+    @battle.battlers.each do |b|
+      next if !b || b.index == attacker.index
+      next if b.index % 2 != attacker_side
+      next if !b.hasMovedThisRound?
+      next if !b.effects[PBEffects::Round]
+      return basedmg*2  # 60 * 2 = 120
     end
+    return basedmg
   end
 ##### KUROTSUNE - 010 - END
 end
@@ -4306,14 +4157,14 @@ end
 ################################################################################
 class PokeBattle_Move_084 < PokeBattle_Move
 #### KUROTSUNE - 015 - START
-  def pbBaseDamage(basedmg,attacker,opponent)    
+  def pbBaseDamage(basedmg,attacker,opponent)
     if opponent.hasMovedThisRound? && !@battle.switchedOut[opponent.index]
       return basedmg*2
     else
       return basedmg
     end
   end
-#### KUROTSUNE - 015 - END  
+#### KUROTSUNE - 015 - END
 end
 
 
@@ -4323,7 +4174,7 @@ end
 ################################################################################
 class PokeBattle_Move_085 < PokeBattle_Move
 ##### KUROTSUNE - 009 - START
-  def pbBaseDamage(basedmg,attacker,opponent)    
+  def pbBaseDamage(basedmg,attacker,opponent)
     if attacker.pbOwnSide.effects[PBEffects::Retaliate]
       return basedmg*2
     else
@@ -4361,9 +4212,9 @@ class PokeBattle_Move_086 < PokeBattle_Move
        gem = true
      else
        gem = false
-     end        
+     end
     if attacker.item==0 || $fefieldeffect == 6 || gem
-      return basedmg*2 
+      return basedmg*2
     end
     return basedmg
   end
@@ -4382,7 +4233,7 @@ class PokeBattle_Move_087 < PokeBattle_Move
     return basedmg
   end
 
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     weather=@battle.pbWeather
     type=getConst(PBTypes,:NORMAL) || 0
     type=(getConst(PBTypes,:FIRE)  || type) if weather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
@@ -4400,8 +4251,13 @@ end
 ################################################################################
 # Power is doubled if a foe tries to switch out.
 # (Handled in Battle's pbAttackPhase): Makes this attack happen before switching.
+# Run Away is immune to the damage doubling.
 ################################################################################
 class PokeBattle_Move_088 < PokeBattle_Move
+  def pbMoveFailed(attacker,opponent)
+    return opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken
+  end
+
   def pbBaseDamage(basedmg,attacker,opponent)
     if @battle.switching
       return basedmg*2
@@ -4417,7 +4273,11 @@ end
 ################################################################################
 class PokeBattle_Move_089 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    return [(attacker.happiness*2/5).floor,1].max
+    if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 102
+	else
+      return [(attacker.happiness*2/5).floor,1].max
+	end
   end
 end
 
@@ -4428,7 +4288,11 @@ end
 ################################################################################
 class PokeBattle_Move_08A < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    return [((255-attacker.happiness)*2/5).floor,1].max
+    if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 102
+	else
+      return [((255-attacker.happiness)*2/5).floor,1].max
+	end
   end
 end
 
@@ -4439,25 +4303,16 @@ end
 ################################################################################
 class PokeBattle_Move_08B < PokeBattle_Move
   def pbOnStartUse(attacker)
-    if $fefieldeffect == 11
-      if isConst?(@id,PBMoves,:ERUPTION)
-        bearer=@battle.pbCheckGlobalAbility(:DAMP)
-        if bearer && $fefieldeffect == 11 #Corrosive Mist Field
-          @battle.pbDisplay(_INTL("{1}'s {2} prevents {3} from using {4}!",
-          bearer.pbThis,PBAbilities.getName(bearer.ability),attacker.pbThis(true),@name))
-          return false
-        end
-        for i in 0...4
-          @battle.battlers[i].pbReduceHP(@battle.battlers[i].hp)
-        end
-      end
-    end
     return true
   end
- 
-  
+
+
   def pbBaseDamage(basedmg,attacker,opponent)
-    return [(150*attacker.hp/attacker.totalhp).floor,1].max 
+    if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 150
+	else
+      return [(150*attacker.hp/attacker.totalhp).floor,1].max
+	end
   end
 end
 
@@ -4467,7 +4322,18 @@ end
 ################################################################################
 class PokeBattle_Move_08C < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    return [(120*opponent.hp/opponent.totalhp).floor,1].max
+    if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 120
+	else
+      return [(120*opponent.hp/opponent.totalhp).floor,1].max
+	end
+  end
+
+   def pbAdditionalEffect(attacker,opponent)
+    return false if !opponent.pbCanCrush?(false) || isConst?(@id,PBMoves,:WRINGOUT)
+    opponent.pbCrush(attacker)
+    @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+    return true
   end
 end
 
@@ -4478,7 +4344,11 @@ end
 ################################################################################
 class PokeBattle_Move_08D < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    return [[(25*opponent.pbSpeed/attacker.pbSpeed).floor,150].min,1].max
+    if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 150
+	else
+      return [[(25*opponent.pbSpeed/attacker.pbSpeed).floor,150].min,1].max
+	end
   end
 end
 
@@ -4490,13 +4360,16 @@ end
 class PokeBattle_Move_08E < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
     mult=0
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
       mult+=attacker.stages[i] if attacker.stages[i]>0
     end
-    bp = 20
-    bp = 40 if $fefieldeffect == 39
-    return bp*(mult+1)
+    bp = 30
+    bp = 60 if $fefieldeffect == 39
+	if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 150
+	else
+      return bp*(mult+1)
+	end
   end
 end
 
@@ -4508,11 +4381,14 @@ end
 class PokeBattle_Move_08F < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
     mult=0
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
       mult+=opponent.stages[i] if opponent.stages[i]>0
     end
-    return [20*(mult+3),200].min
+    if attacker.effects[PBEffects::FeverPitchBoost]
+	  return 150
+	else
+      return [((20*(mult+3))-10),150].min
+	end
   end
 end
 
@@ -4522,7 +4398,7 @@ end
 # Power and type depends on the user's IVs.
 ################################################################################
 class PokeBattle_Move_090 < PokeBattle_Move
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     hp=pbHiddenPower(attacker.iv)
     return hp[0]
   end
@@ -4550,7 +4426,7 @@ end
     hptype=types[type]
     base = 60
     return [hptype,base]
-  end 
+  end
 
 
 
@@ -4580,52 +4456,54 @@ end
 
 ################################################################################
 # User rages until the start of a round in which they don't use this move.
-# Handled in Battler class: Ups rager's Attack by 1 stage each time it loses HP due to a move.
+# If the user is hit this turn, its Attack and Sp. Atk go up.
+# Also flags that its next variable-power move should hit at maximum power.
 ################################################################################
 class PokeBattle_Move_093 < PokeBattle_Move
+  MAXIMIZED_FUNCTIONS=[0x089,0x08A,0x08B,0x08C,0x08D,0x08E,0x08F,0x095,
+                       0x097,0x098,0x099,0x09A,0x09B,0x29F].freeze
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.effects[PBEffects::Rage]=true if ret>0
-    return ret
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    if !attacker.effects[PBEffects::Rage]
+      @battle.pbDisplay(_INTL("{1} is working itself into a fever pitch!", attacker.pbThis))
+    end
+    attacker.effects[PBEffects::Rage] = true
+    attacker.effects[PBEffects::FeverPitchBoost] = true
+    return 0
   end
 end
 
 
 
 ################################################################################
-# Randomly damages or heals the target.
+# Entry hazard: scatters healing presents on user's side, stacking to 3.
+# Each stack heals 1/3 max HP when a PokÃ©mon switches in and consumes one stack.
 ################################################################################
 class PokeBattle_Move_094 < PokeBattle_Move
-
-  def pbBaseDamage(basedmg,attacker,opponent)
-    return @calcbasedmg 
-  end
-
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    @calcbasedmg=1
-    r=@battle.pbRandom(10)
-    if r<4
-      @calcbasedmg=40
-    elsif r<7
-      @calcbasedmg=80
-    elsif r<8
-      @calcbasedmg=120
-    else
-      if pbTypeModifier(@type,attacker,opponent)==0
-        @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
-        return -1
-      end
-      if opponent.hp==opponent.totalhp
-        @battle.pbDisplay(_INTL("But it failed!"))
-        return -1
-      end
-      damage=pbCalcDamage(attacker,opponent) # Must do this even if it will heal
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation) # Healing animation
-      opponent.pbRecoverHP([1,(opponent.totalhp/4).floor].max,true)
-      @battle.pbDisplay(_INTL("{1} had its HP restored.",opponent.pbThis))   
-      return 0
+    side = attacker.pbOwnSide
+    if side.effects[PBEffects::Presents] >= 3
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
     end
-    return super(attacker,opponent,hitnum,alltargets,showanimation)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    side.effects[PBEffects::Presents] += 1
+    stacks = side.effects[PBEffects::Presents]
+    if stacks==1
+      if @battle.pbIsOpposing?(attacker.index)
+        @battle.pbDisplay(_INTL("Presents were scattered on the opposing team's side!"))
+      else
+        @battle.pbDisplay(_INTL("Presents were scattered on your team's side!"))
+      end
+    else
+      if @battle.pbIsOpposing?(attacker.index)
+        @battle.pbDisplay(_INTL("More presents were scattered on the opposing team's side!"))
+      else
+        @battle.pbDisplay(_INTL("More presents were scattered on your team's side!"))
+      end
+    end
+    return 0
   end
 end
 
@@ -4652,7 +4530,11 @@ class PokeBattle_Move_095 < PokeBattle_Move
        10
     ]
     magni=magnitudes[@battle.pbRandom(magnitudes.length)]
-    @calcbasedmg=basedmg[magni-4]
+	if attacker.effects[PBEffects::FeverPitchBoost]
+	  @calcbasedmg=150
+	else
+      @calcbasedmg=basedmg[magni-4]
+	end
     @battle.pbDisplay(_INTL("Magnitude {1}!",magni))
     return true
   end
@@ -4721,7 +4603,7 @@ class PokeBattle_Move_096 < PokeBattle_Move
     return 1
   end
 
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     typearray={
        :NORMAL   => [:CHILANBERRY],
        :FIRE     => [:CHERIBERRY,:BLUKBERRY,:WATMELBERRY,:OCCABERRY],
@@ -4763,7 +4645,11 @@ class PokeBattle_Move_097 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
     dmgs=[200,80,60,50,40]
     ppleft=[@pp,4].min   # PP is reduced before the move is used
-    basedmg=dmgs[ppleft]
+	if attacker.effects[PBEffects::FeverPitchBoost]
+	  basedmg=200
+	else
+      basedmg=dmgs[ppleft]
+	end
     return basedmg
   end
 end
@@ -4778,10 +4664,10 @@ class PokeBattle_Move_098 < PokeBattle_Move
     n=(48*attacker.hp/attacker.totalhp).floor
     ret=20
     ret=40 if n<33
-    ret=80 if n<17
-    ret=100 if n<10
-    ret=150 if n<5
-    ret=200 if n<2
+    ret=60 if n<17
+    ret=80 if n<10
+    ret=120 if n<5
+    ret=150 if n<2 || attacker.effects[PBEffects::FeverPitchBoost]
     return ret
   end
 end
@@ -4798,7 +4684,7 @@ class PokeBattle_Move_099 < PokeBattle_Move
     ret=60 if n>=1
     ret=80 if n>=2
     ret=120 if n>=3
-    ret=150 if n>=4
+    ret=150 if n>=4 || attacker.effects[PBEffects::FeverPitchBoost]
     return ret
   end
 end
@@ -4816,7 +4702,7 @@ class PokeBattle_Move_09A < PokeBattle_Move
     ret=60 if weight>250
     ret=80 if weight>500
     ret=100 if weight>1000
-    ret=120 if weight>2000
+    ret=120 if weight>2000 || attacker.effects[PBEffects::FeverPitchBoost]
     return ret
   end
 end
@@ -4833,7 +4719,7 @@ class PokeBattle_Move_09B < PokeBattle_Move
     ret=60 if n>=2
     ret=80 if n>=3
     ret=100 if n>=4
-    ret=120 if n>=5
+    ret=120 if n>=5 || attacker.effects[PBEffects::FeverPitchBoost]
     return ret
   end
 
@@ -4852,61 +4738,27 @@ end
 ################################################################################
 class PokeBattle_Move_09C < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.pbPartner.isFainted? ||
-       attacker.pbPartner.effects[PBEffects::HelpingHand] ||
-       @battle.pbGetPriority(attacker) > @battle.pbGetPriority(attacker.pbPartner)
-      @battle.pbDisplay(_INTL("But it failed!"))  
-      return -1
-    end
-    pbShowAnimation(@id,attacker,attacker.pbPartner,hitnum,alltargets,showanimation)
-    attacker.pbPartner.effects[PBEffects::HelpingHand]=true
-    @battle.pbDisplay(_INTL("{1} is ready to help {2}!",attacker.pbThis,attacker.pbPartner.pbThis(true)))
-    return 0
-  end
-end
-
-
-
-################################################################################
-# Weakens Electric attacks.
-################################################################################
-class PokeBattle_Move_09D < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.field.effects[PBEffects::MudSport]>0
+    target = opponent
+    if !target || target==attacker || !attacker.sameSideLivingBattlers(false).include?(target) ||
+       target.effects[PBEffects::HelpingHand] ||
+       @battle.pbGetPriority(attacker) > @battle.pbGetPriority(target)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    @battle.field.effects[PBEffects::MudSport]=5
-    @battle.pbDisplay(_INTL("Electricity's power was weakened!"))
+    pbShowAnimation(@id,attacker,target,hitnum,alltargets,showanimation)
+    target.effects[PBEffects::HelpingHand]=true
+    @battle.pbDisplay(_INTL("{1} is ready to help {2}!",attacker.pbThis,target.pbThis(true)))
     return 0
   end
 end
 
-
-
-################################################################################
-# Weakens Fire attacks.
-################################################################################
-class PokeBattle_Move_09E < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.field.effects[PBEffects::WaterSport]>0
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    @battle.field.effects[PBEffects::WaterSport]=5
-    @battle.pbDisplay(_INTL("Fire's power was weakened!"))  
-    return 0
-  end
-end
 
 
 ################################################################################
 # Type depends on the user's held item.
 ################################################################################
 class PokeBattle_Move_09F < PokeBattle_Move
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     if isConst?(@id,PBMoves,:JUDGMENT) || isConst?(@id,PBMoves,:MULTIPULSE)
       return getConst(PBTypes,:FIGHTING) if attacker.hasWorkingItem(:FISTPLATE)
       return getConst(PBTypes,:FLYING)   if attacker.hasWorkingItem(:SKYPLATE)
@@ -4947,7 +4799,7 @@ class PokeBattle_Move_09F < PokeBattle_Move
       return getConst(PBTypes,:ICE)      if attacker.hasWorkingItem(:ICEMEMORY)
       return getConst(PBTypes,:DRAGON)   if attacker.hasWorkingItem(:DRAGONMEMORY)
       return getConst(PBTypes,:DARK)     if attacker.hasWorkingItem(:DARKMEMORY)
-      return getConst(PBTypes,:FAIRY)    if attacker.hasWorkingItem(:FAIRYMEMORY)      
+      return getConst(PBTypes,:FAIRY)    if attacker.hasWorkingItem(:FAIRYMEMORY)
     end
     return getConst(PBTypes,:NORMAL)
   end
@@ -4962,10 +4814,8 @@ class PokeBattle_Move_0A0 < PokeBattle_Move
 # Handled in superclass def pbIsCritical?, do not edit!
 end
 
-
-
 ################################################################################
-# For 5 rounds, foes' attacks cannot become critical hits.
+# For 5 rounds, foes' attacks cannot become critical hits or have secondary effects.
 ################################################################################
 class PokeBattle_Move_0A1 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -4974,12 +4824,12 @@ class PokeBattle_Move_0A1 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.pbOwnSide.effects[PBEffects::LuckyChant]=5
+    attacker.pbOwnSide.effects[PBEffects::LuckyChant]=pbMoveDuration(attacker,5)
     if !@battle.pbIsOpposing?(attacker.index)
-      @battle.pbDisplay(_INTL("The Lucky Chant shielded your team from critical hits!"))
+      @battle.pbDisplay(_INTL("The Lucky Chant shielded your team from critical hits and secondary effects!"))
     else
-      @battle.pbDisplay(_INTL("The Lucky Chant shielded the foe's team from critical hits!"))
-    end  
+      @battle.pbDisplay(_INTL("The Lucky Chant shielded the foe's team from critical hits and secondary effects!"))
+    end
     return 0
   end
 end
@@ -4996,17 +4846,17 @@ class PokeBattle_Move_0A2 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.pbOwnSide.effects[PBEffects::Reflect]=5
-    attacker.pbOwnSide.effects[PBEffects::Reflect]=8 if attacker.hasWorkingItem(:LIGHTCLAY)
-    attacker.pbOwnSide.effects[PBEffects::Reflect]=8 if $fefieldeffect == 30
+    attacker.pbOwnSide.effects[PBEffects::Reflect]=pbMoveDuration(attacker,5)
+    attacker.pbOwnSide.effects[PBEffects::Reflect]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:LIGHTCLAY)
+    attacker.pbOwnSide.effects[PBEffects::Reflect]=pbMoveDuration(attacker,8) if $fefieldeffect == 30
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("Reflect raised your team's Defense!"))
     else
       @battle.pbDisplay(_INTL("Reflect raised the opposing team's Defense!"))
-    end  
+    end
     if $fefieldeffect  == 30
       if attacker.pbCanIncreaseStatStage?(PBStats::EVASION,false)
-        attacker.pbIncreaseStat(PBStats::EVASION,1,false)
+        attacker.pbIncreaseStat(PBStats::EVASION,1,false,@id,attacker)
       end
     end
     return 0
@@ -5025,9 +4875,9 @@ class PokeBattle_Move_0A3 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.pbOwnSide.effects[PBEffects::LightScreen]=5
-    attacker.pbOwnSide.effects[PBEffects::LightScreen]=8 if attacker.hasWorkingItem(:LIGHTCLAY)
-    attacker.pbOwnSide.effects[PBEffects::LightScreen]=8 if $fefieldeffect == 30
+    attacker.pbOwnSide.effects[PBEffects::LightScreen]=pbMoveDuration(attacker,5)
+    attacker.pbOwnSide.effects[PBEffects::LightScreen]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:LIGHTCLAY)
+    attacker.pbOwnSide.effects[PBEffects::LightScreen]=pbMoveDuration(attacker,8) if $fefieldeffect == 30
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("Light Screen raised your team's Special Defense!"))
     else
@@ -5035,7 +4885,7 @@ class PokeBattle_Move_0A3 < PokeBattle_Move
     end
     if $fefieldeffect  == 30
       if attacker.pbCanIncreaseStatStage?(PBStats::EVASION,false)
-        attacker.pbIncreaseStat(PBStats::EVASION,1,false)
+        attacker.pbIncreaseStat(PBStats::EVASION,1,false,@id,attacker)
       end
     end
     return 0
@@ -5049,7 +4899,7 @@ end
 ################################################################################
 class PokeBattle_Move_0A4 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    move=0    
+    move=0
   case $fefieldeffect
       when 1
         move=getConst(PBMoves,:SHOCKWAVE) || 0
@@ -5117,9 +4967,9 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
         move=getConst(PBMoves,:DRAGONPULSE) || 0
       when 33
         if $fecounter == 4
-          move=getConst(PBMoves,:PETALDANCE) || 0          
+          move=getConst(PBMoves,:PETALDANCE) || 0
         elsif $fecounter == 2 || $fecounter == 3
-          move=getConst(PBMoves,:PETALBLIZZARD) || 0          
+          move=getConst(PBMoves,:PETALBLIZZARD) || 0
         else
           move=getConst(PBMoves,:SWEETSCENT) || 0
         end
@@ -5130,32 +4980,43 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
       when 36
         move=getConst(PBMoves,:CONFUSION) || 0
       when 37
-        move=getConst(PBMoves,:PSYCHIC) || 0   
+        move=getConst(PBMoves,:PSYCHIC) || 0
       when 38
-        move=getConst(PBMoves,:DARKPULSE) || 0 
+        move=getConst(PBMoves,:DARKPULSE) || 0
       when 39
-        move=getConst(PBMoves,:ICEBEAM) || 0 
+        move=getConst(PBMoves,:ICEBEAM) || 0
       when 40
-        move=getConst(PBMoves,:SHADOWBALL) || 0 
+        move=getConst(PBMoves,:SHADOWBALL) || 0
       when 41
-        move=getConst(PBMoves,:SLUDGEWAVE) || 0 
+        move=getConst(PBMoves,:SLUDGEWAVE) || 0
       when 42
         move=getConst(PBMoves,:DAZZLINGGLEAM) || 0
       when 43
         move=getConst(PBMoves,:SKYATTACK) || 0
-      when 44  
-        move=getConst(PBMoves,:BEATUP) || 0  
-      when 45  
+      when 44
+        move=getConst(PBMoves,:BEATUP) || 0
+      when 45
         move=getConst(PBMoves,:PUNISHMENT) || 0
+      when 46
+        move=getConst(PBMoves,:SCORCHINGSANDS) || 0
+      when 47
+        move=getConst(PBMoves,:CALMMIND) || 0
       else
         move=getConst(PBMoves,:TRIATTACK) || 0
     end
     pbShowAnimation(move,attacker,opponent,hitnum,alltargets,showanimation) unless pbTypeModifier(@type,attacker,opponent)==0
     return super(attacker,opponent,hitnum,alltargets,false)
   end
-  
-  
+
+
   def pbAdditionalEffect(attacker,opponent)
+      if $fefieldeffect == 0 && @battle.field.effects[PBEffects::GrassyTerrain]>0
+        return false if !opponent.pbCanSleep?(false)
+        return false if opponent.effects[PBEffects::Yawn]>0
+        opponent.effects[PBEffects::Yawn]=2
+        @battle.pbDisplay(_INTL("{1} became drowsy!",opponent.pbThis))
+        return true
+      end
       case $fefieldeffect
       when 1
         return false if !opponent.pbCanParalyze?(false)
@@ -5163,27 +5024,28 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1} is paralyzed!  It may be unable to move!",opponent.pbThis))
       when 2
         return false if !opponent.pbCanSleep?(false)
-        opponent.pbSleep
-        @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))  
+        return false if opponent.effects[PBEffects::Yawn]>0
+        opponent.effects[PBEffects::Yawn]=2
+        @battle.pbDisplay(_INTL("{1} became drowsy!",opponent.pbThis))
       when 3
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPATK,1,false)
-        opponent.pbReduceStat(PBStats::SPATK,1,false)
+        opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker)
       when 4
         return false if !opponent.pbCanReduceStatStage?(PBStats::ACCURACY,1,false)
-        opponent.pbReduceStat(PBStats::ACCURACY,1,false)
+        opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
       when 5
         return false if !opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
-        opponent.pbReduceStat(PBStats::DEFENSE,1,false)
+        opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
       when 6
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
-        opponent.pbReduceStat(PBStats::SPDEF,1,false)
+        opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
       when 7
         return false if !opponent.pbCanBurn?(false)
         opponent.pbBurn
-        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
       when 8
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPEED,1,false)
-        opponent.pbReduceStat(PBStats::SPEED,1,false)
+        opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
       when 9
         rnd=@battle.pbRandom(5)
         case rnd
@@ -5207,38 +5069,37 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
             return false if !opponent.pbCanSleep?(false)
             opponent.pbSleep(attacker)
             @battle.pbDisplay(_INTL("{1} fell asleep!",opponent.pbThis))
-        end   
+        end
       when 10
         return false if !opponent.pbCanPoison?(false)
         opponent.pbPoison
-        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
       when 11
         return false if !opponent.pbCanPoison?(false)
         opponent.pbPoison
-        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
       when 12
         return false if !opponent.pbCanReduceStatStage?(PBStats::ACCURACY,1,false)
-        opponent.pbReduceStat(PBStats::ACCURACY,1,false)
+        opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
       when 13
-        return false if !opponent.pbCanFreeze?(false)
-        opponent.pbFreeze
-        @battle.pbDisplay(_INTL("{1} was frozen!",opponent.pbThis))  
+        return false if !opponent.pbCanReduceStatStage?(PBStats::SPEED,1,false)
+        opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
       when 14
         return false if opponent.hasWorkingAbility(:INNERFOCUS) ||
-         opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP && 
+         opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP &&
          opponent.status!=PBStatuses::FROZEN)
         opponent.effects[PBEffects::Flinch]=true
       when 15
         return false if !opponent.pbCanSleep?(false)
         opponent.pbSleep
-        @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))  
+        @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))
       when 16
         return false if !opponent.pbCanBurn?(false)
         opponent.pbBurn
-        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
       when 17
         return false if !opponent.pbCanReduceStatStage?(PBStats::ATTACK,1,false)
-        opponent.pbReduceStat(PBStats::ATTACK,1,false)
+        opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker)
       when 18
         return false if !opponent.pbCanParalyze?(false)
         opponent.pbParalyze(attacker)
@@ -5265,21 +5126,32 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
         end
       when 20
         return false if !opponent.pbCanReduceStatStage?(PBStats::ACCURACY,1,false)
-        opponent.pbReduceStat(PBStats::ACCURACY,1,false)
+        opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
       when 21
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPEED,1,false)
-        opponent.pbReduceStat(PBStats::SPEED,1,false)        
+        opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
       when 22
         return false if !opponent.pbCanReduceStatStage?(PBStats::ATTACK,1,false)
-        opponent.pbReduceStat(PBStats::ATTACK,1,false)        
-      when 23
-        return false if opponent.hasWorkingAbility(:INNERFOCUS) ||
-          opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP && 
-          opponent.status!=PBStatuses::FROZEN)
-        opponent.effects[PBEffects::Flinch]=true
-      when 24 
+        opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker)
+      when 23 # Cave - may cause crushing status
+        # Check immunities to crushing
+        if opponent.hasWorkingAbility(:BATTLEARMOR) || opponent.hasWorkingAbility(:SHELLARMOR) ||
+           opponent.hasWorkingAbility(:SOLIDROCK) || opponent.hasWorkingAbility(:PRISMARMOR) ||
+           opponent.hasWorkingAbility(:BULLETPROOF) || opponent.hasWorkingAbility(:ROCKHEAD) ||
+           @battle.SilvallyCheck(opponent,PBTypes::ROCK)
+          return false
+        end
+
+        # Apply crushing status
+        if opponent.pbCanCrush?(false)
+          opponent.pbCrush(attacker)
+          @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+          return true
+        end
+        return false
+      when 24
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPEED,1,false)
-        opponent.pbReduceStat(PBStats::SPEED,1,false)
+        opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
       when 25
         rnd=@battle.pbRandom(4)
         case rnd
@@ -5292,8 +5164,8 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
             opponent.pbFreeze
             @battle.pbDisplay(_INTL("{1} was frozen solid!",opponent.pbThis))
           when 2
-            return false if !opponent.pbCanConfuse?(false)            
-            opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+            return false if !opponent.pbCanConfuse?(false)
+            opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
             @battle.pbCommonAnimation("Confusion",opponent,nil)
             @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
           when 3
@@ -5307,7 +5179,7 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
       when 27
         return false if opponent.hasWorkingAbility(:INNERFOCUS) ||
-         opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP && 
+         opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP &&
          opponent.status!=PBStatuses::FROZEN)
         opponent.effects[PBEffects::Flinch]=true
       when 28
@@ -5316,63 +5188,63 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1} was frozen!",opponent.pbThis))
       when 29
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPATK,1,false)
-        opponent.pbReduceStat(PBStats::SPATK,1,false)
+        opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker)
       when 30
         return false if !opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
-        opponent.pbReduceStat(PBStats::EVASION,1,false)
+        opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
       when 31
         return false if !opponent.pbCanSleep?(false)
         opponent.pbSleep
-        @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))   
+        @battle.pbDisplay(_INTL("{1} went to sleep!",opponent.pbThis))
       when 32
         return false if !opponent.pbCanBurn?(false)
         opponent.pbBurn
-        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))  
+        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
       when 33
         case $fecounter
           when 0
             return false if !opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
-            opponent.pbReduceStat(PBStats::EVASION,1,false)
+            opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
           when 1
             return false if !opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
-            opponent.pbReduceStat(PBStats::EVASION,1,false)
+            opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker)
           when 2
-            opponent.pbReduceStat(PBStats::DEFENSE,1,false) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
-            opponent.pbReduceStat(PBStats::SPDEF,1,false) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
-            opponent.pbReduceStat(PBStats::EVASION,1,false) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
+            opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
+            opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
+            opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
           when 3
-            opponent.pbReduceStat(PBStats::DEFENSE,1,false) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
-            opponent.pbReduceStat(PBStats::SPDEF,1,false) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
-            opponent.pbReduceStat(PBStats::EVASION,1,false) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
+            opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
+            opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
+            opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
           when 4
-            opponent.pbReduceStat(PBStats::DEFENSE,2,false) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
-            opponent.pbReduceStat(PBStats::SPDEF,2,false) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
-            opponent.pbReduceStat(PBStats::EVASION,2,false) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
+            opponent.pbReduceStat(PBStats::DEFENSE,2,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
+            opponent.pbReduceStat(PBStats::SPDEF,2,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
+            opponent.pbReduceStat(PBStats::EVASION,2,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
         end
       when 34
         return false if !opponent.pbCanReduceStatStage?(PBStats::SPATK,1,false)
-        opponent.pbReduceStat(PBStats::SPDEF,1,false)  
+        opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
       when 35
-        opponent.pbReduceStat(PBStats::ATTACK,1,false) if opponent.pbCanReduceStatStage?(PBStats::ATTACK,1,false)
-        opponent.pbReduceStat(PBStats::DEFENSE,1,false) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
-        opponent.pbReduceStat(PBStats::SPATK,1,false) if opponent.pbCanReduceStatStage?(PBStats::SPATK,1,false)
-        opponent.pbReduceStat(PBStats::SPDEF,1,false) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
-        opponent.pbReduceStat(PBStats::SPEED,1,false) if opponent.pbCanReduceStatStage?(PBStats::SPEED,1,false)
-        opponent.pbReduceStat(PBStats::ACCURACY,1,false) if opponent.pbCanReduceStatStage?(PBStats::ACCURACY,1,false)
-        opponent.pbReduceStat(PBStats::EVASION,1,false) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
+        opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::ATTACK,1,false)
+        opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,1,false)
+        opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPATK,1,false)
+        opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,1,false)
+        opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPEED,1,false)
+        opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::ACCURACY,1,false)
+        opponent.pbReduceStat(PBStats::EVASION,1,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::EVASION,1,false)
       when 36
-        return false if !opponent.pbCanConfuse?(false)            
-        opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+        return false if !opponent.pbCanConfuse?(false)
+        opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
         @battle.pbCommonAnimation("Confusion",opponent,nil)
         @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       when 37
-        return false if !opponent.pbCanConfuse?(false)            
-        opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+        return false if !opponent.pbCanConfuse?(false)
+        opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
         @battle.pbCommonAnimation("Confusion",opponent,nil)
         @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
       when 38
         return false if opponent.hasWorkingAbility(:INNERFOCUS) ||
-         opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP && 
+         opponent.effects[PBEffects::Substitute]>0 || (opponent.status!=PBStatuses::SLEEP &&
          opponent.status!=PBStatuses::FROZEN)
         opponent.effects[PBEffects::Flinch]=true
       when 39
@@ -5393,7 +5265,7 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
         case rnd
           when 0
             return false if !opponent.pbCanSleep?(false)
-            opponent.pbSleep(attacker)
+            opponent.pbSleep
             @battle.pbDisplay(_INTL("{1} fell asleep!",opponent.pbThis))
           when 1
             return false if !opponent.pbCanPoison?(false)
@@ -5405,17 +5277,28 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
             @battle.pbDisplay(_INTL("{1} is paralyzed!  It may be unable to move!",opponent.pbThis))
         end
       when 43
-        return false if !opponent.pbCanConfuse?(false)            
-        opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+        return false if !opponent.pbCanConfuse?(false)
+        opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
         @battle.pbCommonAnimation("Confusion",opponent,nil)
         @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
-      when 44  
-        return false if !attack.pbCanIncreaseStatStage?(PBStats::ATTACK,1,false)  
-        attack.pbIncreaseStat(PBStats::ATTACK,1,false)  
-      when 45  
-        return false if !opponent.pbCanBurn?(false)  
-        opponent.pbBurn  
+      when 44
+        #pk code
+        return false if !attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
+      when 45
+        return false if !opponent.pbCanBurn?(false)
+        opponent.pbBurn
         @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+      when 46
+        return false if !opponent.pbCanReduceStatStage?(PBStats::ACCURACY,1,false)
+        opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker)
+      when 47
+        if opponent.effects[PBEffects::ThroatChop]==0
+          opponent.effects[PBEffects::ThroatChop]=pbMoveDuration(attacker,3)
+          @battle.pbDisplay(_INTL("{1} was silenced!",opponent.pbThis))
+        else
+          return false
+        end
       else
         return false if !opponent.pbCanParalyze?(false)
         opponent.pbParalyze(attacker)
@@ -5424,7 +5307,7 @@ class PokeBattle_Move_0A4 < PokeBattle_Move
     return true
   end
 end
- 
+
 
 
 ################################################################################
@@ -5436,26 +5319,31 @@ class PokeBattle_Move_0A5 < PokeBattle_Move
   end
 end
 
-
-
 ################################################################################
-# User's attack next round against the target will definitely hit.
+# User's attack next round against the target cannot miss and critically hits.
 ################################################################################
 class PokeBattle_Move_0A6 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+    if opponent.effects[PBEffects::Substitute]>0 ||
+       (attacker.effects[PBEffects::LaserFocus]>0 && @id!=PBMoves::LOCKON)
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::LockOn]=2
-    opponent.effects[PBEffects::LockOnPos]=attacker.index
+    if @id==PBMoves::LOCKON
+      attacker.effects[PBEffects::LockOnMove]=true
+    else
+      attacker.effects[PBEffects::LaserFocus]=pbMoveDuration(attacker,2)
+      @battle.pbDisplay(_INTL("{1} is focused!",attacker.pbThis))
+      opponent.effects[PBEffects::LockOn]=pbMoveDuration(attacker,2)
+      opponent.effects[PBEffects::LockOnPos]=attacker.index
+    end
     @battle.pbDisplay(_INTL("{1} took aim at {2}!",attacker.pbThis,opponent.pbThis(true)))
     if $fefieldeffect == 37 && isConst?(@id,PBMoves,:MINDREADER)
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,2,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
       end
-    end    
+    end
     return 0
   end
 end
@@ -5469,7 +5357,7 @@ end
 class PokeBattle_Move_0A7 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Foresight]
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -5488,7 +5376,7 @@ end
 class PokeBattle_Move_0A8 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::MiracleEye]
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -5496,7 +5384,7 @@ class PokeBattle_Move_0A8 < PokeBattle_Move
     @battle.pbDisplay(_INTL("{1} was identified!",opponent.pbThis))
     if $fefieldeffect == 29 || $fefieldeffect == 31 || $fefieldeffect == 37
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,2,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
       end
     end
     return 0
@@ -5519,18 +5407,7 @@ end
 ################################################################################
 class PokeBattle_Move_0AA < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !(ratesharers.include?(attacker.previousMove))
+    if !((PBStuff::RATESHARER).include?(attacker.previousMove))
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
@@ -5539,7 +5416,8 @@ class PokeBattle_Move_0AA < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
       attacker.effects[PBEffects::Protect]=true
       attacker.effects[PBEffects::ProtectRate]*=2
       @battle.pbAnimation(@id,attacker,nil)
@@ -5551,83 +5429,52 @@ class PokeBattle_Move_0AA < PokeBattle_Move
       return -1
     end
   end
-end 
- 
- 
+end
+
+
 ################################################################################
 # User's side is protected against moves with priority greater than 0 this round.
 ################################################################################
 class PokeBattle_Move_0AB < PokeBattle_Move
-  def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693    # Baneful Bunker
-    ]
-    if !(ratesharers.include?(attacker.previousMove))
-      attacker.effects[PBEffects::ProtectRate]=1
-    end
-    priority = @battle.pbPriority
-    if (@battle.doublebattle && attacker == priority[3]) || (!@battle.doublebattle && attacker == priority[1])
-      attacker.effects[PBEffects::ProtectRate]=1
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    side = attacker.pbOwnSide
+    if side.effects[PBEffects::QuickGuard] > 0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-#    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
-      attacker.pbOwnSide.effects[PBEffects::QuickGuard]=true
-      attacker.effects[PBEffects::ProtectRate]*=2
-      @battle.pbAnimation(@id,attacker,nil)
-      @battle.pbDisplay(_INTL("{1} protected its team!",attacker.pbThis))
-      return 0
-#    else
-#      attacker.effects[PBEffects::ProtectRate]=1
-#      @battle.pbDisplay(_INTL("But it failed!"))
-#      return -1
-#    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    side.effects[PBEffects::QuickGuard] = 5
+    if !@battle.pbIsOpposing?(attacker.index)
+      @battle.pbDisplay(_INTL("Quick Guard protected your team!"))
+    else
+      @battle.pbDisplay(_INTL("Quick Guard protected the opposing team!"))
+    end
+    return 0
   end
 end
- 
- 
- 
+
+
+
 ################################################################################
 # User's side is protected against moves that target multiple battlers this round.
 ################################################################################
 class PokeBattle_Move_0AC < PokeBattle_Move
-  def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !(ratesharers.include?(attacker.previousMove))
-      attacker.effects[PBEffects::ProtectRate]=1
-    end
-    priority = @battle.pbPriority
-    if (@battle.doublebattle && attacker == priority[3]) || (!@battle.doublebattle && attacker == priority[1])
-      attacker.effects[PBEffects::ProtectRate]=1
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    side = attacker.pbOwnSide
+    if side.effects[PBEffects::WideGuard] > 0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    attacker.pbOwnSide.effects[PBEffects::WideGuard]=true
-    attacker.pbPartner.effects[PBEffects::WideGuardUser]=false 
-    attacker.effects[PBEffects::WideGuardUser]=true    
-    attacker.effects[PBEffects::ProtectRate]*=2
-    @battle.pbAnimation(@id,attacker,nil)
-    @battle.pbDisplay(_INTL("{1} protected its team!",attacker.pbThis))
-    return 0 
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    side.effects[PBEffects::WideGuard] = 5
+    if !@battle.pbIsOpposing?(attacker.index)
+      @battle.pbDisplay(_INTL("Wide Guard protected your team!"))
+    else
+      @battle.pbDisplay(_INTL("Wide Guard protected the opposing team!"))
+    end
+    return 0
   end
-end    
+end
 
 
 
@@ -5639,18 +5486,32 @@ class PokeBattle_Move_0AD < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::ProtectNegation]=true if ret>0
-    if opponent.pbPartner && !opponent.pbPartner.isFainted? && !opponent.pbPartner.effects[PBEffects::Protect] && !opponent.pbPartner.effects[PBEffects::SpikyShield] &&
-       !opponent.pbPartner.effects[PBEffects::KingsShield]
-      opponent.pbPartner.effects[PBEffects::ProtectNegation]=true
-    elsif (opponent.pbPartner.effects[PBEffects::Protect] || opponent.pbPartner.effects[PBEffects::SpikyShield] || opponent.pbPartner.effects[PBEffects::KingsShield]) && 
-          (opponent.effects[PBEffects::CraftyShield] || opponent.effects[PBEffects::WideGuard] || opponent.effects[PBEffects::QuickGuard] ||
-          opponent.effects[PBEffects::MatBlock])
-      opponent.pbPartner.effects[PBEffects::CraftyShield]=false
-      opponent.pbPartner.effects[PBEffects::WideGuard]=false
-      opponent.pbPartner.effects[PBEffects::QuickGuard]=false
-      opponent.pbPartner.effects[PBEffects::MatBlock]=false
+    opponent.sameSideLivingBattlers(false).each do |ally|
+      if !ally.effects[PBEffects::Protect] && !ally.effects[PBEffects::SpikyShield] &&
+         !ally.effects[PBEffects::KingsShield]
+        ally.effects[PBEffects::ProtectNegation]=true
+      elsif (ally.effects[PBEffects::Protect] || ally.effects[PBEffects::SpikyShield] || ally.effects[PBEffects::KingsShield]) &&
+            (opponent.effects[PBEffects::CraftyShield] || opponent.effects[PBEffects::MatBlock])
+        ally.effects[PBEffects::CraftyShield]=false
+        ally.effects[PBEffects::MatBlock]=false
+      end
     end
     return ret
+  end
+
+end
+
+class PokeBattle_Move_3B7 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    result=super
+    return result if opponent.damagestate.calcdamage<=0
+    opponent.effects[PBEffects::ProtectNegation]=true
+    effects=opponent.pbOwnSide.effects
+    effects[PBEffects::MatBlock]=false
+    effects[PBEffects::CraftyShield]=false
+    effects[PBEffects::QuickGuard]=0
+    effects[PBEffects::WideGuard]=0
+    return result
   end
 end
 
@@ -5668,13 +5529,13 @@ class PokeBattle_Move_0AE < PokeBattle_Move
     end
     if $fefieldeffect == 43 || $fefieldeffect == 30
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,1,false)
+        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,1,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker)
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-        attacker.pbIncreaseStat(PBStats::SPEED,1,false)
+        attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
       end
     end
     attacker.pbUseMoveSimple(opponent.lastMoveUsed,-1,opponent.index)
@@ -5691,16 +5552,16 @@ class PokeBattle_Move_0AF < PokeBattle_UnimplementedMove
    def pbEffect(attacker, opponent, hitnum=0, alltargets=nil, showanimation=true)
     lastMove = @battle.previousMove
     canCopy  = PokeBattle_Move.pbFromPBMove(@battle, PBMove.new(lastMove),attacker).canMirrorMove?
-     if canCopy       
+     if canCopy
       if $fefieldeffect  == 30
         if attacker.pbCanIncreaseStatStage?(PBStats::ACCURACY,false)
-          attacker.pbIncreaseStat(PBStats::ACCURACY,1,false)
+          attacker.pbIncreaseStat(PBStats::ACCURACY,1,false,@id,attacker)
         end
         if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-          attacker.pbIncreaseStat(PBStats::ATTACK,1,false)
+          attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
         end
         if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-          attacker.pbIncreaseStat(PBStats::SPATK,1,false)
+          attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker)
         end
       end
       attacker.pbUseMoveSimple(lastMove,-1,-1)
@@ -5733,7 +5594,7 @@ class PokeBattle_Move_0B0 < PokeBattle_Move
       movedata = PBMoveData.new(opponent.selectedMove)
       # if it's equal or less than zero then it's
       # not an attack move
-      if movedata.basedamage <= 0 
+      if movedata.basedamage <= 0
         @battle.pbDisplay(_INTL("But it failed!"))
         return -1
       else
@@ -5771,7 +5632,7 @@ class PokeBattle_Move_0B2 < PokeBattle_Move
     if (@battle.pbGetPriority(attacker)==1 && !@battle.doublebattle) || (@battle.pbGetPriority(attacker)==3 && @battle.doublebattle)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
-    end  
+    end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     attacker.effects[PBEffects::Snatch]=true
     @battle.pbDisplay(_INTL("{1} waits for a target to make a move!",attacker.pbThis))
@@ -5868,7 +5729,7 @@ class PokeBattle_Move_0B3 < PokeBattle_Move
         end
       when 33
         if $fecounter == 4
-          move=getConst(PBMoves,:PETALBLIZZARD) || 0          
+          move=getConst(PBMoves,:PETALBLIZZARD) || 0
         else
           move=getConst(PBMoves,:GROWTH) || 0
         end
@@ -5892,10 +5753,14 @@ class PokeBattle_Move_0B3 < PokeBattle_Move
         move=getConst(PBMoves,:DAZZLINGGLEAM) || 0
       when 43
         move=getConst(PBMoves,:SKYATTACK) || 0
-      when 44  
-        move=getConst(PBMoves,:BEATUP) || 0  
-      when 45  
+      when 44
+        move=getConst(PBMoves,:BEATUP) || 0
+      when 45
         move=getConst(PBMoves,:PUNISHMENT) || 0
+      when 46
+        move=getConst(PBMoves,:SCORCHINGSANDS) || 0
+      when 47
+        move=getConst(PBMoves,:CALMMIND) || 0
       else
         move=getConst(PBMoves,:TRIATTACK) || 0
     end
@@ -5924,7 +5789,7 @@ class PokeBattle_Move_0B4 < PokeBattle_Move
     if attacker.status!=PBStatuses::SLEEP && (!attacker.hasWorkingAbility(:COMATOSE) || $fefieldeffect==1)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
-    end 
+    end
     blacklist=[
        0x02,    # Struggle
        0x14,    # Chatter
@@ -5937,7 +5802,6 @@ class PokeBattle_Move_0B4 < PokeBattle_Move
        0xB5,    # Assist
        0xB6,    # Metronome
        0xD1,    # Uproar
-       0xD4,    # Bide
        0x115,   # Focus Punch
 # Two-turn attacks
        0xC3,    # Razor Wind
@@ -5951,7 +5815,8 @@ class PokeBattle_Move_0B4 < PokeBattle_Move
        0xCB,    # Dive
        0xCC,    # Bounce
        0xCD,    # Shadow Force
-       0xCE     # Sky Drop
+       0xCE,    # Sky Drop
+       0x23C    # Swan Dive
     ]
     attacker.sleeptalkUsed = true
     choices=[]
@@ -5980,7 +5845,7 @@ end
 
 
 ################################################################################
-# Uses a random move known by any non-user Pokémon in the user's party.
+# Uses a random move known by any non-user PokÃ©mon in the user's party.
 ################################################################################
 class PokeBattle_Move_0B5 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -6081,13 +5946,24 @@ class PokeBattle_Move_0B6 < PokeBattle_Move
        0x133, # King's Shield
        0x15C, # Baneful Bunker
        0x188, # Obstruct
+       0x23B  # Stormhold
     ]
     blacklistmoves=[
-       :SPLASH,:GOLDSHOT,:GILDEDARROW,:GILDEDARROWS,:BUNRAKUBEATDOWN
+       :SPLASH,:GOLDSHOT,:GILDEDARROW,:GILDEDARROWS,:BUNRAKUBEATDOWN,
+       :VENAMSKISS,:SHADOWEND,:SHADOWSTORM,:SHADOWBLAST,:SHADOWBOLT,
+       :SHADOWBREAK,:SHADOWCHILL,:SHADOWFIRE,:SHADOWRAVE,:SHADOWRUSH,
+       :SHADOWWAVE,:SHADOWBLITZ,:SHADOWDOWN,:SHADOWHALF,:SHADOWHOLD,
+       :SHADOWMIST,:SHADOWPANIC,:SHADOWSHED,:SHADOWSKY,:GALESTRIKE,
+       :MULTIPULSE,:SPECTRALSCREAM,:AQUABATICS,:BARBEDWEB,:COLDTRUTH,
+       :HOTTEMPO,:THUNDERRAID,:UPROOT,:ULTRAMEGADEATH,:QUICKSILVERSPEAR,
+       :DIMZAP,:DIMPULSE,:DIMSNARE,:DIMTHRASH,:DECIMATION,:RIFTCANNON,
+       :MATRIXSHOT,:DESERTSMARK,:BIGEMBER,:HEXDUMMY,:HEXINGSLASH,
+       :PROBOPOG,:PYROKINESIS,:SOLARFLARE
     ]
     i=0; loop do break unless i<1000
       #move=@battle.pbRandom(PBMoves.maxValue)+1
       move=@battle.pbRandom(800)+1
+      next if !$pkmn_move[move]  # Skip if move doesn't exist in database
       next if isConst?(PBMoveData.new(move).type,PBTypes,:SHADOW)
       next if (PBMoveData.new(move).basedamage < 70 && $fefieldeffect == 24)
       found=false
@@ -6119,6 +5995,7 @@ end
 ################################################################################
 class PokeBattle_Move_0B7 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     if opponent.effects[PBEffects::Torment] && @basedamage==0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
@@ -6127,23 +6004,25 @@ class PokeBattle_Move_0B7 < PokeBattle_Move
       @battle.pbDisplay(_INTL("The Aroma Veil prevents #{opponent.pbThis} from torment!"))
       return -1
     end
-    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
+    if opponent.hasWorkingAbility(:OBLIVIOUS) && !opponent.moldbroken
+      @battle.pbDisplay(_INTL("{1}'s {2} prevented torment!",opponent.pbThis,PBAbilities.getName(opponent.ability)))
+      return -1
+    end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::Torment]=true
     @battle.pbDisplay(_INTL("{1} was subjected to torment!",opponent.pbThis))
     return 0
   end
-  
+
   def pbAdditionalEffect(attacker,opponent)
-    if !opponent.effects[PBEffects::Torment] || (@battle.pbCheckSideAbility(:AROMAVEIL,opponent)!=nil && !(opponent.moldbroken))
-      opponent.effects[PBEffects::Torment]=true
-      @battle.pbDisplay(_INTL("{1} was subjected to torment!",opponent.pbThis))
-    end
+    return false if opponent.effects[PBEffects::Torment]
+    return false if !opponent.moldbroken &&
+      (opponent.hasWorkingAbility(:OBLIVIOUS) || @battle.pbCheckSideAbility(:AROMAVEIL,opponent))
+    opponent.effects[PBEffects::Torment]=true
+    @battle.pbDisplay(_INTL("{1} was subjected to torment!",opponent.pbThis))
     return true
   end
 end
-
-
 
 ################################################################################
 # Disables all target's moves that the user also knows.
@@ -6152,7 +6031,7 @@ class PokeBattle_Move_0B8 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if attacker.effects[PBEffects::Imprison]
       @battle.pbDisplay(_INTL("But it failed!"))
-      return -1  
+      return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     attacker.effects[PBEffects::Imprison]=true
@@ -6161,13 +6040,12 @@ class PokeBattle_Move_0B8 < PokeBattle_Move
   end
 end
 
-
-
 ################################################################################
 # For 5 rounds, disables the last move the target used.
 ################################################################################
 class PokeBattle_Move_0B9 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     if opponent.effects[PBEffects::Disable]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
@@ -6179,7 +6057,7 @@ class PokeBattle_Move_0B9 < PokeBattle_Move
     for i in opponent.moves
       if i.id>0 && i.id==opponent.lastMoveUsed && (i.pp>0 || i.totalpp==0)
         pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-        opponent.effects[PBEffects::Disable]=4
+        opponent.effects[PBEffects::Disable]=pbMoveDuration(attacker,4)
         opponent.effects[PBEffects::DisableMove]=opponent.lastMoveUsed
         @battle.pbDisplay(_INTL("{1}'s {2} was disabled!",opponent.pbThis,i.name))
         return 0
@@ -6188,9 +6066,24 @@ class PokeBattle_Move_0B9 < PokeBattle_Move
     @battle.pbDisplay(_INTL("But it failed!"))
     return -1
   end
+
+  def pbAdditionalEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return false if opponent.effects[PBEffects::Disable]>0
+    if @battle.pbCheckSideAbility(:AROMAVEIL,opponent)!=nil && !(opponent.moldbroken)
+      @battle.pbDisplay(_INTL("The Aroma Veil prevents #{opponent.pbThis} from disabling!"))
+      return false
+    end
+    for i in opponent.moves
+      if i.id>0 && i.id==opponent.lastMoveUsed && (i.pp>0 || i.totalpp==0)
+        opponent.effects[PBEffects::Disable]=pbMoveDuration(attacker,4)
+        opponent.effects[PBEffects::DisableMove]=opponent.lastMoveUsed
+        @battle.pbDisplay(_INTL("{1}'s {2} was disabled!",opponent.pbThis,i.name))
+        return true
+      end
+    end
+    return false
+  end
 end
-
-
 
 ################################################################################
 # For 4 rounds, disables the target's non-damaging moves.
@@ -6208,49 +6101,51 @@ class PokeBattle_Move_0BA < PokeBattle_Move
     end
     # UPDATE 11/16/2013
     # Oblivious now protects from taunt
-    if isConst?(opponent.ability,PBAbilities,:OBLIVIOUS) && !(opponent.moldbroken) 
+    if opponent.hasWorkingAbility(:OBLIVIOUS) && !opponent.moldbroken
       @battle.pbDisplay(_INTL("It doesn't affect {1}...",opponent.pbThis(true)))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::Taunt]=4
+    opponent.effects[PBEffects::Taunt]=pbMoveDuration(attacker,4)
     @battle.pbDisplay(_INTL("{1} fell for the taunt!",opponent.pbThis))
     return 0
   end
 end
 
-
-
 ################################################################################
-# For 5 rounds, disables the target's healing moves.
+# For 5 rounds, disables the target's healing moves. FOR CHANGE
 ################################################################################
 class PokeBattle_Move_0BB < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
       if isConst?(@id,PBMoves,:HEALBLOCK) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 0 || attacker.index == 1)
-        if !(attacker.pbPartner.effects[PBEffects::HealBlock]>0)
-           pbShowAnimation(@id,opponent,attacker.pbPartner,hitnum,alltargets,showanimation)
-           attacker.pbPartner.effects[PBEffects::HealBlock]=5
-           @battle.pbDisplay(_INTL("{1} was prevented from healing!",attacker.pbPartner.pbThis))          
+        attacker.sameSideLivingBattlers(false).each do |ally|
+          next if ally.effects[PBEffects::HealBlock]>0
+          pbShowAnimation(@id,opponent,ally,hitnum,alltargets,showanimation)
+          ally.effects[PBEffects::HealBlock]=pbMoveDuration(attacker,5)
+          @battle.pbDisplay(_INTL("{1} was prevented from healing!",ally.pbThis))
         end
         @battle.pbDisplay(_INTL("{1} bounced the {2} back!",attacker.pbThis,PBMoves.getName(@id)))
-        attacker.effects[PBEffects::MagicBounced]=false 
-      end         
+        attacker.effects[PBEffects::MagicBounced]=false
+      end
     if opponent.effects[PBEffects::HealBlock]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
-    end    
+    end
     if @battle.pbCheckSideAbility(:AROMAVEIL,opponent)!=nil && !(opponent.moldbroken)
       @battle.pbDisplay(_INTL("The Aroma Veil prevents #{opponent.pbThis} from being blocked!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::HealBlock]=5
+    opponent.effects[PBEffects::HealBlock]=pbMoveDuration(attacker,5)
     @battle.pbDisplay(_INTL("{1} was prevented from healing!",opponent.pbThis))
-    if isConst?(@id,PBMoves,:HEALBLOCK) && attacker.effects[PBEffects::MagicBounced] && !(opponent.pbPartner.effects[PBEffects::HealBlock]>0) && (attacker.index == 2 || attacker.index == 3)
+    if isConst?(@id,PBMoves,:HEALBLOCK) && attacker.effects[PBEffects::MagicBounced] && (attacker.index == 2 || attacker.index == 3)
       attacker.effects[PBEffects::MagicBounced]=false
-      opponent.pbPartner.effects[PBEffects::HealBlock]=5
-      @battle.pbDisplay(_INTL("{1} was prevented from healing!",opponent.pbPartner.pbThis))
-    end       
+      opponent.sameSideLivingBattlers(false).each do |ally|
+        next if ally.effects[PBEffects::HealBlock]>0
+        ally.effects[PBEffects::HealBlock]=pbMoveDuration(attacker,5)
+        @battle.pbDisplay(_INTL("{1} was prevented from healing!",ally.pbThis))
+      end
+    end
     return 0
   end
 end
@@ -6287,8 +6182,8 @@ class PokeBattle_Move_0BC < PokeBattle_Move
       if opponent.lastMoveUsed==opponent.moves[i].id &&
          (opponent.moves[i].pp>0 || opponent.moves[i].totalpp==0)
         pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-        opponent.effects[PBEffects::Encore]=3
-        opponent.effects[PBEffects::Encore]=7 if $fefieldeffect == 6        
+        opponent.effects[PBEffects::Encore]=pbMoveDuration(attacker,3)
+        opponent.effects[PBEffects::Encore]=pbMoveDuration(attacker,7) if $fefieldeffect == 6
         opponent.effects[PBEffects::EncoreIndex]=i
         opponent.effects[PBEffects::EncoreMove]=opponent.moves[i].id
         @battle.pbDisplay(_INTL("{1} received an encore!",opponent.pbThis))
@@ -6311,6 +6206,13 @@ class PokeBattle_Move_0BD < PokeBattle_Move
 
   def pbNumHits(attacker)
     return 2
+  end
+end
+
+class PokeBattle_Move_300 < PokeBattle_Move_0BD
+  def pbAdditionalEffect(attacker,opponent)
+    return false unless opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
+    return opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
   end
 end
 
@@ -6347,6 +6249,7 @@ class PokeBattle_Move_0BF < PokeBattle_Move
   end
 
   def pbNumHits(attacker)
+    return @spread_target_count.to_i>1 ? 1 : 5 if @id==PBMoves::THUNDERRAID
     return 3
   end
 
@@ -6356,6 +6259,7 @@ class PokeBattle_Move_0BF < PokeBattle_Move
   end
 
   def pbBaseDamage(basedmg,attacker,opponent)
+    return basedmg if @id==PBMoves::THUNDERRAID
     ret=@calcbasedmg
     @calcbasedmg+=basedmg
     return ret
@@ -6365,7 +6269,7 @@ end
 
 
 ################################################################################
-# Hits 2-5 times.
+# Hits three times, or five with Skill Link or Loaded Dice.
 ################################################################################
 class PokeBattle_Move_0C0 < PokeBattle_Move
   def pbIsMultiHit
@@ -6373,36 +6277,15 @@ class PokeBattle_Move_0C0 < PokeBattle_Move
   end
 
   def pbNumHits(attacker)
-    if @battle.pbOwnedByPlayer?(attacker.index) 
-       hitchances=[2,2,3,3,4,5] 
-    elsif !@battle.pbOwnedByPlayer?(attacker.index) 
-      if $game_variables[200]==2
-        hitchances=[3,4,4,4,5,5] 
-      else
-        hitchances=[2,2,3,3,4,5] 
-      end
-    else
-      hitchances=[2,2,3,3,4,5] 
-    end
-    ret=hitchances[@battle.pbRandom(hitchances.length)]
-    ret=5 if attacker.hasWorkingAbility(:SKILLLINK)
-    if isConst?(attacker.species,PBSpecies,:LEDIAN) && attacker.hasWorkingItem(:LEDICREST) &&
-     isConst?(@id,PBMoves,:COMETPUNCH)
-      ret=ret*4
-    end
-    return ret
-  end
-  
-  def pbBaseDamage(basedmg,attacker,opponent)  
-    return (basedmg*1.2) if attacker.hasWorkingAbility(:SKILLLINK)  
-    return basedmg  
+    return 5 if attacker.hasWorkingAbility(:SKILLLINK) || attacker.hasWorkingItem(:LOADEDDICE)
+    return 3
   end
 end
 
 
 
 ################################################################################
-# Hits X times, where X is the number of unfainted status-free Pokémon in the
+# Hits X times, where X is the number of unfainted status-free PokÃ©mon in the
 # user's party (the participants).  Fails if X is 0.
 # Base power of each hit depends on the base Attack stat for the species of that
 # hit's participant.
@@ -6465,20 +6348,13 @@ end
 class PokeBattle_Move_0C3 < PokeBattle_Move
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
-    if ($fefieldeffect == 43 || $fefieldeffect == 2 || @battle.field.effects[PBEffects::GrassyTerrain]>0) && !@immediate
+    if $fefieldeffect == 43 && !@immediate
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
-    
+
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
   end
@@ -6509,15 +6385,8 @@ class PokeBattle_Move_0C4 < PokeBattle_Move
      isConst?(@id,PBMoves,:SOLARBEAM) && !@immediate
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6557,17 +6426,10 @@ class PokeBattle_Move_0C5 < PokeBattle_Move
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
     if $fefieldeffect == 39 && !@immediate
-      @immediate=true 
-    end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
       @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6581,7 +6443,7 @@ class PokeBattle_Move_0C5 < PokeBattle_Move
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
     return super
   end
-  
+
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanParalyze?(false)
     opponent.pbParalyze(attacker)
@@ -6600,17 +6462,10 @@ class PokeBattle_Move_0C6 < PokeBattle_Move
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
     if $fefieldeffect == 39 && !@immediate
-      @immediate=true 
-    end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
       @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6624,7 +6479,7 @@ class PokeBattle_Move_0C6 < PokeBattle_Move
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
     return super
   end
-  
+
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanBurn?(false)
     opponent.pbBurn(attacker)
@@ -6637,23 +6492,16 @@ end
 
 ################################################################################
 # Two turn attack.  Skips first turn, attacks second turn.
-# May make the target flinch.
+# May lower speed.
 ################################################################################
 class PokeBattle_Move_0C7 < PokeBattle_Move
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
     if $fefieldeffect == 43 && !@immediate
-      @immediate=true 
-    end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
       @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6661,7 +6509,7 @@ class PokeBattle_Move_0C7 < PokeBattle_Move
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
-      @battle.pbCommonAnimation("Sky Attack charging",attacker,nil)      
+      @battle.pbCommonAnimation("Sky Attack charging",attacker,nil)
       @battle.pbDisplay(_INTL("{1} is glowing!",attacker.pbThis))
     end
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
@@ -6669,13 +6517,8 @@ class PokeBattle_Move_0C7 < PokeBattle_Move
   end
 
   def pbAdditionalEffect(attacker,opponent)
-    if !opponent.hasWorkingAbility(:INNERFOCUS) &&
-       opponent.effects[PBEffects::Substitute]==0 &&
-       opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
-      opponent.effects[PBEffects::Flinch]=true
-      return true
-    end
-    return false
+    return false unless opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
+    return opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
   end
 end
 
@@ -6687,15 +6530,8 @@ end
 class PokeBattle_Move_0C8 < PokeBattle_Move
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6703,10 +6539,10 @@ class PokeBattle_Move_0C8 < PokeBattle_Move
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
-      @battle.pbCommonAnimation("Skull Bash charging",attacker,nil) 
+      @battle.pbCommonAnimation("Skull Bash charging",attacker,nil)
       @battle.pbDisplay(_INTL("{1} lowered its head!",attacker.pbThis))
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker)
       end
     end
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
@@ -6724,39 +6560,32 @@ class PokeBattle_Move_0C9 < PokeBattle_Move
   def pbMoveFailed(attacker,opponent)
     return @battle.field.effects[PBEffects::Gravity]>0
   end
- 
+
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
     if ($fefieldeffect == 23 || $fefieldeffect == 32 || $fefieldeffect == 43) &&
      !@immediate
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
   end
- 
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if @battle.field.effects[PBEffects::Gravity]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       attacker.effects[PBEffects::TwoTurnAttack] = 0
       return -1
-    end     
+    end
     if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
-      @battle.pbCommonAnimation("Fly charging",attacker,nil)   
-      @battle.scene.pbVanishSprite(attacker)      
+      @battle.pbCommonAnimation("Fly charging",attacker,nil)
+      @battle.scene.pbVanishSprite(attacker)
       @battle.pbDisplay(_INTL("{1} flew up high!",attacker.pbThis))
     end
-    return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0     
+    return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
     #@battle.scene.pbUnVanishSprite(attacker)
     return super
   end
@@ -6773,15 +6602,8 @@ class PokeBattle_Move_0CA < PokeBattle_Move
     if $fefieldeffect == 12 && !@immediate
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6811,21 +6633,14 @@ class PokeBattle_Move_0CB < PokeBattle_Move
     if ($fefieldeffect == 21 || $fefieldeffect == 22) && !@immediate
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
   end
- 
-def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
       if $fefieldeffect==13 && $febackup!=13
         pbShowAnimation(410,attacker,nil,hitnum,alltargets,showanimation)
@@ -6834,11 +6649,11 @@ def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
         elsif attacker==@battle.battlers[1] || attacker==@battle.battlers[3]
           @battle.pbApplySceneBG("enemybase","Graphics/Battlebacks/enemybaseWaterSurface.png")
         end
-        @battle.pbDisplay(_INTL("{1} made a hole in the ice!",attacker.pbThis))        
-      end  
+        @battle.pbDisplay(_INTL("{1} made a hole in the ice!",attacker.pbThis))
+      end
       @battle.pbCommonAnimation("Dive charging",attacker,nil)
       @battle.scene.pbVanishSprite(attacker)
-      @battle.pbDisplay(_INTL("{1} hid underwater!",attacker.pbThis))    
+      @battle.pbDisplay(_INTL("{1} hid underwater!",attacker.pbThis))
     end
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
     $fecounter=3 if $fefieldeffect == 13  #>>DemICE
@@ -6857,35 +6672,28 @@ class PokeBattle_Move_0CC < PokeBattle_Move
   def pbMoveFailed(attacker,opponent)
     return @battle.field.effects[PBEffects::Gravity]>0
   end
- 
+
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
     if ($fefieldeffect == 23 || $fefieldeffect == 32 || $fefieldeffect == 43) &&
      !@immediate
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
   end
- 
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if @battle.field.effects[PBEffects::Gravity]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       attacker.effects[PBEffects::TwoTurnAttack] = 0
       return -1
-    end     
+    end
     if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
-      @battle.pbCommonAnimation("Bounce charging",attacker,nil) 
+      @battle.pbCommonAnimation("Bounce charging",attacker,nil)
       @battle.scene.pbVanishSprite(attacker)
       @battle.pbDisplay(_INTL("{1} sprang up!",attacker.pbThis))
     end
@@ -6893,7 +6701,7 @@ class PokeBattle_Move_0CC < PokeBattle_Move
     #@battle.scene.pbUnVanishSprite(attacker)
     return super
   end
- 
+
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanParalyze?(false)
     opponent.pbParalyze(attacker)
@@ -6911,18 +6719,11 @@ end
 class PokeBattle_Move_0CD < PokeBattle_Move
   def pbTwoTurnAttack(attacker,checking=false)
     @immediate=false
-    if ($fefieldeffect == 18 || $fefieldeffect == 40 || attacker.isBoss) && !@immediate
+    if ($fefieldeffect == 18 || $fefieldeffect == 40) && !@immediate # Boss Giratina had instant SForce here
       @immediate=true
     end
-    if !@immediate && attacker.hasWorkingItem(:POWERHERB)
-      @immediate=true
-      if !checking
-        itemname=PBItems.getName(attacker.item)
-        attacker.pokemon.itemRecycle=attacker.item
-        attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-        attacker.item=0
-        @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-      end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     end
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
@@ -6938,20 +6739,19 @@ class PokeBattle_Move_0CD < PokeBattle_Move
     #@battle.scene.pbUnVanishSprite(attacker)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::ProtectNegation]=true if ret>0
-    if opponent.pbPartner && !opponent.pbPartner.isFainted? && !opponent.pbPartner.effects[PBEffects::Protect] && !opponent.pbPartner.effects[PBEffects::SpikyShield] &&
-       !opponent.pbPartner.effects[PBEffects::KingsShield]
-      opponent.pbPartner.effects[PBEffects::ProtectNegation]=true
-    elsif (opponent.pbPartner.effects[PBEffects::Protect] || opponent.pbPartner.effects[PBEffects::SpikyShield] || opponent.pbPartner.effects[PBEffects::KingsShield]) && 
-          (opponent.effects[PBEffects::CraftyShield] || opponent.effects[PBEffects::WideGuard] || opponent.effects[PBEffects::QuickGuard] ||
-          opponent.effects[PBEffects::MatBlock])
-      opponent.pbPartner.effects[PBEffects::CraftyShield]=false
-      opponent.pbPartner.effects[PBEffects::WideGuard]=false
-      opponent.pbPartner.effects[PBEffects::QuickGuard]=false
-      opponent.pbPartner.effects[PBEffects::MatBlock]=false
+    opponent.sameSideLivingBattlers(false).each do |ally|
+      if !ally.effects[PBEffects::Protect] && !ally.effects[PBEffects::SpikyShield] &&
+         !ally.effects[PBEffects::KingsShield]
+        ally.effects[PBEffects::ProtectNegation]=true
+      elsif (ally.effects[PBEffects::Protect] || ally.effects[PBEffects::SpikyShield] || ally.effects[PBEffects::KingsShield]) &&
+            (opponent.effects[PBEffects::CraftyShield] || opponent.effects[PBEffects::MatBlock])
+        ally.effects[PBEffects::CraftyShield]=false
+        ally.effects[PBEffects::MatBlock]=false
       end
+    end
     return ret
   end
-  
+
   def pbModifyDamage(damagemult,attacker,opponent)
     if opponent.effects[PBEffects::Minimize] && isConst?(@id,PBMoves,:PHANTOMFORCE)
       return (damagemult*2.0).round
@@ -6966,14 +6766,14 @@ end
 # Two turn attack.  Skips first turn, attacks second turn.  (Sky Drop)
 # (Handled in Battler's pbSuccessCheck):  Is semi-invulnerable during use.
 # Target is also semi-invulnerable during use, and can't take any action.
-# Doesn't damage airborne Pokémon (but still makes them unable to move during).
+# Doesn't damage airborne PokÃ©mon (but still makes them unable to move during).
 ################################################################################
 class PokeBattle_Move_0CE < PokeBattle_Move
 #### KUROTSUNE - 022 - START
   def pbTwoTurnAttack(attacker,checking=false)
-    return attacker.effects[PBEffects::TwoTurnAttack]==0
+    return attacker.effects[PBEffects::TwoTurnAttack]==0 && !attacker.hasWorkingAbility(:INSOMNIA)
   end
- 
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.weight > 2000
       @battle.pbDisplay(_INTL("The opposing {1} is too heavy to be lifted!", opponent.pbThis))
@@ -6992,7 +6792,7 @@ class PokeBattle_Move_0CE < PokeBattle_Move
       attacker.effects[PBEffects::TwoTurnAttack] = 0
       attacker.effects[PBEffects::SkyDroppee] = nil
       return -1
-    end    
+    end
     if opponent.effects[PBEffects::Substitute] > 0
       @battle.pbDisplay(_INTL("But it failed!"))
       attacker.effects[PBEffects::TwoTurnAttack] = 0
@@ -7011,7 +6811,7 @@ class PokeBattle_Move_0CE < PokeBattle_Move
       attacker.effects[PBEffects::SkyDroppee] = nil
       return -1
     end
-    
+
     if attacker.effects[PBEffects::TwoTurnAttack]>0
       if opponent.effects[PBEffects::SkyDrop]
         attacker.effects[PBEffects::TwoTurnAttack] = 0
@@ -7029,36 +6829,41 @@ class PokeBattle_Move_0CE < PokeBattle_Move
     end
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
     #@battle.scene.pbUnVanishSprite(attacker)
-    #@battle.scene.pbUnVanishSprite(opponent)    
-    if opponent.pbHasType?(:FLYING) && opponent.effects[PBEffects::SkyDrop]
+    #@battle.scene.pbUnVanishSprite(opponent)
+    if opponent.pbHasType?(:FLYING)
         opponent.effects[PBEffects::TwoTurnAttack] = 0
         opponent.effects[PBEffects::SkyDrop]       = false
         @battle.pbDisplay(_INTL("It doesn't affect foe {1}...", opponent.pbThis))
         return -1
       end
-    @battle.pbDisplay(_INTL("{1} is freed from Sky Drop effect!",opponent.pbThis))
+    @battle.pbDisplay(_INTL("{1} is freed from Sky Drop effect!",opponent.pbThis)) if opponent.effects[PBEffects::SkyDrop]
     opponent.effects[PBEffects::SkyDrop] = false
     return super
   end
-#### KUROTSUNE - 022 - END  
+#### KUROTSUNE - 022 - END
 end
 
 
 
 ################################################################################
-# Trapping move.  Traps for 4 or 5 rounds.  Trapped Pokémon lose 1/16 of max HP
+# Trapping move.  Traps for 4 or 5 rounds.  Trapped PokÃ©mon lose 1/16 of max HP
 # at end of each round.
 ################################################################################
 class PokeBattle_Move_0CF < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if !opponent.isFainted? && opponent.damagestate.calcdamage>0 &&
-       !opponent.damagestate.substitute 
-      if opponent.effects[PBEffects::MultiTurn]==0 
-        opponent.effects[PBEffects::MultiTurn]=4+@battle.pbRandom(2)
-        opponent.effects[PBEffects::MultiTurn]=7 if attacker.hasWorkingItem(:GRIPCLAW)
+       !opponent.damagestate.substitute
+      if opponent.effects[PBEffects::MultiTurn]==0 &&
+         !(opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken)
+        turns=[PBMoves::BIND,PBMoves::WRAP,PBMoves::BINDINGWORD].include?(@id) ? 5+@battle.pbRandom(2) : 5
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,turns)
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:GRIPCLAW)
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,8) if (isConst?(@id,PBMoves,:SANDTOMB) && $fefieldeffect == 46)
+        gas_suppressed=@id==PBMoves::BINDINGWORD && opponent.hasWorkingAbility(:NEUTRALIZINGGAS)
         opponent.effects[PBEffects::MultiTurnAttack]=@id
         opponent.effects[PBEffects::MultiTurnUser]=attacker.index
+        opponent.effects[PBEffects::MultiTurnBindingBand]=attacker.hasWorkingItem(:BINDINGBAND)
         if isConst?(@id,PBMoves,:BIND)
           @battle.pbDisplay(_INTL("{1} was squeezed by {2}!",opponent.pbThis,attacker.pbThis(true)))
         elsif isConst?(@id,PBMoves,:CLAMP)
@@ -7072,17 +6877,20 @@ class PokeBattle_Move_0CF < PokeBattle_Move
         elsif isConst?(@id,PBMoves,:WRAP)
           @battle.pbDisplay(_INTL("{1} was wrapped by {2}!",opponent.pbThis,attacker.pbThis(true)))
         elsif isConst?(@id,PBMoves,:INFESTATION)
-          @battle.pbDisplay(_INTL("{1} has been afflicted with an infestation by {2}!",opponent.pbThis,attacker.pbThis(true)))   
+          @battle.pbDisplay(_INTL("{1} has been afflicted with an infestation by {2}!",opponent.pbThis,attacker.pbThis(true)))
+        elsif isConst?(@id,PBMoves,:TOUGHLOVE)
+          @battle.pbDisplay(_INTL("{1} was smothered by {2}!",opponent.pbThis,attacker.pbThis(true)))
+        elsif @id==PBMoves::BINDINGWORD
+          @battle.pbDisplay(_INTL("{1} was trapped by Binding Word!",opponent.pbThis))
+          @battle.pbDisplay(_INTL("{1}'s ability, item, and stat stages were temporarily suppressed!",opponent.pbThis))
+          for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+            opponent.effects[PBEffects::StatChangeHolder][i] = opponent.stages[i]
+            opponent.stages[i] = 0
+          end
         else
           @battle.pbDisplay(_INTL("{1} was trapped in the vortex!",opponent.pbThis))
         end
-#### JERICHO - 009 - START        
-        if attacker.hasWorkingItem(:BINDINGBAND)
-          $bindingband=1
-        else
-          $bindingband=0
-        end
-#### JERICHO - 009 - END        
+        @battle.pbNeutralizingGasEnded if gas_suppressed
       end
     end
     return ret
@@ -7092,7 +6900,7 @@ end
 
 
 ################################################################################
-# Trapping move.  Traps for 4 or 5 rounds.  Trapped Pokémon lose 1/16 of max HP
+# Trapping move.  Traps for 4 or 5 rounds.  Trapped PokÃ©mon lose 1/16 of max HP
 # at end of each round.
 # Power is doubled if target is using Dive.
 # (Handled in Battler's pbSuccessCheck): Hits some semi-invulnerable targets.
@@ -7102,27 +6910,29 @@ class PokeBattle_Move_0D0 < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if !opponent.isFainted? && opponent.damagestate.calcdamage>0 &&
        !opponent.damagestate.substitute
-      if opponent.effects[PBEffects::MultiTurn]==0
-        opponent.effects[PBEffects::MultiTurn]=4+@battle.pbRandom(2)
-        opponent.effects[PBEffects::MultiTurn]=7 if attacker.hasWorkingItem(:GRIPCLAW)
+      if opponent.effects[PBEffects::MultiTurn]==0 &&
+         !(opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken)
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,4+@battle.pbRandom(2))
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:GRIPCLAW)
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,8) if $fefieldeffect == 46
         opponent.effects[PBEffects::MultiTurnAttack]=@id
         opponent.effects[PBEffects::MultiTurnUser]=attacker.index
+        opponent.effects[PBEffects::MultiTurnBindingBand]=attacker.hasWorkingItem(:BINDINGBAND)
         @battle.pbDisplay(_INTL("{1} was trapped in the vortex!",opponent.pbThis))
       end
     end
   if $fefieldeffect == 21
-    if opponent.pbCanConfuse?(false) && !opponent.isFainted? && opponent.damagestate.calcdamage>0 &&
-      !opponent.damagestate.substitute
-      opponent.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+    if opponent.pbCanConfuse?(false)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
       @battle.pbCommonAnimation("Confusion",opponent,nil)
       @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
     end
   end
     return ret
   end
- 
+
   def pbModifyDamage(damagemult,attacker,opponent)
-    if PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCB # Dive
+    if [0xCB,0x23C].include?(PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function) # Dive, Swan Dive
       return (damagemult*2.0).round
     end
     return damagemult
@@ -7137,7 +6947,7 @@ class PokeBattle_Move_0D1 < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
       if attacker.effects[PBEffects::Uproar]==0
-        attacker.effects[PBEffects::Uproar]=3
+        attacker.effects[PBEffects::Uproar]=pbMoveDuration(attacker,3)
         @battle.pbDisplay(_INTL("{1} caused an uproar!",attacker.pbThis))
         attacker.currentMove=@id
       end
@@ -7155,7 +6965,7 @@ class PokeBattle_Move_0D2 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0 &&
-     attacker.effects[PBEffects::Outrage]==0 && 
+     attacker.effects[PBEffects::Outrage]==0 &&
      attacker.status!=PBStatuses::SLEEP  #TODO: Not likely what actually happens, but good enough
       attacker.effects[PBEffects::Outrage]=2+@battle.pbRandom(2)
       if $fefieldeffect == 16
@@ -7169,7 +6979,7 @@ class PokeBattle_Move_0D2 < PokeBattle_Move
     if attacker.effects[PBEffects::Outrage]>0
       attacker.effects[PBEffects::Outrage]-=1
       if attacker.effects[PBEffects::Outrage]==0 && attacker.pbCanConfuseSelf?(false)
-        attacker.effects[PBEffects::Confusion]=2+@battle.pbRandom(4)
+        attacker.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
         @battle.pbCommonAnimation("Confusion",attacker,nil)
         @battle.pbDisplay(_INTL("{1} became confused due to fatigue!",attacker.pbThis))
       end
@@ -7181,77 +6991,28 @@ end
 
 
 ################################################################################
-# User must use this move for 4 more rounds.  Power doubles each round.
+# User must use this move for 3 more rounds.  Power doubles each round.
 # Power is also doubled if user has curled up.
 ################################################################################
 class PokeBattle_Move_0D3 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    shift=(4-attacker.effects[PBEffects::Rollout]) # from 0 through 4, 0 is most powerful
-    shift+=1 if attacker.effects[PBEffects::DefenseCurl]
-    basedmg=basedmg<<shift
+    shift=(3-attacker.effects[PBEffects::Rollout]) # from 0 through 3, 0 is most powerful
+    basedmg = basedmg << shift
     return basedmg
   end
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    attacker.effects[PBEffects::Rollout]=5 if attacker.effects[PBEffects::Rollout]==0
+    attacker.effects[PBEffects::Rollout]=4 if attacker.effects[PBEffects::Rollout]==0
     attacker.effects[PBEffects::Rollout]-=1
     attacker.currentMove=thismove.id
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage==0 ||
-       pbTypeModifier(@type,attacker,opponent)==0 || 
-       attacker.status==PBStatuses::SLEEP  #TODO: Not likely what actually happens, but good enough
-      # Cancel effect if attack is ineffective
+       pbTypeModifier(@type,attacker,opponent)==0 ||
+       attacker.status==PBStatuses::SLEEP || #TODO: Not likely what actually happens, but good enough
+       attacker.grazed
+      # Cancel effect if attack is ineffective or grazed
       attacker.effects[PBEffects::Rollout]=0
     end
-    return ret
-  end
-end
-
-
-
-################################################################################
-# User bides its time this round and next round.  The round after, deals 2x the
-# total damage it took while biding to the last battler that damaged it.
-################################################################################
-class PokeBattle_Move_0D4 < PokeBattle_Move
-  def pbDisplayUseMessage(attacker)
-    if attacker.effects[PBEffects::Bide]==0
-      @battle.pbDisplayBrief(_INTL("{1} used\r\n{2}!",attacker.pbThis,name))
-      attacker.effects[PBEffects::Bide]=2
-      attacker.effects[PBEffects::BideDamage]=0
-      attacker.effects[PBEffects::BideTarget]=-1
-      attacker.currentMove=@id
-      #pbShowAnimation(@id,attacker,nil)
-      @battle.pbCommonAnimation("Bide",attacker,nil)       
-      return 1
-    else
-      attacker.effects[PBEffects::Bide]-=1
-      if attacker.effects[PBEffects::Bide]==0
-      #  @battle.pbCommonAnimation("Bide",attacker,nil)  
-        @battle.pbDisplayBrief(_INTL("{1} unleashed energy!",attacker.pbThis))
-        return 0
-      else
-        @battle.pbDisplayBrief(_INTL("{1} is storing energy!",attacker.pbThis))
-        return 2
-      end
-    end
-  end
-
-  def pbAddTarget(targets,attacker)
-    if attacker.effects[PBEffects::BideTarget]>=0
-      if !attacker.pbAddTarget(targets,@battle.battlers[attacker.effects[PBEffects::BideTarget]])
-        attacker.pbRandomTarget(targets)
-      end
-    end
-  end
-
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.effects[PBEffects::BideDamage]==0 || !opponent
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    ret=pbEffectFixedDamage(attacker.effects[PBEffects::BideDamage]*2,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.effects[PBEffects::BideDamage]=0
     return ret
   end
 end
@@ -7263,17 +7024,13 @@ end
 ################################################################################
 class PokeBattle_Move_0D5 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.hp==attacker.totalhp
+    if !pbCanHealMoveTarget?(attacker,attacker)
       @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    if $fefieldeffect == 15 && isConst?(@id,PBMoves,:HEALORDER)
-      attacker.pbRecoverHP(((attacker.totalhp+1) * 0.66).floor,true)     
-    else
-      attacker.pbRecoverHP(((attacker.totalhp+1)/2).floor,true)
-    end
-    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
+    hpgain=(attacker.totalhp+1)/2
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if pbRecoverMoveHP(attacker,attacker,hpgain)>0
     return 0
   end
 end
@@ -7286,14 +7043,18 @@ end
 ################################################################################
 class PokeBattle_Move_0D6 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.hp==attacker.totalhp
+    if !pbCanHealMoveTarget?(attacker,attacker)
       @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    attacker.pbRecoverHP(((attacker.totalhp+1)/2).floor,true)
+    hpgain=((attacker.totalhp+1)/2).floor
+    if attacker.effects[PBEffects::TributeRoostBoost]
+      hpgain = (hpgain*1.5).floor
+      attacker.effects[PBEffects::TributeRoostBoost] = false
+    end
     attacker.effects[PBEffects::Roost]=true
-    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if pbRecoverMoveHP(attacker,attacker,hpgain)>0
     return 0
   end
 end
@@ -7312,13 +7073,21 @@ class PokeBattle_Move_0D7 < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     attacker.effects[PBEffects::Wish]=2
-    if ($fefieldeffect == 3 || $fefieldeffect == 9 || $fefieldeffect == 29 ||
+    if ($fefieldeffect == 9 || $fefieldeffect == 29 ||
      $fefieldeffect == 31 || $fefieldeffect == 34)
       attacker.effects[PBEffects::WishAmount]=((attacker.totalhp+1)*0.75).floor
     else
       attacker.effects[PBEffects::WishAmount]=((attacker.totalhp+1)/2).floor
     end
     attacker.effects[PBEffects::WishMaker]=attacker.pokemonIndex
+    attacker.effects[PBEffects::WishAmount]=apply_tribute_healing(attacker,attacker.effects[PBEffects::WishAmount])
+    attacker.effects[PBEffects::TributeWishOverheal]=tribute_overheal?(attacker)
+    if attacker.hasWorkingAbility(:HEALER)
+      attacker.effects[PBEffects::WishAmount]=(attacker.effects[PBEffects::WishAmount]*1.1).floor
+      attacker.effects[PBEffects::HealerWish]=true
+    else
+      attacker.effects[PBEffects::HealerWish]=false
+    end
     return 0
   end
 end
@@ -7329,29 +7098,13 @@ end
 ################################################################################
 class PokeBattle_Move_0D8 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.hp==attacker.totalhp
+    if !pbCanHealMoveTarget?(attacker,attacker)
       @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
       return -1
     end
-    hpgain=0
-    if @battle.pbWeather==PBWeather::SUNNYDAY && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
-      hpgain=(attacker.totalhp*2/3).floor
-    elsif @battle.pbWeather!=0 && @battle.pbWeather!=PBWeather::SUNNYDAY
-      hpgain=(attacker.totalhp/4).floor
-    else
-      hpgain=(attacker.totalhp/2).floor
-      if $fefieldeffect == 4 || $fefieldeffect == 34 || $fefieldeffect == 35 || 
-       $fefieldeffect == 42 
-        if isConst?(@id,PBMoves,:MOONLIGHT)
-          hpgain=(attacker.totalhp*3/4).floor
-        else
-          hpgain=(attacker.totalhp/4).floor
-        end
-      end
-    end
+    hpgain=pbWeatherHealingAmount(attacker)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    attacker.pbRecoverHP(hpgain,true)
-    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if pbRecoverMoveHP(attacker,attacker,hpgain)>0
     return 0
   end
 end
@@ -7367,14 +7120,16 @@ class PokeBattle_Move_0D9 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if attacker.hp==attacker.totalhp
+    if attacker.hp==attacker.totalhp && !tribute_overheal?(attacker)
       @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     attacker.pbSleepSelf(3)
     @battle.pbDisplay(_INTL("{1} slept and became healthy!",attacker.pbThis))
-    hp=attacker.pbRecoverHP(attacker.totalhp-attacker.hp,true)
+    missing=attacker.totalhp-attacker.hp
+    amount=tribute_overheal?(attacker) ? attacker.totalhp : missing
+    hp=pbRecoverMoveHP(attacker,attacker,amount)
     @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if hp>0
     return 0
   end
@@ -7383,7 +7138,7 @@ end
 
 
 ################################################################################
-# Rings the user.  Ringed Pokémon gain 1/16 of max HP at the end of each round.
+# Rings the user.  Ringed PokÃ©mon gain 1/16 of max HP at the end of each round.
 ################################################################################
 class PokeBattle_Move_0DA < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -7401,7 +7156,7 @@ end
 
 
 ################################################################################
-# Ingrains the user.  Ingrained Pokémon gain 1/16 of max HP at the end of each
+# Ingrains the user.  Ingrained PokÃ©mon gain 1/16 of max HP at the end of each
 # round, and cannot flee or switch out.
 ################################################################################
 class PokeBattle_Move_0DB < PokeBattle_Move
@@ -7420,18 +7175,14 @@ end
 
 
 ################################################################################
-# Seeds the target.  Seeded Pokémon lose 1/8 of max HP at the end of each
-# round, and the Pokémon in the user's position gains the same amount.
+# Seeds the target.  Seeded PokÃ©mon lose 1/8 of max HP at the end of each
+# round, and the PokÃ©mon in the user's position gains the same amount.
 ################################################################################
 class PokeBattle_Move_0DC < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::LeechSeed]>=0 ||
        opponent.effects[PBEffects::Substitute]>0
       @battle.pbDisplay(_INTL("{1} evaded the attack!",opponent.pbThis))
-      return -1
-    end
-    if @battle.bossfight
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
       return -1
     end
     if opponent.pbHasType?(:GRASS)
@@ -7455,13 +7206,10 @@ class PokeBattle_Move_0DD < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
       hpgain=((opponent.damagestate.hplost+1)/2).floor
-      if opponent.hasWorkingAbility(:LIQUIDOOZE,true)
-        hpgain*=2 if ($fefieldeffect == 19 || $fefieldeffect == 26 || $fefieldeffect == 41)
-        attacker.pbReduceHP(hpgain,true)
-        @battle.pbDisplay(_INTL("{1} sucked up the liquid ooze!",attacker.pbThis))
-      else
+      hpgain=apply_tribute_healing(attacker,hpgain)
+      if !pbReverseDrain(attacker,opponent,hpgain)
         hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
-        attacker.pbRecoverHP(hpgain,true)
+        pbRecoverMoveHP(attacker,attacker,hpgain,amplified: true)
         @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
       end
     end
@@ -7480,9 +7228,12 @@ class PokeBattle_Move_0DE < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0 && hitnum==0
       hpgain=((opponent.damagestate.hplost+1)/2).floor
-      hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
-      attacker.pbRecoverHP(hpgain,true)
-      @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
+      hpgain=apply_tribute_healing(attacker,hpgain)
+      if !pbReverseDrain(attacker,opponent,hpgain)
+        hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
+        pbRecoverMoveHP(attacker,attacker,hpgain,amplified: true)
+        @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
+      end
     end
     return ret
   end
@@ -7496,20 +7247,17 @@ end
 class PokeBattle_Move_0DF < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if opponent.hp==opponent.totalhp
-      @battle.pbDisplay(_INTL("{1}'s HP is full!",opponent.pbThis))  
+    if !pbCanHealMoveTarget?(attacker,opponent)
+      @battle.pbDisplay(_INTL("{1}'s HP is full!",opponent.pbThis))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     hpgain=((opponent.totalhp+1)/2).floor
-     if isConst?(attacker.ability,PBAbilities,:MEGALAUNCHER)
-          hpgain=((opponent.totalhp+1)/1.33).floor
-       end
-    opponent.pbRecoverHP(hpgain,true)
-    @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis))  
+    hpgain=((opponent.totalhp+1)*3/4).floor if attacker.hasWorkingAbility(:MEGALAUNCHER)
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis)) if pbRecoverMoveHP(attacker,opponent,hpgain)>0
     return 0
   end
 end
@@ -7521,13 +7269,9 @@ end
 ################################################################################
 class PokeBattle_Move_0E0 < PokeBattle_Move
   def pbOnStartUse(attacker)
-    bearer=@battle.pbCheckGlobalAbility(:DAMP)
-    if $fefieldeffect == 3 ||  $fefieldeffect == 8
-      @battle.pbDisplay(_INTL("The dampness prevents the {1}!",@name))
-      return false
-    elsif bearer && !(bearer.moldbroken)
-      @battle.pbDisplay(_INTL("{1}'s {2} prevents {3} from using {4}!",
-         bearer.pbThis,PBAbilities.getName(bearer.ability),attacker.pbThis(true),@name))
+    damp=@battle.pbCheckGlobalAbility(:DAMP)
+    if damp && !@battle.pbCheckGlobalAbility(:HEADSTRONG)
+      @battle.pbDisplay(_INTL("{1}'s {2} prevented {3}!",damp.pbThis,PBAbilities.getName(damp.ability),name))
       return false
     end
     @battle.pbAnimation(@id,attacker,nil)
@@ -7546,13 +7290,13 @@ end
 # User faints (if successful).
 ################################################################################
 class PokeBattle_Move_0E1 < PokeBattle_Move
- 
+
   def pbMoveFailed(attacker, opponent)
     if opponent.effects[PBEffects::Protect]
       return true
     end
   end
- 
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if pbMoveFailed(attacker, opponent)
       @battle.pbDisplay(_INTL("#{opponent.pbThis} protected itself!"))
@@ -7564,8 +7308,8 @@ class PokeBattle_Move_0E1 < PokeBattle_Move
    end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     opponent.pbReduceHP(attacker.hp)
-    attacker.pbReduceHP(attacker.hp)  
- 
+    attacker.pbReduceHP(attacker.hp)
+
   end
 end
 
@@ -7601,10 +7345,10 @@ class PokeBattle_Move_0E2 < PokeBattle_Move
     if !prevented
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       showanim=true
-      if opponent.pbReduceStat(PBStats::ATTACK,2,false,showanim)
+      if opponent.pbReduceStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
         ret=0; showanim=false
       end
-      if opponent.pbReduceStat(PBStats::SPATK,2,false,showanim)
+      if opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker,showanim)
         ret=0; showanim=false
       end
     end
@@ -7616,7 +7360,7 @@ end
 
 
 ################################################################################
-# User faints.  The Pokémon that replaces the user is fully healed (HP and
+# User faints.  The PokÃ©mon that replaces the user is fully healed (HP and
 # status).  Fails if user won't be replaced.
 ################################################################################
 class PokeBattle_Move_0E3 < PokeBattle_Move
@@ -7636,7 +7380,7 @@ end
 
 
 ################################################################################
-# User faints.  The Pokémon that replaces the user is fully healed (HP, PP and
+# User faints.  The PokÃ©mon that replaces the user is fully healed (HP, PP and
 # status).  Fails if user won't be replaced.
 ################################################################################
 class PokeBattle_Move_0E4 < PokeBattle_Move
@@ -7660,34 +7404,23 @@ end
 ################################################################################
 class PokeBattle_Move_0E5 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
+    listeners=@battle.activeBattlerIndices.map { |index| @battle.battlers[index] }.reject do |battler|
+      battler.isFainted? || battler.effects[PBEffects::PerishSong]>0
     end
-
-    failed=true
-    for i in 0...4
-      if @battle.battlers[i].effects[PBEffects::PerishSong]==0 &&
-         (!@battle.battlers[i].hasWorkingAbility(:SOUNDPROOF) || @battle.battlers[i].moldbroken)
-        failed=false; break
-      end   
-    end
-    if failed
+    bypass_soundproof=@battle.pbCheckGlobalAbility(:HEADSTRONG) || attacker.pbBypassesTargetAbility?(self)
+    affected=listeners.reject { |battler| !bypass_soundproof && battler.hasWorkingAbility(:SOUNDPROOF) }
+    if affected.empty?
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     @battle.pbDisplay(_INTL("All Pokémon hearing the song will faint in three turns!"))
-    for i in 0...4
-      if @battle.battlers[i].effects[PBEffects::PerishSong]==0
-        if @battle.battlers[i].hasWorkingAbility(:SOUNDPROOF) && !(@battle.battlers[i].moldbroken)
-          @battle.pbDisplay(_INTL("{1}'s {2} blocks {3}!",@battle.battlers[i].pbThis,
-             PBAbilities.getName(@battle.battlers[i].ability),@name))
-        else
-          @battle.battlers[i].effects[PBEffects::PerishSong]=4
-          @battle.battlers[i].effects[PBEffects::PerishSongUser]=attacker.index
-        end
-      end
+    (listeners-affected).each do |battler|
+      @battle.pbDisplay(_INTL("{1}'s {2} blocks {3}!",battler.pbThis,PBAbilities.getName(battler.ability),@name))
+    end
+    affected.each do |battler|
+      battler.effects[PBEffects::PerishSong]=4
+      battler.effects[PBEffects::PerishSongUser]=attacker.index
     end
     return 0
   end
@@ -7712,12 +7445,8 @@ end
 ################################################################################
 # If user is KO'd before it next moves, the battler that caused it also faints.
 ################################################################################
-class PokeBattle_Move_0E7 < PokeBattle_Move  
+class PokeBattle_Move_0E7 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.bossfight
-      @battle.pbDisplay(_INTL("The opponent's aura suppressed the move!"))
-      return -1
-    end   
     if (attacker.previousMove != 186 || ($fefieldeffect==40))
       pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
       attacker.effects[PBEffects::DestinyBond]=true
@@ -7727,7 +7456,7 @@ class PokeBattle_Move_0E7 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       attacker.effects[PBEffects::DestinyRate]=1
       return -1
-    end    
+    end
   end
 end
 
@@ -7738,27 +7467,17 @@ end
 ################################################################################
 class PokeBattle_Move_0E8 < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !ratesharers.include?(attacker.previousMove)
+    if !(PBStuff::RATESHARER).include?(attacker.previousMove)
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
-    if (@battle.doublebattle && attacker == priority[3]) || (!@battle.doublebattle && attacker == priority[1])
+    if (@battle.doublebattle && attacker == priority[3]) || (!@battle.doublebattle && attacker == priority[1]) || attacker.effects[PBEffects::Endure]
       attacker.effects[PBEffects::ProtectRate]=1
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
       attacker.effects[PBEffects::Endure]=true
       attacker.effects[PBEffects::ProtectRate]*=2
       @battle.pbAnimation(@id,attacker,nil)
@@ -7770,7 +7489,7 @@ class PokeBattle_Move_0E8 < PokeBattle_Move
       return -1
     end
   end
-end 
+end
 
 
 
@@ -7789,20 +7508,8 @@ end
 class PokeBattle_Move_0EA < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if @battle.opponent
-      if !@battle.pbCanChooseNonActive?(attacker.index)
-        @battle.pbDisplay(_INTL("But it failed!"))
-        return -1
-      end
-      pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-      @battle.pbDisplay(_INTL("{1} went back to {2}!",attacker.pbThis,@battle.pbGetOwner(attacker.index).name))
-      newpoke=0
-      newpoke=@battle.pbSwitchInBetween(attacker.index,true,false)
-      @battle.pbMessagesOnReplace(attacker.index,newpoke)
-      attacker.pbResetForm
-      @battle.pbReplace(attacker.index,newpoke)
-      @battle.pbOnActiveOne(attacker)
-      attacker.pbAbilitiesOnSwitchIn(true)
-      return 0
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
     elsif @battle.pbCanRun?(attacker.index)
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       @battle.pbDisplay(_INTL("{1} fled from battle!",attacker.pbThis))
@@ -7826,12 +7533,22 @@ class PokeBattle_Move_0EB < PokeBattle_Move
     if isConst?(@id,PBMoves,:ROAR) && $fefieldeffect == 8
       @battle.pbDisplay(_INTL("What are ya doin' in my swamp?!"))
     end
-    if $fefieldeffect == 44  
-      if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)  
-        attacker.pbIncreaseStat(PBStats::ATTACK,2,false)  
-      end  
-      @battle.pbDisplay(_INTL("{1} can't be switched out on Colosseum Field!",opponent.pbThis))  
-      return -1        
+    if $fefieldeffect == 47
+      chip = (opponent.totalhp/6).floor
+      if opponent.pbReduceHP(chip,true)>0
+        @battle.pbDisplay(_INTL("{1} was battered by flying pages!",opponent.pbThis))
+      end
+      if opponent.isFainted?
+        opponent.pbFaint
+        return 0
+      end
+    end
+    if $fefieldeffect == 44
+      if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker)
+      end
+      @battle.pbDisplay(_INTL("{1} can't be switched out on Colosseum Field!",opponent.pbThis))
+      return -1
     end
     if isConst?(opponent.ability,PBAbilities,:SUCTIONCUPS) && !(opponent.moldbroken)
       @battle.pbDisplay(_INTL("{1} anchored itself with {2}!",opponent.pbThis,PBAbilities.getName(opponent.ability)))
@@ -7841,7 +7558,7 @@ class PokeBattle_Move_0EB < PokeBattle_Move
       @battle.pbDisplay(_INTL("{1} anchored itself with its roots!",opponent.pbThis))
       return -1
     end
-    if !@battle.opponent && !$game_switches[1500]
+    if !@battle.opponent && !@battle.isBossBattle?
       if opponent.level>=attacker.level
         @battle.pbDisplay(_INTL("But it failed!"))
         return -1
@@ -7859,7 +7576,7 @@ class PokeBattle_Move_0EB < PokeBattle_Move
         @battle.pbDisplay(_INTL("But it failed!"))
         return -1
       end
-        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)    
+        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
         opponent.forcedSwitch = true
       return 0
     end
@@ -7872,36 +7589,34 @@ end
 ################################################################################
 class PokeBattle_Move_0EC < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    opponent.vanished=true
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if !attacker.isFainted? && !opponent.isFainted? &&
-     opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute && 
-     (!opponent.hasWorkingAbility(:SUCTIONCUPS) || opponent.moldbroken) &&
-     !opponent.effects[PBEffects::Ingrain] && !(attacker.hasWorkingAbility(:PARENTALBOND) && hitnum==0)
-      if !@battle.opponent
-        if !(opponent.level>attacker.level) && !opponent.isBoss
-          @battle.decision=3 # Set decision to escaped
-        end
-      else
-        choices=[]
-        party=@battle.pbParty(opponent.index)
-        for i in 0..party.length-1
-          choices[choices.length]=i if @battle.pbCanSwitchLax?(opponent.index,i,false)
-        end
-        if choices.length>0
-         # pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-          opponent.forcedSwitch = true
-        else
-          opponent.vanished=false
-          @battle.pbCommonAnimation("Fade in",opponent,nil)            
-        end
+    return ret if attacker.isFainted? || opponent.isFainted? ||
+      opponent.damagestate.calcdamage<=0 || opponent.damagestate.substitute ||
+      (attacker.hasWorkingAbility(:PARENTALBOND) && hitnum==0)
+    if @battle.opponent && last_opponent?(opponent)
+      pbLastOpponentEffect(attacker,opponent)
+    elsif (!opponent.hasWorkingAbility(:SUCTIONCUPS) || opponent.moldbroken) &&
+          !opponent.effects[PBEffects::Ingrain]
+      if @battle.opponent
+        opponent.forcedSwitch=true if @battle.pbCanChooseNonActive?(opponent.index)
+      elsif opponent.level<=attacker.level && !opponent.isbossmon
+        @battle.decision=3
       end
     end
     return ret
   end
+
+  def pbBaseDamage(basedmg,attacker,opponent)
+    return last_opponent?(opponent) ? (basedmg*1.5).floor : basedmg
+  end
+
+  def last_opponent?(opponent)
+    @battle.pbParty(opponent.index).count { |pokemon| pokemon && !pokemon.isEgg? && pokemon.hp>0 }==1
+  end
+
+  def pbLastOpponentEffect(attacker,opponent)
+  end
 end
-
-
 
 ################################################################################
 # User switches out.  Various effects affecting the user are passed to the
@@ -7934,15 +7649,15 @@ end
 class PokeBattle_Move_0EE < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     attacker.vanished=true
-    ret=super(attacker,opponent,hitnum,alltargets,showanimation)    
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if !attacker.isFainted? && @battle.pbCanChooseNonActive?(attacker.index) &&
        !@battle.pbAllFainted?(@battle.pbParty(opponent.index)) && !(attacker.hasWorkingAbility(:PARENTALBOND) && hitnum==0)
-      if !attacker.effects[PBEffects::Pursuit]==true && !attacker.isFainted?        
+      if !attacker.effects[PBEffects::Pursuit]==true && !attacker.isFainted?
         attacker.userSwitch = true if pbTypeModifier(@type,attacker,opponent)!=0
       end
     else
       attacker.vanished=false
-      @battle.pbCommonAnimation("Fade in",attacker,nil)          
+      @battle.pbCommonAnimation("Fade in",attacker,nil)
     end
     return ret
   end
@@ -7955,7 +7670,8 @@ end
 ################################################################################
 class PokeBattle_Move_0EF < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.effects[PBEffects::MeanLook]>=0 || 
+    if (opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken) ||
+       opponent.effects[PBEffects::MeanLook]>=0 ||
        ((opponent.hasWorkingAbility(:MUMMY) || @battle.SilvallyCheck(opponent, "ghost")) && $fefieldeffect==40) ||
        opponent.effects[PBEffects::Substitute]>0
       @battle.pbDisplay(_INTL("But it failed!"))
@@ -7996,7 +7712,7 @@ end
 
 ################################################################################
 # User steals the target's item, if the user has none itself.
-# Items stolen from wild Pokémon are kept after the battle.
+# Items stolen from wild PokÃ©mon are kept after the battle.
 ################################################################################
 class PokeBattle_Move_0F1 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -8008,22 +7724,21 @@ class PokeBattle_Move_0F1 < PokeBattle_Move
         @battle.pbDisplay(_INTL("{1}'s {2} made {3} ineffective!",opponent.pbThis,abilityname,@name))
       elsif !@battle.pbIsUnlosableItem(opponent,opponent.item) &&
             !@battle.pbIsUnlosableItem(attacker,opponent.item) &&
-            attacker.item==0 && !opponent.isBoss &&
+            attacker.item==0 &&
             (@battle.opponent || !@battle.pbIsOpposing?(attacker.index))
         itemname=PBItems.getName(opponent.item)
-        attacker.item=opponent.item
-        opponent.item=0
+        attacker.pbSwapHeldItems(opponent)
         opponent.effects[PBEffects::ChoiceBand]=-1
         if !@battle.opponent && # In a wild battle
            attacker.pokemon.itemInitial==0 &&
-           opponent != attacker.pbPartner &&
+           !attacker.sameSideBattlers(false).include?(opponent) &&
            opponent.pokemon.itemInitial==attacker.item
           attacker.pokemon.itemInitial=attacker.item
           opponent.pokemon.itemInitial=0
         end
         if isConst?(@id,PBMoves,:THIEF)
           @battle.pbCommonAnimation("Thief",attacker,opponent)
-        else          
+        else
           @battle.pbCommonAnimation("Covet",attacker,opponent)
         end
         @battle.pbDisplay(_INTL("{1} stole {2}'s {3}!",attacker.pbThis,opponent.pbThis(true),itemname))
@@ -8051,8 +7766,8 @@ class PokeBattle_Move_0F2 < PokeBattle_Move
     end
     if @battle.pbIsUnlosableItem(opponent,opponent.item) ||
        @battle.pbIsUnlosableItem(attacker,opponent.item) ||
-       @battle.pbIsUnlosableItem(opponent,attacker.item) || opponent.isBoss || 
-       @battle.pbIsUnlosableItem(attacker,attacker.item) || opponent.premega 
+       @battle.pbIsUnlosableItem(opponent,attacker.item) ||
+       @battle.pbIsUnlosableItem(attacker,attacker.item) || opponent.premega
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
@@ -8066,9 +7781,7 @@ class PokeBattle_Move_0F2 < PokeBattle_Move
     oldoppitem=opponent.item
     oldattitemname=PBItems.getName(oldattitem)
     oldoppitemname=PBItems.getName(oldoppitem)
-    tmpitem=attacker.item
-    attacker.item=opponent.item
-    opponent.item=tmpitem
+    attacker.pbSwapHeldItems(opponent)
     if !@battle.opponent && # In a wild battle
        attacker.pokemon.itemInitial==oldattitem &&
        opponent.pokemon.itemInitial==oldoppitem
@@ -8113,8 +7826,7 @@ class PokeBattle_Move_0F3 < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     itemname=PBItems.getName(attacker.item)
-    opponent.item=attacker.item
-    attacker.item=0
+    attacker.pbSwapHeldItems(opponent)
     attacker.effects[PBEffects::ChoiceBand]=-1
     if !@battle.opponent && # In a wild battle
        opponent.pokemon.itemInitial==0 &&
@@ -8215,7 +7927,7 @@ class PokeBattle_Move_0F7 < PokeBattle_Move
                :STONEPLATE,:THICKCLUB,:TOXICPLATE,:ZAPPLATE],
         80 => [:DAWNSTONE,:DUSKSTONE,:ELECTIRIZER,:MAGMARIZER,:ODDKEYSTONE,
                :OVALSTONE,:PROTECTOR,:QUICKCLAW,:RAZORCLAW,:SHINYSTONE,
-               :STICKYBARB,:ASSAULTVEST,:CHIPPEDPOT,:CRACKEDPOT, 
+               :STICKYBARB,:ASSAULTVEST,:CHIPPEDPOT,:CRACKEDPOT,
                :HEAVYDUTYBOOTS,:BLUNDERPOLICY, :WEAKNESSPOLICY],
         70 => [:BURNDRIVE,:CHILLDRIVE,:DOUSEDRIVE,:DRAGONFANG,:POISONBARB,
                :POWERANKLET,:POWERBAND,:POWERBELT,:POWERBRACER,:POWERLENS,
@@ -8282,8 +7994,9 @@ class PokeBattle_Move_0F7 < PokeBattle_Move
     return true if attacker.item==0 ||
                    @battle.pbIsUnlosableItem(attacker,attacker.item) ||
                    pbIsPokeBall?(attacker.item) ||
-                   attacker.hasWorkingAbility(:KLUTZ) ||
-                   attacker.effects[PBEffects::Embargo]>0
+                   attacker.pbKlutzActive? ||
+                   attacker.effects[PBEffects::Embargo]>0 ||
+                   attacker.effects[PBEffects::MultiTurnAttack]==PBMoves::BINDINGWORD
     for i in flingarray.keys
       data=flingarray[i]
       if data
@@ -8329,21 +8042,20 @@ class PokeBattle_Move_0F7 < PokeBattle_Move
           opponent.pbBurn(attacker)
           @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
         end
-      elsif attacker.hasWorkingItem(:KINGSROCK) ||
-            attacker.hasWorkingItem(:RAZORFANG)
+      elsif attacker.hasWorkingItem(:RAZORFANG)
         if !opponent.hasWorkingAbility(:INNERFOCUS) &&
            opponent.effects[PBEffects::Substitute]==0 &&
            opponent.status!=PBStatuses::SLEEP && opponent.status!=PBStatuses::FROZEN
           opponent.effects[PBEffects::Flinch]=true
         end
       elsif attacker.hasWorkingItem(:LIGHTBALL)
-         if opponent.pbCanParalyze?(false)
+        if opponent.pbCanParalyze?(false)
           opponent.pbParalyze(attacker)
-          @battle.pbDisplay(_INTL("{1} was paralyzed!  It may be unable to move!",opponent.pbThis))
+          @battle.pbDisplay(_INTL("{1} was paralyzed! It may be unable to move!",opponent.pbThis))
         end
       elsif attacker.hasWorkingItem(:MENTALHERB)
         if opponent.effects[PBEffects::Attract]>=0
-          opponent.effects[PBEffects::Attract]=-1
+          opponent.pbCureAttract
           @battle.pbDisplay(_INTL("{1}'s {2} cured {3}'s love problem!",
              attacker.pbThis,PBItems.getName(attacker.item),opponent.pbThis(true)))
         end
@@ -8365,6 +8077,9 @@ class PokeBattle_Move_0F7 < PokeBattle_Move
                     PBStats::EVASION,PBStats::ACCURACY]
             if opponent.stages[i]<0
               opponent.stages[i]=0; reducedstats=true
+            end
+            if opponent.effects[PBEffects::StatChangeHolder][i] < 0
+              opponent.effects[PBEffects::StatChangeHolder][i] = 0 ; reducedstats=true
             end
           end
           break if !reducedstats
@@ -8392,7 +8107,7 @@ class PokeBattle_Move_0F8 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::Embargo]=5
+    opponent.effects[PBEffects::Embargo]=pbMoveDuration(attacker,5)
     @battle.pbDisplay(_INTL("{1} can't use items anymore!",opponent.pbThis))
     return 0
   end
@@ -8416,14 +8131,15 @@ class PokeBattle_Move_0F9 < PokeBattle_Move
       @battle.pbDisplay(_INTL("The area returned to normal!"))
     else
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-      @battle.field.effects[PBEffects::MagicRoom]=5
-      if $fefieldeffect == 35 || $fefieldeffect == 37 || # New World
-         isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
-        @battle.field.effects[PBEffects::MagicRoom]=8
+      @battle.field.effects[PBEffects::MagicRoom]=pbMoveDuration(attacker,5)
+      if $fefieldeffect == 35 || $fefieldeffect == 37 || # New World, Psychic Field
+         @battle.field.effects[PBEffects::PsychicTerrain]>0 || # Psychic Terrain overlay
+         attacker.hasWorkingItem(:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::MagicRoom]=pbMoveDuration(attacker,8)
       end
       if $fefieldeffect == 38
         rnd=@battle.pbRandom(6)
-        @battle.field.effects[PBEffects::MagicRoom]=3+rnd
+        @battle.field.effects[PBEffects::MagicRoom]=pbMoveDuration(attacker,3+rnd)
       end
       @battle.pbDisplay(_INTL("It created a bizarre area in which Pokémon's held items lose their effects!"))
     end
@@ -8439,12 +8155,15 @@ end
 class PokeBattle_Move_0FA < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+    if opponent.damagestate.calcdamage>0 &&
        !attacker.hasWorkingAbility(:ROCKHEAD) &&
        !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
        !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
-      attacker.pbReduceHP([1,((opponent.damagestate.hplost+2)/4).floor].max)
-      @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,((opponent.damagestate.hplost+2)/4).floor].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
     end
     return ret
   end
@@ -8458,12 +8177,15 @@ end
 class PokeBattle_Move_0FB < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+    if opponent.damagestate.calcdamage>0 &&
        !attacker.hasWorkingAbility(:ROCKHEAD) &&
        !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
        !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
-      attacker.pbReduceHP([1,((opponent.damagestate.hplost+1)/3).floor].max)
-      @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,((opponent.damagestate.hplost+1)/3).floor].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
     end
     return ret
   end
@@ -8477,12 +8199,15 @@ end
 class PokeBattle_Move_0FC < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+    if opponent.damagestate.calcdamage>0 &&
        !attacker.hasWorkingAbility(:ROCKHEAD) &&
        !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
        !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
-      attacker.pbReduceHP([1,((opponent.damagestate.hplost+1)/2).floor].max)
-      @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,((opponent.damagestate.hplost+1)/2).floor].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
     end
     return ret
   end
@@ -8497,12 +8222,15 @@ end
 class PokeBattle_Move_0FD < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+    if opponent.damagestate.calcdamage>0 &&
        !attacker.hasWorkingAbility(:ROCKHEAD) &&
        !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
        !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
-      attacker.pbReduceHP([1,((opponent.damagestate.hplost+1)/3).floor].max)
-      @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,((opponent.damagestate.hplost+1)/3).floor].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
     end
     return ret
   end
@@ -8510,7 +8238,7 @@ class PokeBattle_Move_0FD < PokeBattle_Move
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanParalyze?(false)
     opponent.pbParalyze(attacker)
-    @battle.pbDisplay(_INTL("{1} was paralyzed!  It may be unable to move!",opponent.pbThis))
+    @battle.pbDisplay(_INTL("{1} was paralyzed! It may be unable to move!",opponent.pbThis))
     return true
   end
 end
@@ -8524,12 +8252,15 @@ end
 class PokeBattle_Move_0FE < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute &&
+    if opponent.damagestate.calcdamage>0 &&
        !attacker.hasWorkingAbility(:ROCKHEAD) &&
        !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
        !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
-      attacker.pbReduceHP([1,((opponent.damagestate.hplost+1)/3).floor].max)
-      @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,((opponent.damagestate.hplost+1)/3).floor].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
     end
     return ret
   end
@@ -8538,6 +8269,30 @@ class PokeBattle_Move_0FE < PokeBattle_Move
     return false if !opponent.pbCanBurn?(false)
     opponent.pbBurn(attacker)
     @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+    return true
+  end
+end
+
+################################################################################
+# Submission deals 1/4 recoil and may crush the target.
+################################################################################
+class PokeBattle_Move_BB9 < PokeBattle_Move_0FA
+  def pbAdditionalEffect(attacker,opponent)
+    return false if !opponent.pbCanCrush?(false)
+    opponent.pbCrush(attacker)
+    @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+    return true
+  end
+end
+
+################################################################################
+# Wild Charge deals 1/4 recoil and may paralyze the target.
+################################################################################
+class PokeBattle_Move_BBA < PokeBattle_Move_0FA
+  def pbAdditionalEffect(attacker,opponent)
+    return false if !opponent.pbCanParalyze?(false)
+    opponent.pbParalyze(attacker)
+    @battle.pbDisplay(_INTL("{1} was paralyzed! It may be unable to move!",opponent.pbThis))
     return true
   end
 end
@@ -8566,34 +8321,34 @@ class PokeBattle_Move_0FF < PokeBattle_Move
       return -1
     end
     if ($fefieldeffect == 35 || $fefieldeffect == 38)
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     rainbowhold=0
     if @battle.weather==PBWeather::RAINDANCE
       rainbowhold=5
-      if isConst?(attacker.item,PBItems,:HEATROCK) || $fefieldeffect == 12 || $fefieldeffect == 43
+      if attacker.hasWorkingItem(:HEATROCK) || $fefieldeffect == 12 || $fefieldeffect == 43
         rainbowhold=8
       end
     end
     @battle.weather=PBWeather::SUNNYDAY
-    @battle.weatherduration=5
-    @battle.weatherduration=8 if (isConst?(attacker.item,PBItems,:HEATROCK) ||
+    @battle.weatherduration=pbMoveDuration(attacker,5)
+    @battle.weatherduration=pbMoveDuration(attacker,8) if (attacker.hasWorkingItem(:HEATROCK) ||
      $fefieldeffect == 12 || $fefieldeffect == 27 || $fefieldeffect == 28 ||
-     $fefieldeffect == 43)
+     $fefieldeffect == 43 || $fefieldeffect == 46)
     @battle.pbCommonAnimation("Sunny",nil,nil)
     @battle.pbDisplay(_INTL("The sunlight turned harsh!"))
     if rainbowhold != 0
       if ($fefieldeffect != 9) && (!$game_switches[1497])
         @battle.pbCommonAnimation("RainbowT",nil,nil)
       end
-      if $febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0
+      if $febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0
         @battle.pbDisplay(_INTL("The weather created a rainbow!"))
-        @battle.field.effects[PBEffects::Rainbow]= rainbowhold
+        @battle.field.effects[PBEffects::Rainbow]= pbMoveDuration(attacker,rainbowhold)
       else
-        @battle.field.effects[PBEffects::Terrain]=rainbowhold
-        @battle.field.effects[PBEffects::Rainbow]= rainbowhold
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,rainbowhold)
+        @battle.field.effects[PBEffects::Rainbow]= pbMoveDuration(attacker,rainbowhold)
         $fefieldeffect = 9
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The weather created a rainbow!"))
@@ -8603,9 +8358,9 @@ class PokeBattle_Move_0FF < PokeBattle_Move
     return 0
   end
 end
- 
- 
- 
+
+
+
 ################################################################################
 # Starts rainy weather.
 ################################################################################
@@ -8628,20 +8383,20 @@ class PokeBattle_Move_100 < PokeBattle_Move
       return -1
     end
     if ($fefieldeffect == 35 || $fefieldeffect == 38)
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     rainbowhold=0
     if @battle.weather==PBWeather::SUNNYDAY
       rainbowhold=5
-      if isConst?(attacker.item,PBItems,:DAMPROCK) || $fefieldeffect == 6 || $fefieldeffect == 43
+      if attacker.hasWorkingItem(:DAMPROCK) || $fefieldeffect == 6 || $fefieldeffect == 43
         rainbowhold=8
       end
     end
     @battle.weather=PBWeather::RAINDANCE
-    @battle.weatherduration=5
-    @battle.weatherduration=8 if (isConst?(attacker.item,PBItems,:DAMPROCK) ||
+    @battle.weatherduration=pbMoveDuration(attacker,5)
+    @battle.weatherduration=pbMoveDuration(attacker,8) if (attacker.hasWorkingItem(:DAMPROCK) ||
      $fefieldeffect == 6 || $fefieldeffect == 43)
     @battle.pbCommonAnimation("Rain",nil,nil)
     @battle.pbDisplay(_INTL("It started to rain!"))
@@ -8649,12 +8404,12 @@ class PokeBattle_Move_100 < PokeBattle_Move
       if ($fefieldeffect != 9) && (!$game_switches[1497])
         @battle.pbCommonAnimation("RainbowT",nil,nil)
       end
-      if $febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0
+      if $febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0
         @battle.pbDisplay(_INTL("The weather created a rainbow!"))
-        @battle.field.effects[PBEffects::Rainbow]= rainbowhold
+        @battle.field.effects[PBEffects::Rainbow]= pbMoveDuration(attacker,rainbowhold)
       else
-        @battle.field.effects[PBEffects::Terrain]=rainbowhold
-        @battle.field.effects[PBEffects::Rainbow]= rainbowhold
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,rainbowhold)
+        @battle.field.effects[PBEffects::Rainbow]= pbMoveDuration(attacker,rainbowhold)
         $fefieldeffect = 9
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The weather created a rainbow!"))
@@ -8688,13 +8443,13 @@ class PokeBattle_Move_101 < PokeBattle_Move
       return -1
     end
     if ($fefieldeffect == 35 || $fefieldeffect == 38)
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     @battle.weather=PBWeather::SANDSTORM
-    @battle.weatherduration=5
-    @battle.weatherduration=8 if (isConst?(attacker.item,PBItems,:SMOOTHROCK) || 
+    @battle.weatherduration=pbMoveDuration(attacker,5)
+    @battle.weatherduration=pbMoveDuration(attacker,8) if (attacker.hasWorkingItem(:SMOOTHROCK) ||
      $fefieldeffect == 12 || $fefieldeffect == 20 || $fefieldeffect == 43)
     @battle.pbCommonAnimation("Sandstorm",nil,nil)
     @battle.pbDisplay(_INTL("A sandstorm brewed!"))
@@ -8716,8 +8471,8 @@ class PokeBattle_Move_102 < PokeBattle_Move
     elsif @battle.field.effects[PBEffects::HarshSunlight]
       @battle.pbDisplay(_INTL("The extremely harsh sunlight was not lessened at all!"))
       return -1
-    elsif @battle.weather==PBWeather::STRONGWINDS && ($fefieldeffect==43 || 
-     @battle.battlers[0].hasWorkingAbility(:DELTASTREAM) || @battle.battlers[1].hasWorkingAbility(:DELTASTREAM) || 
+    elsif @battle.weather==PBWeather::STRONGWINDS && ($fefieldeffect==43 ||
+     @battle.battlers[0].hasWorkingAbility(:DELTASTREAM) || @battle.battlers[1].hasWorkingAbility(:DELTASTREAM) ||
      @battle.battlers[2].hasWorkingAbility(:DELTASTREAM) || @battle.battlers[3].hasWorkingAbility(:DELTASTREAM))
       @battle.pbDisplay(_INTL("The mysterious air current blows on regardless!"))
       return -1
@@ -8727,15 +8482,15 @@ class PokeBattle_Move_102 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if ($fefieldeffect == 7 || $fefieldeffect == 16 || 
+    if ($fefieldeffect == 7 || $fefieldeffect == 16 ||
      $fefieldeffect == 32 || $fefieldeffect == 35 || $fefieldeffect == 38)
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     @battle.weather=PBWeather::HAIL
-    @battle.weatherduration=5
-    @battle.weatherduration=8 if (isConst?(attacker.item,PBItems,:ICYROCK) ||
+    @battle.weatherduration=pbMoveDuration(attacker,5)
+    @battle.weatherduration=pbMoveDuration(attacker,8) if (attacker.hasWorkingItem(:ICYROCK) ||
      $fefieldeffect == 13 || $fefieldeffect  == 28 || $fefieldeffect == 39 ||
      $fefieldeffect == 43)
     @battle.pbCommonAnimation("Hail",nil,nil)
@@ -8760,7 +8515,7 @@ class PokeBattle_Move_103 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     elsif $fefieldeffect == 21 || $fefieldeffect == 26
-      @battle.pbDisplay(_INTL("...The spikes sunk into the water and vanished!"))
+      @battle.pbDisplay(_INTL("...The spikes sank into the water and vanished!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -8768,12 +8523,12 @@ class PokeBattle_Move_103 < PokeBattle_Move
       next if !(attacker.pbIsOpposing?(i))
       if (@battle.battlers[i]).hasWorkingAbility(:MAGICBOUNCE) || (@battle.battlers[i]).effects[PBEffects::MagicCoat] ||
        @battle.SilvallyCheck((@battle.battlers[i]), "psychic")
-         attacker.pbOwnSide.effects[PBEffects::Spikes]+=1 if attacker.pbOwnSide.effects[PBEffects::Spikes]<3
+         attacker.pbOwnSide.effects[PBEffects::Spikes]+=1
          @battle.pbDisplay(_INTL("{1} bounced the Spikes back!",(@battle.battlers[i]).pbThis))
        return 0
        break
       end
-    end       
+    end
     attacker.pbOpposingSide.effects[PBEffects::Spikes]+=1
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("Spikes were scattered all around the feet of the foe's team!"))
@@ -8783,37 +8538,34 @@ class PokeBattle_Move_103 < PokeBattle_Move
     return 0
   end
 end
- 
- 
- 
+
 ################################################################################
-# Entry hazard.  Lays poison spikes on the opposing side (max. 2 layers).
+# Entry hazard.  Lays poison barbs on the opposing side (1 layer only).
 ################################################################################
 class PokeBattle_Move_104 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.pbOpposingSide.effects[PBEffects::ToxicSpikes]>=2 || $fefieldeffect == 43
+    if attacker.pbOpposingSide.effects[PBEffects::ToxicSpikes]>0 || $fefieldeffect == 43
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     elsif $fefieldeffect == 21 || $fefieldeffect == 26
-      @battle.pbDisplay(_INTL("...The spikes sunk into the water and vanished!"))
+      @battle.pbDisplay(_INTL("...The barbs sank into the water and vanished!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in 0...4
-      next if !(attacker.pbIsOpposing?(i))
-      if (@battle.battlers[i]).hasWorkingAbility(:MAGICBOUNCE) || (@battle.battlers[i]).effects[PBEffects::MagicCoat] ||
-       @battle.SilvallyCheck((@battle.battlers[i]), "psychic")
-         attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]+=1 if attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]<2
-         @battle.pbDisplay(_INTL("{1} bounced the Toxic Spikes back!",(@battle.battlers[i]).pbThis))
-       return 0
-       break
-      end
-    end     
-    attacker.pbOpposingSide.effects[PBEffects::ToxicSpikes]+=1
+    reflector=attacker.opposingLivingBattlers.find do |foe|
+      foe.hasWorkingAbility(:MAGICBOUNCE) || foe.effects[PBEffects::MagicCoat] ||
+        @battle.SilvallyCheck(foe,PBTypes::PSYCHIC)
+    end
+    if reflector
+      attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]=1
+      @battle.pbDisplay(_INTL("{1} bounced the Poison Barbs back!",reflector.pbThis))
+      return 0
+    end
+    attacker.pbOpposingSide.effects[PBEffects::ToxicSpikes] = 1
     if !@battle.pbIsOpposing?(attacker.index)
-      @battle.pbDisplay(_INTL("Poison spikes were scattered all around the foe's team's feet!"))
+      @battle.pbDisplay(_INTL("Poison barbs were scattered all around the foe's team's feet!"))
     else
-      @battle.pbDisplay(_INTL("Poison spikes were scattered all around your team's feet!"))
+      @battle.pbDisplay(_INTL("Poison barbs were scattered all around your team's feet!"))
     end
     return 0
   end
@@ -8839,7 +8591,7 @@ class PokeBattle_Move_105 < PokeBattle_Move
        return 0
        break
       end
-    end       
+    end
     attacker.pbOpposingSide.effects[PBEffects::StealthRock]=true
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("Pointed stones float in the air around your foe's team!"))
@@ -8859,24 +8611,24 @@ class PokeBattle_Move_106 < PokeBattle_Move
   # THIS ONE IS GRASS PLEDGE
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if $fefieldeffect != 35 
-      if $fepledgefield == 2 # Water 
+    if $fefieldeffect != 35
+      if $fepledgefield == 2 # Water
         # instantiate marsh field
         $fepledgefield = 0
         $fetempfield = 8 #Configure this per move
         $fefieldeffect = $fetempfield
-        @battle.field.effects[PBEffects::Terrain]=4
-        @battle.field.effects[PBEffects::Terrain]=7 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,4)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The pledges combined and formed a swamp!"))
         @battle.seedCheck
       elsif $fepledgefield == 1 # Fire
-        # instantiate burning field 
+        # instantiate burning field
         $fepledgefield = 0
         $fetempfield = 7 #Configure this per move
         $fefieldeffect = $fetempfield
-        @battle.field.effects[PBEffects::Terrain]=4
-        @battle.field.effects[PBEffects::Terrain]=7 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,4)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The pledges combined and set the field ablaze!"))
         @battle.seedCheck
@@ -8889,49 +8641,38 @@ class PokeBattle_Move_106 < PokeBattle_Move
     return ret
   end
 end
- 
- 
- 
+
+
+
 ################################################################################
 # If used after ally's Water Pledge, makes a rainbow appear on the user's side.
 ################################################################################
 class PokeBattle_Move_107 < PokeBattle_Move
   # THIS ONE IS FIRE PLEDGE
   def pbOnStartUse(attacker)
-    if $fefieldeffect == 11
-      bearer=@battle.pbCheckGlobalAbility(:DAMP)
-      if bearer && $fefieldeffect == 11 #Corrosive Mist Field
-        @battle.pbDisplay(_INTL("{1}'s {2} prevents {3} from using {4}!",
-        bearer.pbThis,PBAbilities.getName(bearer.ability),attacker.pbThis(true),@name))
-        return false
-      end
-      for i in 0...4
-        @battle.battlers[i].pbReduceHP(@battle.battlers[i].hp)
-      end
-    end
     return true
   end
- 
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if $fefieldeffect != 35 
+    if $fefieldeffect != 35
       if $fepledgefield == 2 # Water
         # instantiate rainbow field
         $fepledgefield = 0
         $fetempfield = 9 #Configure this per move
         $fefieldeffect = $fetempfield
-        @battle.field.effects[PBEffects::Terrain]=4
-        @battle.field.effects[PBEffects::Terrain]=7 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,4)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
-        @battle.pbDisplay(_INTL("The pledges combined to form a rainbow!")) 
+        @battle.pbDisplay(_INTL("The pledges combined to form a rainbow!"))
         @battle.seedCheck
       elsif $fepledgefield == 3 # Grass
         # instantiate burning field
         $fepledgefield = 0
         $fetempfield = 7 #Configure this per move
         $fefieldeffect = $fetempfield
-        @battle.field.effects[PBEffects::Terrain]=4
-        @battle.field.effects[PBEffects::Terrain]=7 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,4)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The pledges combined and set the field ablaze!"))
         @battle.seedCheck
@@ -8944,32 +8685,32 @@ class PokeBattle_Move_107 < PokeBattle_Move
     return ret
   end
 end
- 
+
 ################################################################################
 # If used after ally's Grass Pledge, makes a swamp appear on the opposing side.
 ################################################################################
 class PokeBattle_Move_108 < PokeBattle_Move
-  # THIS ONE IS WATER PLEDGE 
+  # THIS ONE IS WATER PLEDGE
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if $fefieldeffect != 35 
+    if $fefieldeffect != 35
       if $fepledgefield == 1 # Fire
         # instantiate rainbow field
         $fepledgefield = 0
         $fetempfield = 9 #Configure this per move
         $fefieldeffect = $fetempfield
-        @battle.field.effects[PBEffects::Terrain]=4
-        @battle.field.effects[PBEffects::Terrain]=7 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,4)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The pledges combined to form a rainbow!"))
         @battle.seedCheck
       elsif $fepledgefield == 3 # Grass
-        # instantiate marsh field     
+        # instantiate marsh field
         $fepledgefield = 0
         $fetempfield = 8 #Configure this per move
         $fefieldeffect = $fetempfield
-        @battle.field.effects[PBEffects::Terrain]=4
-        @battle.field.effects[PBEffects::Terrain]=7 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,4)
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,7) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The pledges combined and formed a swamp!"))
         @battle.seedCheck
@@ -8984,28 +8725,19 @@ class PokeBattle_Move_108 < PokeBattle_Move
 end
 
 ################################################################################
-# Scatters coins that the player picks up after winning the battle.
+# If the opponent dies, increase attack by 3 stages
 ################################################################################
 class PokeBattle_Move_109 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0
-      if @battle.pbOwnedByPlayer?(attacker.index)
-        @battle.extramoney+=5*attacker.level
-        if $fefieldeffect == 6 || $fefieldeffect == 32
-          @battle.extramoney+=495*attacker.level
-        end
-        @battle.extramoney=MAXMONEY if @battle.extramoney>MAXMONEY
-      end
-      if $fefieldeffect == 32
-        @battle.pbDisplay(_INTL("Treasure scattered everywhere!"))
-      else
-        @battle.pbDisplay(_INTL("Coins were scattered everywhere!"))
-      end
+    ret=super
+    if ret>0 && opponent.isFainted? && attacker.pbIsOpposing?(opponent.index) &&
+       attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+      attacker.pbIncreaseStat(PBStats::SPATK,3,false,@id,attacker)
     end
     return ret
   end
 end
+
 
 
 
@@ -9043,12 +8775,12 @@ class PokeBattle_Move_10A < PokeBattle_Move
         @battle.pbDisplay(_INTL("Your team's Aurora Veil wore off!"))
       end
     end
-    if attacker.pbOpposingSide.effects[PBEffects::AreniteWall]>0
-      attacker.pbOpposingSide.effects[PBEffects::AreniteWall]=0
+    if attacker.pbOpposingSide.effects[PBEffects::DuneDefense]>0
+      attacker.pbOpposingSide.effects[PBEffects::DuneDefense]=0
       if !@battle.pbIsOpposing?(attacker.index)
-        @battle.pbDisplay(_INTL("The opposing team's Arenite Wall wore off!"))
+        @battle.pbDisplay(_INTL("The opposing team's Dune Defense wore off!"))
       else
-        @battle.pbDisplay(_INTL("Your team's Arenite Wall wore off!"))
+        @battle.pbDisplay(_INTL("Your team's Dune Defense wore off!"))
       end
     end
     return ret
@@ -9056,21 +8788,15 @@ class PokeBattle_Move_10A < PokeBattle_Move
 end
 
 
-
-################################################################################
-# If attack misses, user takes crash damage of 1/2 of max HP.
-################################################################################
-class PokeBattle_Move_10B < PokeBattle_Move
-  def pbMoveFailed(attacker,opponent)
-    return @battle.field.effects[PBEffects::Gravity]>0
-  end
-end
-
-
-
 ################################################################################
 # User turns 1/4 of max HP into a substitute.
 ################################################################################
+class PokeBattle_Move_10B < PokeBattle_Move
+  def pbCrashOnAccuracyMiss?
+    return true
+  end
+end
+
 class PokeBattle_Move_10C < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if attacker.effects[PBEffects::Substitute]>0
@@ -9080,15 +8806,13 @@ class PokeBattle_Move_10C < PokeBattle_Move
     sublife=[(attacker.totalhp/4).floor,1].max
     if attacker.hp<=sublife
       @battle.pbDisplay(_INTL("It was too weak to make a substitute!"))
-      return -1  
-    end    
+      return -1
+    end
     attacker.pbReduceHP(sublife)
-    attacker.effects[PBEffects::UsingSubstituteRightNow]=true
+    attacker.effects[PBEffects::AnimationImpactMove]=:SUBSTITUTE
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    attacker.effects[PBEffects::UsingSubstituteRightNow]=false
     #@battle.scene.pbSubstituteSprite(attacker,attacker.pbIsOpposing?(1))
-    attacker.effects[PBEffects::MultiTurn]=0
-    attacker.effects[PBEffects::MultiTurnAttack]=0
+    attacker.pbClearMultiTurn
     attacker.effects[PBEffects::Substitute]=sublife
     @battle.pbDisplay(_INTL("{1} put in a substitute!",attacker.pbThis))
     return 0
@@ -9096,12 +8820,11 @@ class PokeBattle_Move_10C < PokeBattle_Move
 end
 
 
-
 ################################################################################
 # User is not Ghost: Decreases user's Speed, increases user's Attack & Defense by
 # 1 stage each.
 # User is Ghost: User loses 1/2 of max HP, and curses the target.
-# Cursed Pokémon lose 1/4 of their max HP at the end of each round.
+# Cursed PokÃ©mon lose 1/4 of their max HP at the end of each round.
 ################################################################################
 class PokeBattle_Move_10D < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -9115,15 +8838,15 @@ class PokeBattle_Move_10D < PokeBattle_Move
       else
         @battle.pbCommonAnimation("CurseNoGhost",attacker,nil)
         if lowerspeed
-          attacker.pbReduceStat(PBStats::SPEED,1,false,true,true,true,true)
+          attacker.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,true,true)
         end
         showanim=true
         if raiseatk
-          attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+          attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
           showanim=false
         end
         if raisedef
-          attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+          attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
           showanim=false
         end
       end
@@ -9157,7 +8880,7 @@ class PokeBattle_Move_10E < PokeBattle_Move
     def pbSetPP(move,pp)
       move.pp=pp
       #Not effects[PBEffects::Mimic], since Mimic can't copy Mimic
-      if move.thismove && move.id==move.thismove.id 
+      if move.thismove && move.id==move.thismove.id
         move.thismove.pp=pp
       end
     end
@@ -9181,19 +8904,18 @@ end
 
 
 ################################################################################
-# Target will lose 1/4 of max HP at end of each round, while asleep.
+# Until the user leaves the field, all drowsy Pokemon sleep and
+# lose 1/8 max HP each turn they are asleep. (Nightmare rework)
 ################################################################################
 class PokeBattle_Move_10F < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if (!(opponent.status==PBStatuses::SLEEP || $fefieldeffect==45 || attacker.hasWorkingAbility(:WORLDOFNIGHTMARES)) && (!opponent.hasWorkingAbility(:COMATOSE) || $fefieldeffect==1)) || 
-       opponent.effects[PBEffects::Nightmare] || opponent.effects[PBEffects::Substitute]>0
+    if attacker.effects[PBEffects::NightmareAura]
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::Nightmare]=true
-    opponent.effects[PBEffects::MeanLook]=attacker.index if attacker.hasWorkingAbility(:WORLDOFNIGHTMARES)
-    @battle.pbDisplay(_INTL("{1} began having a nightmare!",opponent.pbThis))
+    attacker.effects[PBEffects::NightmareAura] = true
+    @battle.pbDisplay(_INTL("{1} created waking nightmares!",attacker.pbThis))
     return 0
   end
 end
@@ -9211,32 +8933,35 @@ class PokeBattle_Move_110 < PokeBattle_Move
         mtattack=PBMoves.getName(attacker.effects[PBEffects::MultiTurnAttack])
         mtuser=@battle.battlers[attacker.effects[PBEffects::MultiTurnUser]]
         @battle.pbDisplay(_INTL("{1} got free of {2}'s {3}!",attacker.pbThis,mtuser.pbThis(true),mtattack))
-        attacker.effects[PBEffects::MultiTurn]=0
-        attacker.effects[PBEffects::MultiTurnAttack]=0
-        attacker.effects[PBEffects::MultiTurnUser]=-1
+        attacker.pbClearMultiTurn
       end
       if attacker.effects[PBEffects::LeechSeed]>=0
         attacker.effects[PBEffects::LeechSeed]=-1
-        @battle.pbDisplay(_INTL("{1} shed Leech Seed!",attacker.pbThis))   
+        @battle.pbDisplay(_INTL("{1} shed Leech Seed!",attacker.pbThis))
       end
       if attacker.pbOwnSide.effects[PBEffects::StealthRock]
-        attacker.pbOwnSide.effects[PBEffects::StealthRock]=false
-        @battle.pbDisplay(_INTL("{1} blew away stealth rocks!",attacker.pbThis))     
+        attacker.pbOwnSide.effects[PBEffects::StealthRock] = false
+        @battle.pbDisplay(_INTL("{1} blew away stealth rocks!",attacker.pbThis))
       end
       if attacker.pbOwnSide.effects[PBEffects::Spikes]>0
-        attacker.pbOwnSide.effects[PBEffects::Spikes]=0
-        @battle.pbDisplay(_INTL("{1} blew away Spikes!",attacker.pbThis))     
+        attacker.pbOwnSide.effects[PBEffects::Spikes] = 0
+        @battle.pbDisplay(_INTL("{1} blew away Spikes!",attacker.pbThis))
       end
       if attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]>0
-        attacker.pbOwnSide.effects[PBEffects::ToxicSpikes]=0
-        @battle.pbDisplay(_INTL("{1} blew away poison spikes!",attacker.pbThis))     
+        attacker.pbOwnSide.effects[PBEffects::ToxicSpikes] = 0
+        @battle.pbDisplay(_INTL("{1} blew away Poison Barbs!",attacker.pbThis))
       end
       if attacker.pbOwnSide.effects[PBEffects::StickyWeb]
-        attacker.pbOwnSide.effects[PBEffects::StickyWeb]=false
-        @battle.pbDisplay(_INTL("{1} blew away the sticky webbing!",attacker.pbThis))     
+        attacker.pbOwnSide.effects[PBEffects::StickyWeb] = false
+        @battle.pbDisplay(_INTL("{1} blew away the sticky webbing!",attacker.pbThis))
+      end
+      if attacker.pbOwnSide.effects[PBEffects::MysticTree]>0 || opponent.pbOwnSide.effects[PBEffects::MysticTree]>0
+        attacker.pbOwnSide.effects[PBEffects::MysticTree] = 0
+        opponent.pbOwnSide.effects[PBEffects::MysticTree] = 0
+        @battle.pbDisplay(_INTL("{1} blew away the mystical trees!",attacker.pbThis))
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,true)
-        ret=attacker.pbIncreaseStat(PBStats::SPEED,1,false)
+        ret=attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
       end
     end
     return ret ? 0 : -1
@@ -9251,15 +8976,18 @@ end
 class PokeBattle_Move_111 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::FutureSight]>0
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::FutureSight]=3 
+    opponent.effects[PBEffects::FutureSight]=3
     opponent.effects[PBEffects::FutureSightMove]=@id
     opponent.effects[PBEffects::FutureSightUser]=attacker.index
+    opponent.effects[PBEffects::FutureSightPkmnIdx]=attacker.pokemonIndex
     if isConst?(@id,PBMoves,:FUTURESIGHT)
       @battle.pbDisplay(_INTL("{1} foresaw an attack!",attacker.pbThis))
+    elsif @id==PBMoves::PERFORATE
+      @battle.pbDisplay(_INTL("{1} marked the target with Perforate!",attacker.pbThis))
     else
       @battle.pbDisplay(_INTL("{1} chose Doom Desire as its destiny!",attacker.pbThis))
     end
@@ -9285,12 +9013,12 @@ class PokeBattle_Move_112 < PokeBattle_Move
         attacker.effects[PBEffects::Stockpile]))
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
       attacker.effects[PBEffects::StockpileDef]+=1
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
       attacker.effects[PBEffects::StockpileSpDef]+=1
       showanim=false
     end
@@ -9301,134 +9029,64 @@ end
 
 
 ################################################################################
-# Power is multiplied by the user's stockpile (X).  Reduces the stockpile to 0.
-# Decreases user's Defense and Special Defense by X stages each.
+# Spit Up â€“ 60 BP Poison. If the user has a stockpile, uses ONE of them and
+# doubles in power (120 BP). 30% chance to lower the target's Sp. Def.
 ################################################################################
 class PokeBattle_Move_113 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    if attacker.effects[PBEffects::VoreCopy]
-      return 50*attacker.effects[PBEffects::Stockpile]
-    end
-    return 100*attacker.effects[PBEffects::Stockpile]
+    basedmg*=2 if attacker.effects[PBEffects::Stockpile]>0
+    basedmg/=2 if attacker.effects[PBEffects::VoreCopy]
+    return basedmg
   end
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.effects[PBEffects::Stockpile]==0
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-# Accumulation Start
-    if attacker.hasWorkingAbility(:ACCUMULATION)
-      return ret
-    end
-# Accumulation End
-    showanim=true
-    if attacker.effects[PBEffects::StockpileDef]>0
-      if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
-        attacker.pbReduceStat(PBStats::DEFENSE,attacker.effects[PBEffects::StockpileDef],
-           false,showanim,true)
-        showanim=false
-      end
-    end
-    if attacker.effects[PBEffects::StockpileSpDef]>0
-      if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false,true)
-        attacker.pbReduceStat(PBStats::SPDEF,attacker.effects[PBEffects::StockpileSpDef],
-           false,showanim,true)
-        showanim=false
-      end
-    end
-    attacker.effects[PBEffects::Stockpile]=0
-    attacker.effects[PBEffects::StockpileDef]=0
-    attacker.effects[PBEffects::StockpileSpDef]=0
-    @battle.pbDisplay(_INTL("{1}'s stockpiled effect wore off!",attacker.pbThis))
+    ret=super
+    pbConsumeStockpile(attacker) if ret>=0
     return ret
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    return false if opponent.damagestate.substitute
+    return opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
   end
 end
 
 
-
 ################################################################################
-# Heals user depending on the user's stockpile (X).  Reduces the stockpile to 0.
-# Decreases user's Defense and Special Defense by X stages each.
+# Swallow â€“ Restores 50% max HP. If the user has a stockpile, uses ONE of them
+# and restores 75% max HP instead. Consumes one stockpile and removes one stage
+# of the Stockpile Def/SpDef boosts.
 ################################################################################
 class PokeBattle_Move_114 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    hpgain=0
-    case attacker.effects[PBEffects::Stockpile]
-      when 0
-        @battle.pbDisplay(_INTL("But it failed to swallow a thing!"))
-        return -1
-      when 1
-        hpgain=(attacker.totalhp/4).floor
-        hpgain=(attacker.totalhp/2).floor if $fefieldeffect == 19
-      when 2
-        hpgain=(attacker.totalhp/2).floor
-        hpgain=attacker.totalhp if $fefieldeffect == 19
-      when 3
-        hpgain=attacker.totalhp
-    end
-    if attacker.effects[PBEffects::VoreCopy]
-      hpgain=(hpgain/4).floor
-    end
-    if attacker.hp==attacker.totalhp &&
-       attacker.effects[PBEffects::StockpileDef]==0 &&
-       attacker.effects[PBEffects::StockpileSpDef]==0
+    if attacker.opposingAbilityHolder(:UNNERVE) || attacker.effects[PBEffects::LeerBlock]>0 ||
+       !pbCanHealMoveTarget?(attacker,attacker)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if $fefieldeffect==19 && attacker.effects[PBEffects::Stockpile]==3
-       t=attacker.status
-      attacker.status=0
-      attacker.statusCount=0
-      pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-      if t==PBStatuses::BURN
-        @battle.pbDisplay(_INTL("{1} was cured of its burn.",attacker.pbThis))  
-      elsif t==PBStatuses::POISON
-        @battle.pbDisplay(_INTL("{1} was cured of its poisoning.",attacker.pbThis))  
-      elsif t==PBStatuses::PARALYSIS
-        @battle.pbDisplay(_INTL("{1} was cured of its paralysis.",attacker.pbThis))  
-      end
-    end
+    hpgain=attacker.effects[PBEffects::Stockpile]>0 ? (attacker.totalhp*3/4) : (attacker.totalhp/2)
+    hpgain/=4 if attacker.effects[PBEffects::VoreCopy]
+    hpgain=hpgain*3/2 if $fefieldeffect==19
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    if attacker.pbRecoverHP(hpgain,true)>0
-      @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
-    end
-# Accumulation Start
-    if attacker.hasWorkingAbility(:ACCUMULATION)
-      return 0
-    end
-# Accumulation End
-    showanim=true
-    if attacker.effects[PBEffects::StockpileDef]>0
-      if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
-        attacker.pbReduceStat(PBStats::DEFENSE,attacker.effects[PBEffects::StockpileDef],
-           false,showanim,true)
-        showanim=false
-      end
-    end
-    if attacker.effects[PBEffects::StockpileSpDef]>0
-      if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false,true)
-        attacker.pbReduceStat(PBStats::SPDEF,attacker.effects[PBEffects::StockpileSpDef],
-           false,showanim,true)
-        showanim=false
-      end
-    end
-    attacker.effects[PBEffects::Stockpile]=0
-    attacker.effects[PBEffects::StockpileDef]=0
-    attacker.effects[PBEffects::StockpileSpDef]=0
-    @battle.pbDisplay(_INTL("{1}'s stockpiled effect wore off!",attacker.pbThis))
+    recovered=pbRecoverMoveHP(attacker,attacker,[1,hpgain].max)
+    @battle.pbDisplay(_INTL("{1} restored its HP!",attacker.pbThis)) if recovered>0
+    pbConsumeStockpile(attacker)
     return 0
   end
 end
 
 
-################################################################################# 
+#################################################################################
 # Fails if user was hit by a damaging move this round.
 ################################################################################
 class PokeBattle_Move_115 < PokeBattle_Move
   def pbDisplayUseMessage(attacker)
-    if attacker.lastHPLost>0 || $fefieldeffect == 1 # Electric Field
+    if @id==PBMoves::UNSTABLEMATTER
+      if attacker.effects[PBEffects::DamagingMoveThisTurn]
+        @battle.pbDisplay(_INTL("{1} flinched and couldn't move!",attacker.pbThis))
+        return -1
+      end
+    elsif $fefieldeffect!=47 && (attacker.lastHPLost>0 || $fefieldeffect==1)
       @battle.pbDisplay(_INTL("{1} lost its focus and couldn't move!",attacker.pbThis))
       return -1
     end
@@ -9439,86 +9097,40 @@ end
 
 
 ################################################################################
-# Fails if the target didn't chose a damaging move to use this round, or has
-# already moved.
+# Thunder Clap succeeds only before the target executes its damaging move.
 ################################################################################
 class PokeBattle_Move_116 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.hasMovedThisRound?
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    if @battle.switchedOut[opponent.index] 
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    if opponent.itemUsed
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    if opponent.effects[PBEffects::KingsShield]==true && ((@battle.choices[opponent.index][2] == nil) || (@battle.choices[opponent.index][2] == 0) || (@battle.choices[opponent.index][2] == -1) || (@battle.choices[opponent.index][2].basedamage == 0))
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    elsif opponent.effects[PBEffects::KingsShield]==true
-      @battle.pbDisplay(_INTL("{1} protected itself!", opponent.pbThis))
-      @battle.successStates[attacker.index].protected=true
-      attacker.pbReduceStat(PBStats::ATTACK, 2, true)
-      attacker.pbReduceStat(PBStats::SPATK, 2, true) if $fefieldeffect == 31
-      return -1
-    end
-    if opponent.effects[PBEffects::Obstruct]==true
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    if opponent.effects[PBEffects::BanefulBunker]==true 
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    if opponent.effects[PBEffects::SpikyShield]==true && ((@battle.choices[opponent.index][2] == nil) || (@battle.choices[opponent.index][2] == 0) || (@battle.choices[opponent.index][2] == -1) || (@battle.choices[opponent.index][2].basedamage == 0))
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    elsif opponent.effects[PBEffects::SpikyShield]==true
-      @battle.pbDisplay(_INTL("{1} protected itself!", opponent.pbThis))
-      @battle.successStates[attacker.index].protected=true
-      if !attacker.hasWorkingAbility(:LONGREACH)
-        attacker.pbReduceHP((attacker.totalhp/8.0).floor)
-        @battle.pbDisplay(_INTL("{1}'s Spiky Shield hurt {2}!",opponent.pbThis,attacker.pbThis(true)))
-      end
-      return -1
-    end
-    if (@battle.choices[opponent.index][2] == nil) || (@battle.choices[opponent.index][2] == 0) || (@battle.choices[opponent.index][2].basedamage == 0)
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1
-    end
-    return super
+  def pbMoveFailed(attacker,opponent)
+    return true if !opponent || opponent.hasMovedThisRound? ||
+                   @battle.switchedOut[opponent.index] || opponent.itemUsed
+    kind,_,move=@battle.choices[opponent.index]
+    return kind!=1 || !move || move.basedamage<=0
   end
 end
-
-
 
 ################################################################################
 # This round, user becomes the target of attacks that have single targets.
 ################################################################################
 class PokeBattle_Move_117 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if !@battle.doublebattle
+    if attacker.sameSideLivingBattlers(false).empty?
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if isConst?(@id,PBMoves,:RAGEPOWDER)
       attacker.effects[PBEffects::RagePowder]=true
-      if !attacker.pbPartner.isFainted?
-        attacker.pbPartner.effects[PBEffects::FollowMe]=false
-        attacker.pbPartner.effects[PBEffects::RagePowder]=false
+      attacker.sameSideLivingBattlers(false).each do |ally|
+        ally.effects[PBEffects::FollowMe]=false
+        ally.effects[PBEffects::RagePowder]=false
       end
     else
       attacker.effects[PBEffects::FollowMe]=true
-      if !attacker.pbPartner.isFainted?
-        attacker.pbPartner.effects[PBEffects::FollowMe]=false
-        attacker.pbPartner.effects[PBEffects::RagePowder]=false        
+      attacker.sameSideLivingBattlers(false).each do |ally|
+        ally.effects[PBEffects::FollowMe]=false
+        ally.effects[PBEffects::RagePowder]=false
       end
-    end    
+    end
     @battle.pbDisplay(_INTL("{1} became the center of attention!",attacker.pbThis))
     return 0
   end
@@ -9527,11 +9139,12 @@ end
 
 
 ################################################################################
-# For 5 rounds, increases gravity on the field.  Pokémon cannot become airborne.
+# For 4 rounds, increases gravity on the field. PokÃ©mon cannot become airborne.
+# Scaling/priority moves deal 0.5x, pinning/negative priority deal 1.3-1.5x.
 ################################################################################
 class PokeBattle_Move_118 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if @battle.field.effects[PBEffects::Gravity]>0 
+    if @battle.field.effects[PBEffects::Gravity]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
@@ -9540,32 +9153,11 @@ class PokeBattle_Move_118 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    @battle.field.effects[PBEffects::Gravity]=5
-    @battle.field.effects[PBEffects::Gravity]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
-    @battle.field.effects[PBEffects::Gravity]=8 if $fefieldeffect == 37
-    if $fefieldeffect == 38
-      rnd=@battle.pbRandom(6)
-      @battle.field.effects[PBEffects::Gravity]=3+rnd
-    end
-    
-    for i in 0...4
-      poke=@battle.battlers[i]
-      next if !poke
-      if PBMoveData.new(poke.effects[PBEffects::TwoTurnAttack]).function==0xC9 || # Fly
-         PBMoveData.new(poke.effects[PBEffects::TwoTurnAttack]).function==0xCC || # Bounce
-         PBMoveData.new(poke.effects[PBEffects::TwoTurnAttack]).function==0xCE    # Sky Drop
-        poke.effects[PBEffects::TwoTurnAttack]=0
-      end
-      if poke.effects[PBEffects::SkyDrop]
-        poke.effects[PBEffects::SkyDrop]=false
-      end
-      if poke.effects[PBEffects::MagnetRise]>0
-        poke.effects[PBEffects::MagnetRise]=0
-      end
-      if poke.effects[PBEffects::Telekinesis]>0
-        poke.effects[PBEffects::Telekinesis]=0
-      end
-    end
+    turns=4
+    turns=8 if attacker.hasWorkingItem(:AMPLIFIELDROCK) ||
+      $fefieldeffect==37 || @battle.field.effects[PBEffects::PsychicTerrain]>0
+    turns=3+@battle.pbRandom(6) if $fefieldeffect==38
+    @battle.pbIntensifyGravity(pbMoveDuration(attacker,turns))
     @battle.pbDisplay(_INTL("Gravity intensified!"))
     return 0
   end
@@ -9590,10 +9182,10 @@ class PokeBattle_Move_119 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    attacker.effects[PBEffects::MagnetRise]=5
+    attacker.effects[PBEffects::MagnetRise]=pbMoveDuration(attacker,5)
     if $fefieldeffect == 1 || $fefieldeffect == 17 ||
       $fefieldeffect == 18 # Electric/Factory Field
-          attacker.effects[PBEffects::MagnetRise]=8
+          attacker.effects[PBEffects::MagnetRise]=pbMoveDuration(attacker,8)
     end
     @battle.pbDisplay(_INTL("{1} levitated with electromagnetism!",attacker.pbThis))
     return 0
@@ -9603,7 +9195,7 @@ end
 
 
 ################################################################################
-# For 3 rounds, target becomes airborne and can always be hit.
+# Blinks the target (re-enters battle, re-triggering entry hazards and abilities)
 ################################################################################
 class PokeBattle_Move_11A < PokeBattle_Move
   def pbMoveFailed(attacker,opponent)
@@ -9611,22 +9203,28 @@ class PokeBattle_Move_11A < PokeBattle_Move
   end
 
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.effects[PBEffects::Ingrain] ||
-       opponent.effects[PBEffects::SmackDown] ||
-       opponent.effects[PBEffects::Telekinesis]>0
+    if opponent.effects[PBEffects::Ingrain]
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::Telekinesis]=3
-    @battle.pbDisplay(_INTL("{1} was hurled into the air!",opponent.pbThis))
-    if $fefieldeffect == 5  
-      attacker.effects[PBEffects::KinesisBoost] = true  
+    if $fefieldeffect == 47
+      chip = (opponent.totalhp/6).floor
+      if opponent.pbReduceHP(chip,true)>0
+        @battle.pbDisplay(_INTL("{1} was battered by flying pages!",opponent.pbThis))
+      end
+      opponent.pbFaint if opponent.isFainted?
+    end
+    # Blink the target - they re-enter battle
+    @battle.pbDisplay(_INTL("{1} was telekinetically blinked!",opponent.pbThis))
+    @battle.pbBlink(opponent)
+    if $fefieldeffect == 5
+      attacker.effects[PBEffects::TelekinesisBoost]=true
     end
     if $fefieldeffect == 37
-      opponent.pbReduceStat(PBStats::DEFENSE,2,false) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
-      opponent.pbReduceStat(PBStats::SPDEF,2,false) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)         
-    end    
+      opponent.pbReduceStat(PBStats::DEFENSE,2,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
+      opponent.pbReduceStat(PBStats::SPDEF,2,false,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
+    end
     return 0
   end
 end
@@ -9655,11 +9253,11 @@ class PokeBattle_Move_11C < PokeBattle_Move
       opponent.effects[PBEffects::SmackDown]=true
       showmsg=false
       showmsg=true if opponent.pbHasType?(:FLYING) ||
-                      opponent.hasWorkingAbility(:LEVITATE) ||
-                      opponent.hasWorkingAbility(:SOLARIDOL) || opponent.hasWorkingAbility(:LUNARIDOL)
+                      opponent.ability == PBAbilities::LEVITATE ||
+                      opponent.ability == PBAbilities::SOLARIDOL || opponent.ability == PBAbilities::LUNARIDOL
       if PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xC9 || # Fly
          PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function==0xCC    # Bounce
-        opponent.effects[PBEffects::TwoTurnAttack]=0; showmsg=true        
+        opponent.effects[PBEffects::TwoTurnAttack]=0; showmsg=true
       end
       if opponent.effects[PBEffects::MagnetRise]>0
         opponent.effects[PBEffects::MagnetRise]=0; showmsg=true
@@ -9691,8 +9289,8 @@ class PokeBattle_Move_11D < PokeBattle_Move
     end
   end
 end
- 
- 
+
+
 ################################################################################
 # Target moves last this round, ignoring priority/speed.
 ################################################################################
@@ -9712,7 +9310,7 @@ end
 
 
 ################################################################################
-# For 5 rounds, for each priority bracket, slow Pokémon move before fast ones.
+# For 5 rounds, for each priority bracket, slow PokÃ©mon move before fast ones.
 ################################################################################
 class PokeBattle_Move_11F < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -9721,25 +9319,24 @@ class PokeBattle_Move_11F < PokeBattle_Move
       return -1
     end
     if @battle.trickroom == 0
-      @battle.trickroom=5
-      if $fefieldeffect == 5 || $fefieldeffect == 34 || $fefieldeffect == 35 || $fefieldeffect == 37 ||isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
-        @battle.trickroom=8
+      @battle.trickroom=pbMoveDuration(attacker,5)
+      if $fefieldeffect == 5 || $fefieldeffect == 34 || $fefieldeffect == 35 || $fefieldeffect == 37 ||
+       @battle.field.effects[PBEffects::PsychicTerrain]>0 || # Psychic Terrain overlay
+       attacker.hasWorkingItem(:AMPLIFIELDROCK)
+        @battle.trickroom=pbMoveDuration(attacker,8)
       end
       if $fefieldeffect == 38
         rnd=@battle.pbRandom(6)
-        @battle.trickroom=3+rnd
+        @battle.trickroom=pbMoveDuration(attacker,3+rnd)
       end
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       @battle.pbDisplay(_INTL("{1} twisted the dimensions!",attacker.pbThis))
-      for i in @battle.battlers
-        if i.hasWorkingItem(:ROOMSERVICE)
-          if i.pbCanReduceStatStage?(PBStats::SPEED)
-            i.pbReduceStatBasic(PBStats::SPEED,1)
-            @battle.pbCommonAnimation("StatDown",i,nil)
-            @battle.pbDisplay(_INTL("The Room Service lowered #{i.pbThis}'s Speed!"))
-            i.pokemon.itemRecycle=i.item
-            i.pokemon.itemInitial=0 if i.pokemon.itemInitial==i.item
-            i.item=0
+      @battle.eachActiveBattlerIndex do |index|
+        holder=@battle.battlers[index]
+        next unless holder.hasWorkingItem(:ROOMSERVICE)
+        @battle.pbWithStatChangeSource([:item,holder.item]) do
+          if holder.pbReduceStat(PBStats::SPEED,holder.pbHeldItemDose,true,nil,holder,true,true)
+            holder.pbUseConsumableHeldItem
           end
         end
       end
@@ -9747,19 +9344,8 @@ class PokeBattle_Move_11F < PokeBattle_Move
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       @battle.trickroom=0
       @battle.pbDisplay(_INTL("The twisted dimensions returned to normal!",attacker.pbThis))
-      for i in @battle.battlers
-        if i.hasWorkingItem(:ROOMSERVICE)
-          if i.pbCanReduceStatStage?(PBStats::SPEED)
-            i.pbReduceStatBasic(PBStats::SPEED,1)
-            @battle.pbCommonAnimation("StatDown",i,nil)
-            @battle.pbDisplay(_INTL("The Room Service lowered #{i.pbThis}'s Speed!"))
-            i.pokemon.itemRecycle=i.item
-            i.pokemon.itemInitial=0 if i.pokemon.itemInitial==i.item
-            i.item=0
-          end
-        end
-      end
     end
+    return 0
   end
 end
 
@@ -9770,19 +9356,15 @@ end
 #### KUROTSUNE - 002 - START
 class PokeBattle_Move_120 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if !@battle.pbCanChooseNonActive?(attacker.index)
+    if !opponent || !@battle.pbCanShift?(attacker.index,opponent.index,false,move_swap: true)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    @battle.pbDisplay(_INTL("{1} went back to {2}!",attacker.pbThis,@battle.pbGetOwner(attacker.index).name))
-    newpoke=0
-    newpoke=@battle.pbSwitchInBetween(attacker.index,true,false)
-    @battle.pbMessagesOnReplace(attacker.index,newpoke)
-    attacker.pbResetForm
-    @battle.pbReplace(attacker.index,newpoke)
-    @battle.pbOnActiveOne(attacker)
-    attacker.pbAbilitiesOnSwitchIn(true)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    @battle.pbShiftBattlers(attacker.index,opponent.index,move_swap: true)
+    @battle.pbDisplay(_INTL("{1} switched places with {2}!",attacker.pbThis,opponent.pbThis(true)))
+    attacker.azureCommanderCheck
+    opponent.azureCommanderCheck
     return 0
   end
 end
@@ -9809,7 +9391,7 @@ end
 
 
 ################################################################################
-# Only damages Pokémon that share a type with the user.
+# Only damages PokÃ©mon that share a type with the user.
 ################################################################################
 class PokeBattle_Move_123 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
@@ -9835,19 +9417,20 @@ class PokeBattle_Move_124 < PokeBattle_Move
       return -1
     end
     if @battle.field.effects[PBEffects::WonderRoom] == 0
-      @battle.field.effects[PBEffects::WonderRoom] = 5
-      if $fefieldeffect == 35 || $fefieldeffect == 37 || # New World, Psychic Terrain
-         isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
-        @battle.field.effects[PBEffects::WonderRoom] = 8
+      @battle.field.effects[PBEffects::WonderRoom] = pbMoveDuration(attacker,5)
+      if $fefieldeffect == 35 || $fefieldeffect == 37 || # New World, Psychic Field
+         @battle.field.effects[PBEffects::PsychicTerrain]>0 || # Psychic Terrain overlay
+         attacker.hasWorkingItem(:AMPLIFIELDROCK)
+        @battle.field.effects[PBEffects::WonderRoom] = pbMoveDuration(attacker,8)
       end
       if $fefieldeffect == 38
         rnd=@battle.pbRandom(6)
-        @battle.field.effects[PBEffects::WonderRoom]=3+rnd
+        @battle.field.effects[PBEffects::WonderRoom]=pbMoveDuration(attacker,3+rnd)
       end
       for i in @battle.battlers
         i.pbSwapDefenses
       end
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation) 
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       @battle.pbDisplay(_INTL("{1} created a bizarre area in which the Defense and Sp. Def stats are swapped!",attacker.pbThis))
     else
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
@@ -9855,7 +9438,7 @@ class PokeBattle_Move_124 < PokeBattle_Move
       @battle.pbDisplay(_INTL("Wonder Room wore off, and the Defense and Sp. Def stats returned to normal!"))
       for i in @battle.battlers
         i.pbSwapDefenses
-      end      
+      end
     end
   end
 #### KUROTSUNE - 014 - END
@@ -9869,26 +9452,9 @@ end
 ################################################################################
 #### KUROTSUNE - 007 - START
 class PokeBattle_Move_125 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    totalMoves = []
-    for i in attacker.moves
-      totalMoves[i.id] = false
-    end
-    for i in attacker.movesUsed
-      for j in attacker.moves
-        if i == j.id
-          totalMoves[j.id] = true
-        end
-      end 
-    end
-    for i in attacker.moves
-      if !totalMoves[i.id]
-        @battle.pbDisplay(_INTL("But it failed!"))
-        return -1
-      else
-        return super(attacker,opponent,hitnum,alltargets,showanimation)
-      end
-    end
+  def pbMoveFailed(attacker,opponent)
+    other_moves=attacker.moves.compact.reject { |move| move.id==0 || move.id==@id }
+    return other_moves.empty? || other_moves.any? { |move| !attacker.movesUsed.include?(move.id) }
   end
 end
 #### KUROTSUNE - 007 - END
@@ -9903,17 +9469,7 @@ end
 ################################################################################
 class PokeBattle_Move_133 < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693    # Baneful Bunker
-    ]
-    if !(ratesharers.include?(attacker.previousMove))
+    if !((PBStuff::RATESHARER).include?(attacker.previousMove))
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
@@ -9922,7 +9478,8 @@ class PokeBattle_Move_133 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
       attacker.effects[PBEffects::KingsShield]=true
       attacker.effects[PBEffects::ProtectRate]*=2
       @battle.pbAnimation(@id,attacker,nil)
@@ -9934,85 +9491,87 @@ class PokeBattle_Move_133 < PokeBattle_Move
       return -1
     end
   end
-end  
+end
 
 ################################################################################
 # 134- Electric Terrain
 ################################################################################
 class PokeBattle_Move_134 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if $fefieldeffect == 35 
-      @battle.pbDisplay(_INTL("But it failed!"))      
+    if $fefieldeffect == 35
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if ($febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
+    if ($febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
       if @battle.field.effects[PBEffects::ElectricTerrain]>0 || $fefieldeffect==1
         @battle.pbDisplay(_INTL("But the field is already electrified!"))
       else
         pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-        @battle.field.effects[PBEffects::ElectricTerrain]=5
-        if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) || ($fefieldeffect==17) ||  ($fefieldeffect==18)
-          @battle.field.effects[PBEffects::ElectricTerrain]=8
+        @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,5)
+        if attacker.hasWorkingItem(:AMPLIFIELDROCK) || ($fefieldeffect==17) ||  ($fefieldeffect==18)
+          @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,8)
         end
         @battle.pbDisplay(_INTL("The terrain became electrified!"))
-      end  
-    else  
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)  
+      end
+    else
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       $fetempfield = 1 #Configure this per move
       $fefieldeffect = $fetempfield
       @battle.pbChangeBGSprite
-      @battle.field.effects[PBEffects::Terrain]=5
-      @battle.field.effects[PBEffects::ElectricTerrain]=5 if ($fefieldeffect!=1)
-      @battle.field.effects[PBEffects::Terrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
-      @battle.field.effects[PBEffects::ElectricTerrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) && ($fefieldeffect!=1)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
+      @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
       for i in 0...4
         poke=@battle.battlers[i]
         next if !poke
-      end      
+      end
       @battle.pbDisplay(_INTL("The terrain became electrified!"))
       @battle.seedCheck
-    end  
+    end
     return 0
   end
 end
- 
+
 ################################################################################
 # 135- Grassy Terrain
 ################################################################################
 class PokeBattle_Move_135 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if $fefieldeffect == 35
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if ($febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
+    if ($febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
       if @battle.field.effects[PBEffects::GrassyTerrain]>0 || $fefieldeffect==2
         @battle.pbDisplay(_INTL("But the field is already grassy!"))
       else
         pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-        @battle.field.effects[PBEffects::GrassyTerrain]=5
-        @battle.field.effects[PBEffects::GrassyTerrain]=8 if $fefieldeffect==42
-        if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)      
-          @battle.field.effects[PBEffects::GrassyTerrain]=8
+        @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,5)
+        @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,8) if $fefieldeffect==42
+        @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,3) if ($fefieldeffect==10  || $fefieldeffect==12 || $fefieldeffect==13 || $fefieldeffect==7 || $fefieldeffect==16)
+        if attacker.hasWorkingItem(:AMPLIFIELDROCK)
+          @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,8)
+          @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,5) if ($fefieldeffect==10  || $fefieldeffect==12 || $fefieldeffect==13 || $fefieldeffect==7 || $fefieldeffect==16)
         end
-        @battle.pbDisplay(_INTL("The terrain became grassy!"))      
+        @battle.pbDisplay(_INTL("The terrain became grassy!"))
         if $fefieldeffect==33
           if $fecounter<4
             $fecounter+=1
             @battle.pbChangeBGSprite
             @battle.pbDisplay(_INTL("The garden grew a little!"))
-          end  
-        end  
-      end  
-    else  
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)    
+          end
+        end
+      end
+    else
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       $fetempfield = 2 #Configure this per move
       $fefieldeffect = $fetempfield
       @battle.pbChangeBGSprite
-      @battle.field.effects[PBEffects::Terrain]=5
-      @battle.field.effects[PBEffects::GrassyTerrain]=5 if ($fefieldeffect!=2)
-      @battle.field.effects[PBEffects::Terrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) 
-      @battle.field.effects[PBEffects::GrassyTerrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) && ($fefieldeffect!=2)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
+      @battle.field.effects[PBEffects::GrassyTerrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
       for i in 0...4
         poke=@battle.battlers[i]
         next if !poke
@@ -10020,40 +9579,40 @@ class PokeBattle_Move_135 < PokeBattle_Move
       @battle.pbDisplay(_INTL("The terrain became grassy!"))
       @battle.seedCheck
       return 0
-    end  
+    end
   end
 end
- 
- 
+
+
 ################################################################################
 # 136- Misty Terrain
-################################################################################ 
+################################################################################
 class PokeBattle_Move_136 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true) 
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if $fefieldeffect == 35 || $fefieldeffect == 11
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if ($febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
+    if ($febackup>0 && $febackup<47 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
       if @battle.field.effects[PBEffects::MistyTerrain]>0 || $fefieldeffect==3
         @battle.pbDisplay(_INTL("But the field is already misty!"))
       else
-        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)        
-        @battle.field.effects[PBEffects::MistyTerrain]=5
-        if (isConst?(attacker.item,PBItems,:AMPLIFIELDROCK))
-          @battle.field.effects[PBEffects::MistyTerrain]=8
+        pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+        @battle.field.effects[PBEffects::MistyTerrain]=pbMoveDuration(attacker,5)
+        if (attacker.hasWorkingItem(:AMPLIFIELDROCK))
+          @battle.field.effects[PBEffects::MistyTerrain]=pbMoveDuration(attacker,8)
         end
         @battle.pbDisplay(_INTL("The terrain became misty!"))
-      end  
-    else  
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)        
+      end
+    else
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       $fetempfield = 3 #Configure this per move
       $fefieldeffect = $fetempfield
       @battle.pbChangeBGSprite
-      @battle.field.effects[PBEffects::Terrain]=5
-      @battle.field.effects[PBEffects::MistyTerrain]=5 if ($fefieldeffect!=3)
-      @battle.field.effects[PBEffects::Terrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
-      @battle.field.effects[PBEffects::MistyTerrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) && ($fefieldeffect!=3)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::MistyTerrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
+      @battle.field.effects[PBEffects::MistyTerrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
       for i in 0...4
         poke=@battle.battlers[i]
         next if !poke
@@ -10061,11 +9620,11 @@ class PokeBattle_Move_136 < PokeBattle_Move
       @battle.pbDisplay(_INTL("The terrain became misty!"))
       @battle.seedCheck
       return 0
-    end  
+    end
   end
 end
 ################################################################################
-# 137- Flying Press (not type effect; double damage + always hit while 
+# 137- Flying Press (not type effect; double damage + always hit while
 #target is minimized. Accuracy handled in pbAccuracy Check)
 ################################################################################
 class PokeBattle_Move_137 < PokeBattle_Move
@@ -10085,48 +9644,18 @@ end
 ################################################################################
 class PokeBattle_Move_138 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    ret=-1; prevented=false
-    if opponent.effects[PBEffects::Protect] &&
-       !opponent.effects[PBEffects::ProtectNegation]
-      @battle.pbDisplay(_INTL("{1} protected itself!",opponent.pbThis))
-      @battle.successStates[attacker.index].protected=true
-      prevented=true
+    eligible=[PBStats::ATTACK,PBStats::SPATK].select { |stat| opponent.pbCanReduceStatStage?(stat,false) }
+    if eligible.empty?
+      opponent.pbCanReduceStatStage?(PBStats::ATTACK,true)
+      return -1
     end
-    if !prevented && opponent.pbOwnSide.effects[PBEffects::Mist]>0
-      @battle.pbDisplay(_INTL("{1} is protected by Mist!",opponent.pbThis))
-      prevented=true
+    increment=@id==PBMoves::NOBLEROAR && [31,32].include?($fefieldeffect) ? 2 : 1
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    success=false
+    eligible.each do |stat|
+      success=true if opponent.pbReduceStat(stat,increment,false,@id,attacker,!success)
     end
-    if !prevented && (((isConst?(opponent.ability,PBAbilities,:CLEARBODY) || isConst?(opponent.ability,PBAbilities,:TEMPORALSHIFT) ||
-       isConst?(opponent.ability,PBAbilities,:WHITESMOKE)) && !(opponent.moldbroken)) || opponent.hasWorkingAbility(:FULLMETALBODY))
-      @battle.pbDisplay(_INTL("{1}'s {2} prevents stat loss!",opponent.pbThis,
-         PBAbilities.getName(opponent.ability)))
-      prevented=true
-    end
-    if !prevented && opponent.pbTooLow?(PBStats::ATTACK) &&
-       opponent.pbTooLow?(PBStats::SPATK)
-      @battle.pbDisplay(_INTL("{1}'s stats won't go any lower!",opponent.pbThis))
-      prevented=true
-    end
-    if !prevented
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-      showanim=true
-      if isConst?(@id,PBMoves,:NOBLEROAR) && ($fefieldeffect == 31 || $fefieldeffect == 32)        
-        if opponent.pbReduceStat(PBStats::ATTACK,2,false,showanim)
-          ret=0; showanim=false
-        end
-        if opponent.pbReduceStat(PBStats::SPATK,2,false,showanim)
-          ret=0; showanim=false
-        end
-      else
-        if opponent.pbReduceStat(PBStats::ATTACK,1,false,showanim)
-          ret=0; showanim=false
-        end
-        if opponent.pbReduceStat(PBStats::SPATK,1,false,showanim)
-          ret=0; showanim=false
-        end
-      end
-    end
-    return ret
+    return success ? 0 : -1
   end
 end
 
@@ -10139,18 +9668,14 @@ class PokeBattle_Move_139 < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
       hpgain=((opponent.damagestate.hplost+1)*0.75).floor
-      if isConst?(opponent.ability,PBAbilities,:LIQUIDOOZE)
-        hpgain*=2 if ($fefieldeffect == 19 || $fefieldeffect == 26 || $fefieldeffect == 41)
-        attacker.pbReduceHP(hpgain,true)
-        @battle.pbDisplay(_INTL("{1} sucked up the liquid ooze!",attacker.pbThis))
-      else
-        hpgain=(hpgain*1.3).floor if isConst?(attacker.item,PBItems,:BIGROOT)
-        attacker.pbRecoverHP(hpgain,true)
+      if !pbReverseDrain(attacker,opponent,hpgain)
+        hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
+        pbRecoverMoveHP(attacker,attacker,hpgain)
         @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
-      end   
+      end
     end
     if $fefieldeffect == 31
-      if !opponent.damagestate.substitute && opponent.status==PBStatuses::SLEEP
+      if !opponent.damagestate.substitute && opponent.status==PBStatuses::SLEEP && opponent.effects[PBEffects::Spritz]!=1
         opponent.pbCureStatus
       end
     end
@@ -10163,18 +9688,7 @@ end
 ################################################################################
 class PokeBattle_Move_140 < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !ratesharers.include?(attacker.previousMove)
+    if !(PBStuff::RATESHARER).include?(attacker.previousMove)
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
@@ -10183,7 +9697,8 @@ class PokeBattle_Move_140 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
       attacker.effects[PBEffects::SpikyShield]=true
       attacker.effects[PBEffects::ProtectRate]*=2
       @battle.pbAnimation(@id,attacker,nil)
@@ -10195,7 +9710,7 @@ class PokeBattle_Move_140 < PokeBattle_Move
       return -1
     end
   end
-end 
+end
 
 ################################################################################
 # Increases the target's Special Defense by 1 stage. (Aromatic Mist)
@@ -10203,29 +9718,25 @@ end
 class PokeBattle_Move_13A < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-   if !@battle.doublebattle
-     @battle.pbDisplay(_INTL("But it failed!"))
-     return -1
-   end
-    return -1 if !attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPDEF,true)
-    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    if $fefieldeffect == 3
-      ret=attacker.pbPartner.pbIncreaseStat(PBStats::SPDEF,2,false)
-    else
-      ret=attacker.pbPartner.pbIncreaseStat(PBStats::SPDEF,1,false)
+    target = opponent
+    if !target || target==attacker || !attacker.sameSideLivingBattlers(false).include?(target)
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
     end
-    return ret ? 0 : -1
-  end
- 
-  def pbAdditionalEffect(attacker,opponent)
-    if attacker.pbPartner.pbIncreaseStat(PBStats::SPDEF,false)
-      if $fefieldeffect == 3
-        attacker.pbPartner.pbIncreaseStat(PBStats::SPDEF,2,false)
-      else
-        attacker.pbPartner.pbIncreaseStat(PBStats::SPDEF,1,false)
+    stats=$fefieldeffect==3 ? [PBStats::DEFENSE,PBStats::SPDEF] : [PBStats::SPDEF]
+    recipients=$fefieldeffect==3 ? [attacker,target] : [target]
+    if !recipients.any? { |battler| stats.any? { |stat| battler.pbCanIncreaseStatStage?(stat,false) } }
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,target,hitnum,alltargets,showanimation)
+    recipients.each do |battler|
+      animate=true
+      stats.each do |stat|
+        animate=false if battler.pbIncreaseStat(stat,1,false,@id,attacker,animate)
       end
     end
-    return true
+    return 0
   end
 end
 
@@ -10238,9 +9749,9 @@ class PokeBattle_Move_13B < PokeBattle_Move
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPATK,true)
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     if $fefieldeffect == 1
-      ret=opponent.pbReduceStat(PBStats::SPATK,3,false)
+      ret=opponent.pbReduceStat(PBStats::SPATK,3,false,@id,attacker)
     else
-      ret=opponent.pbReduceStat(PBStats::SPATK,2,false)
+      ret=opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker)
     end
     return ret ? 0 : -1
   end
@@ -10248,9 +9759,9 @@ class PokeBattle_Move_13B < PokeBattle_Move
   def pbAdditionalEffect(attacker,opponent)
     if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)
       if $fefieldeffect == 1
-        opponent.pbReduceStat(PBStats::SPATK,3,false)
+        opponent.pbReduceStat(PBStats::SPATK,3,false,@id,attacker)
       else
-        opponent.pbReduceStat(PBStats::SPATK,2,false)
+        opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker)
       end
     end
     return true
@@ -10307,14 +9818,14 @@ class PokeBattle_Move_13D < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     ret=-1; showanim=true
-    if opponent.pbReduceStat(PBStats::ATTACK,1,false,showanim)
+    if opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
       ret=0; showanim=false
     end
-    if opponent.pbReduceStat(PBStats::SPATK,1,false,showanim)
+    if opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker,showanim)
       ret=0; showanim=false
     end
     if $fefieldeffect == 39
-      if opponent.pbReduceStat(PBStats::SPEED,1,false,showanim)
+      if opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,showanim)
         ret=0; showanim=false
       end
     end
@@ -10338,16 +9849,8 @@ end
 # Skips first turn, boosts Sp.Atk, Sp.Def and Speed on the second. (Geomancy)
 ##################################################################
 class PokeBattle_Move_13E < PokeBattle_Move
-  def pbTwoTurnAttack(attacker)
-    @immediate=false
-    if !@immediate && isConst?(attacker.item,PBItems,:POWERHERB)
-      itemname=PBItems.getName(attacker.item)
-      @immediate=true
-      attacker.pokemon.itemRecycle=attacker.item
-      attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
-      attacker.item=0
-      @battle.pbDisplay(_INTL("{1} consumed its {2}!",attacker.pbThis,itemname))
-    end
+  def pbTwoTurnAttack(attacker,checking=false)
+    @immediate=attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
     return false if @immediate
     return attacker.effects[PBEffects::TwoTurnAttack]==0
   end
@@ -10359,13 +9862,13 @@ class PokeBattle_Move_13E < PokeBattle_Move
     end
     if attacker.effects[PBEffects::TwoTurnAttack]==0
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,2,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker)
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        attacker.pbIncreaseStat(PBStats::SPDEF,2,false)
+        attacker.pbIncreaseStat(PBStats::SPDEF,2,false,@id,attacker)
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-        attacker.pbIncreaseStat(PBStats::SPEED,2,false)
+        attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker)
       end
     end
     return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
@@ -10405,16 +9908,16 @@ class PokeBattle_Move_13F < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     ret=-1; showanim=true
-    
+
     if opponent.status==PBStatuses::POISON || $fefieldeffect == 10 ||
       $fefieldeffect == 11 || $fefieldeffect == 19 || $fefieldeffect == 26
-      if opponent.pbReduceStat(PBStats::ATTACK,1,false,showanim)
+      if opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
         ret=0; showanim=false
       end
-      if opponent.pbReduceStat(PBStats::SPATK,1,false,showanim)
+      if opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker,showanim)
         ret=0; showanim=false
       end
-      if opponent.pbReduceStat(PBStats::SPEED,1,false,showanim)
+      if opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,showanim)
         ret=0; showanim=false
       end
       return ret
@@ -10460,31 +9963,34 @@ end
 class PokeBattle_Move_142 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
-              PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
-      opponent.stages[i]=-opponent.stages[i]
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
+      if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        opponent.effects[PBEffects::StatChangeHolder][i]=-opponent.effects[PBEffects::StatChangeHolder][i]
+      else
+        opponent.stages[i]=-opponent.stages[i]
+      end
     end
     @battle.pbDisplay(_INTL("{1} inverted {2}'s stat changes!",attacker.pbThis,opponent.pbThis(true)))
-    if (!isConst?(attacker.item,PBItems,:EVERSTONE) && $fefieldeffect==0 )
+    if ((!isConst?(attacker.item,PBItems,:EVERSTONE) || !isConst?(attacker.item,PBItems,:EVIOLITE)) && $fefieldeffect==0 )
       $fetempfield = 36 #Configure this per move
       $fefieldeffect = $fetempfield
       @battle.pbChangeBGSprite
-      @battle.field.effects[PBEffects::Terrain]=3
-      @battle.field.effects[PBEffects::Terrain]=6 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,3)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,6) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
       @battle.pbDisplay(_INTL("The terrain was inverted!"))
       @battle.seedCheck
     end
     return 0
   end
 end
- 
+
 ################################################################################
 # Makes the target Grass Type- Forest's Curse
 ################################################################################
 class PokeBattle_Move_143 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
@@ -10513,7 +10019,7 @@ end
 class PokeBattle_Move_144 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
@@ -10541,7 +10047,7 @@ class PokeBattle_Move_145 < PokeBattle_Move
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    @battle.field.effects[PBEffects::FairyLock]=2
+    @battle.field.effects[PBEffects::FairyLock]=pbMoveDuration(attacker,2)
     attacker.effects[PBEffects::FairyLockRate]=true
     @battle.pbDisplay(_INTL("No one will be able to run away during the next turn!"))
     return 0
@@ -10553,56 +10059,31 @@ end
 #   Defense and Special Defense by one stage. (Magnetic Flux)
 ################################################################################
 class PokeBattle_Move_146 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true) 
-    if attacker.pbPartner.hasWorkingAbility(:PLUS) || 
-       attacker.pbPartner.hasWorkingAbility(:MINUS)
-      if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::DEFENSE,false) &&
-         attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-        showanim=true
-        if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-          attacker.pbPartner.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
-          showanim=false
-        end
-        if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-          attacker.pbPartner.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-          showanim=false
-        end
-      else # partner cannot increase stats, check next attacker
-        @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbPartner.pbThis))
-      end
-    else
-      # partner does not have Plus/Minus
-      partnerfail = true
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    recipients = attacker.sameSideLivingBattlers(true).find_all do |battler|
+      (battler.hasWorkingAbility(:PLUS) || battler.hasWorkingAbility(:MINUS)) &&
+      (battler.pbCanIncreaseStatStage?(PBStats::DEFENSE,false) ||
+       battler.pbCanIncreaseStatStage?(PBStats::SPDEF,false))
     end
-    if attacker.hasWorkingAbility(:PLUS) || 
-       attacker.hasWorkingAbility(:MINUS)
-      if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false) &&
-         attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-        showanim=true
-        if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-          attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
-          showanim=false
-        end
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-          attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-          showanim=false
-        end
-      else # attacker cannot increase stats
-        @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbThis))
+    if recipients.empty?
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    showanim=true
+    recipients.each do |target|
+      if target.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+        target.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
+        showanim=false
       end
-    else
-      # attacker does not have Plus/Minus
-      if partnerfail
-        @battle.pbDisplay(_INTL("But it failed!"))
-        return -1
+      if target.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+        target.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
+        showanim=false
       end
-    end    
-    
+    end
     return 0
   end
-end 
+end
 #### KUROTSUNE - 012 - START
 ################################################################################
 # If the opponent dies, increase attack by 3 stages
@@ -10611,7 +10092,7 @@ class PokeBattle_Move_147 < PokeBattle_Move
   def pbAdditionalEffect(attacker,opponent)
     if opponent.isFainted? &&
        attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,3,false)
+      attacker.pbIncreaseStat(PBStats::ATTACK,3,false,@id,attacker)
     end
   end
 end
@@ -10628,24 +10109,24 @@ class PokeBattle_Move_148 < PokeBattle_Move
     end
     @battle.pbDisplay(_INTL("A deluge of ions showers the battlefield!"))
     @battle.field.effects[PBEffects::IonDeluge] = true
-    if !isConst?(attacker.item,PBItems,:EVERSTONE) && $fefieldeffect != 35
-      if ($febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
+    if (!isConst?(attacker.item,PBItems,:EVERSTONE) || !isConst?(attacker.item,PBItems,:EVIOLITE)) && $fefieldeffect != 35
+      if ($febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
         if @battle.field.effects[PBEffects::ElectricTerrain]>0 || $fefieldeffect==1
           @battle.pbDisplay(_INTL("But the field is already electrified!"))
         else
-          @battle.field.effects[PBEffects::ElectricTerrain]=3
+          @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,3)
           @battle.pbDisplay(_INTL("The terrain became electrified!"))
-        end  
-      else        
+        end
+      else
         $fetempfield = 1 #Configure this per move
         $fefieldeffect = $fetempfield
         @battle.pbChangeBGSprite
-        @battle.field.effects[PBEffects::Terrain]=3
-        @battle.field.effects[PBEffects::ElectricTerrain]=3
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,3)
+        @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,3)
         @battle.pbDisplay(_INTL("The terrain became electrified!"))
         @battle.seedCheck
-      end  
-    end   
+      end
+    end
   end
 end
 #### KUROTSUNE - 013 - END
@@ -10655,22 +10136,11 @@ end
 ################################################################################
 class PokeBattle_Move_149 < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !ratesharers.include?(attacker.previousMove)
+    if !(PBStuff::RATESHARER).include?(attacker.previousMove)
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
-    if (@battle.doublebattle && attacker == priority[3]) || 
+    if (@battle.doublebattle && attacker == priority[3]) ||
       (!@battle.doublebattle && attacker == priority[1])
       attacker.effects[PBEffects::ProtectRate]=1
       @battle.pbDisplay(_INTL("But it failed!"))
@@ -10683,13 +10153,13 @@ class PokeBattle_Move_149 < PokeBattle_Move
     if $fefieldeffect == 31 # Fairy Tale Field
       @battle.pbDisplay(_INTL("{1} boosted its defenses with the shield!",attacker.pbThis))
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
       end
     end
-    return 0 
+    return 0
   end
 end
 #### KUROTSUNE - 016 - END
@@ -10699,74 +10169,28 @@ end
 ################################################################################
 class PokeBattle_Move_150 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    found=false
-    for i in 0...4
-      if @battle.battlers[i].pbHasType?(:GRASS) 
-        found=true
-      end
+    garden=$fefieldeffect==33 && $fecounter>0
+    fairy_tale=$fefieldeffect==31
+    amount=garden && $fecounter>1 ? 2 : 1
+    stats=garden ? [PBStats::DEFENSE,PBStats::SPDEF] : [PBStats::DEFENSE]
+    recipients=@battle.activeBattlerIndices.map { |index| @battle.battlers[index] }.select do |battler|
+      !battler.isFainted? && battler.pbHasType?(:GRASS)
     end
-    @battle.pbDisplay("But it failed!") unless found
-    return -1 unless found
+    if recipients.empty?
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    boosts=recipients.map { |battler| [battler,stats] }
+    boosts.push([attacker,[PBStats::DEFENSE,PBStats::SPDEF]]) if garden || fairy_tale
+    if !boosts.any? { |battler,raised| raised.any? { |stat| battler.pbCanIncreaseStatStage?(stat,false) } }
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in 0...4
-      if @battle.battlers[i].pbHasType?(:GRASS) 
-        if !@battle.battlers[i].pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-          @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",@battle.battlers[i].pbThis))
-          return -1
-        end
-        showanim=true
-        if $fefieldeffect == 33 && $fecounter>0
-          if $fecounter>1
-            if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-              @battle.battlers[i].pbIncreaseStat(PBStats::DEFENSE,2,false,showanim)
-              showanim=false
-            end
-            if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-              @battle.battlers[i].pbIncreaseStat(PBStats::SPDEF,2,false,showanim)
-              showanim=false
-            end
-          else
-            if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-              @battle.battlers[i].pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
-              showanim=false
-            end
-            if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-              @battle.battlers[i].pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-              showanim=false
-            end
-          end
-        else
-          if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-            @battle.battlers[i].pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
-            showanim=false
-          end
-        end
-      end
-    end
-    if $fefieldeffect == 31 # Fairy Tale Field
-      @battle.pbDisplay(_INTL("{1} boosted its defenses with the shield!"))
-      if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-        attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
-      end
-      if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-        attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-      end
-    end
-    if $fefieldeffect == 33 && $fecounter>0 # Flower Garden
-      if $fecounter>1
-        if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-          attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,showanim)
-        end
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-          attacker.pbIncreaseStat(PBStats::SPDEF,2,false,showanim)
-        end
-      else
-        if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-          attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,showanim)
-        end
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-          attacker.pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-        end
+    boosts.each do |battler,raised|
+      animate=true
+      raised.each do |stat|
+        animate=false if battler.pbIncreaseStat(stat,amount,false,@id,attacker,animate)
       end
     end
     return 0
@@ -10775,56 +10199,30 @@ end
 #### KUROTSUNE - 019 - END
 #### KUROTSUNE - 021 - START
 ################################################################################
-# Boosts Attack and Sp. Atk of all Grass-types Pokémon in the field 
+# Boosts Attack and Sp. Atk of all Grass-types PokÃ©mon in the field
 ################################################################################
 class PokeBattle_Move_151 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    found=false
-    for i in 0...4
-      if @battle.battlers[i].pbHasType?(:GRASS) 
-        found=true
-      end
+    stats=[PBStats::ATTACK,PBStats::SPATK]
+    recipients=@battle.activeBattlerIndices.map { |index| @battle.battlers[index] }.select do |battler|
+      !battler.isFainted? && battler.pbHasType?(:GRASS)
     end
-    @battle.pbDisplay("But it failed!") unless found
-    return -1 unless found
+    if recipients.empty?
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    garden=$fefieldeffect==33
+    amount=garden ? 2 : 1
+    recipients.push(attacker) if garden && !recipients.include?(attacker)
+    if !recipients.any? { |battler| stats.any? { |stat| battler.pbCanIncreaseStatStage?(stat,false) } }
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in 0...4
-      if @battle.battlers[i].pbHasType?(:GRASS) 
-        if !@battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPATK,false) &&
-           !@battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPATK,false)
-          @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",@battle.battlers[i].pbThis))
-          return -1
-        end
-        showanim=true
-        if $fefieldeffect == 33
-          if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPATK,false)
-            @battle.battlers[i].pbIncreaseStat(PBStats::SPATK,2,false,showanim)
-            showanim=false
-          end
-          if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-            @battle.battlers[i].pbIncreaseStat(PBStats::SPDEF,2,false,showanim)
-            showanim=false
-          end
-        else
-          if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPATK,false)
-            @battle.battlers[i].pbIncreaseStat(PBStats::SPATK,1,false,showanim)
-            showanim=false
-          end
-          if @battle.battlers[i].pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-            @battle.battlers[i].pbIncreaseStat(PBStats::SPDEF,1,false,showanim)
-            showanim=false
-          end
-        end
-      end
-    end
-    if $fefieldeffect == 33 && !attacker.pbHasType?(:GRASS)
-      if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
-        showanim=false
-      end
-      if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
-        showanim=false
+    recipients.each do |battler|
+      animate=true
+      stats.each do |stat|
+        animate=false if battler.pbIncreaseStat(stat,amount,false,@id,attacker,animate)
       end
     end
     return 0
@@ -10838,7 +10236,7 @@ end
 class PokeBattle_Move_152 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent) if @basedamage>0
-    if !opponent.effects[PBEffects::Powder]             && 
+    if !opponent.effects[PBEffects::Powder]             &&
        (!isConst?(opponent.ability,PBAbilities,:OVERCOAT) || opponent.moldbroken) &&
        !opponent.pbHasType?(:GRASS)
        !opponent.hasWorkingItem(:SAFETYGOGGLES)
@@ -10888,21 +10286,21 @@ class PokeBattle_Move_154 < PokeBattle_Move
     @battle.pbDisplay(_INTL("{1} kicked up a mat to protect its team!",attacker.pbThis))
     attacker.pbOwnSide.effects[PBEffects::MatBlock]=true
   end
-end  
+end
 #### KUROTSUNE - 025 - END
 #### KUROTSUNE - 026 - START
 ################################################################################
 # Thousand Waves
-################################################################################  
+################################################################################
 class PokeBattle_Move_155 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.effects[PBEffects::MeanLook]>=0 || 
+    if ret<=0 || attacker.isFainted? || opponent.isFainted? ||
+       opponent.damagestate.substitute || opponent.effects[PBEffects::MeanLook]>=0 ||
        ((opponent.hasWorkingAbility(:MUMMY) || @battle.SilvallyCheck(opponent,PBTypes::GHOST)) && $fefieldeffect==40) ||
        opponent.effects[PBEffects::Substitute]>0
       return ret
     end
-  #  pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::MeanLook]=attacker.index
     @battle.pbDisplay(_INTL("{1} can't escape now!",opponent.pbThis))
     return ret
@@ -10920,7 +10318,7 @@ class PokeBattle_Move_156 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation)
   end
 end
-  
+
 #### KUROTSUNE - 026 - END
 #### KUROTSUNE - 027 - START
 ###############################################################################
@@ -10930,21 +10328,20 @@ class PokeBattle_Move_157 < PokeBattle_Move
   def pbAccuracyCheck(attacker,opponent)
     return true
   end
-  
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::ProtectNegation]=true if ret>0
-    if opponent.pbPartner && !opponent.pbPartner.isFainted? && !opponent.pbPartner.effects[PBEffects::Protect] && !opponent.pbPartner.effects[PBEffects::SpikyShield] &&
-       !opponent.pbPartner.effects[PBEffects::KingsShield]
-      opponent.pbPartner.effects[PBEffects::ProtectNegation]=true
-    elsif (opponent.pbPartner.effects[PBEffects::Protect] || opponent.pbPartner.effects[PBEffects::SpikyShield] || opponent.pbPartner.effects[PBEffects::KingsShield]) && 
-          (opponent.effects[PBEffects::CraftyShield] || opponent.effects[PBEffects::WideGuard] || opponent.effects[PBEffects::QuickGuard] ||
-          opponent.effects[PBEffects::MatBlock])
-      opponent.pbPartner.effects[PBEffects::CraftyShield]=false
-      opponent.pbPartner.effects[PBEffects::WideGuard]=false
-      opponent.pbPartner.effects[PBEffects::QuickGuard]=false
-      opponent.pbPartner.effects[PBEffects::MatBlock]=false
+    opponent.sameSideLivingBattlers(false).each do |ally|
+      if !ally.effects[PBEffects::Protect] && !ally.effects[PBEffects::SpikyShield] &&
+         !ally.effects[PBEffects::KingsShield]
+        ally.effects[PBEffects::ProtectNegation]=true
+      elsif (ally.effects[PBEffects::Protect] || ally.effects[PBEffects::SpikyShield] || ally.effects[PBEffects::KingsShield]) &&
+            (opponent.effects[PBEffects::CraftyShield] || opponent.effects[PBEffects::MatBlock])
+        ally.effects[PBEffects::CraftyShield]=false
+        ally.effects[PBEffects::MatBlock]=false
       end
+    end
     return ret
   end
 end
@@ -10958,28 +10355,24 @@ class PokeBattle_Move_158 < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
       hpgain=((1.5*(opponent.damagestate.hplost+1))/2).floor
-      if opponent.hasWorkingAbility(:LIQUIDOOZE,true)
-        hpgain*=2 if ($fefieldeffect == 19 || $fefieldeffect == 26 || $fefieldeffect == 41)
-        attacker.pbReduceHP(hpgain,true)
-        @battle.pbDisplay(_INTL("{1} sucked up the liquid ooze!",attacker.pbThis))
-      else
+      if !pbReverseDrain(attacker,opponent,hpgain)
         hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
-        attacker.pbRecoverHP(hpgain,true)
+        pbRecoverMoveHP(attacker,attacker,hpgain)
         @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
-      end     
+      end
     end
     return ret
   end
 end
 #### JERICHO - 017 - END
 ###############################################################################
-# Always hits, ignores protection, and lowers defense. Cannot be used by any 
+# Always hits, ignores protection, and lowers defense. Cannot be used by any
 # Pokemon other than Hoopa-Unbound. (Hyperspace Fury)
 ###############################################################################
 class PokeBattle_Move_159 < PokeBattle_Move
   def pbOnStartUse(attacker)
     if isConst?(attacker.species,PBSpecies,:HOOPA) || isConst?(attacker.species,PBSpecies,:GARDEVOIR)
-      if attacker.form != 0 
+      if attacker.form != 0
         return true
       end
       # hoopa not in unbound form
@@ -10990,19 +10383,19 @@ class PokeBattle_Move_159 < PokeBattle_Move
     @battle.pbDisplay(_INTL("But {1} can't use the move!",attacker.pbThis))
     return false
   end
-  
+
   def pbAccuracyCheck(attacker,opponent)
     return true
   end
-  
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::ProtectNegation]=true if ret>0
-  
+
   if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
-      opponent.pbReduceStat(PBStats::DEFENSE,1,false)
+      opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
     end
-    
+
   return ret
   end
 end
@@ -11014,37 +10407,37 @@ class PokeBattle_Move_15A < PokeBattle_Move
 end
 
 ################################################################################
-# For 5 rounds if hailing, lowers power of physical & special attacks against 
+# For 5 rounds if hailing, lowers power of physical & special attacks against
 # the user's side. (Aurora Veil)
 ################################################################################
 class PokeBattle_Move_15B < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.pbOwnSide.effects[PBEffects::AuroraVeil]>0 || ((@battle.weather!=PBWeather::HAIL || 
-      @battle.pbCheckGlobalAbility(:AIRLOCK) || @battle.pbCheckGlobalAbility(:CLOUDNINE)) && 
-      $fefieldeffect!=4 && $fefieldeffect!=9 && $fefieldeffect!=13 && 
+    if attacker.pbOwnSide.effects[PBEffects::AuroraVeil]>0 || ((@battle.weather!=PBWeather::HAIL ||
+      @battle.pbCheckGlobalAbility(:AIRLOCK) || @battle.pbCheckGlobalAbility(:CLOUDNINE)) &&
+      $fefieldeffect!=4 && $fefieldeffect!=9 && $fefieldeffect!=13 &&
       $fefieldeffect!=25 && $fefieldeffect!=28 && $fefieldeffect!=30 && $fefieldeffect!=34 && $fefieldeffect!=39)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     if $fefieldeffect!=30
-      attacker.pbOwnSide.effects[PBEffects::AuroraVeil]=5
-      attacker.pbOwnSide.effects[PBEffects::AuroraVeil]=8 if (attacker.hasWorkingItem(:LIGHTCLAY) || $fefieldeffect==34)
+      attacker.pbOwnSide.effects[PBEffects::AuroraVeil]=pbMoveDuration(attacker,5)
+      attacker.pbOwnSide.effects[PBEffects::AuroraVeil]=pbMoveDuration(attacker,8) if (attacker.hasWorkingItem(:LIGHTCLAY) || $fefieldeffect==34)
       if !@battle.pbIsOpposing?(attacker.index)
         @battle.pbDisplay(_INTL("An Aurora is protecting your team!"))
       else
         @battle.pbDisplay(_INTL("An Aurora is protecting the opposing team!"))
-      end  
+      end
     else
-      attacker.pbOwnSide.effects[PBEffects::AuroraVeil]=8
+      attacker.pbOwnSide.effects[PBEffects::AuroraVeil]=pbMoveDuration(attacker,8)
       if !@battle.pbIsOpposing?(attacker.index)
         @battle.pbDisplay(_INTL("An Aurora is protecting your team!"))
       else
         @battle.pbDisplay(_INTL("An Aurora is protecting the opposing team!"))
-      end      
+      end
       if attacker.pbCanIncreaseStatStage?(PBStats::EVASION,false)
-        attacker.pbIncreaseStat(PBStats::EVASION,1,false)
-      end    
+        attacker.pbIncreaseStat(PBStats::EVASION,1,false,@id,attacker)
+      end
     end
     return 0
   end
@@ -11055,18 +10448,7 @@ end
 ################################################################################
 class PokeBattle_Move_15C < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !(ratesharers.include?(attacker.previousMove))
+    if !((PBStuff::RATESHARER).include?(attacker.previousMove))
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
@@ -11075,7 +10457,8 @@ class PokeBattle_Move_15C < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
       attacker.effects[PBEffects::BanefulBunker]=true
       attacker.effects[PBEffects::ProtectRate]*=2
       @battle.pbAnimation(@id,attacker,nil)
@@ -11087,7 +10470,7 @@ class PokeBattle_Move_15C < PokeBattle_Move
       return -1
     end
   end
-end 
+end
 
 ################################################################################
 # Beak Blast
@@ -11097,20 +10480,23 @@ class PokeBattle_Move_15D < PokeBattle_Move
     attacker.effects[PBEffects::BeakBlast]=false
     return super(attacker,opponent,hitnum,alltargets,showanimation)
   end
-end 
+end
 
 ################################################################################
 # Burn Up
 ################################################################################
 class PokeBattle_Move_15E < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if !attacker.pbHasType?(:FIRE) || attacker.effects[PBEffects::BurnUp]
+    if !attacker.pbHasType?(:FIRE)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
-    end    
-    attacker.effects[PBEffects::BurnUp]=true
-    #@battle.pbDisplay(_INTL("{1} was burnt out!",attacker.pbThis))
-    return super(attacker,opponent,hitnum,alltargets,showanimation)
+    end
+    ret=super
+    if ret>0
+      attacker.effects[PBEffects::BurnUp]=@battle.turncount+2
+      @battle.pbDisplay(_INTL("{1} burned out and lost its Fire typing!",attacker.pbThis))
+    end
+    return ret
   end
 end
 
@@ -11121,8 +10507,8 @@ class PokeBattle_Move_15F < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
-      if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)        
-        attacker.pbReduceStat(PBStats::DEFENSE,1,false,true,true,true,true) unless attacker.effects[PBEffects::ClangedScales]
+      if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false,true)
+        attacker.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,true,true) unless attacker.effects[PBEffects::ClangedScales]
         attacker.effects[PBEffects::ClangedScales]=true
       end
     end
@@ -11137,23 +10523,21 @@ class PokeBattle_Move_160 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.hasMovedThisRound? && !@battle.switchedOut[opponent.index]
-      if !(isConst?(opponent.ability,PBAbilities,:MULTITYPE) || 
+      if !(isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
          isConst?(opponent.ability,PBAbilities,:COMATOSE) ||
          isConst?(opponent.ability,PBAbilities,:SCHOOLING) ||
-         isConst?(opponent.ability,PBAbilities,:RKSSYSTEM))       
-        opponent.effects[PBEffects::GastroAcid]=true
-        opponent.effects[PBEffects::Truant]=false
-        @battle.pbDisplay(_INTL("{1}'s ability was suppressed!",opponent.pbThis))
+         isConst?(opponent.ability,PBAbilities,:RKSSYSTEM))
+        opponent.pbSuppressAbility
         if opponent.effects[PBEffects::Illusion]!=nil #ILLUSION
           opponent.effects[PBEffects::Illusion]=nil
           @battle.scene.pbChangePokemon(opponent,opponent.pokemon)
           @battle.pbDisplay(_INTL("{1}'s {2} was broken!",opponent.pbThis,
           PBAbilities.getName(opponent.ability)))
         end #ILLUSION
-      end  
+      end
     end
     return ret
-  end  
+  end
 end
 
 ################################################################################
@@ -11170,26 +10554,25 @@ end
 ################################################################################
 class PokeBattle_Move_162 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.hp==opponent.totalhp
+    if !pbCanHealMoveTarget?(attacker,opponent)
       @battle.pbDisplay(_INTL("{1}'s HP is full!",opponent.pbThis))
       return -1
     end
     hpgain=0
-    if $fefieldeffect == 2 || $fefieldeffect == 31 || 
+    if $fefieldeffect == 2 || $fefieldeffect == 31 ||
       ($fefieldeffect == 33 && $fecounter>1) # Grassy Terrain, Fairytale Field, Flower Garden Field
       hpgain=((2*opponent.totalhp)/3).floor
     else
       hpgain=(opponent.totalhp/2).floor
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.pbRecoverHP(hpgain,true)
-    @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis))
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis)) if pbRecoverMoveHP(attacker,opponent,hpgain)>0
     if $fefieldeffect == 10 || $fefieldeffect == 11 # Corrosive/Corrosive Mist Field
-      if opponent.pbCanPoison?(true)        
+      if opponent.pbCanPoison?(true)
         opponent.pbPoison(attacker)
-        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))     
+        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
       end
-    end    
+    end
     return 0
   end
 end
@@ -11199,72 +10582,32 @@ end
 #   Attack and Special Attack by one stage. (Gear Up)
 ################################################################################
 class PokeBattle_Move_163 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true) 
-    if !@battle.doublebattle
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    recipients = attacker.sameSideLivingBattlers(true).find_all do |battler|
+      (battler.hasWorkingAbility(:PLUS) || battler.hasWorkingAbility(:MINUS)) &&
+      (battler.pbCanIncreaseStatStage?(PBStats::ATTACK,false) ||
+       battler.pbCanIncreaseStatStage?(PBStats::SPATK,false))
+    end
+    if recipients.empty?
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
-    end    
-    if attacker.pbPartner.hasWorkingAbility(:PLUS) || 
-       attacker.pbPartner.hasWorkingAbility(:MINUS)
-      if $fefieldeffect!=17
-        if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::ATTACK,false) &&
-           attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-          pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-          showanim=true
-          if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-            attacker.pbPartner.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
-            showanim=false
-          end
-          if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-            attacker.pbPartner.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
-            showanim=false
-          end
-        else 
-          @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbPartner.pbThis))
-          return -1
-        end
-      else
-        if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::ATTACK,false) &&
-           attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-          pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-          showanim=true
-          if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-            attacker.pbPartner.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
-            showanim=false
-          end
-          if attacker.pbPartner.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-            attacker.pbPartner.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
-            showanim=false
-          end
-        else 
-          @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbPartner.pbThis))
-          return -1
-        end   
-        if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false) &&
-           attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-          pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-          showanim=true
-          if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-            attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim)
-            showanim=false
-          end
-          if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-            attacke.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
-            showanim=false
-          end
-        else 
-          @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbThis))
-          return -1
-        end        
-      end      
-    else
-      @battle.pbDisplay(_INTL("But it failed!"))
-      return -1      
-    end    
-    
+    end
+    increment = ($fefieldeffect!=17) ? 1 : 2
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    showanim=true
+    recipients.each do |target|
+      if target.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+        target.pbIncreaseStat(PBStats::ATTACK,increment,false,@id,attacker,showanim)
+        showanim=false
+      end
+      if target.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+        target.pbIncreaseStat(PBStats::SPATK,increment,false,@id,attacker,showanim)
+        showanim=false
+      end
+    end
     return 0
   end
-end 
+end
 #### KUROTSUNE - 012 - START
 
 ################################################################################
@@ -11272,7 +10615,7 @@ end
 ################################################################################
 class PokeBattle_Move_164 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if opponent.lastMoveUsedSketch<=0 
+    if opponent.lastMoveUsedSketch<=0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
@@ -11295,13 +10638,13 @@ end
 # Ensures the next hit is critical.
 ################################################################################
 class PokeBattle_Move_165 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)    
-    if attacker.effects[PBEffects::LaserFocus]>0    
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if attacker.effects[PBEffects::LaserFocus]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.effects[PBEffects::LaserFocus]=2
+    attacker.effects[PBEffects::LaserFocus]=pbMoveDuration(attacker,2)
     @battle.pbDisplay(_INTL("{1} is focused!",attacker.pbThis))
     return 0
   end
@@ -11319,17 +10662,16 @@ end
 ################################################################################
 class PokeBattle_Move_167 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.pbPartner == opponent
-      if opponent.hp==opponent.totalhp
+    if opponent && opponent!=attacker && attacker.sameSideBattlers(false).include?(opponent)
+      if !pbCanHealMoveTarget?(attacker,opponent)
         @battle.pbDisplay(_INTL("{1}'s HP is full!",opponent.pbThis))
         return -1
-      end      
-      hpgain=pbCalcDamage(attacker,opponent)
+      end
+      hpgain=((opponent.totalhp)/2).floor
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-      opponent.pbRecoverHP(hpgain,true)
-      @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis))
-      return 0     
-    else      
+      @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis)) if pbRecoverMoveHP(attacker,opponent,hpgain)>0
+      return 0
+    else
       return super(attacker,opponent,hitnum,alltargets,showanimation)
     end
   end
@@ -11341,29 +10683,29 @@ end
 class PokeBattle_Move_168 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if $fefieldeffect == 35
-      @battle.pbDisplay(_INTL("But it failed!"))      
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if ($febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
+    if ($febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0) || ($game_map.map_id==53)
       if @battle.field.effects[PBEffects::PsychicTerrain]>0 || $fefieldeffect==37
         @battle.pbDisplay(_INTL("But the field is already mysterious!"))
       else
         pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-        @battle.field.effects[PBEffects::PsychicTerrain]=5
-        if (isConst?(attacker.item,PBItems,:AMPLIFIELDROCK)) || ($fefieldeffect==29) ||  ($fefieldeffect==34)
-          @battle.field.effects[PBEffects::PsychicTerrain]=8
+        @battle.field.effects[PBEffects::PsychicTerrain]=pbMoveDuration(attacker,5)
+        if (attacker.hasWorkingItem(:AMPLIFIELDROCK)) || ($fefieldeffect==29) ||  ($fefieldeffect==34)
+          @battle.field.effects[PBEffects::PsychicTerrain]=pbMoveDuration(attacker,8)
         end
         @battle.pbDisplay(_INTL("The terrain became mysterious!"))
-      end  
-    else    
-      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)  
+      end
+    else
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       $fetempfield = 37
       $fefieldeffect = $fetempfield
       @battle.pbChangeBGSprite
-      @battle.field.effects[PBEffects::Terrain]=5
-      @battle.field.effects[PBEffects::PsychicTerrain]=5 if ($fefieldeffect!=37)
-      @battle.field.effects[PBEffects::Terrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) 
-      @battle.field.effects[PBEffects::PsychicTerrain]=8 if isConst?(attacker.item,PBItems,:AMPLIFIELDROCK) && ($fefieldeffect!=37)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::PsychicTerrain]=pbMoveDuration(attacker,5)
+      @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
+      @battle.field.effects[PBEffects::PsychicTerrain]=pbMoveDuration(attacker,8) if attacker.hasWorkingItem(:AMPLIFIELDROCK)
       for i in 0...4
         poke=@battle.battlers[i]
         next if !poke
@@ -11371,32 +10713,35 @@ class PokeBattle_Move_168 < PokeBattle_Move
       @battle.pbDisplay(_INTL("The terrain became mysterious!"))
       @battle.seedCheck
       return 0
-    end  
+    end
   end
 end
 
 ################################################################################
-# Heals target by 1/4 of its max HP & removes status conditions. (Purify) 
+# Heals target by 1/4 of its max HP & removes status conditions. (Purify)
 ################################################################################
 class PokeBattle_Move_169 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if opponent.status==0
-      @battle.pbDisplay(_INTL("{1} is already healthy!",opponent.pbThis))  
+      @battle.pbDisplay(_INTL("{1} is already healthy!",opponent.pbThis))
+      return -1
+    elsif opponent.effects[PBEffects::Spritz] == 1
+      @battle.pbDisplay(_INTL("{1}'s spritz prevents status cure!",opponent.pbThis))
       return -1
     else
       pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
       opponent.status=0
       opponent.statusCount=0
-      @battle.pbDisplay(_INTL("{1} was purified!",opponent.pbThis)) 
-      if attacker.hp!=attacker.totalhp
-        hpgain=((attacker.totalhp)/2).floor    
-        attacker.pbRecoverHP(hpgain,true)
-        @battle.pbDisplay(_INTL("{1} healed itself!",attacker.pbThis)) 
-      end      
+      @battle.pbDisplay(_INTL("{1} was purified!",opponent.pbThis))
+      if pbCanHealMoveTarget?(attacker,attacker)
+        hpgain=((attacker.totalhp)/2).floor
+        pbRecoverMoveHP(attacker,attacker,hpgain)
+        @battle.pbDisplay(_INTL("{1} healed itself!",attacker.pbThis))
+      end
       return 0
     end
   end
@@ -11406,23 +10751,23 @@ end
 # Type depends on the user's. (Revelation Dance)
 ################################################################################
 class PokeBattle_Move_16A < PokeBattle_Move
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     return attacker.type1
   end
 end
 
-################################################################################# 
+#################################################################################
 # Shell Trap
 ################################################################################
 class PokeBattle_Move_16B < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if attacker.effects[PBEffects::ShellTrap]
       attacker.effects[PBEffects::ShellTrap]=false
-      @battle.pbDisplay(_INTL("But it failed!")) 
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     else
       return super(attacker,opponent,hitnum,alltargets,showanimation)
-    end    
+    end
   end
 end
 
@@ -11431,27 +10776,27 @@ end
 ################################################################################
 class PokeBattle_Move_16C < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.hp==attacker.totalhp
+    if !pbCanHealMoveTarget?(attacker,attacker)
       @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
       return -1
     end
     hpgain=0
-    if (@battle.pbWeather==PBWeather::SANDSTORM || $fefieldeffect == 12 || $fefieldeffect == 20)
+    if (@battle.pbWeather==PBWeather::SANDSTORM || $fefieldeffect == 12 || $fefieldeffect == 20 || $fefieldeffect == 46)
       hpgain=(attacker.totalhp*0.66).floor
     else
       hpgain=(attacker.totalhp/2).floor
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-    attacker.pbRecoverHP(hpgain,true)
+    pbRecoverMoveHP(attacker,attacker,hpgain)
     @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
-    if ($fefieldeffect == 21 || $fefieldeffect == 26) && isConst?(attacker.ability,PBAbilities,:WATERCOMPACTION)
+    if ($fefieldeffect == 21 || $fefieldeffect == 26 || $fefieldeffect == 46) && isConst?(attacker.ability,PBAbilities,:WATERCOMPACTION)
       if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE)
         attacker.pbIncreaseStatBasic(PBStats::DEFENSE,2)
         @battle.pbCommonAnimation("StatUp",attacker,nil)
         @battle.pbDisplay(_INTL("{1}'s Water Compaction sharply raised its Defense!",
           attacker.pbThis,PBAbilities.getName(attacker.ability)))
-      end      
-    end      
+      end
+    end
     return 0
   end
 end
@@ -11462,7 +10807,7 @@ end
 class PokeBattle_Move_16D < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && opponent.status==PBStatuses::BURN
+    if opponent.damagestate.calcdamage>0 && opponent.status==PBStatuses::BURN && opponent.effects[PBEffects::Spritz]!=1
       opponent.pbCureStatus
     end
     return ret
@@ -11477,20 +10822,42 @@ class PokeBattle_Move_16E < PokeBattle_Move
     totalboost = 0
     for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,
               PBStats::SPATK,PBStats::SPDEF,PBStats::ACCURACY,PBStats::EVASION]
-      if opponent.stages[i]>0
-        if attacker.stages[i] + opponent.stages[i] < 7
+      if opponent.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+        if opponent.effects[PBEffects::StatChangeHolder][i] > 0
+          oppboost = opponent.effects[PBEffects::StatChangeHolder][i]
+          oppboost *= -1 if attacker.ability == PBAbilities::CONTRARY
+          oppboost *= 2 if attacker.ability == PBAbilities::SIMPLE
+          if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+            attacker.effects[PBEffects::StatChangeHolder][i] += oppboost
+            attacker.effects[PBEffects::StatChangeHolder][i] = attacker.effects[PBEffects::StatChangeHolder][i].clamp(-3, 3)
+          else
+            attacker.stages[i] += oppboost
+            attacker.stages[i] = attacker.stages[i].clamp(-3, 3)
+          end
+          totalboost += oppboost
+          opponent.effects[PBEffects::StatChangeHolder][i] = 0
+        end
+      else
+        if opponent.stages[i] > 0
           oppboost = opponent.stages[i]
-        else
-          oppboost = 6 - attacker.stages[i]
-        end        
-        attacker.stages[i]+=oppboost
-        totalboost += oppboost
-      end      
+          oppboost *= -1 if attacker.ability == PBAbilities::CONTRARY
+          oppboost *= 2 if attacker.ability == PBAbilities::SIMPLE
+          if attacker.effects[PBEffects::MultiTurnAttack] == PBMoves::BINDINGWORD # Stats suppressed by binding word
+            attacker.effects[PBEffects::StatChangeHolder][i] += oppboost
+            attacker.effects[PBEffects::StatChangeHolder][i] = attacker.effects[PBEffects::StatChangeHolder][i].clamp(-3, 3)
+          else
+            attacker.stages[i] += oppboost
+            attacker.stages[i] = attacker.stages[i].clamp(-3, 3)
+          end
+          totalboost += oppboost
+          opponent.stages[i] = 0
+        end
+      end
     end
-    if totalboost>0
+    if totalboost != 0
       @battle.pbCommonAnimation("StatUp",attacker,nil)
-      @battle.pbDisplay(_INTL("{1} stole {2}'s stat boosts!",attacker.pbThis,opponent.pbThis))            
-    end  
+      @battle.pbDisplay(_INTL("{1} stole {2}'s stat boosts!",attacker.pbThis,opponent.pbThis))
+    end
     return super(attacker,opponent,hitnum,alltargets,showanimation)
   end
 end
@@ -11507,12 +10874,12 @@ class PokeBattle_Move_16F < PokeBattle_Move
       attacker.effects[PBEffects::SpeedSwap]=opponent.speed
     else
       attacker.effects[PBEffects::SpeedSwap]=oSwap
-    end    
+    end
     if aSwap == 0
       opponent.effects[PBEffects::SpeedSwap]=attacker.speed
     else
       opponent.effects[PBEffects::SpeedSwap]=aSwap
-    end   
+    end
     @battle.pbDisplay(_INTL("{1} swapped speeds with {2}!",attacker.pbThis,opponent.pbThis))
     return 0
   end
@@ -11523,35 +10890,35 @@ end
 ################################################################################
 class PokeBattle_Move_170 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if !@battle.doublebattle
+    if !opponent || opponent==attacker || !attacker.sameSideLivingBattlers(false).include?(opponent)
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     opponent.effects[PBEffects::FollowMe]=true
-    if !opponent.pbPartner.isFainted?
-      opponent.pbPartner.effects[PBEffects::FollowMe]=false
-      opponent.pbPartner.effects[PBEffects::RagePowder]=false        
-    end   
+    opponent.sameSideLivingBattlers(false).each do |ally|
+      ally.effects[PBEffects::FollowMe]=false
+      ally.effects[PBEffects::RagePowder]=false
+    end
     if $fefieldeffect == 6 # Big Top Arena
       showanim=true
       if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker,showanim)
         showanim=false
-      end    
+      end
       if opponent.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-        opponent.pbIncreaseStat(PBStats::ATTACK,1,false,showanim)
+        opponent.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker,showanim)
         showanim=false
       end
       if opponent.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        opponent.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
+        opponent.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker,showanim)
         showanim=false
-      end      
-    end      
+      end
+    end
     @battle.pbDisplay(_INTL("{1} became the center of attention!",opponent.pbThis))
     return 0
   end
@@ -11574,21 +10941,33 @@ end
 # Strength Sap
 ################################################################################
 class PokeBattle_Move_172 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)  
+  def pbRoughStat(battler,stat)
+    stagemul=[2.0,1.0,2.0,1.0,3.0,2.0,5.0]
+    stagediv=[5.0,2.0,3.0,1.0,2.0,1.0,2.0]
+    stage=battler.stages[stat]+3
+    value=0
+    value=battler.attack if stat==PBStats::ATTACK
+    value=battler.defense if stat==PBStats::DEFENSE
+    value=battler.speed if stat==PBStats::SPEED
+    value=battler.spatk if stat==PBStats::SPATK
+    value=battler.spdef if stat==PBStats::SPDEF
+    return (value*1.0*stagemul[stage]/stagediv[stage]).floor
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return -1 if !opponent.pbCanReduceStatStage?(PBStats::ATTACK,true)
-    hpgain = opponent.attack    
+    if opponent.hasWorkingAbility(:CONTRARY)  #>>DemICE
+      opponent.effects[PBEffects::StrengthSap]=true
+    end
+    hpgain = pbRoughStat(opponent,PBStats::ATTACK)
     hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
     hpgain=(hpgain*1.3).floor if $fefieldeffect == 8 # Swamp Field
-    hpgain=(hpgain*1.3).floor if $fefieldeffect == 15 # Forest Field
+    hpgain=apply_tribute_healing(attacker,hpgain)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.pbReduceStat(PBStats::ATTACK,1,false)
-    if $fefieldeffects == 41 && opponent.pbCanReduceStatStage?(PBStats::SPATK,true)
-      opponent.pbReduceStat(PBStats::SPATK,1,false)
+    opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker)
+    if !pbReverseDrain(attacker,opponent,hpgain) && pbCanHealMoveTarget?(attacker,attacker)
+      @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if pbRecoverMoveHP(attacker,attacker,hpgain,amplified: true)>0
     end
-    if attacker.hp!=attacker.totalhp
-      attacker.pbRecoverHP(hpgain,true)
-      @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
-    end    
     return 0
   end
 end
@@ -11597,10 +10976,12 @@ end
 # Throat Chop
 ################################################################################
 class PokeBattle_Move_173 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    ret = super(attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.effects[PBEffects::ThroatChop]=2
-    return ret
+  def pbAdditionalEffect(attacker,opponent)
+    if !opponent.damagestate.substitute && opponent.effects[PBEffects::ThroatChop]==0
+      opponent.effects[PBEffects::ThroatChop]=pbMoveDuration(attacker,3)
+      return true
+    end
+    return false
   end
 end
 
@@ -11608,10 +10989,10 @@ end
 # Toxic Thread
 ################################################################################
 class PokeBattle_Move_174 < PokeBattle_Move
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)  
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.pbCanReduceStatStage?(PBStats::SPEED,true)   
-      opponent.pbReduceStat(PBStats::SPEED,1,false)
+    if opponent.pbCanReduceStatStage?(PBStats::SPEED,true)
+      opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
     end
     if opponent.pbCanPoison?(true)
       if $fefieldeffect==41
@@ -11621,7 +11002,7 @@ class PokeBattle_Move_174 < PokeBattle_Move
         opponent.pbPoison(attacker)
         @battle.pbDisplay(_INTL("{1} is poisoned!",opponent.pbThis))
       end
-    end    
+    end
     return 0
   end
 end
@@ -11640,14 +11021,15 @@ end
 class PokeBattle_Move_176 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute && !isConst?(attacker.ability,PBAbilities,:MAGICGUARD)
+    if !isConst?(attacker.ability,PBAbilities,:MAGICGUARD)
       if $fefieldeffect == 17 && isConst?(@id,PBMoves,:STEELBEAM)
-        attacker.pbReduceHP(((attacker.totalhp)/4).ceil)
+          recoil=attacker.pbAdjustAbilityRecoilCrashDamage(((attacker.totalhp)/4).ceil)
       elsif $fefieldeffect == 18 && isConst?(@id,PBMoves,:STEELBEAM)
-        attacker.pbReduceHP(attacker.hp)
+          recoil=attacker.pbAdjustAbilityRecoilCrashDamage(attacker.hp)
       else
-        attacker.pbReduceHP(((attacker.totalhp)/2).ceil)
+          recoil=attacker.pbAdjustAbilityRecoilCrashDamage(((attacker.totalhp)/2).ceil)
       end
+      attacker.pbReduceHP(recoil) if recoil>0
       if isConst?(@id,PBMoves,:MINDBLOWN)
         @battle.pbDisplay(_INTL("{1}'s mind was blown and took damage!",attacker.pbThis))
       end
@@ -11662,29 +11044,29 @@ end
 class PokeBattle_Move_177 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
-    if @battle.field.effects[PBEffects::IonDeluge]!=true 
+    if @battle.field.effects[PBEffects::IonDeluge]!=true
       @battle.pbDisplay(_INTL("A deluge of ions showers the battlefield!"))
       @battle.field.effects[PBEffects::IonDeluge] = true
     end
-    
-    if !isConst?(attacker.item,PBItems,:EVERSTONE) && $fefieldeffect != 35
-      if $febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0
+
+    if (!isConst?(attacker.item,PBItems,:EVERSTONE) || !isConst?(attacker.item,PBItems,:EVIOLITE)) && $fefieldeffect != 35
+      if $febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0
         if @battle.field.effects[PBEffects::ElectricTerrain]>0 || $fefieldeffect==1
           @battle.pbDisplay(_INTL("But the field is already electrified!"))
         else
-          @battle.field.effects[PBEffects::ElectricTerrain]=3
+          @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,3)
           @battle.pbDisplay(_INTL("The terrain became electrified!"))
-        end  
-      else        
+        end
+      else
         $fetempfield = 1 #Configure this per move
         $fefieldeffect = $fetempfield
         @battle.pbChangeBGSprite
-        @battle.field.effects[PBEffects::Terrain]=3
-        @battle.field.effects[PBEffects::ElectricTerrain]=3
+        @battle.field.effects[PBEffects::Terrain]=pbMoveDuration(attacker,3)
+        @battle.field.effects[PBEffects::ElectricTerrain]=pbMoveDuration(attacker,3)
         @battle.pbDisplay(_INTL("The terrain became electrified!"))
         @battle.seedCheck
-      end  
-    end    
+      end
+    end
     return ret
   end
 end
@@ -11694,7 +11076,7 @@ end
 ################################################################################
 class PokeBattle_Move_178 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    if opponent.isMega? || opponent.isBoss #|| opponent.isGiga?
+    if opponent.isMega? || opponent.isbossmon #|| opponent.isGiga?
       basedmg*=2
     end
     return basedmg
@@ -11713,100 +11095,94 @@ end
 ################################################################################
 class PokeBattle_Move_17A < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if pbIsBerry?(attacker.item)
-      ourberry = attacker.item
-      itemname=PBItems.getName(ourberry)
-      attacker.item=0
-      attacker.pokemon.itemRecycle = ourberry
-      attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==ourberry
-      @battle.pbDisplay(_INTL("{1} ate its {2}!",attacker.pbThis,itemname))
-      pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
-      attacker.pbSpecialBerryUse(ourberry)
-      if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,true)
-       #ret=attacker.pbIncreaseStat(PBStats::DEFENSE,2,false)
-       attacker.pbIncreaseStat(PBStats::DEFENSE,2,false)
-      end
-      #return ret ? 0 : -1
-      return 0
+    if !pbIsBerry?(attacker.item) || !attacker.itemWorks?
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
     end
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    attacker.pbEatHeldBerry
+    @battle.pbWithStatChangeSource([:move,@id]) do
+      attacker.pbIncreaseStat(PBStats::DEFENSE,2,false,@id,attacker)
+    end
+    return 0
   end
 end
 
 ################################################################################
 # Boosts all stats and prevents switching out (No Retreat)
 ################################################################################
-  class PokeBattle_Move_17B < PokeBattle_Move  
-  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)  
-    if attacker.effects[PBEffects::NoRetreat]  
-      @battle.pbDisplay(_INTL("But it failed!"))  
-      return -1  
-    else  
-      if !attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false) &&  
-         !attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false) &&  
-         !attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false) &&  
-         !attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false) &&  
-         !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)  
-        @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbThis))  
-        return -1  
-      end  
-      pbShowAnimation(@name,attacker,nil,hitnum,alltargets,showanimation)  
-      showanim=true  
-      if $fefieldeffect == 5  
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)  
-          attacker.pbIncreaseStat(PBStats::SPATK,2,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false)  
-          attacker.pbReduceStat(PBStats::SPDEF,1,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)  
-          attacker.pbIncreaseStat(PBStats::SPEED,2,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)  
-          attacker.pbIncreaseStat(PBStats::ATTACK,2,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false)  
-          attacker.pbReduceStat(PBStats::DEFENSE,1,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-      else  
-        boost = 1  
-        if $fefieldeffect == 44  
-          boost = 2  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)  
-          attacker.pbIncreaseStat(PBStats::SPATK,boost,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)  
-          attacker.pbIncreaseStat(PBStats::SPDEF,boost,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)  
-          attacker.pbIncreaseStat(PBStats::SPEED,boost,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)  
-          attacker.pbIncreaseStat(PBStats::ATTACK,boost,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-        if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)  
-          attacker.pbIncreaseStat(PBStats::DEFENSE,boost,false,showanim,nil,showanim)  
-          showanim=false  
-        end  
-      end  
-        
-      if attacker.effects[PBEffects::MeanLook]==-1  
-        attacker.effects[PBEffects::MeanLook]=attacker.index  
-        @battle.pbDisplay(_INTL("{1} can no longer escape!",attacker.pbThis))  
-        attacker.effects[PBEffects::NoRetreat] = true  
-      end  
-      return 0  
-    end  
-  end  
+  class PokeBattle_Move_17B < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if attacker.effects[PBEffects::NoRetreat]
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    else
+      if !attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false) &&
+         !attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false) &&
+         !attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false) &&
+         !attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false) &&
+         !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+        @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbThis))
+        return -1
+      end
+      pbShowAnimation(@name,attacker,nil,hitnum,alltargets,showanimation)
+      showanim=true
+      if $fefieldeffect == 5
+        if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+          attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanReduceStatStage?(PBStats::SPDEF,false)
+          attacker.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+          attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+          attacker.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanReduceStatStage?(PBStats::DEFENSE,false)
+          attacker.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
+          showanim=false
+        end
+      else
+        boost = 1
+        if $fefieldeffect == 44
+          boost = 2
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+          attacker.pbIncreaseStat(PBStats::SPATK,boost,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+          attacker.pbIncreaseStat(PBStats::SPDEF,boost,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+          attacker.pbIncreaseStat(PBStats::SPEED,boost,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
+          attacker.pbIncreaseStat(PBStats::ATTACK,boost,false,@id,attacker,showanim)
+          showanim=false
+        end
+        if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+          attacker.pbIncreaseStat(PBStats::DEFENSE,boost,false,@id,attacker,showanim)
+          showanim=false
+        end
+      end
+
+      if attacker.effects[PBEffects::MeanLook]==-1
+        attacker.effects[PBEffects::MeanLook]=attacker.index
+        @battle.pbDisplay(_INTL("{1} can no longer escape!",attacker.pbThis))
+        attacker.effects[PBEffects::NoRetreat] = true
+      end
+      return 0
+    end
+  end
 end
 
 ################################################################################
@@ -11821,7 +11197,7 @@ class PokeBattle_Move_17C < PokeBattle_Move
     end
 
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.pbReduceStat(PBStats::SPEED,1,true) if opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
+    opponent.pbReduceStat(PBStats::SPEED,1,true,@id,attacker) if opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
     if opponent.effects[PBEffects::TarShot]==false
       opponent.effects[PBEffects::TarShot]=true
       @battle.pbDisplay(_INTL("{1} was covered in flammable tar!",opponent.pbThis))
@@ -11840,7 +11216,7 @@ end
 class PokeBattle_Move_17D < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     if opponent.effects[PBEffects::Substitute]>0
-      @battle.pbDisplay(_INTL("But it failed!"))  
+      @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
@@ -11853,7 +11229,7 @@ class PokeBattle_Move_17D < PokeBattle_Move
     opponent.type2=getConst(PBTypes,:PSYCHIC)
     typename=PBTypes.getName(getConst(PBTypes,:PSYCHIC))
     @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",opponent.pbThis,typename))
-    if ($fefieldeffect == 31 || $fefieldeffect == 40 || $fefieldeffect == 42) && 
+    if ($fefieldeffect == 31 || $fefieldeffect == 40 || $fefieldeffect == 42) &&
      opponent.pbCanSleep?(true)
       opponent.pbSleep
       @battle.pbDisplay(_INTL("{1} was put to sleep!",opponent.pbThis))
@@ -11884,17 +11260,9 @@ class PokeBattle_Move_17F < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    
-    for mons in @battle.battlers
-      if pbIsBerry?(mons.item)
-        ourberry = mons.item
-        itemname=PBItems.getName(ourberry)
-        mons.item=0
-        mons.pokemon.itemRecycle = ourberry
-        mons.pokemon.itemInitial=0 if mons.pokemon.itemInitial==ourberry
-        @battle.pbDisplay(_INTL("{1} ate its {2}!",mons.pbThis,itemname))
-        mons.pbSpecialBerryUse(ourberry)
-      end
+
+    @battle.eachActiveBattlerIndex do |index|
+      @battle.battlers[index].pbEatHeldBerry
     end
     return 0
   end
@@ -11913,11 +11281,7 @@ class PokeBattle_Move_180 < PokeBattle_Move
         opponent.effects[PBEffects::MeanLook]=opponent.index
         #@battle.pbDisplay(_INTL("{1} can no longer escape!",opponent.pbThis))
       end
-      if opponent.effects[PBEffects::MultiTurn]==0 
-        opponent.effects[PBEffects::Octolock] = true
-        opponent.effects[PBEffects::MultiTurnAttack]=@id
-        opponent.effects[PBEffects::MultiTurnUser]=attacker.index
-      end
+      opponent.effects[PBEffects::Octolock] = true
       @battle.pbDisplay(_INTL("{1} was caught in the Octolock!",opponent.pbThis))
       return 0
     end
@@ -11928,7 +11292,7 @@ end
 # Double Damage if this pokemon moves before target (Fishious Rend)
 ################################################################################
 class PokeBattle_Move_181 < PokeBattle_Move
-  def pbBaseDamage(basedmg,attacker,opponent)    
+  def pbBaseDamage(basedmg,attacker,opponent)
     if !opponent.hasMovedThisRound? || @battle.switchedOut[opponent.index]
       return basedmg*2
     else
@@ -11970,37 +11334,37 @@ class PokeBattle_Move_183 < PokeBattle_Move
     end
     partialhp = (attacker.totalhp/3).floor
     boost = 1
-    if $fieldeffect == 6
+    if $fefieldeffect == 6
       partialhp = (attacker.totalhp/2).floor
       boost = 2
     end
     clanglife=[partialhp,1].max
     if attacker.hp<=clanglife
       @battle.pbDisplay(_INTL("It was too weak to use the move!"))
-      return -1  
-    end    
+      return -1
+    end
     attacker.pbReduceHP(clanglife)
     showanim=true
     if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      attacker.pbIncreaseStat(PBStats::SPATK,boost,false,showanim,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::SPATK,boost,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,boost,false,showanim,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::SPDEF,boost,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,boost,false,showanim,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::SPEED,boost,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      attacker.pbIncreaseStat(PBStats::ATTACK,boost,false,showanim,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::ATTACK,boost,false,@id,attacker,showanim)
       showanim=false
     end
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,boost,false,showanim,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,boost,false,@id,attacker,showanim)
       showanim=false
-    end 
+    end
     return 0
   end
 end
@@ -12025,11 +11389,11 @@ class PokeBattle_Move_185 < PokeBattle_Move
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
     showanim=true
     if opponent.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-      opponent.pbIncreaseStat(PBStats::SPATK,2,false,showanim,nil,showanim)
+      opponent.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker,showanim)
       showanim=false
     end
     if opponent.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
-      opponent.pbIncreaseStat(PBStats::ATTACK,2,false,showanim,nil,showanim)
+      opponent.pbIncreaseStat(PBStats::ATTACK,2,false,@id,attacker,showanim)
       showanim=false
     end
     return 0
@@ -12040,7 +11404,7 @@ end
 # Boosts Speed and Changes type based on forme (Aura Wheel)
 ################################################################################
 class PokeBattle_Move_186 < PokeBattle_Move
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     if attacker.form==1
       return getConst(PBTypes,:DARK)
     end
@@ -12048,7 +11412,7 @@ class PokeBattle_Move_186 < PokeBattle_Move
   end
   def pbAdditionalEffect(attacker,opponent)
     if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-      attacker.pbIncreaseStat(PBStats::SPEED,1,false)
+      attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
     end
     return true
   end
@@ -12059,38 +11423,24 @@ end
 ################################################################################
 class PokeBattle_Move_187 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.hp == attacker.totalhp && attacker.pbPartner.hp == attacker.pbPartner.totalhp
-      @battle.pbDisplay(_INTL("Everyone's HP is full!"))  
+    recipients = attacker.sameSideLivingBattlers(true)
+    if !recipients.any? { |battler| pbCanHealMoveTarget?(attacker,battler) }
+      @battle.pbDisplay(_INTL("Everyone's HP is full!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    hpgain1=((attacker.totalhp+1)/4).floor
-    if $fefieldeffect==9 || $fefieldeffect==29
-      hpgain1=((attacker.totalhp+1)/2).floor
+    recipients.each do |target|
+      next if !pbCanHealMoveTarget?(attacker,target)
+      hpgain=((target.totalhp+1)/4).floor
+      hpgain=((target.totalhp+1)/2).floor if $fefieldeffect==9 || $fefieldeffect==29
+      @battle.pbDisplay(_INTL("{1}'s HP was restored.",target.pbThis)) if pbRecoverMoveHP(attacker,target,hpgain)>0
     end
-    hpgain2=((attacker.pbPartner.totalhp+1)/4).floor
-    if $fefieldeffect==29
-      hpgain2=((attacker.pbPartner.totalhp+1)/2).floor
-    end
-    if attacker.hp != attacker.totalhp
-      attacker.pbRecoverHP(hpgain1,true)
-      @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) 
-    end
-    if attacker.pbPartner.totalhp!=0 && !attacker.pbPartner.isFainted?
-      if attacker.pbPartner.hp != attacker.pbPartner.totalhp
-        attacker.pbPartner.pbRecoverHP(hpgain2,true) 
-        @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbPartner.pbThis)) 
+    if ($fefieldeffect == 11 || $fefieldeffect == 26)
+      recipients.each do |target|
+        next if !target.pbCanPoison?(true)
+        target.pbPoison(attacker,true)
+        @battle.pbDisplay(_INTL("{1} is poisoned!",target.pbThis))
       end
-    end
-    if ($fefieldeffect == 11 || $fefieldeffect == 26) && 
-     attacker.pbCanPoison?(true)
-      attacker.pbPoison(attacker,true)
-      @battle.pbDisplay(_INTL("{1} is poisoned!",attacker.pbThis))
-    end
-    if ($fefieldeffect == 11 || $fefieldeffect == 26) && 
-     attacker.pbPartner.pbCanPoison?(true) && !attacker.pbPartner.isFainted?
-      attacker.pbPartner.pbPoison(attacker,true)
-      @battle.pbDisplay(_INTL("{1} is poisoned!",attacker.pbPartner.pbThis))
     end
     if $fefieldeffect == 21
       attacker.effects[PBEffects::AquaRing]=true
@@ -12106,18 +11456,8 @@ end
 ################################################################################
 class PokeBattle_Move_188 < PokeBattle_Move
   def pbEffect(attacker,opponent)
-    ratesharers=[
-       391,   # Protect
-       121,   # Detect
-       122,   # Quick Guard
-       515,   # Wide Guard
-       361,   # Endure
-       584,   # King's Shield
-       603,   # Spiky Shield
-       693,   # Baneful Bunker
-       786   # Obstruct
-    ]
-    if !(ratesharers.include?(attacker.previousMove))
+
+    if !((PBStuff::RATESHARER).include?(attacker.previousMove))
       attacker.effects[PBEffects::ProtectRate]=1
     end
     priority = @battle.pbPriority
@@ -12126,7 +11466,8 @@ class PokeBattle_Move_188 < PokeBattle_Move
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
-    if @battle.pbRandom(65536)<(65536/attacker.effects[PBEffects::ProtectRate]).floor
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
       attacker.effects[PBEffects::Obstruct]=true
       attacker.effects[PBEffects::ProtectRate]*=3
       @battle.pbAnimation(@id,attacker,nil)
@@ -12145,19 +11486,19 @@ end
 class PokeBattle_Move_200 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
-    return -1 if !opponent.pbCanPetrify?(true)
+    return -1 if !opponent.pbCanCrush?(true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    opponent.pbPetrify(attacker)
-    @battle.pbDisplay(_INTL("{1} is petrified!",opponent.pbThis))
-    opponent.effects[PBEffects::Petrification]=attacker.index
+    opponent.pbCrush(attacker)
+    @battle.pbDisplay(_INTL("{1} is crushed!",opponent.pbThis))
+    opponent.effects[PBEffects::Crushing]=attacker.index
     return 0
   end
-  
+
   def pbAdditionalEffect(attacker,opponent)
-    return false if !opponent.pbCanPetrify?(false)
-    opponent.pbPetrify(attacker)
-    @battle.pbDisplay(_INTL("{1} was petrified!!",opponent.pbThis))
-    opponent.effects[PBEffects::Petrification]=attacker.index
+    return false if !opponent.pbCanCrush?(false)
+    opponent.pbCrush(attacker)
+    @battle.pbDisplay(_INTL("{1} was crushed!!",opponent.pbThis))
+    opponent.effects[PBEffects::Crushing]=attacker.index
     return true
   end
 end
@@ -12169,7 +11510,7 @@ class PokeBattle_Move_201 < PokeBattle_Move
     return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
   end
-  
+
   def pbAdditionalEffect(attacker,opponent)
     if (attacker.pbOpposingSide.effects[PBEffects::StickyWeb]==true)
       if !(attacker.pbOpposingSide.effects[PBEffects::Spikes]>=3 || $fefieldeffect == 43 || $fefieldeffect == 21 || $fefieldeffect == 26)
@@ -12187,25 +11528,21 @@ class PokeBattle_Move_202 < PokeBattle_Move
 # Handled in superclass def pbIsCritical?, do not edit!
 end
 ###############################################################################
-# Fever Pitch
+# Hot Tempo
 ##############################################################################
 class PokeBattle_Move_203 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    if !($game_variables[200] == 2)
-     ret=50  if $game_variables[115] > 100
-     ret=70  if $game_variables[115] >= 100
-     ret=100 if $game_variables[115] >= 300
-     ret=130 if $game_variables[115] >= 325
-    else
-     ret=130
-    end
-    return ret
+    hype=$game_variables[115]
+    return 130 if $game_variables[:Difficulty_Mode]==2 || hype>=325
+    return 100 if hype>=300
+    return 70 if hype>=100
+    return 50
   end
-  
+
   def pbCanUseWhileAsleep?
     return true
   end
-  
+
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
@@ -12219,25 +11556,23 @@ class PokeBattle_Move_203 < PokeBattle_Move
   end
 end
 ###############################################################################
-# For 5 rounds if sandstorm, lowers power of physical & special attacks against 
-# the user's side. (Arenite Wall)
+# For 5 rounds if sandstorm, lowers power of physical & special attacks against
+# the user's side. (Dune Defense)
 ##############################################################################
 class PokeBattle_Move_204 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    if attacker.pbOwnSide.effects[PBEffects::AreniteWall]>0 || ((@battle.weather!=PBWeather::SANDSTORM || 
-     @battle.pbCheckGlobalAbility(:AIRLOCK) || @battle.pbCheckGlobalAbility(:CLOUDNINE)) && 
-     $fefieldeffect!=12 && $fefieldeffect!=14 && $fefieldeffect!=20)
+    if attacker.pbOwnSide.effects[PBEffects::DuneDefense]>0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    attacker.pbOwnSide.effects[PBEffects::AreniteWall]=5
-    attacker.pbOwnSide.effects[PBEffects::AreniteWall]=8 if (attacker.hasWorkingItem(:LIGHTCLAY) || $fefieldeffect==12 || $fefieldeffect==14 || $fefieldeffect==20)
+    attacker.pbOwnSide.effects[PBEffects::DuneDefense]=5
+    attacker.pbOwnSide.effects[PBEffects::DuneDefense]=8 if (attacker.hasWorkingItem(:LIGHTCLAY) || $fefieldeffect==12 || $fefieldeffect==14 || $fefieldeffect==20 || $fefieldeffect == 46)
     if !@battle.pbIsOpposing?(attacker.index)
       @battle.pbDisplay(_INTL("A wall is protecting your team!"))
     else
       @battle.pbDisplay(_INTL("A wall is protecting the opposing team!"))
-    end  
+    end
     return 0
   end
 end
@@ -12264,18 +11599,13 @@ class PokeBattle_Move_206 < PokeBattle_Move
     @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",opponent.pbThis,typename))
     opponent.effects[PBEffects::DesertsMark]=true
     if !opponent.isFainted? && !opponent.damagestate.substitute
-      if opponent.effects[PBEffects::MultiTurn]==0
-        opponent.effects[PBEffects::MultiTurn]=50
+      if opponent.effects[PBEffects::MultiTurn]==0 &&
+         !(opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken)
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,50)
         opponent.effects[PBEffects::MultiTurnAttack]=@id
         opponent.effects[PBEffects::MultiTurnUser]=attacker.index
+        opponent.effects[PBEffects::MultiTurnBindingBand]=attacker.hasWorkingItem(:BINDINGBAND)
         @battle.pbDisplay(_INTL("{1} was trapped within a Sand Tomb!",opponent.pbThis))
-#### JERICHO - 009 - START        
-        if attacker.hasWorkingItem(:BINDINGBAND)
-          $bindingband=1
-        else
-          $bindingband=0
-        end
-#### JERICHO - 009 - END  
       end
     end
 
@@ -12283,24 +11613,17 @@ class PokeBattle_Move_206 < PokeBattle_Move
   end
 end
 ################################################################################
-# Fires 5 single-target shots, each with independent target and stat-lowering
-# effect. (Thunder Raid)
+# Alluring Voice confuses a target that has already raised its stats this round.
 ################################################################################
-class PokeBattle_Move_207 < PokeBattle_Move  
-  def pbIsMultiHit
+class PokeBattle_Move_207 < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    return false unless opponent.azureStatsRaisedThisRound && opponent.pbCanConfuse?(false)
+    opponent.pbConfuseSelf
     return true
-  end
-
-  def pbNumHits(attacker)
-    num = 5
-    if pbThunderRaidTargetting(attacker).length == 5
-      num = 1
-    end
-    return num
   end
 end
 ################################################################################
-# Hammer mode lowers opponent's Def and SpDef 
+# Hammer mode lowers opponent's Def and SpDef
 # Cannon mode lowers opponent's Atk and SpAtk (Ultra Mega Death Hammer/Cannon)
 ################################################################################
 class PokeBattle_Move_208 < PokeBattle_Move
@@ -12308,11 +11631,11 @@ class PokeBattle_Move_208 < PokeBattle_Move
     statdrop = false
     if @battle.ultramegadeath == 0
       if opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
-        opponent.pbReduceStat(PBStats::DEFENSE,1,false)
+        opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
         statdrop = true
       end
       if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
-        opponent.pbReduceStat(PBStats::SPDEF,1,false)
+        opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
         statdrop = true
       end
       if statdrop
@@ -12321,11 +11644,11 @@ class PokeBattle_Move_208 < PokeBattle_Move
       end
     else
       if opponent.pbCanReduceStatStage?(PBStats::ATTACK,false)
-        opponent.pbReduceStat(PBStats::ATTACK,1,false)
+        opponent.pbReduceStat(PBStats::ATTACK,1,false,@id,attacker)
         statdrop = true
       end
       if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)
-        opponent.pbReduceStat(PBStats::SPATK,1,false)
+        opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker)
         statdrop = true
       end
       if statdrop
@@ -12361,25 +11684,25 @@ class PokeBattle_Move_210 < PokeBattle_Move
     end
     pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
     showanim=true
-    if ($fefieldeffect == 6) &&   
+    if ($fefieldeffect == 6) &&
      isConst?(@id,PBMoves,:AQUABATICS)
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPATK,2,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-        attacker.pbIncreaseStat(PBStats::SPEED,2,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPEED,2,false,@id,attacker,showanim)
         showanim=false
-      end    
+      end
     else
       if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
-        attacker.pbIncreaseStat(PBStats::SPATK,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker,showanim)
         showanim=false
       end
       if attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
-        attacker.pbIncreaseStat(PBStats::SPEED,1,false,showanim)
+        attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker,showanim)
         showanim=false
-      end    
+      end
     end
     return 0
   end
@@ -12392,18 +11715,15 @@ class PokeBattle_Move_211 < PokeBattle_Move
     ret=super(attacker,opponent,hitnum,alltargets,showanimation)
     if opponent.damagestate.calcdamage>0
       hpgain=((opponent.damagestate.hplost+1)/2).floor
-      if opponent.hasWorkingAbility(:LIQUIDOOZE,true)
-        hpgain*=2 if ($fefieldeffect == 19 || $fefieldeffect == 26 || $fefieldeffect == 41)
-        attacker.pbReduceHP(hpgain,true)
-        @battle.pbDisplay(_INTL("{1} sucked up the liquid ooze!",attacker.pbThis))
-      else
+      if !pbReverseDrain(attacker,opponent,hpgain)
         hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
-        attacker.pbRecoverHP(hpgain,true)
+        pbRecoverMoveHP(attacker,attacker,hpgain)
         @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
       end
     end
     return ret
   end
+
   def pbAdditionalEffect(attacker,opponent)
     return false if !opponent.pbCanPoison?(false)
     opponent.pbPoison(attacker)
@@ -12418,15 +11738,8 @@ end
 ################################################################################
 class PokeBattle_Move_212 < PokeBattle_Move
   def pbBaseDamage(basedmg,attacker,opponent)
-    if attacker.hasWorkingAbility(:WORLDOFNIGHTMARES)
-      basedmg=(30*opponent.pbFaintedPokemonCount)
-      return basedmg
-    else
-      fainted=attacker.pbFaintedPokemonCount
-      fainted=6 if attacker.pbFaintedPokemonCount>5
-      basedmg+=(15*fainted)
-      return basedmg
-    end
+    return 30*opponent.pbFaintedPokemonCount if attacker.hasWorkingAbility(:WORLDOFNIGHTMARES)
+    return basedmg+15*[attacker.pbFaintedPokemonCount,6].min
   end
 end
 ################################################################################
@@ -12437,20 +11750,18 @@ end
 class PokeBattle_Move_213 < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    if !opponent.isFainted? && !opponent.damagestate.substitute && (opponent.isShadow? || opponent.isBoss)
-      if opponent.effects[PBEffects::MultiTurn]==0
-        opponent.effects[PBEffects::MultiTurn]=4+@battle.pbRandom(2)
-        opponent.effects[PBEffects::MultiTurn]=5 if attacker.hasWorkingItem(:GRIPCLAW)
+    showanim = true
+    if !opponent.isFainted? && !opponent.damagestate.substitute && (opponent.isShadow? || opponent.isbossmon)
+      if opponent.effects[PBEffects::MultiTurn]==0 &&
+         !(opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken)
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,4+@battle.pbRandom(2))
+        opponent.effects[PBEffects::MultiTurn]=pbMoveDuration(attacker,5) if attacker.hasWorkingItem(:GRIPCLAW)
         opponent.effects[PBEffects::MultiTurnAttack]=@id
         opponent.effects[PBEffects::MultiTurnUser]=attacker.index
+        opponent.effects[PBEffects::MultiTurnBindingBand]=attacker.hasWorkingItem(:BINDINGBAND)
         @battle.pbDisplay(_INTL("{1} was nailed down by the Quicksilver Spear!",opponent.pbThis))
-        if attacker.hasWorkingItem(:BINDINGBAND)
-          $bindingband=1
-        else
-          $bindingband=0
-        end
         if opponent.pbCanReduceStatStage?(PBStats::SPEED,false,true)
-          opponent.pbReduceStat(PBStats::SPEED,1,false,showanim,true,true,true)
+          opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,showanim,true)
           showanim=false
         end
       end
@@ -12468,12 +11779,12 @@ class PokeBattle_Move_214 < PokeBattle_Move
     case rnd
     when 0
     if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
-      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,nil,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
       showanim=false
     end
-    when 1 
+    when 1
     if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
-      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,nil,nil,showanim)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
       showanim=false
     end
     end
@@ -12484,7 +11795,7 @@ end
 # Gilded Arrow/Gilded Arrows
 ################################################################################
 class PokeBattle_Move_215 < PokeBattle_Move
-  def pbType(type,attacker,opponent)
+  def pbTypeBeforeAbilityConversion(type,attacker,opponent)
     if (attacker.type1!=attacker.type2) && (attacker.type2!=PBTypes::FAIRY && attacker.type2!=PBTypes::DARK)
       return attacker.type2
     else
@@ -12498,9 +11809,1977 @@ class PokeBattle_Move_215 < PokeBattle_Move
 
   def pbNumHits(attacker)
     if (@id == PBMoves::GILDEDARROWS)
-      return 2 
+      return 2
     else
       return 1
     end
+  end
+end
+################################################################################
+# Confuses the target and the user. (Wine God's Blessing)
+################################################################################
+class PokeBattle_Move_216 < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    if opponent.pbCanConfuse?(true) && attacker.pbCanConfuseSelf?(true)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
+      @battle.pbCommonAnimation("Confusion",opponent,nil)
+      @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
+      attacker.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
+      @battle.pbCommonAnimation("Confusion",attacker,nil)
+      @battle.pbDisplay(_INTL("{1} became confused!",attacker.pbThis))
+      return true
+    end
+    return false
+  end
+end
+
+################################################################################
+# Turns the target into a pig! (Curse of the Swine)
+################################################################################
+class PokeBattle_Move_217 < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    if isConst?(opponent.ability,PBAbilities,:MULTITYPE) ||
+       isConst?(opponent.ability,PBAbilities,:CUTECHARM) ||
+       isConst?(opponent.ability,PBAbilities,:TRUANT) ||
+       isConst?(opponent.ability,PBAbilities,:COMATOSE) ||
+       isConst?(opponent.ability,PBAbilities,:SCHOOLING) ||
+       isConst?(opponent.ability,PBAbilities,:RKSSYSTEM)
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return false
+    end
+    opponent.ability=getConst(PBAbilities,:CUTECHARM) || 0
+    abilityname=PBAbilities.getName(getConst(PBAbilities,:CUTECHARM))
+    @battle.pbDisplay(_INTL("{1} acquired {2}!",opponent.pbThis,abilityname))
+    opponent.type1=getConst(PBTypes,:GRASS)
+    opponent.type2=getConst(PBTypes,:GRASS)
+    typename=PBTypes.getName(getConst(PBTypes,:GRASS))
+    @battle.pbDisplay(_INTL("{1} transformed into the {2} type!",opponent.pbThis,typename))
+    #### JERICHO - 001 - START
+    if opponent.effects[PBEffects::Illusion]!=nil #ILLUSION
+      # Animation should go here
+      # Break the illusion
+      opponent.effects[PBEffects::Illusion]=nil
+      @battle.scene.pbChangePokemon(opponent,opponent.pokemon)
+      @battle.pbDisplay(_INTL("{1}'s {2} was broken!",opponent.pbThis,
+      PBAbilities.getName(opponent.ability)))
+    end #ILLUSION
+    #### JERICHO - 001 - END
+    return true
+  end
+end
+
+################################################################################
+# Power is doubled if the target has negative stat changes + clears. (Condescend)
+################################################################################
+class PokeBattle_Move_218 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    if opponent.damagestate.calcdamage>0 && !opponent.damagestate.substitute
+      for i in [PBStats::ATTACK,PBStats::DEFENSE,
+        PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,
+        PBStats::EVASION,PBStats::ACCURACY]
+        if opponent.stages[i]<0
+          opponent.stages[i]=0; reducedstats=true
+        end
+        if opponent.effects[PBEffects::StatChangeHolder][i] < 0
+          opponent.effects[PBEffects::StatChangeHolder][i] = 0 ; reducedstats=true
+        end
+      end
+      @battle.pbDisplay(_INTL("{1}'s negative stat changes were removed!",opponent.pbThis)) if reducedstats
+    end
+    return ret
+  end
+
+  def pbBaseDamage(basedmg,attacker,opponent)
+    reducedstats=false
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,
+                  PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,
+                  PBStats::EVASION,PBStats::ACCURACY]
+      if opponent.stages[i]<0
+        reducedstats=true
+        break
+      end
+    end
+    if reducedstats
+      return basedmg*2
+    end
+    return basedmg
+  end
+end
+
+################################################################################
+# Power is doubled if the target resists. (Flash Freeze)
+################################################################################
+class PokeBattle_Move_219 < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    if pbTypeModifier(@type,attacker,opponent)<4
+      return basedmg*2
+    end
+    return basedmg
+  end
+end
+
+################################################################################
+# Grounds target. Reapplies hazards. (Rocky Verdict)
+################################################################################
+class PokeBattle_Move_21A < PokeBattle_Move
+  def pbOnStartUse(attacker)
+    @hazards_reactivated=false
+    return true
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    result=super
+    return result if opponent.damagestate.calcdamage<=0 || opponent.damagestate.substitute
+    unless opponent.isFainted? || opponent.effects[PBEffects::Roost]
+      falling=opponent.isAirborne?
+      flight=[0xC9,0xCC].include?(PBMoveData.new(opponent.effects[PBEffects::TwoTurnAttack]).function)
+      opponent.effects[PBEffects::SmackDown]=true
+      opponent.effects[PBEffects::MagnetRise]=0
+      opponent.effects[PBEffects::Telekinesis]=0
+      if flight
+        opponent.effects[PBEffects::TwoTurnAttack]=0
+        @battle.scene.pbUnVanishSprite(opponent)
+      end
+      @battle.pbDisplay(_INTL("{1} fell straight down!",opponent.pbThis)) if falling || flight
+    end
+    unless @hazards_reactivated
+      @hazards_reactivated=true
+      attacker.opposingLivingBattlers.each { |battler| @battle.pbApplyEntryHazards(battler) }
+    end
+    return result
+  end
+end
+
+################################################################################
+# Recoil above half HP. Boosted damage and Infiltrator effect at half HP or lower.
+################################################################################
+class PokeBattle_Move_21B < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    if opponent.damagestate.calcdamage>0 &&
+       !attacker.hasWorkingAbility(:ROCKHEAD) && attacker.hp*2>attacker.totalhp &&
+       !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
+       !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,opponent.damagestate.hplost/4].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
+    end
+    return ret
+  end
+
+  def pbCalcDamage(attacker,opponent,options=0)
+    options|=PokeBattle_Move::NOREFLECT if attacker.hp*2<=attacker.totalhp
+    return super(attacker,opponent,options)
+  end
+
+  def pbBaseDamage(basedmg,attacker,opponent)
+    if attacker.hp*2<=attacker.totalhp
+      return (basedmg*1.5).floor
+    end
+    return basedmg
+  end
+end
+
+################################################################################
+# Charges the next damaging move used by the user's side (Battle Cry).
+################################################################################
+class PokeBattle_Move_3B8 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    if opponent.damagestate.calcdamage>0 && attacker.pbOwnSide.effects[PBEffects::BattleCry]==0
+      attacker.pbOwnSide.effects[PBEffects::BattleCry]=1
+      if !@battle.pbIsOpposing?(attacker.index)
+        @battle.pbDisplay(_INTL("{1} invigorated your team!",attacker.pbThis))
+      else
+        @battle.pbDisplay(_INTL("{1} invigorated the opposing team!",attacker.pbThis))
+      end
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Chance to lower all of the target's stats (Bellow)
+################################################################################
+class PokeBattle_Move_21D < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    showanim=true
+    for i in [PBStats::ATTACK,PBStats::DEFENSE,PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF]
+      if opponent.pbCanReduceStatStage?(i,false)
+        opponent.pbReduceStat(i,1,false,@id,attacker,showanim)
+        showanim=false
+      end
+    end
+    return true
+  end
+end
+
+################################################################################
+# Bounces clockwise till user. Heal allies + self. (Pyroclasm)
+################################################################################
+class PokeBattle_Move_22A < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return 0 unless opponent
+    return super if attacker.pbIsOpposing?(opponent.index)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    return 0 if opponent.effects[PBEffects::HealBlock]>0 || !pbCanHealMoveTarget?(attacker,opponent)
+    hpgain=[1,opponent.totalhp/4].max
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",opponent.pbThis)) if pbRecoverMoveHP(attacker,opponent,hpgain)>0
+    return 0
+  end
+
+  def pbDisplayUseMessage(attacker,targetBattler=nil)
+    if targetBattler
+      targetBattler = @battle.battlers[targetBattler] if targetBattler.is_a?(Integer)
+      targetname = (attacker.index == targetBattler.index) ? "back to itself!" : "onto #{targetBattler.pbThis(true)}"
+      @battle.pbDisplayBrief(_INTL("{1}'s {2} bounced {3}!",attacker.pbThis,name,targetname))
+      return 0
+    else
+      @battle.pbDisplayBrief(_INTL("{1} used\r\n{2}!",attacker.pbThis,name))
+      return 0
+    end
+  end
+end
+
+################################################################################
+# Two turn attack. Ups user's Special Attack by 1 stage first turn, attacks second
+# turn. (Meteor Beam, Electro Shot, Brainstorm)
+################################################################################
+class PokeBattle_Move_237 < PokeBattle_Move
+  def pbTwoTurnAttack(attacker,checking=false)
+    @immediate=false
+    if attacker.effects[PBEffects::TwoTurnAttack]==0
+      case @id
+      when PBMoves::METEORBEAM
+        @immediate=true if $fefieldeffect == 35
+      when PBMoves::ELECTROSHOT
+        @immediate=true if @battle.pbWeather == PBWeather::RAINDANCE && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
+      when PBMoves::BRAINSTORM
+        @immediate=true if @battle.pbWeather == PBWeather::HAIL
+      end
+    end
+    @immediate=attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking) unless @immediate
+    return false if @immediate
+    return attacker.effects[PBEffects::TwoTurnAttack]==0
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
+      case @id
+      when PBMoves::METEORBEAM
+        @battle.pbCommonAnimation("Solar Beam charging",attacker,nil)
+        @battle.pbDisplay(_INTL("{1} is overflowing with space power!",attacker.pbThis))
+      when PBMoves::ELECTROSHOT
+        @battle.pbAnimation(PBMoves::CHARGE,attacker,nil)
+        @battle.pbDisplay(_INTL("{1} absorbed electricity!",attacker.pbThis))
+      when PBMoves::BRAINSTORM
+        @battle.pbAnimation(PBMoves::CALMMIND,attacker,nil)
+        @battle.pbDisplay(_INTL("{1}'s thoughts are spiralling into chaos!",attacker.pbThis))
+      end
+      if attacker.pbCanIncreaseStatStage?(PBStats::SPATK,false)
+        attacker.pbIncreaseStat(PBStats::SPATK,1,false,@id,attacker)
+      end
+    end
+    return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
+    return super
+  end
+end
+
+################################################################################
+# Protect and paralyse contacter (Stormhold)
+################################################################################
+class PokeBattle_Move_23B < PokeBattle_Move
+  def pbEffect(attacker,opponent)
+    if !((PBStuff::RATESHARER).include?(attacker.previousMove))
+      attacker.effects[PBEffects::ProtectRate]=1
+    end
+    priority = @battle.pbPriority
+    if attacker==priority.last
+      attacker.effects[PBEffects::ProtectRate]=1
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    # Always fail if used consecutively (ProtectRate > 1)
+    if attacker.effects[PBEffects::ProtectRate] == 1
+      attacker.effects[PBEffects::Stormhold]=true
+      attacker.effects[PBEffects::ProtectRate]*=2
+      @battle.pbAnimation(@id,attacker,nil)
+      @battle.pbDisplay(_INTL("{1} shielded itself against damage!",attacker.pbThis))
+      return 0
+    else
+      attacker.effects[PBEffects::ProtectRate]=1
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+  end
+end
+
+################################################################################
+# Bounces clockwise till user. Heal allies + self. (Swan Dive)
+################################################################################
+class PokeBattle_Move_23C < PokeBattle_Move
+  def pbTwoTurnAttack(attacker,checking=false)
+    @immediate=false
+    # if ($fefieldeffect == 21 || $fefieldeffect == 22) && !@immediate
+    #   @immediate=true
+    # end
+    if !@immediate
+      @immediate=true if attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking)
+    end
+    return false if @immediate
+    return attacker.effects[PBEffects::TwoTurnAttack]==0
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
+      if $fefieldeffect==13 && $febackup!=13
+        pbShowAnimation(410,attacker,nil,hitnum,alltargets,showanimation)
+        if attacker==@battle.battlers[0] || attacker==@battle.battlers[2]
+          @battle.pbApplySceneBG("playerbase","Graphics/Battlebacks/playerbaseWaterSurface.png")
+        elsif attacker==@battle.battlers[1] || attacker==@battle.battlers[3]
+          @battle.pbApplySceneBG("enemybase","Graphics/Battlebacks/enemybaseWaterSurface.png")
+        end
+        @battle.pbDisplay(_INTL("{1} made a hole in the ice!",attacker.pbThis))
+      end
+      @battle.pbCommonAnimation("Dive charging",attacker,nil)
+      @battle.scene.pbVanishSprite(attacker)
+      @battle.pbDisplay(_INTL("{1} hid underwater!",attacker.pbThis))
+    end
+    return -1 if attacker.effects[PBEffects::TwoTurnAttack]>0
+    $fecounter=3 if $fefieldeffect == 13  #>>DemICE
+    @battle.scene.pbUnVanishSprite(attacker)
+    betteroff = attacker.attack > attacker.spatk ? PBStats::ATTACK : PBStats::SPATK
+    betterdef = attacker.defense > attacker.spdef ? PBStats::DEFENSE : PBStats::SPDEF
+    if !attacker.pbCanIncreaseStatStage?(betteroff,false) &&
+       !attacker.pbCanIncreaseStatStage?(betterdef,false)
+      @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbThis))
+      return -1
+    end
+    pbShowAnimation(PBMoves::FEATHERDANCE,attacker,opponent,hitnum,alltargets,showanimation)
+    showanim=true
+    if attacker.pbCanIncreaseStatStage?(betteroff,false)
+      attacker.pbIncreaseStat(betteroff,2,false,showanim)
+      showanim=false
+    end
+    if attacker.pbCanIncreaseStatStage?(betterdef,false)
+      attacker.pbIncreaseStat(betterdef,2,false,showanim)
+      showanim=false
+    end
+    return 0
+  end
+end
+
+################################################################################
+# Multihit and 1.3x damage to targets beneath half health (Curtain's Call).
+################################################################################
+class PokeBattle_Move_23D < PokeBattle_Move_0C0
+  def pbBaseDamageMultiplier(damagemult,attacker,opponent)
+    if opponent.hp*2<opponent.totalhp
+      return (damagemult*1.3).round
+    end
+    return damagemult
+  end
+end
+
+################################################################################
+# Sharply raises user's highest stat and makes nimble (Beautify)
+################################################################################
+class PokeBattle_Move_23E < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    stats = [0,attacker.attack,attacker.defense,attacker.speed,attacker.spatk,attacker.spdef]
+    higheststat = stats.index(stats.max)
+    return -1 if !attacker.pbCanIncreaseStatStage?(higheststat,true)
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    ret=attacker.pbIncreaseStat(higheststat,2,false,@id,attacker)
+    if ret
+      attacker.effects[PBEffects::WeightMultiplier]/=2
+      @battle.pbDisplay(_INTL("{1} became nimble!",attacker.pbThis))
+    end
+    return ret ? 0 : -1
+  end
+end
+
+################################################################################
+# Hits twice, hits that many additional times each consective turn this move is used (Cell Splitter)
+################################################################################
+class PokeBattle_Move_247 < PokeBattle_Move
+  def pbIsMultiHit
+    return true
+  end
+
+  def pbNumHits(attacker)
+    return 2 + attacker.effects[PBEffects::CellSplitter]
+  end
+end
+
+################################################################################
+# Atk>=Def: Double damage to poisoned. Def>Atk: Drain 75% (Vile Touch)
+################################################################################
+class PokeBattle_Move_248 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    return ret if attacker.attack >= attacker.defense
+    if opponent.damagestate.hplost>0
+      hpgain=[1,opponent.damagestate.hplost*3/4].max
+      if !pbReverseDrain(attacker,opponent,hpgain)
+        hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
+        pbRecoverMoveHP(attacker,attacker,hpgain)
+        @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
+      end
+    end
+    return ret
+  end
+
+  def pbBaseDamage(basedmg,attacker,opponent)
+    return basedmg*2 if attacker.attack>attacker.defense && opponent.status==PBStatuses::POISON
+    return basedmg
+  end
+end
+
+################################################################################
+# Heals user more in electric terrain. (Electrogenesis)
+################################################################################
+class PokeBattle_Move_24C < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if !pbCanHealMoveTarget?(attacker,attacker)
+      @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
+      return -1
+    end
+    hpgain=0
+    if $fefieldeffect==1 || $fefieldeffect==18 || @battle.field.effects[PBEffects::ElectricTerrain]>0
+      hpgain=attacker.totalhp*2/3
+    else
+      hpgain=(attacker.totalhp/2).floor
+    end
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if pbRecoverMoveHP(attacker,attacker,hpgain)>0
+    return 0
+  end
+end
+
+################################################################################
+# Restores 50% max HP & boosts user's next Grass move 1.5x. Only usable if used
+# a Grass-type move turn before. (Fertilize)
+################################################################################
+class PokeBattle_Move_251 < PokeBattle_Move
+  def pbCanFertilize?(attacker)
+    previous=attacker.moveHistory.last
+    return previous && previous[0]==@battle.turncount-1 && previous[2]==PBTypes::GRASS &&
+      (attacker.hp<attacker.totalhp || !attacker.effects[PBEffects::Fertilize])
+  end
+
+  def pbOnStartUse(attacker)
+    if !pbCanFertilize?(attacker)
+      @battle.pbDisplay(_INTL("But it failed!",attacker.pbThis))
+      return false
+    end
+    return true
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    hpgain=(attacker.totalhp/2).floor
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    @battle.pbDisplay(_INTL("{1} was fertilized!",attacker.pbThis))
+    attacker.effects[PBEffects::Fertilize] = true
+    if pbCanHealMoveTarget?(attacker,attacker)
+      pbRecoverMoveHP(attacker,attacker,hpgain)
+      @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis))
+    end
+    return 0
+  end
+end
+
+################################################################################
+# Swaps target out. Paralyzes if last in party. (Shell Shock)
+################################################################################
+class PokeBattle_Move_25A < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    return ret if attacker.isFainted? || opponent.isFainted? ||
+      opponent.damagestate.calcdamage<=0 || opponent.damagestate.substitute ||
+      (attacker.hasWorkingAbility(:PARENTALBOND) && hitnum==0)
+    party=@battle.pbParty(opponent.index)
+    if party.count { |pokemon| pokemon && !pokemon.isEgg? && pokemon.hp>0 }==1
+      if opponent.pbCanParalyze?(false)
+        opponent.pbParalyze(attacker)
+        @battle.pbDisplay(_INTL("{1} was paralyzed! It may be unable to move!",opponent.pbThis))
+      end
+    elsif !opponent.effects[PBEffects::Ingrain] &&
+          (!opponent.hasWorkingAbility(:SUCTIONCUPS) || opponent.moldbroken)
+      if @battle.opponent
+        opponent.forcedSwitch=true if @battle.pbCanChooseNonActive?(opponent.index)
+      elsif opponent.level<=attacker.level && !opponent.isbossmon
+        @battle.decision=3
+      end
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Power is doubled if target is burnt. Contact w/ user till next move
+# causes burn (Flame Wreath)
+################################################################################
+class PokeBattle_Move_25C < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    if opponent.damagestate.calcdamage>0
+      attacker.effects[PBEffects::FlameWreath] = 2
+      @battle.pbDisplay(_INTL("{1} is ablaze!",attacker.pbThis))
+    end
+    return ret
+  end
+
+  def pbBaseDamage(basedmg,attacker,opponent)
+    if opponent.status==PBStatuses::BURN && opponent.effects[PBEffects::Substitute]==0
+      return basedmg*2
+    end
+    return basedmg
+  end
+end
+
+################################################################################
+# Entry hazard. Uses item to save the TREES. (Mystic Harvest)
+################################################################################
+class PokeBattle_Move_25D < PokeBattle_Move
+  def pbMoveFailed(attacker,opponent)
+    return true if attacker.item==0 ||
+                   @battle.pbIsUnlosableItem(attacker,attacker.item) ||
+                   pbIsPokeBall?(attacker.item) ||
+                   attacker.pbKlutzActive? ||
+                   attacker.effects[PBEffects::Embargo]>0 ||
+                   attacker.effects[PBEffects::MultiTurnAttack]==PBMoves::BINDINGWORD
+    return false
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if attacker.item == 0 || $fefieldeffect == 21 || $fefieldeffect == 22 || $fefieldeffect == 26 || $fefieldeffect == 35 || $fefieldeffect == 43
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    reflector=attacker.opposingBattlers.find do |target|
+      !target.isFainted? && (target.hasWorkingAbility(:MAGICBOUNCE) ||
+        target.effects[PBEffects::MagicCoat] || @battle.SilvallyCheck(target,PBTypes::PSYCHIC))
+    end
+    side=reflector ? attacker.pbOwnSide : attacker.pbOpposingSide
+    side.effects[PBEffects::MysticTree]+=1
+    planter=reflector || attacker
+    @battle.pbDisplay(_INTL("{1} planted a mystical tree!",planter.pbThis))
+    attacker.pokemon.itemRecycle=attacker.item
+    attacker.pokemon.itemInitial=0 if attacker.pokemon.itemInitial==attacker.item
+    attacker.item=0
+    return 0
+  end
+end
+
+################################################################################
+# Clean Cut
+################################################################################
+class PokeBattle_Move_26C < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    return false if opponent.isFainted? || opponent.damagestate.substitute ||
+      attacker.species!=PBSpecies::FURFROU
+    case attacker.form
+    when 0 # Natural
+      attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker) if @battle.pbRandom(100)<30
+    when 1 # Heart
+      opponent.pbApplyTimedAttract(attacker) if opponent.pbCanAttract?(attacker,false) &&
+        (!@battle.pbCheckSideAbility(:AROMAVEIL,opponent) || opponent.moldbroken)
+    when 2 # Star
+      if opponent.pbCanConfuse?(false)
+        opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
+        @battle.pbCommonAnimation("Confusion",opponent,nil)
+        @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
+      end
+    when 3 # Diamond
+      if opponent.pbCanCrush?(false)
+        opponent.pbCrush(attacker)
+        @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+      end
+    when 4 # Debutante
+      if opponent.effects[PBEffects::ThroatChop]==0
+        opponent.effects[PBEffects::ThroatChop]=pbMoveDuration(attacker,3)
+        @battle.pbDisplay(_INTL("{1} was silenced!",opponent.pbThis))
+      end
+    when 5 # Matron
+      if opponent.pbCanPoison?(false)
+        opponent.pbPoison(attacker)
+        @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
+      end
+    when 6 # Dandy
+      if opponent.effects[PBEffects::Yawn]==0 && opponent.pbCanSleep?(false)
+        opponent.effects[PBEffects::Yawn]=2
+        @battle.pbDisplay(_INTL("{1} became drowsy!",opponent.pbThis))
+      end
+    when 7 # La Reine
+      if opponent.pbCanFreeze?(false)
+        opponent.pbFreeze
+        @battle.pbDisplay(_INTL("{1} was frozen solid!",opponent.pbThis))
+      end
+    when 8 # Kabuki
+      if opponent.pbCanBurn?(false)
+        opponent.pbBurn(attacker)
+        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+      end
+    when 9 # Pharaoh
+      if opponent.pbCanParalyze?(false)
+        opponent.pbParalyze(attacker)
+        @battle.pbDisplay(_INTL("{1} was paralyzed!",opponent.pbThis))
+      end
+    end
+    return true
+  end
+end
+
+################################################################################
+# Hits 5 times for 5 crits. Never misses (Lucky Star)
+################################################################################
+class PokeBattle_Move_26D < PokeBattle_Move
+  #Crit in pbCriticalHit
+  def pbIsMultiHit
+    return true
+  end
+
+  def pbNumHits(attacker)
+    return 5
+  end
+
+  def pbAccuracyCheck(attacker,opponent)
+    return true
+  end
+end
+
+################################################################################
+# Heals user by an amount depending on the rain. (Stratosphere)
+################################################################################
+class PokeBattle_Move_26E < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if !pbCanHealMoveTarget?(attacker,attacker)
+      @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
+      return -1
+    end
+    hpgain=0
+    if @battle.pbWeather==PBWeather::RAINDANCE && !attacker.hasWorkingItem(:UTILITYUMBRELLA)
+      hpgain=(attacker.totalhp*2/3).floor
+    else
+      hpgain=(attacker.totalhp/2).floor
+    end
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if pbRecoverMoveHP(attacker,attacker,hpgain)>0
+    return 0
+  end
+end
+
+################################################################################
+# Prevents both the user and the target from escaping. (Jaw Lock)
+################################################################################
+class PokeBattle_Move_274 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if opponent.effects[PBEffects::JawLockUser]<0 && !opponent.effects[PBEffects::JawLock] &&
+        attacker.effects[PBEffects::JawLockUser]<0 && !attacker.effects[PBEffects::JawLock] &&
+        attacker.effects[PBEffects::MeanLook]<=1 && opponent.effects[PBEffects::MeanLook]<=1
+      opponent.effects[PBEffects::JawLockUser]=attacker.index
+      attacker.effects[PBEffects::JawLockUser]=attacker.index
+      opponent.effects[PBEffects::JawLock]=true
+      attacker.effects[PBEffects::JawLock]=true
+      @battle.pbDisplay(_INTL("Neither Pokémon can run away!"))
+    end
+    return super(attacker,opponent,hitnum,alltargets,showanimation)
+  end
+end
+
+################################################################################
+# Sacrifice 1/4 HP to place Endure on target (Miracle)
+################################################################################
+class PokeBattle_Move_28D < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if opponent.effects[PBEffects::MiracleGuard]
+      @battle.pbDisplay(_INTL("But it failed!",attacker.pbThis))
+      return -1
+    end
+    if attacker.hp<=[(attacker.totalhp/4).floor,1].max
+      @battle.pbDisplay(_INTL("It was too weak to cast a miracle!"))
+      return -1
+    end
+    attacker.pbReduceHP([(attacker.totalhp/4).floor,1].max)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    opponent.effects[PBEffects::MiracleGuard]=true
+    @battle.pbDisplay(_INTL("{1} received a miracle!",opponent.pbThis))
+    return 0
+  end
+end
+
+################################################################################
+# Increases the user's Defense and Special Defense, then heals for each stat boost next turn (Rebuild)
+################################################################################
+class PokeBattle_Move_28E < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if !attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false) &&
+       !attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+      @battle.pbDisplay(_INTL("{1}'s stats won't go any higher!",attacker.pbThis))
+      return -1
+    end
+    if attacker.effects[PBEffects::Rebuild]>0
+      @battle.pbDisplay(_INTL("But it failed!",attacker.pbThis))
+      return -1
+   end
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    showanim=true
+    if attacker.pbCanIncreaseStatStage?(PBStats::DEFENSE,false)
+      attacker.pbIncreaseStat(PBStats::DEFENSE,1,false,@id,attacker,showanim)
+      showanim=false
+    end
+    if attacker.pbCanIncreaseStatStage?(PBStats::SPDEF,false)
+      attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker,showanim)
+      showanim=false
+    end
+    attacker.effects[PBEffects::Rebuild]=2
+    return 0
+  end
+end
+
+################################################################################
+# Increases Speed and Special Defense of all Fairy- and Dark- PokÃ©mon (Moonrise)
+################################################################################
+class PokeBattle_Move_28F < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    targets=@battle.activeBattlerIndices.map { |index| @battle.battlers[index] }.select do |battler|
+      !battler.isFainted? && (battler.pbHasType?(:DARK) || battler.pbHasType?(:FAIRY))
+    end
+    if targets.empty?
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    boosted=false
+    targets.each do |battler|
+      showanim=true
+      [PBStats::SPEED,PBStats::SPDEF].each do |stat|
+        next unless battler.pbCanIncreaseStatStage?(stat,false)
+        if battler.pbIncreaseStat(stat,1,false,@id,attacker,showanim)
+          boosted=true
+          showanim=false
+        end
+      end
+    end
+    @battle.pbDisplay(_INTL("But it failed!")) unless boosted
+    return boosted ? 0 : -1
+  end
+end
+
+################################################################################
+# Applies Spritz, preventing status changes (Spritz)
+################################################################################
+class PokeBattle_Move_290 < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    if !opponent.damagestate.substitute && opponent.effects[PBEffects::Spritz]==0
+      opponent.effects[PBEffects::Spritz]=1
+      return true
+    end
+    return false
+  end
+end
+
+################################################################################
+# User gains 75% of the HP it inflicts as damage. Sleeps if used last time. (Sweet Tooth)
+################################################################################
+class PokeBattle_Move_291 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    if opponent.damagestate.hplost>0
+      hpgain=[1,opponent.damagestate.hplost*3/4].max
+      if !pbReverseDrain(attacker,opponent,hpgain)
+        hpgain=(hpgain*1.3).floor if attacker.hasWorkingItem(:BIGROOT)
+        pbRecoverMoveHP(attacker,attacker,hpgain)
+        @battle.pbDisplay(_INTL("{1} had its energy drained!",opponent.pbThis))
+      end
+    end
+    if attacker.effects[PBEffects::Metronome]==1 && attacker.status==0 && attacker.pbCanSleep?(true,true,true)
+      attacker.pbSleepSelf(3)
+      @battle.pbDisplay(_INTL("{1} fell asleep from a sugar crash!",attacker.pbThis))
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Decreases the target's Speed and Accuracy by 1 stage.
+################################################################################
+class PokeBattle_Move_292 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
+    return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPEED,true) && !opponent.pbCanReduceStatStage?(PBStats::ACCURACY,true)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    ret= -1
+    showanim=true
+    if opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,showanim)
+      ret = 0 ; showanim = false
+    end
+    if opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker,showanim)
+      ret = 0 ; showanim = false
+    end
+    return ret ? 0 : -1
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    showanim=true
+    if opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
+      opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker,showanim)
+      showanim = false
+    end
+    if opponent.pbCanReduceStatStage?(PBStats::ACCURACY,false)
+      opponent.pbReduceStat(PBStats::ACCURACY,1,false,@id,attacker,showanim)
+      showanim = false
+    end
+    return true
+  end
+end
+
+################################################################################
+# Hits and flinches start of next turn.  Fails if this isn't the user's first turn. (Forebode)
+################################################################################
+class PokeBattle_Move_293 < PokeBattle_Move
+  attr_accessor :forebode_strike
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super if @forebode_strike
+    if opponent.effects[PBEffects::Forebode][0]
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(PBMoves::LEER,attacker,opponent,hitnum,alltargets,showanimation)
+    opponent.effects[PBEffects::Forebode][0]=@battle.turncount+1
+    opponent.effects[PBEffects::Forebode][1]=attacker.index
+    opponent.effects[PBEffects::Forebode][2]=attacker.pokemonIndex
+    @battle.pbDisplay(_INTL("{1} foresaw a grim fate!",attacker.pbThis))
+    return 0
+  end
+
+  def pbMoveFailed(attacker,opponent)
+    return !@forebode_strike && attacker.turncount!=1
+  end
+end
+
+################################################################################
+# Always hits low level targets.
+################################################################################
+class PokeBattle_Move_294 < PokeBattle_Move
+  def pbAccuracyCheck(attacker,opponent)
+    return true if attacker.level-opponent.level>=10
+    return super
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    return false if opponent.isFainted? || opponent.damagestate.substitute
+    case @id
+    when PBMoves::SHEERCOLD
+      return false unless opponent.pbCanFreeze?(false)
+      opponent.pbFreeze
+      @battle.pbDisplay(_INTL("{1} was frozen!",opponent.pbThis))
+    when PBMoves::FISSURE
+      return false if opponent.effects[PBEffects::MeanLook]>=0 ||
+        (opponent.hasWorkingAbility(:RUNAWAY) && !opponent.moldbroken)
+      opponent.effects[PBEffects::MeanLook]=attacker.index
+      @battle.pbDisplay(_INTL("{1} was trapped!",opponent.pbThis))
+    when PBMoves::HORNDRILL
+      return false unless opponent.pbCanCrush?(false)
+      opponent.pbCrush(attacker)
+      @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+    when PBMoves::GUILLOTINE
+      return false if opponent.effects[PBEffects::ThroatChop]>0
+      opponent.effects[PBEffects::ThroatChop]=pbMoveDuration(attacker,3)
+      @battle.pbDisplay(_INTL("{1} was silenced!",opponent.pbThis))
+    when PBMoves::INFERNO
+      return false unless opponent.pbCanBurn?(false)
+      opponent.pbBurn(attacker)
+      @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+    when PBMoves::ZAPCANNON
+      return false unless opponent.pbCanParalyze?(false)
+      opponent.pbParalyze(attacker)
+      @battle.pbDisplay(_INTL("{1} was paralyzed!",opponent.pbThis))
+    when PBMoves::DYNAMICPUNCH
+      return false unless opponent.pbCanConfuse?(false)
+      opponent.effects[PBEffects::Confusion]=pbMoveDuration(attacker,3)
+      @battle.pbCommonAnimation("Confusion",opponent,nil)
+      @battle.pbDisplay(_INTL("{1} became confused!",opponent.pbThis))
+    else
+      return false
+    end
+    return true
+  end
+end
+
+################################################################################
+# Crushes the target.
+################################################################################
+class PokeBattle_Move_295 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
+    return -1 if !opponent.pbCanCrush?(true)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    opponent.pbCrush(attacker)
+    @battle.pbDisplay(_INTL("{1} is crushed!",opponent.pbThis))
+    return 0
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    return false if !opponent.pbCanCrush?(false)
+    opponent.pbCrush(attacker)
+    @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+    return true
+  end
+end
+
+################################################################################
+# Blinds the target.
+################################################################################
+class PokeBattle_Move_296 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
+    if opponent.pbCanBlind?(true)
+      pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+      opponent.effects[PBEffects::Blinded]=pbMoveDuration(attacker,1)
+      @battle.pbDisplay(_INTL("{1} was blinded!",opponent.pbThis))
+      return 0
+    end
+    return -1
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    if opponent.pbCanBlind?(false)
+      opponent.effects[PBEffects::Blinded]=pbMoveDuration(attacker,1)
+      @battle.pbDisplay(_INTL("{1} was blinded!",opponent.pbThis))
+      return true
+    end
+    return false
+  end
+end
+
+################################################################################
+# Mud Bath
+# - Cures user's status
+# - User is trapped and gains +1 Def / +1 Sp.Def at end of each of the next 2 turns
+################################################################################
+class PokeBattle_Move_25E < PokeBattle_Move
+  def pbCanMudBath?(attacker)
+    return attacker.status!=0 || attacker.effects[PBEffects::Confusion]>0
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if !pbCanMudBath?(attacker)
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    if attacker.status != 0
+      attacker.pbCureStatus(false)
+      @battle.pbDisplay(_INTL("{1} was cured of its status!",attacker.pbThis))
+    end
+    if attacker.effects[PBEffects::Confusion] > 0
+      attacker.effects[PBEffects::Confusion] = 0
+      @battle.pbDisplay(_INTL("{1} snapped out of its confusion!",attacker.pbThis))
+    end
+    attacker.effects[PBEffects::MudBath] = 2
+    @battle.pbDisplay(_INTL("{1} is fortified by the mud!",attacker.pbThis))
+    return 0
+  end
+end
+
+################################################################################
+# Threefold Strike
+# - Hits 3 times.
+# - Each hit uses the higher of the user's offenses, and category matches that.
+################################################################################
+class PokeBattle_Move_25F < PokeBattle_Move
+  def pbIsMultiHit
+    return true
+  end
+
+  def pbNumHits(attacker)
+    return 3
+  end
+
+  def pbIsPhysical?(type)
+    return super if !@user
+    attack=@user.attack
+    attack_stage=@user.stages[PBStats::ATTACK]
+    if @user.effects[PBEffects::PowerTrick]
+      attack=@user.defense
+      attack_stage=@user.stages[PBStats::DEFENSE]
+    end
+    spatk=@user.pbAbilitySpecialAttack
+    special_stage=@user.stages[PBStats::SPATK]
+    stage_value=lambda { |value,stage| value*(stage>=0 ? (2+stage)/2.0 : 2.0/(2-stage)) }
+    return stage_value.call(attack,attack_stage)>=stage_value.call(spatk,special_stage)
+  end
+
+  def pbIsSpecial?(type)
+    return !pbIsPhysical?(type)
+  end
+end
+
+################################################################################
+# Natural Order
+# - On hit, target's next attack vs Grass-types deals 0.75x damage.
+################################################################################
+class PokeBattle_Move_266 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if ret>0 && !opponent.damagestate.substitute && !opponent.isFainted?
+      opponent.effects[PBEffects::NaturalOrder]=1
+      @battle.pbDisplay(_INTL("{1} is bound to nature's order!",opponent.pbThis))
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Fiery Impulse
+# - Raises the user's lowest stat.
+# - Repeat once for each unique consecutive move used before this turn.
+################################################################################
+class PokeBattle_Move_26A < PokeBattle_Move
+  LOWEST_STATS = [PBStats::ATTACK, PBStats::DEFENSE,
+                  PBStats::SPATK, PBStats::SPDEF,
+                  PBStats::SPEED]
+
+  def count_unique_consecutive_moves(attacker)
+    seen = {}
+    last_turn=@battle.turncount
+    attacker.moveHistory.reverse_each do |turn,move_id|
+      next if turn==@battle.turncount
+      break if turn!=last_turn-1 || seen[move_id]
+      seen[move_id] = true
+      last_turn=turn
+    end
+    return seen.length
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    times = count_unique_consecutive_moves(attacker)
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    raised=false
+    values=LOWEST_STATS.zip([attacker.attack,attacker.defense,attacker.spatk,attacker.spdef,attacker.speed])
+    (times+1).times do |index|
+      stat,_=values.min_by do |candidate,value|
+        stage=attacker.stages[candidate]
+        value*(stage>=0 ? (2+stage)/2.0 : 2.0/(2-stage))
+      end
+      break if !attacker.pbCanIncreaseStatStage?(stat,false)
+      @battle.pbWithStatChangeSource([:move,@id,index]) do
+        raised=attacker.pbIncreaseStat(stat,1,false,@id,attacker) || raised
+      end
+    end
+    @battle.pbDisplay(_INTL("{1}'s lowest stat can't rise any further!",attacker.pbThis)) if !raised
+    return raised ? 0 : -1
+  end
+end
+
+################################################################################
+# Tidebreak
+# - Deals 1.5x damage to targets who've been in for 3 or more full turns.
+################################################################################
+class PokeBattle_Move_26B < PokeBattle_Move
+  def pbBaseDamageMultiplier(damagemult,attacker,opponent)
+    damagemult = super
+    if opponent.turncount && opponent.turncount >= 3
+      damagemult = (damagemult * 1.5).round
+    end
+    return damagemult
+  end
+end
+
+################################################################################
+# Carapace Shot
+# Transfers the user's secondary type, or its only type, for two turns.
+################################################################################
+class PokeBattle_Move_3CA < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if ret>0 && !attacker.isFainted? && !opponent.isFainted? &&
+       !opponent.damagestate.substitute && !attacker.effects[PBEffects::CarapaceShed]
+      type=attacker.type2
+      if type && !PBTypes.isPseudoType?(type)
+        expiry=@battle.turncount+2
+        attacker.effects[PBEffects::CarapaceShed]=[type,expiry]
+        opponent.effects[PBEffects::CarapaceGift]=[type,expiry]
+        @battle.pbDisplay(_INTL("{1} shed its {2} type onto {3}!",attacker.pbThis,PBTypes.getName(type),opponent.pbThis(true)))
+      end
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Blinding Assault
+# - High crit (via flags).
+# - On a critical hit, drains target's Speed (target -1, user +1).
+################################################################################
+class PokeBattle_Move_3CB < PokeBattle_Move
+  def pbEffect(attacker, opponent, hitnum=0, alltargets=nil, showanimation=true)
+    ret = super(attacker, opponent, hitnum, alltargets, showanimation)
+    return ret if ret<=0 || opponent.isFainted? || opponent.damagestate.substitute ||
+      !opponent.damagestate.critical
+    old_speed=opponent.stages[PBStats::SPEED]
+    opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker)
+    if opponent.stages[PBStats::SPEED]<old_speed
+      attacker.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
+      @battle.pbDisplay(_INTL("{1} drained Speed from {2}!",attacker.pbThis,opponent.pbThis(true)))
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Barrel Burst
+# - 50% recoil of damage dealt.
+# - Drastically raises the user's Speed after a hit.
+################################################################################
+class PokeBattle_Move_3CD < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    return ret if ret<=0 || attacker.isFainted?
+    if !attacker.hasWorkingAbility(:ROCKHEAD) &&
+       !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
+       !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,(opponent.damagestate.hplost+1)/2].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
+    end
+    if !attacker.isFainted? && attacker.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+      attacker.pbIncreaseStat(PBStats::SPEED,3,false,@id,attacker)
+    end
+    return ret
+  end
+end
+
+class PokeBattle_Move_3CE < PokeBattle_Move
+  def pbDisheartens?(opponent)
+    return false if opponent.ability==PBAbilities::DEFEATIST || PBStuff::FIXEDABILITIES.include?(opponent.ability)
+    return opponent.effects[PBEffects::MultiTurn]>0 || opponent.effects[PBEffects::MeanLook]>=0 ||
+      opponent.effects[PBEffects::Ingrain] || opponent.effects[PBEffects::JawLock] ||
+      opponent.effects[PBEffects::MudBath]>0 || opponent.pbRiteOfSpringSource ||
+      opponent.effects[PBEffects::Tantrum] ||
+      (@battle.pbCanChooseNonActive?(opponent.index) && !@battle.pbCanSwitch?(opponent.index,-1,false))
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if ret>0 && !opponent.isFainted? && !opponent.damagestate.substitute && pbDisheartens?(opponent)
+      gas_ended=opponent.hasWorkingAbility(:NEUTRALIZINGGAS)
+      opponent.ability=PBAbilities::DEFEATIST
+      opponent.effects[PBEffects::Truant]=false
+      @battle.pbDisplay(_INTL("{1} acquired Defeatist!",opponent.pbThis))
+      @battle.pbNeutralizingGasEnded if gas_ended
+    end
+    return ret
+  end
+end
+
+class PokeBattle_Move_3CF < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if opponent.effects[PBEffects::Ingrain] || opponent.effects[PBEffects::Substitute]>0
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    return -1 if !@battle.pbBlink(opponent)
+    if !attacker.isFainted? && @battle.pbCanChooseNonActive?(attacker.index)
+      attacker.userSwitch=true
+    end
+    return 0
+  end
+end
+
+class PokeBattle_Move_3D0 < PokeBattle_Move
+  def pbOnStartUse(attacker)
+    @reversed_stages=false
+    return true
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if ret>0 && !attacker.isFainted? && !@reversed_stages
+      @reversed_stages=true
+      stages=attacker.effects[PBEffects::MultiTurnAttack]==PBMoves::BINDINGWORD ?
+        attacker.effects[PBEffects::StatChangeHolder] : attacker.stages
+      stages.map! { |stage| stage && -stage }
+      @battle.pbDisplay(_INTL("{1}'s stat changes were reversed!",attacker.pbThis))
+    end
+    return ret
+  end
+end
+
+
+################################################################################
+# Snuff Out
+# Cannot miss if target is below 50% max HP.
+################################################################################
+class PokeBattle_Move_27B < PokeBattle_Move
+  def pbAccuracyCheck(attacker,opponent)
+    if opponent.hp*2<opponent.totalhp
+      return true
+    end
+    return super
+  end
+end
+
+################################################################################
+# Caltrops
+# Entry hazard. Stacks up to 3 on opposing side.
+################################################################################
+class PokeBattle_Move_27C < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    side = attacker.pbOpposingSide
+    if side.effects[PBEffects::Caltrops] >= 3
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    side.effects[PBEffects::Caltrops] += 1
+    if !@battle.pbIsOpposing?(attacker.index)
+      @battle.pbDisplay(_INTL("Caltrops were scattered around the opposing team!"))
+    else
+      @battle.pbDisplay(_INTL("Caltrops were scattered around your team!"))
+    end
+    return 0
+  end
+end
+
+################################################################################
+# Overcharge
+# If target is immune to Electric, don't deal damage â€” burn instead.
+################################################################################
+class PokeBattle_Move_27E < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if opponent.damagestate.typemod==0 && opponent.pbCanBurn?(false)
+      opponent.pbBurn(attacker)
+      @battle.pbDisplay(_INTL("{1} was burned by the overload!",opponent.pbThis))
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Fracture
+# Power increases the lighter the target is.
+################################################################################
+class PokeBattle_Move_280 < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    weight = opponent.weight   # whatever method Grass Knot uses
+    # Heavier = weaker hit, lighter = stronger
+    ret = 20
+    ret = 40  if weight < 2000
+    ret = 60  if weight < 1000
+    ret = 80  if weight < 500
+    ret = 100 if weight < 250
+    ret = 120 if weight < 100
+    return ret
+  end
+end
+
+################################################################################
+# Tragic Slip
+# Power increases the taller the target is.
+################################################################################
+class PokeBattle_Move_393 < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    height=opponent.pokemon.height
+    ret = 20
+    ret = 40  if height > 10
+    ret = 60  if height > 20
+    ret = 80  if height > 30
+    ret = 100 if height > 50
+    ret = 120 if height > 100
+    return ret
+  end
+end
+
+################################################################################
+# Bonfire
+# Your side: heal all active allies 1/8 HP at end of each turn.
+# Starts at 5 procs, each turn uses one. Fire-type switch-ins add 1 proc.
+################################################################################
+class PokeBattle_Move_279 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    side = attacker.pbOwnSide
+    # Just (re)set to 5 procs; or if you want stacking, you can += instead.
+    side.effects[PBEffects::Bonfire] = 5
+    @battle.pbDisplay(_INTL("A bonfire began warming {1}'s side!",attacker.pbThis(true)))
+    return 0
+  end
+end
+
+################################################################################
+# Stalagbite
+################################################################################
+class PokeBattle_Move_297 < PokeBattle_Move
+  def pbApplyAdditionalEffects(attacker,opponent,chance)
+    return if opponent.damagestate.substitute
+    if @battle.pbRandom(100)<chance && opponent.pbCanCrush?(false)
+      opponent.pbCrush(attacker)
+      @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+    end
+    if @battle.pbRandom(100)<chance && opponent.pbCanReduceStatStage?(PBStats::DEFENSE,false)
+      opponent.pbReduceStat(PBStats::DEFENSE,1,false,@id,attacker)
+    end
+  end
+end
+
+
+################################################################################
+# Catnap
+# Heals 2/3 of the user's max HP and makes the user drowsy (Yawn on self).
+################################################################################
+class PokeBattle_Move_298 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    # Fail if user is already asleep or can't be drowsy
+    # pbCanSleep? arguments: (showMessages=true, selfsleep=false, ignorestatus=false)
+    if !attacker.pbCanSleep?(true,true,true) && attacker.hp==attacker.totalhp
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+
+    pbShowAnimation(@id,attacker,attacker,hitnum,alltargets,showanimation)
+
+    if pbCanHealMoveTarget?(attacker,attacker)
+      hpgain=attacker.totalhp*2/3
+      recovered=pbRecoverMoveHP(attacker,attacker,hpgain)
+      @battle.pbDisplay(_INTL("{1}'s HP was restored.",attacker.pbThis)) if recovered>0
+    end
+
+    # Make the user drowsy (Yawn effect on self)
+    if attacker.pbCanSleep?(false,true,true)
+      attacker.effects[PBEffects::Yawn] = 2
+      @battle.pbDisplay(_INTL("{1} grew drowsy!",attacker.pbThis))
+    end
+
+    return 0
+  end
+end
+
+################################################################################
+# Faerie Fib
+# Uses the target's Special Attack stat (handled in pbCalcDamage).
+################################################################################
+class PokeBattle_Move_273 < PokeBattle_Move
+  # No extra code needed; logic is in PokeBattle_Move.pbCalcDamage
+end
+
+################################################################################
+# Hallucinate
+# Uses the user's Special Defense stat as the attacking stat (handled in pbCalcDamage).
+################################################################################
+class PokeBattle_Move_27A < PokeBattle_Move
+  # No extra code needed; logic is in PokeBattle_Move.pbCalcDamage
+end
+
+################################################################################
+# Disfigure inflicts wounds for three turns after landing a direct hit.
+################################################################################
+class PokeBattle_Move_3DE < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if ret>0 && !opponent.isFainted? && opponent.effects[PBEffects::Wounded]==0 &&
+       opponent.pbApplyGrievousWounds(pbMoveDuration(attacker,3))
+      @battle.pbDisplay(_INTL("{1} was wounded!",opponent.pbThis))
+    end
+    return ret
+  end
+end
+
+# Unwind temporarily removes the user's Psychic typing after a successful hit.
+class PokeBattle_Move_3DF < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if ret>0 && attacker.pbHasType?(:PSYCHIC)
+      attacker.effects[PBEffects::PsychicTypeLoss]=@battle.turncount+2
+      @battle.pbDisplay(_INTL("{1} lost its Psychic typing!",attacker.pbThis))
+    end
+    return ret
+  end
+end
+
+# Retribution lowers the user's Attack by two stages after it hits.
+class PokeBattle_Move_3E0 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super
+    if opponent.damagestate.calcdamage>0
+      if attacker.hasWorkingAbility(:TEMPORALSHIFT)
+        @battle.pbDisplay(_INTL("{1}'s stats can't be lowered due to Temporal Shift!",attacker.pbThis))
+      elsif attacker.pbCanReduceStatStage?(PBStats::ATTACK,false,true)
+        attacker.pbReduceStat(PBStats::ATTACK,2,false,@id,attacker,true,true)
+      end
+    end
+    return ret
+  end
+end
+
+################################################################################
+# Locust Swarm
+# 120 BP, recoil; 10% chance to inflict grievous wounds for three turns.
+# If the target is already Wounded, the chance does nothing.
+################################################################################
+class PokeBattle_Move_27F < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    ret=super(attacker,opponent,hitnum,alltargets,showanimation)
+    if opponent.damagestate.calcdamage>0 &&
+       !attacker.hasWorkingAbility(:ROCKHEAD) &&
+       !attacker.hasWorkingAbility(:MAGICGUARD) && !(attacker.hasWorkingItem(:RAMPCREST) && attacker.species == PBSpecies::RAMPARDOS) &&
+       !(attacker.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
+      recoil=attacker.pbAdjustAbilityRecoilCrashDamage([1,((opponent.damagestate.hplost+1)/3).floor].max)
+      if recoil>0
+        attacker.pbReduceHP(recoil)
+        @battle.pbDisplay(_INTL("{1} is damaged by the recoil!",attacker.pbThis))
+      end
+    end
+    return ret
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    return false if opponent.isFainted? || opponent.damagestate.substitute ||
+      opponent.effects[PBEffects::Wounded]>0 ||
+      !opponent.pbApplyGrievousWounds(pbMoveDuration(attacker,3))
+    @battle.pbDisplay(_INTL("{1} was wounded!",opponent.pbThis))
+    return true
+  end
+end
+
+################################################################################
+# Trinity Force
+# 90 BP Normal, 30% to burn/freeze/paralyze (from 017), 1.3x power if the user only has 3 moves.
+################################################################################
+class PokeBattle_Move_28A < PokeBattle_Move
+  def pbBaseDamage(basedmg, attacker, opponent)
+    moves_known = 0
+    for m in attacker.moves
+      next if m.nil? || m.id==0
+      moves_known += 1
+    end
+    if moves_known==3
+      basedmg = (basedmg * 1.3).round
+    end
+    return basedmg
+  end
+  def pbAdditionalEffect(attacker,opponent)
+    rnd=@battle.pbRandom(3)
+    case rnd
+      when 0
+        return false if !opponent.pbCanBurn?(false)
+        opponent.pbBurn(attacker)
+        @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+      when 1
+        return false if !opponent.pbCanFreeze?(false)
+        opponent.pbFreeze
+        @battle.pbDisplay(_INTL("{1} was frozen solid!",opponent.pbThis))
+      when 2
+        return false if !opponent.pbCanParalyze?(false)
+        opponent.pbParalyze(attacker)
+        @battle.pbDisplay(_INTL("{1} is paralyzed!  It may be unable to move!",opponent.pbThis))
+    end
+    return true
+  end
+end
+
+###############################################################################
+# Equinox Horn
+# Sawsbuck-only seasonal horn move.
+# - Spring (form 0): 1.5x in Heavy Rain, 30% chance to paralyze.
+# - Summer (form 1): 1.5x in Harsh Sunlight, 30% chance to burn.
+# - Autumn (form 2): 1.5x in Sandstorm, 30% chance to crush.
+# - Winter (form 3): 1.5x in Hail, 30% chance to freeze.
+###############################################################################
+class PokeBattle_Move_3CC < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    return basedmg if attacker.species!=PBSpecies::SAWSBUCK
+    weather=@battle.pbWeather
+    boosted=case attacker.form
+      when 0 then weather==PBWeather::RAINDANCE && @battle.field.effects[PBEffects::HeavyRain]
+      when 1 then weather==PBWeather::SUNNYDAY && @battle.field.effects[PBEffects::HarshSunlight]
+      when 2 then weather==PBWeather::SANDSTORM
+      when 3 then weather==PBWeather::HAIL
+    end
+    return boosted ? (basedmg*1.5).round : basedmg
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    return false if !isConst?(attacker.species,PBSpecies,:SAWSBUCK)
+    case attacker.form
+    when 0   # Spring â€“ paralyze
+      return false if !opponent.pbCanParalyze?(false)
+      opponent.pbParalyze(attacker)
+      @battle.pbDisplay(_INTL("{1} was paralyzed!",opponent.pbThis))
+    when 1   # Summer â€“ burn
+      return false if !opponent.pbCanBurn?(false)
+      opponent.pbBurn(attacker)
+      @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+    when 2   # Autumn â€“ crush
+      return false if !opponent.pbCanCrush?(false)
+      opponent.pbCrush(attacker)
+      @battle.pbDisplay(_INTL("{1} was crushed!",opponent.pbThis))
+    when 3   # Winter â€“ freeze
+      return false if !opponent.pbCanFreeze?(false)
+      opponent.pbFreeze
+      @battle.pbDisplay(_INTL("{1} was frozen!",opponent.pbThis))
+    else
+      return false
+    end
+    return true
+  end
+end
+
+################################################################################
+# Astonish â€“ 1.5x damage to targets that have switched in this turn.
+################################################################################
+class PokeBattle_Move_299 < PokeBattle_Move
+  def pbBaseDamageMultiplier(damagemult,attacker,opponent)
+    if opponent && @battle.switchedOut[opponent.index] && !opponent.isFainted?
+      damagemult = (damagemult*1.5).round
+    end
+    return damagemult
+  end
+end
+
+################################################################################
+# Slam â€“ 1.5x power if the target has already moved this round.
+################################################################################
+class PokeBattle_Move_29A < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    if opponent && opponent.hasMovedThisRound? && !@battle.switchedOut[opponent.index]
+      return (basedmg*1.5).round
+    else
+      return basedmg
+    end
+  end
+end
+
+################################################################################
+# Mega Punch / Mega Kick â€“ critical hits do 2x damage instead of 1.5x.
+################################################################################
+class PokeBattle_Move_BB8 < PokeBattle_Move
+  def pbCriticalDamageMultiplier
+    return 2.0
+  end
+end
+
+################################################################################
+# Attack Order â€“ 30 base power, +30 for each increased stat stage the user has.
+# Counts total positive stages across Attack, Defense, Sp. Atk, Sp. Def, Speed,
+# Accuracy, and Evasion.
+################################################################################
+class PokeBattle_Move_29F < PokeBattle_Move
+  def pbBaseDamage(basedmg,attacker,opponent)
+    return basedmg+30*42 if attacker.effects[PBEffects::FeverPitchBoost]
+    totalboosts = 0
+    stats = [
+      PBStats::ATTACK, PBStats::DEFENSE,
+      PBStats::SPATK, PBStats::SPDEF,
+      PBStats::SPEED, PBStats::ACCURACY,
+      PBStats::EVASION
+    ]
+    for s in stats
+      stage = attacker.stages[s]
+      totalboosts += stage if stage > 0
+    end
+    return 30 + 30*totalboosts
+  end
+end
+
+################################################################################
+# Heal Order â€“ heals 50% max HP plus 4% per positive stat stage.
+################################################################################
+class PokeBattle_Move_B74 < PokeBattle_Move
+  def pbHealingAmount(attacker)
+    totalboosts=attacker.stages.drop(1).sum { |stage| [stage,0].max }
+    hpgain=attacker.totalhp*(50+4*totalboosts)/100
+    hpgain=hpgain*4/3 if $fefieldeffect==15
+    return [1,hpgain].max
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    if !pbCanHealMoveTarget?(attacker,attacker)
+      @battle.pbDisplay(_INTL("{1}'s HP is full!",attacker.pbThis))
+      return -1
+    end
+
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+
+    recovered=pbRecoverMoveHP(attacker,attacker,pbHealingAmount(attacker))
+    @battle.pbDisplay(_INTL("{1}'s HP was restored!",attacker.pbThis)) if recovered>0
+    return 0
+  end
+end
+
+################################################################################
+# Razor Wind â€“ two-turn. First turn charges, raising user's side Speed; second
+# turn attacks. High critical hit ratio is handled by the move flags.
+################################################################################
+class PokeBattle_Move_B75 < PokeBattle_Move
+  def pbTwoTurnAttack(attacker,checking=false)
+    @immediate = false
+    # Your custom â€œimmediateâ€ field, plus Power Herb
+    if $fefieldeffect == 43 && !@immediate
+      @immediate = true
+    end
+    @immediate=attacker.hasWorkingAbility(:INSOMNIA) || pbUsePowerHerb(attacker,checking) unless @immediate
+
+    # If it's immediate, we don't â€œchargeâ€ â€“ we just hit now.
+    return false if @immediate
+    return attacker.effects[PBEffects::TwoTurnAttack]==0
+  end
+
+  def pbOnStartUse(attacker)
+    if @immediate || attacker.effects[PBEffects::TwoTurnAttack]>0
+      @battle.pbCommonAnimation("Razor Wind charging",attacker,nil)
+      @battle.pbDisplay(_INTL("{1} whipped up a whirlwind!",attacker.pbThis))
+      attacker.sameSideLivingBattlers.each do |battler|
+        @battle.pbWithStatChangeSource([:move,@id]) do
+          if battler.pbCanIncreaseStatStage?(PBStats::SPEED,false)
+            battler.pbIncreaseStat(PBStats::SPEED,1,false,@id,attacker)
+          end
+        end
+        battler.pbWindAbilityBoost
+      end
+    end
+    return true
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return 0 if attacker.effects[PBEffects::TwoTurnAttack]>0
+    return super
+  end
+end
+
+################################################################################
+# Swaps target out. Poisons if last in party. (Poison Tail)
+################################################################################
+class PokeBattle_Move_AF7 < PokeBattle_Move_0EC
+  def pbBaseDamage(basedmg,attacker,opponent)
+    return basedmg
+  end
+
+  def pbLastOpponentEffect(attacker,opponent)
+    return unless opponent.pbCanPoison?(false)
+    opponent.pbPoison(attacker)
+    @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
+  end
+end
+
+################################################################################
+# Dire Claw â€“ 80 BP Poison, Physical. 30% chance (handled by addlEffect) to
+# inflict one of: poison, paralysis, or burn (chosen at random).
+################################################################################
+class PokeBattle_Move_223 < PokeBattle_Move
+  def pbAdditionalEffect(attacker,opponent)
+    return false if opponent.damagestate.substitute
+
+    r = @battle.pbRandom(3)
+    case r
+    when 0
+      return false if !opponent.pbCanPoison?(false)
+      opponent.pbPoison(attacker)
+      @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
+    when 1
+      return false if !opponent.pbCanParalyze?(false)
+      opponent.pbParalyze(attacker)
+      @battle.pbDisplay(_INTL("{1} is paralyzed! It may be unable to move!",opponent.pbThis))
+    when 2
+      return false if !opponent.pbCanBurn?(false)
+      opponent.pbBurn(attacker)
+      @battle.pbDisplay(_INTL("{1} was burned!",opponent.pbThis))
+    end
+    return true
+  end
+end
+
+################################################################################
+# Last Respects â€“ multi-hit, one hit per fainted party member.
+# Each hit's base power = ((base Attack / 10) + 20).
+# Base â€œBeat Upâ€ structure, but only for fainted allies.
+################################################################################
+class PokeBattle_Move_29E < PokeBattle_Move
+  def pbIsMultiHit
+    return true
+  end
+  def pbLastRespectsPowers(attacker)
+    return @battle.pbParty(attacker.index).filter_map do |pokemon|
+      20+pokemon.baseStats[PBStats::ATTACK]/10 if pokemon && !pokemon.isEgg? && pokemon.hp==0
+    end
+  end
+  def pbNumHits(attacker)
+    return pbLastRespectsPowers(attacker).length if !@last_respects_powers
+    return @last_respects_powers.length
+  end
+  def pbOnStartUse(attacker)
+    @last_respects_powers=pbLastRespectsPowers(attacker)
+    if @last_respects_powers.empty?
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return false
+    end
+    return true
+  end
+  def pbBaseDamage(basedmg,attacker,opponent)
+    return @last_respects_powers&.fetch(@last_respects_hit || 0,basedmg) || basedmg
+  end
+
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    @last_respects_hit=hitnum
+    return super
+  ensure
+    @last_respects_hit=nil
+  end
+end
+
+################################################################################
+# Sharpen â€“ Attack +1 and boosts crit rate (Focus Energy = 1)
+################################################################################
+class PokeBattle_Move_29D < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    pbShowAnimation(@id, attacker, nil)
+    attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
+    if attacker.effects[PBEffects::FocusEnergy] < 1
+      attacker.effects[PBEffects::FocusEnergy] = 1
+      @battle.pbDisplay(_INTL("{1} sharpened its focus!", attacker.pbThis))
+    end
+    return 0
+  end
+end
+
+################################################################################
+# Meditate â€“ raises Attack +1 and Sp. Def +1.
+################################################################################
+class PokeBattle_Move_2A0 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    pbShowAnimation(@id, attacker, nil)
+    attacker.pbIncreaseStat(PBStats::ATTACK,1,false,@id,attacker)
+    attacker.pbIncreaseStat(PBStats::SPDEF,1,false,@id,attacker)
+    return 0
+  end
+end
+
+################################################################################
+# Growl â€“ lowers Attack and Sp. Atk of all opposing PokÃ©mon by 1 stage.
+################################################################################
+
+################################################################################
+# Leer â€“ lowers Speed and prevents eating for 3 turns.
+################################################################################
+class PokeBattle_Move_2A2 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return -1 if opponent.effects[PBEffects::Substitute]>0
+    can_reduce=opponent.pbCanReduceStatStage?(PBStats::SPEED,false)
+    can_block=opponent.effects[PBEffects::LeerBlock]==0
+    return -1 if !can_reduce && !can_block
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    opponent.pbReduceStat(PBStats::SPEED,1,false,@id,attacker) if can_reduce
+    if can_block
+      opponent.effects[PBEffects::LeerBlock]=3
+      @battle.pbDisplay(_INTL("{1} can't eat for three turns!",opponent.pbThis))
+    end
+    return 0
+  end
+end
+
+################################################################################
+# Fake Tears â€“ lowers the target's Sp. Atk and Sp. Def by 1 stage each.
+################################################################################
+class PokeBattle_Move_2A3 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super(attacker,opponent,hitnum,alltargets,showanimation) if @basedamage>0
+
+    # If neither stat can be lowered, fail.
+    if !opponent.pbCanReduceStatStage?(PBStats::SPATK,true) &&
+       !opponent.pbCanReduceStatStage?(PBStats::SPDEF,true)
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    success = false
+
+    if opponent.pbCanReduceStatStage?(PBStats::SPATK,false)
+      opponent.pbReduceStat(PBStats::SPATK,1,false,@id,attacker)
+      success = true
+    end
+    if opponent.pbCanReduceStatStage?(PBStats::SPDEF,false)
+      opponent.pbReduceStat(PBStats::SPDEF,1,false,@id,attacker)
+      success = true
+    end
+
+    return success ? 0 : -1
+  end
+end
+
+################################################################################
+# Captivate â€“ sharply lowers target's Special Attack (âˆ’2 SpAtk).
+################################################################################
+class PokeBattle_Move_2A4 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return -1 if !opponent.pbCanReduceStatStage?(PBStats::SPATK,true)
+    pbShowAnimation(@id,attacker,opponent)
+    opponent.pbReduceStat(PBStats::SPATK,2,false,@id,attacker)
+    return 0
+  end
+end
+
+################################################################################
+# Smokescreen â€“ sharply lowers target's Accuracy (âˆ’2).
+################################################################################
+class PokeBattle_Move_2A7 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return -1 unless opponent.pbCanReduceStatStage?(PBStats::ACCURACY,true)
+    pbShowAnimation(@id,attacker,opponent)
+    opponent.pbReduceStat(PBStats::ACCURACY,2,false,@id,attacker)
+    return 0
+  end
+end
+
+################################################################################
+# Counterpoise â€“ Raise Defense, double Defense for the turn, then swap Atk/Def.
+################################################################################
+class PokeBattle_Move_2A9 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    pbShowAnimation(@id,attacker,nil,hitnum,alltargets,showanimation)
+    attacker.effects[PBEffects::Counterpoise]=true
+    @battle.pbDisplay(_INTL("{1} steadied its counterpoise!",attacker.pbThis))
+    return 0
+  end
+end
+
+################################################################################
+# Flash â€“ Raises user's Accuracy by 1 stage and blinds the target.
+################################################################################
+class PokeBattle_Move_2AB < PokeBattle_Move
+  def pbEffect(attacker, opponent, hitnum=0, alltargets=nil, showanimation=true)
+    pbShowAnimation(@id, attacker, opponent, hitnum, alltargets, showanimation)
+    success = false
+    if attacker.pbCanIncreaseStatStage?(PBStats::ACCURACY, false)
+      attacker.pbIncreaseStat(PBStats::ACCURACY, 1, false, @id, attacker)
+      success = true
+    end
+    if opponent.pbCanBlind?(true)
+      opponent.effects[PBEffects::Blinded] = pbMoveDuration(attacker,1)
+      @battle.pbDisplay(_INTL("{1} was blinded!", opponent.pbThis))
+      success = true
+    end
+    return success ? 0 : -1
+  end
+end
+
+################################################################################
+# Attracts the target. Uses highest offensive stat.
+################################################################################
+class PokeBattle_Move_2AC < PokeBattle_Move
+  def pbUsesHigherOffensiveStat?
+    return true
+  end
+
+  def pbAdditionalEffect(attacker,opponent)
+    if !opponent.pbCanAttract?(attacker,false)
+      return false
+    end
+    if @battle.pbCheckSideAbility(:AROMAVEIL,opponent)!=nil && !(opponent.moldbroken)
+      @battle.pbDisplay(_INTL("The Aroma Veil prevents #{opponent.pbThis} from infatuation!"))
+      return false
+    end
+    opponent.pbApplyTimedAttract(attacker)
+    return true
+  end
+end
+
+class PokeBattle_Move_2B0 < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    return super if attacker.pbIsOpposing?(opponent.index)
+    if opponent.hp>=opponent.totalhp || opponent.effects[PBEffects::HealBlock]>0
+      @battle.pbDisplay(_INTL("But it failed!"))
+      return -1
+    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    amount=attacker.hasWorkingAbility(:GRENADIER) ? (opponent.totalhp*3)/4 : opponent.totalhp/2
+    opponent.pbRecoverHP([amount,1].max,true)
+    @battle.pbDisplay(_INTL("{1} had its HP restored.",opponent.pbThis))
+    return 0
+  end
+end
+
+class PokeBattle_Move_2B1 < PokeBattle_Move_007
+  def pbTypeModifier(type,attacker,opponent,zorovar=false)
+    modifier=super
+    if type==PBTypes::FIGHTING && modifier>0 && modifier<8 &&
+       @battle.pbWeather==PBWeather::RAINDANCE && @battle.field.effects[PBEffects::HeavyRain] &&
+       super(PBTypes::ELECTRIC,attacker,opponent,zorovar)>=8
+      return 8
+    end
+    return modifier
+  end
+end
+
+################################################################################
+# Poison Fang
+################################################################################
+class PokeBattle_Move_2AD < PokeBattle_Move
+  include AzureFangEffects
+
+  def pbAdditionalEffect(attacker,opponent)
+    return false unless opponent.pbCanPoison?(false)
+    opponent.pbPoison(attacker)
+    @battle.pbDisplay(_INTL("{1} was poisoned!",opponent.pbThis))
+    return true
+  end
+end
+
+
+################################################################################
+# Decreases the target's Defense and Special Defense by 1 stage. (Tail Whip)
+################################################################################
+class PokeBattle_Move_2AE < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    eligible=[PBStats::DEFENSE,PBStats::SPDEF].select { |stat| opponent.pbCanReduceStatStage?(stat,false) }
+    if eligible.empty?
+      opponent.pbCanReduceStatStage?(PBStats::DEFENSE,true)
+      return -1
+    end
+    pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
+    success=false
+    eligible.each do |stat|
+      success=true if opponent.pbReduceStat(stat,1,false,@id,attacker,!success)
+    end
+    return success ? 0 : -1
+  end
+end
+
+################################################################################
+# Howl â€“ behaves like Round. If any ally has already used Howl this turn,
+# the boost is amplified 3x (+3 instead of +1).
+# Also triggers allies to move immediately after if they selected Howl.
+################################################################################
+class PokeBattle_Move_2AF < PokeBattle_Move
+  def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
+    pbShowAnimation(@id, attacker, nil)
+    # Check if any ally has already used Howl this turn
+    ally_used_howl = false
+    attacker_side = attacker.index % 2
+    @battle.battlers.each do |b|
+      next if !b || b.index == attacker.index
+      next if b.index % 2 != attacker_side
+      next if !b.effects[PBEffects::Howl]
+      ally_used_howl = true
+      break
+    end
+    # First Howl = +1, subsequent Howls = +3 (3x amplification)
+    boost = ally_used_howl ? 3 : 1
+    attacker.pbIncreaseStat(PBStats::ATTACK, boost, false, @id, attacker)
+    if ally_used_howl
+      @battle.pbDisplay(_INTL("{1}'s pack howled together!", attacker.pbThis))
+    end
+    # Set effect so battle loop knows to chain allies
+    attacker.effects[PBEffects::Howl] = true
+    return 0
   end
 end

@@ -31,10 +31,10 @@ Sprite_Timer
 Sprite_Character
 Sprite_WaterReflection
 Sprite_Surfbase
+MakerStudioTileOverlays
 Spriteset_Map
 Spriteset_Global
 AnimationSprite
-Shadow
 Particle_Engine
 ================~blank
 TilemapXP
@@ -45,6 +45,7 @@ TileDrawingHelper
 Interpreter
 PBEvent
 PBFile
+AzureDataCache
 PBIntl
 PBDebug
 ================~blank
@@ -64,13 +65,16 @@ Scene_Controls
 Scene_Movie
 Scene_Credits
 Transitions
+AzureFramePacing
 ================~blank
 PBTypes
 PBTrainers
 PBMoves
 PBItems
 PBSpecies
+PBSpeciesData
 PBAbilities
+PBAbility
 PBMove
 PBStatuses
 PBTypesExtra
@@ -81,7 +85,6 @@ PBRibbons
 PBEnvironment
 PBStuff
 ================~blank
-PokemonBossBattle
 PBEffects
 PBWeather
 PokeBattle_ActiveSide
@@ -91,8 +94,10 @@ PokeBattle_Effects
 PokeBattle_Move
 PokeBattle_ZMoves
 PokeBattle_MoveEffects
+PokeBattle_MoveEffectCompatibility
 PokeBattle_Battle
 PokeBattle_AI
+AzureBattleAICoordination
 PokeBattle_SceneConstants
 PokeBattle_ActualScene
 PBAnimation
@@ -135,6 +140,12 @@ PokemonEvolution
 PokemonChatter
 PokemonSprite
 PokemonStorage
+================~blank
+PokemonBossBattle
+BossInfo
+FieldEffectInfo
+PokemonFieldEffectsManual
+PokemonTrainerIndex
 ================~blank
 PokemonPauseMenu
 PokemonPokedex
@@ -202,7 +213,13 @@ RecordsTab
 Habitats
 Pseudo3D
 Self Switch Off
-MKXP Compatbility Fix
 AzureGenderSelect
+SWM - UnrealTime
+Haru - ChangeTime
+Hollows
+Tributes
+TestTeam
+================~blank
+MKXP Compatbility Fix
 ================~blank
 Main

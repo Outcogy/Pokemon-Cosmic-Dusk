@@ -1,0 +1,33 @@
+﻿[003]
+Name = Maple Town
+Outdoor = true
+ShowArea = true
+SnapEdges = true
+#-------------------------------
+[004]
+Name = Route 2
+Outdoor = true
+ShowArea = true
+SnapEdges = true
+#-------------------------------
+[008]
+Name = Central Maple Town
+Outdoor = true
+ShowArea = true
+SnapEdges = true
+#-------------------------------
+[014]
+Name = Route 1
+Outdoor = true
+ShowArea = true
+Weather = Rain,50
+SnapEdges = true
+BattleBack = Forest
+WildBattleBGM = Battle- Wild2.mp3
+TrainerBattleBGM = Battle- Trainers2.mp3
+WildVictoryBGM = Victory!.mp3
+TrainerVictoryBGM = Victory2.mp3
+#-------------------------------
+[015]
+Name = Lum Town
+Weather = Rain,50

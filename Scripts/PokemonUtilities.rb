@@ -48,6 +48,47 @@ def pbEachCombination(array,num)
   end while _pbNextComb(currentComb,array.length)
 end
 
+def pbGetCDID()
+  sendString=proc{|x|
+     mciSendString=Win32API.new('winmm','mciSendString','%w(p,p,l,l)','l') 
+     next "" if !mciSendString
+     buffer="\0"*2000
+     x=mciSendString.call(x,buffer,2000,0)
+     if x==0
+       next buffer.gsub(/\0/,"")
+     else
+       next ""
+     end
+  }
+  sendString.call("open cdaudio shareable")
+  ret=""
+  if sendString.call("status cdaudio media present")=="true"
+    ret=sendString.call("info cdaudio identity")
+    if ret==""
+      ret=sendString.call("info cdaudio info identity")
+    end
+  end
+  sendString.call("close cdaudio")
+  return ret
+end
+
+# Gets the path of the user's "My Documents" folder.
+def pbGetMyDocumentsFolder()
+  csidl_personal=0x0005
+  shGetSpecialFolderLocation=Win32API.new("shell32.dll","SHGetSpecialFolderLocation","llp","i")
+  shGetPathFromIDList=Win32API.new("shell32.dll","SHGetPathFromIDList","lp","i")
+  if !shGetSpecialFolderLocation || !shGetPathFromIDList
+    return "."
+  end
+  idl=[0].pack("V")
+  ret=shGetSpecialFolderLocation.call(0,csidl_personal,idl)
+  return "." if ret!=0
+  path="\0"*512
+  ret=shGetPathFromIDList.call(idl.unpack("V")[0],path)
+  return "." if ret==0
+  return path.gsub(/\0/,"")
+end
+
 # Returns a country ID
 # http://msdn.microsoft.com/en-us/library/dd374073%28VS.85%29.aspx?
 def pbGetCountry()
@@ -60,7 +101,27 @@ end
 
 # Returns a language ID
 def pbGetLanguage()
-  return System.user_language
+  getUserDefaultLangID=Win32API.new("kernel32","GetUserDefaultLangID","","i") rescue nil
+  ret=0
+  if getUserDefaultLangID
+    ret=getUserDefaultLangID.call()&0x3FF
+  end
+  if ret==0 # Unknown
+    ret=MiniRegistry.get(MiniRegistry::HKEY_CURRENT_USER,
+       "Control Panel\\Desktop\\ResourceLocale","",0)
+    ret=MiniRegistry.get(MiniRegistry::HKEY_CURRENT_USER,
+       "Control Panel\\International","Locale","0").to_i(16) if ret==0
+    ret=ret&0x3FF
+    return 0 if ret==0  # Unknown
+  end
+  return 1 if ret==0x11 # Japanese
+  return 2 if ret==0x09 # English
+  return 3 if ret==0x0C # French
+  return 4 if ret==0x10 # Italian
+  return 5 if ret==0x07 # German
+  return 7 if ret==0x0A # Spanish
+  return 8 if ret==0x12 # Korean
+  return 2 # Use 'English' by default
 end
 
 # Converts a Celsius temperature to Fahrenheit.
@@ -486,17 +547,8 @@ def pbGetPlayerTrainerType
 end 
 
 def pbGetTrainerTypeGender(trainertype)
-  ret=2 # 2 = gender unknown
-  pbRgssOpen("Data/trainertypes.dat","rb"){|f|
-     trainertypes=Marshal.load(f)
-     if !trainertypes[trainertype]
-       ret=2
-     else
-       ret=trainertypes[trainertype][7]
-       ret=2 if !ret
-     end
-  }
-  return ret
+  data=PBTrainerTypeData.try_get(trainertype)
+  return (data && data.gender) ? data.gender : 2
 end
 
 def pbTrainerName(name=nil)
@@ -914,21 +966,33 @@ def pbHideVisibleObjects
      end
   }
   ObjectSpace.each_object(Plane){|o|
-     if !o.disposed? && o.visible
-       visibleObjects.push(o)
-       o.visible=false
+     begin
+       if !o.disposed? && o.visible
+         visibleObjects.push(o)
+         o.visible=false
+       end
+     rescue RGSSError
+       # Object was disposed during iteration, skip it
      end
   }
   ObjectSpace.each_object(Tilemap){|o|
-     if !o.disposed? && o.visible
-       visibleObjects.push(o)
-       o.visible=false
+     begin
+       if !o.disposed? && o.visible
+         visibleObjects.push(o)
+         o.visible=false
+       end
+     rescue RGSSError
+       # Object was disposed during iteration, skip it
      end
   }
   ObjectSpace.each_object(Window){|o|
-     if !o.disposed? && o.visible
-       visibleObjects.push(o)
-       o.visible=false
+     begin
+       if !o.disposed? && o.visible
+         visibleObjects.push(o)
+         o.visible=false
+       end
+     rescue RGSSError
+       # Object was disposed during iteration, skip it
      end
   }
   return visibleObjects
@@ -947,17 +1011,19 @@ def pbLoadRpgxpScene(scene)
   oldscene = $scene
   $scene = scene
   Graphics.freeze
-  oldscene.disposeSpritesets
-  visibleObjects = pbHideVisibleObjects
-  Graphics.transition(15)
-  Graphics.freeze
-  while $scene && !$scene.is_a?(Scene_Map)
-    $scene.main
+  BitmapCache.with_retained_map_bitmaps do
+    oldscene.disposeSpritesets
+    visibleObjects = pbHideVisibleObjects
+    Graphics.transition(15)
+    Graphics.freeze
+    while $scene && !$scene.is_a?(Scene_Map)
+      $scene.main
+    end
+    Graphics.transition(15)
+    Graphics.freeze
+    oldscene.createSpritesets
+    pbShowObjects(visibleObjects)
   end
-  Graphics.transition(15)
-  Graphics.freeze
-  oldscene.createSpritesets
-  pbShowObjects(visibleObjects)
   Graphics.transition(20)
   $scene = oldscene
 end
@@ -1046,6 +1112,7 @@ def pbLoadPokemonBitmapSpecies(pokemon, species, back=false)
     end    
     bitmapFileName=pbResolveBitmap(bitmapFileName)
     ret=AnimatedBitmap.new(bitmapFileName)
+    yield bitmapFileName if block_given?
     return ret
   end  
   if pokemon.isEgg?
@@ -1089,18 +1156,42 @@ def pbLoadPokemonBitmapSpecies(pokemon, species, back=false)
   elsif bitmapFileName
     ret=AnimatedBitmap.new(bitmapFileName)
   end
+  yield bitmapFileName if block_given?
   return ret
+end
+
+#pk code
+FURFROU_ICON_TRIM_ORDER=[0,2,1,9,8,4,5,7,6,3].freeze
+
+def pbPokemonSpriteForm(species,form,icon: false)
+  form=form ? form.to_s : ""
+  return form if form.empty? || form=="0"
+  case species
+  when PBSpecies::DARUMAKA
+    return "1" if form=="2"  # Galarian artwork uses slot 1 in both folders.
+  when PBSpecies::FURFROU
+    return FURFROU_ICON_TRIM_ORDER[form.to_i].to_s if icon && form.match?(/\A[1-9]\z/)
+  when PBSpecies::OGERPON
+    # The icon sheets start with Teal Mask. Battlers start with unmasked.
+    return (form.to_i-1).to_s if icon && form.match?(/\A[1-8]\z/)
+  when PBSpecies::MAUSHOLD #pk code
+    return "2" if icon && form=="1"
+  end
+  return AzureMegaForms.sprite_form(species,form,icon: icon).to_s
 end
 
 def pbCheckPokemonBitmapFiles(params)
   species=params[0]
   back=params[1]
+  #pk code
+  form=pbPokemonSpriteForm(species,params[4])
+  species_name=getConstantName(PBSpecies,species) rescue nil
+  directories={}
   factors=[]
   factors.push([5,params[5],false]) if params[5] && params[5]!=false     # shadow
   factors.push([2,params[2],false]) if params[2] && params[2]!=false     # gender
   factors.push([3,params[3],false]) if params[3] && params[3]!=false     # shiny
-  factors.push([4,params[4].to_s,""]) if params[4] && params[4].to_s!="" &&
-                                                      params[4].to_s!="0" # form
+  factors.push([4,form,""]) if form!="" && form!="0"                  # form
   tshadow=false
   tgender=false
   tshiny=false
@@ -1118,15 +1209,17 @@ def pbCheckPokemonBitmapFiles(params)
           tshadow=((i/(2**j))%2==0) ? factors[j][1] : factors[j][2]
       end
     end
-    bitmapFileName=sprintf("Graphics/Battlers/%s%s%s%s%s%s",
-       getConstantName(PBSpecies,species),
-       tgender ? "f" : "",
-       tshiny ? "s" : "",
-       back ? "b" : "",
-       (tform!="" ? "_"+tform : ""),
-       tshadow ? "_shadow" : "") rescue nil
-    ret=pbResolveBitmap(bitmapFileName)
-    return ret if ret
+    if species_name
+      bitmapFileName=sprintf("Graphics/Battlers/%s%s%s%s%s%s",
+         species_name,
+         tgender ? "f" : "",
+         tshiny ? "s" : "",
+         back ? "b" : "",
+         (tform!="" ? "_"+tform : ""),
+         tshadow ? "_shadow" : "")
+      ret=pbResolveBitmap(bitmapFileName,directories)
+      return ret if ret
+    end
     bitmapFileName=sprintf("Graphics/Battlers/%03d%s%s%s%s%s",
        species,
        tgender ? "f" : "",
@@ -1134,7 +1227,7 @@ def pbCheckPokemonBitmapFiles(params)
        back ? "b" : "",
        (tform!="" ? "_"+tform : ""),
        tshadow ? "_shadow" : "")
-    ret=pbResolveBitmap(bitmapFileName)
+    ret=pbResolveBitmap(bitmapFileName,directories)
     return ret if ret
   end
   return nil
@@ -1145,14 +1238,12 @@ def pbLoadPokemonIcon(pokemon)
 end
 
 def pbPokemonIconFile(pokemon)
-  bitmapFileName=nil
-  bitmapFileName=pbCheckPokemonIconFiles([pokemon.species,
-                                          (pokemon.isFemale?),
-                                          pokemon.isShiny?,
-                                          (pokemon.form rescue 0),
-                                          (pokemon.isShadow? rescue false)],
-                                          pokemon.isEgg?)
-  return bitmapFileName
+  return pbCheckPokemonIconFiles([pokemon.species,
+                                  pokemon.isFemale?,
+                                  pokemon.isShiny?,
+                                  (pokemon.form rescue 0),
+                                  (pokemon.isShadow? rescue false)],
+                                  pokemon.isEgg?)
 end
 
 def pbCheckPokemonIconFiles(params,egg=false)
@@ -1167,12 +1258,15 @@ def pbCheckPokemonIconFiles(params,egg=false)
     end
     return pbResolveBitmap(bitmapFileName)
   else
+    #pk code
+    form=pbPokemonSpriteForm(species,params[3],icon: true)
+    species_name=getConstantName(PBSpecies,species) rescue nil
+    directories={}
     factors=[]
     factors.push([4,params[4],false]) if params[4] && params[4]!=false     # shadow
     factors.push([1,params[1],false]) if params[1] && params[1]!=false     # gender
     factors.push([2,params[2],false]) if params[2] && params[2]!=false     # shiny
-    factors.push([3,params[3].to_s,""]) if params[3] && params[3].to_s!="" &&
-                                                        params[3].to_s!="0" # form
+    factors.push([3,form,""]) if form!="" && form!="0" # form
     tshadow=false
     tgender=false
     tshiny=false
@@ -1190,21 +1284,23 @@ def pbCheckPokemonIconFiles(params,egg=false)
             tshadow=((i/(2**j))%2==0) ? factors[j][1] : factors[j][2]
         end
       end
-      bitmapFileName=sprintf("Graphics/Icons/icon%s%s%s%s%s",
-         getConstantName(PBSpecies,species),
-         tgender ? "f" : "",
-         tshiny ? "s" : "",
-         (tform!="" ? "_"+tform : ""),
-         tshadow ? "_shadow" : "") rescue nil
-      ret=pbResolveBitmap(bitmapFileName)
-      return ret if ret
+      if species_name
+        bitmapFileName=sprintf("Graphics/Icons/icon%s%s%s%s%s",
+           species_name,
+           tgender ? "f" : "",
+           tshiny ? "s" : "",
+           (tform!="" ? "_"+tform : ""),
+           tshadow ? "_shadow" : "")
+        ret=pbResolveBitmap(bitmapFileName,directories)
+        return ret if ret
+      end
       bitmapFileName=sprintf("Graphics/Icons/icon%03d%s%s%s%s",
          species,
          tgender ? "f" : "",
          tshiny ? "s" : "",
          (tform!="" ? "_"+tform : ""),
          tshadow ? "_shadow" : "")
-      ret=pbResolveBitmap(bitmapFileName)
+      ret=pbResolveBitmap(bitmapFileName,directories)
       return ret if ret
     end
   end
@@ -1235,6 +1331,9 @@ def pbItemIconFile(item)
       bitmapFileName=sprintf("Graphics/Icons/item%s",getConstantName(PBItems,item)) rescue nil
       if !pbResolveBitmap(bitmapFileName)
         bitmapFileName=sprintf("Graphics/Icons/item%03d",item)
+      end
+      if isConst?(item,PBItems,:FAIRYFEATHER) && !pbResolveBitmap(bitmapFileName)
+        bitmapFileName=sprintf("Graphics/Icons/item%03d",PBItems::PIXIEPLATE)
       end
     end
   end
@@ -1306,7 +1405,7 @@ def pbTrainerSpriteBackFile(type)
   if !pbResolveBitmap(bitmapFileName)
     bitmapFileName=sprintf("Graphics/Characters/trback%03d",type)
   end
-  return bitmapFileName
+  return pbResolveBitmap(bitmapFileName)
 end
 
 def pbPlayerSpriteFile(type)
@@ -1549,17 +1648,15 @@ def pbGetWildVictoryME
 end
 
 def pbPlayTrainerIntroME(trainertype)
-  pbRgssOpen("Data/trainertypes.dat","rb"){|f|
-     trainertypes=Marshal.load(f)
-     if trainertypes[trainertype]
-       bgm=trainertypes[trainertype][6]
-       if bgm && bgm!=""
-         bgm=pbStringToAudioFile(bgm)
-         pbMEPlay(bgm)
-         return
-       end
-     end
-  }
+  data=PBTrainerTypeData.try_get(trainertype)
+  if data
+    bgm=data.intro_bgm
+    if bgm && bgm!=""
+      bgm=pbStringToAudioFile(bgm)
+      pbMEPlay(bgm)
+      return
+    end
+  end
 end
 
 def pbGetTrainerBattleBGM(trainer) # can be a PokeBattle_Trainer or an array of PokeBattle_Trainer  
@@ -1567,20 +1664,16 @@ def pbGetTrainerBattleBGM(trainer) # can be a PokeBattle_Trainer or an array of 
     return $PokemonGlobal.nextBattleBGM.clone
   end
   music=nil
-  pbRgssOpen("Data/trainertypes.dat","rb"){|f|
-     trainertypes=Marshal.load(f)
-     if !trainer.is_a?(Array)
-       trainerarray=[trainer]
-     else
-       trainerarray=trainer
-     end
-     for i in 0...trainerarray.length
-       trainertype=trainerarray[i].trainertype
-       if trainertypes[trainertype]
-         music=trainertypes[trainertype][4]
-       end
-     end
-  }
+  if !trainer.is_a?(Array)
+    trainerarray=[trainer]
+  else
+    trainerarray=trainer
+  end
+  for i in 0...trainerarray.length
+    trainertype=trainerarray[i].trainertype
+    data=PBTrainerTypeData.try_get(trainertype)
+    music=data.battle_bgm if data
+  end
   ret=nil
   if music && music!=""
     ret=pbStringToAudioFile(music)
@@ -1608,12 +1701,8 @@ def pbGetTrainerBattleBGMFromType(trainertype)
     return $PokemonGlobal.nextBattleBGM.clone
   end
   music=nil
-  pbRgssOpen("Data/trainertypes.dat","rb"){|f|
-    trainertypes=Marshal.load(f)
-    if trainertypes[trainertype]
-      music=trainertypes[trainertype][4]
-    end
-  }  
+  data=PBTrainerTypeData.try_get(trainertype)
+  music=data.battle_bgm if data
   ret=nil
   if music && music!=""
     ret=pbStringToAudioFile(music)
@@ -1686,20 +1775,16 @@ def pbGetTrainerVictoryME(trainer) # can be a PokeBattle_Trainer or an array of 
     return $PokemonGlobal.nextBattleME.clone
   end
   music=nil
-  pbRgssOpen("Data/trainertypes.dat","rb"){|f|
-     trainertypes=Marshal.load(f)
-     if !trainer.is_a?(Array)
-       trainerarray=[trainer]
-     else
-       trainerarray=trainer
-     end
-     for i in 0...trainerarray.length
-       trainertype=(trainerarray[i].trainertype).to_i
-       if trainertypes[trainertype]
-         music=trainertypes[trainertype][5]
-       end
-     end
-  }
+  if !trainer.is_a?(Array)
+    trainerarray=[trainer]
+  else
+    trainerarray=trainer
+  end
+  for i in 0...trainerarray.length
+    trainertype=(trainerarray[i].trainertype).to_i
+    data=PBTrainerTypeData.try_get(trainertype)
+    music=data.victory_bgm if data
+  end
   ret=nil
   if music && music!=""
     ret=pbStringToAudioFile(music)
@@ -1740,8 +1825,8 @@ def pbCreatePokemon
     species=party[i]
     # Generate Pokémon with species and level 20
     $Trainer.party[i]=PokeBattle_Pokemon.new(species,20,$Trainer)
-    $Trainer.seen[species]=true # Set this species to seen and owned
-    $Trainer.owned[species]=true
+    $Trainer.setSeen(species) # Set this species to seen and owned
+    $Trainer.setOwned(species)
     pbSeenForm($Trainer.party[i])
   end
   $Trainer.party[1].pbLearnMove(:FLY)
@@ -1781,6 +1866,7 @@ def pbStorePokemon(pokemon)
     Kernel.pbMessage(_INTL("The Pokémon Boxes are full and can't accept any more!"))
     return
   end
+  pokemon.initializeDefaultEVs
   pokemon.pbRecordFirstMoves
   if $Trainer.party.length<6
     $Trainer.party[$Trainer.party.length]=pokemon
@@ -1859,8 +1945,8 @@ def pbNicknameAndStore(pokemon)
     Kernel.pbMessage(_INTL("The Pokémon Boxes are full and can't accept any more!"))
     return
   end
-  $Trainer.seen[pokemon.species]=true
-  $Trainer.owned[pokemon.species]=true
+  $Trainer.setSeen(pokemon.species)
+  $Trainer.setOwned(pokemon.species)
   pbNickname(pokemon)
   #pbEnterPokemonName(helptext,0,12,"",pokemon)
   pbStorePokemon(pokemon)
@@ -1902,9 +1988,10 @@ def pbAddPokemonSilent(pokemon,level=nil,seeform=true)
     pokemon.ot = $Trainer.name 
     pokemon.trainerID = $Trainer.id
   end  
-  $Trainer.seen[pokemon.species]=true
-  $Trainer.owned[pokemon.species]=true
+  $Trainer.setSeen(pokemon.species)
+  $Trainer.setOwned(pokemon.species)
   pbSeenForm(pokemon) if seeform
+  pokemon.initializeDefaultEVs
   pokemon.pbRecordFirstMoves
   if $Trainer.party.length<6
     $Trainer.party[$Trainer.party.length]=pokemon
@@ -1992,6 +2079,7 @@ def pbAddRentalPokemonSilent(pokemon,level=nil)
     pokemon.ot = $Trainer.name 
     pokemon.trainerID = $Trainer.id
   end
+  pokemon.initializeDefaultEVs
   pokemon.pbRecordFirstMoves
   if $Trainer.party.length<6
     $Trainer.party[$Trainer.party.length]=pokemon
@@ -2024,9 +2112,10 @@ def pbAddToPartySilent(pokemon,level=nil,seeform=true)
   if pokemon.is_a?(Integer) && level.is_a?(Integer)
     pokemon=PokeBattle_Pokemon.new(pokemon,level,$Trainer)
   end
-  $Trainer.seen[pokemon.species]=true
-  $Trainer.owned[pokemon.species]=true
+  $Trainer.setSeen(pokemon.species)
+  $Trainer.setOwned(pokemon.species)
   pbSeenForm(pokemon) if seeform
+  pokemon.initializeDefaultEVs
   pokemon.pbRecordFirstMoves
   $Trainer.party[$Trainer.party.length]=pokemon
   return true
@@ -2056,8 +2145,8 @@ pokemon.name=nickname[0,12] if nickname && nickname!=""
     Kernel.pbMessage(_INTL("{1} received a Pokémon.\1",$Trainer.name))
   end
   pbStorePokemon(pokemon)
-  $Trainer.seen[pokemon.species]=true
-  $Trainer.owned[pokemon.species]=true
+  $Trainer.setSeen(pokemon.species)
+  $Trainer.setOwned(pokemon.species)
   pbSeenForm(pokemon) if seeform
   return true
 end
@@ -2108,12 +2197,12 @@ def pbSeenForm(poke,gender=0,form=0)
   end
   return if !species || species<=0
   gender=0 if gender>1
-  formnames=pbGetMessage(MessageTypes::FormNames,species)
+  formnames=AzureMegaForms.form_names(species,pbGetMessage(MessageTypes::FormNames,species))
   form=0 if !formnames || formnames==""
   $Trainer.formseen[species]=[[],[]] if !$Trainer.formseen[species]
   $Trainer.formseen[species][gender][form]=true
   $Trainer.formlastseen[species]=[] if !$Trainer.formlastseen[species]
-  $Trainer.formlastseen[species]=[gender,form] if $Trainer.formlastseen[species]==[]
+  $Trainer.formlastseen[species]=[gender,form]
 end
 
 
@@ -2132,8 +2221,8 @@ end
 # Returns the first unfainted, non-egg Pokémon in the player's party.
 def pbFirstAblePokemon(variableNumber)
   for i in 0...$Trainer.party.length
-    p=$Trainer.party[i]
-    if p && !p.isEgg? && p.hp>0
+    j=$Trainer.party[i]
+    if j && !j.isEgg? && j.hp>0
       pbSet(variableNumber,i)
       return $Trainer.party[i]
     end
@@ -2146,9 +2235,9 @@ end
 # Pokémon given by _pokemonIndex_ were removed from the party.
 def pbCheckAble(pokemonIndex)
   for i in 0...$Trainer.party.length
-    p=$Trainer.party[i]
+    j=$Trainer.party[i]
     next if i==pokemonIndex
-    return true if p && !p.isEgg? && p.hp>0
+    return true if j && !j.isEgg? && j.hp>0
   end
   return false
 end
@@ -2165,7 +2254,7 @@ def pbBalancedLevel(party)
   return 1 if party.length==0
   # Calculate the mean of all levels
   sum=0
-  party.each{|p| sum+=p.level }
+  party.each{|i| sum+=i.level }
   return 1 if sum==0
   average=sum.to_f/party.length.to_f
   # Calculate the standard deviation
@@ -2296,6 +2385,15 @@ def pbEachNonEggPokemon
   }
 end
 
+def pbApplyMysticGimmighoulProgress(variable_value)
+  return if !$PokemonStorage
+  pbEachPokemon{|pokemon,_box|
+    next if !pokemon
+    next if !pokemon.respond_to?(:applyMysticGimmighoulProgress)
+    pokemon.applyMysticGimmighoulProgress(variable_value)
+  }
+end
+
 # Choose a Pokémon/egg from the party.
 # Stores result in variable _variableNumber_ and the chosen Pokémon's name in
 # variable _nameVarNumber_; result is -1 if no Pokémon was chosen
@@ -2372,7 +2470,7 @@ end
 # Returns true if the given Pokémon knows the given move.
 # DEPRECATED - Use pokemon.knowsMove?(move) instead
 def pbHasMove?(pokemon,move)
-  move=getID(PBMoves,move)
+  move=PBMove.current_id(getID(PBMoves,move))
   return false if !pokemon || !move || move<=0
   for i in 0...4
     return true if pokemon.moves[i].id==move
@@ -2384,7 +2482,7 @@ end
 # known move if necessary.
 # DEPRECATED - Use pokemon.pbLearnMove(move) instead
 def pbAutoLearnMove(pokemon,move)
-  move=getID(PBMoves,move)
+  move=PBMove.current_id(getID(PBMoves,move))
   return if move<=0
   for i in 0..3
     if pokemon.moves[i].id==move
@@ -2436,12 +2534,17 @@ end
 # Deletes the given move from the given Pokémon.
 # DEPRECATED - Use pokemon.pbDeleteMove(move) instead
 def pbDeleteMoveByID(pokemon,id)
+  id=PBMove.current_id(id)
   return if !id || id==0 || !pokemon
   newmoves=[]
   for i in 0...4
-    newmoves.push(pokemon.moves[i]) if pokemon.moves[i].id!=id
+    move = pokemon.moves[i]
+    move_id = move&.id
+    next if move_id.nil? || move_id==id
+    newmoves.push(move)
   end
   newmoves.push(PBMove.new(0))
+  newmoves.push(PBMove.new(0)) while newmoves.length<4
   for i in 0...4
     pokemon.moves[i]=newmoves[i]
   end
@@ -2453,6 +2556,7 @@ def pbCheckMove(move)
   if move.is_a?(String) || move.is_a?(Symbol)
     move = getID(PBMoves,move)
   end
+  move=PBMove.current_id(move)
   return nil if !move || move<=0
   for i in $Trainer.party
     next if i.isEgg?
@@ -2476,35 +2580,14 @@ def pbGetRegionalNumber(region, nationalSpecies)
     # Return 0 if national species is outside range
     return 0
   end
-  pbRgssOpen("Data/regionals.dat","rb"){|f|
-     numRegions=f.fgetw
-     numDexDatas=f.fgetw
-     if region>=0 && region<numRegions
-       f.pos=4+region*numDexDatas*2
-       f.pos+=nationalSpecies*2
-       return f.fgetw
-    end
-  }
-  return 0
+  return AzureRegionalDexCache.regional_number(region,nationalSpecies)
 end
 
 # Gets the National Pokédex number of the specified species and region.  The
 # parameter "region" is zero-based.  For example, if two regions are defined,
 # they would each be specified as 0 and 1.
 def pbGetNationalNumber(region, regionalSpecies)
-  pbRgssOpen("Data/regionals.dat","rb"){|f|
-     numRegions=f.fgetw
-     numDexDatas=f.fgetw
-     if region>=0 && region<numRegions
-       f.pos=4+region*numDexDatas*2
-       # "i" specifies the national species
-       for i in 0...numDexDatas
-         regionalNum=f.fgetw
-         return i if regionalNum==regionalSpecies
-       end
-     end
-  }
-  return 0
+  return AzureRegionalDexCache.national_number(region,regionalSpecies)
 end
 
 # Gets an array of all national species within the given Regional Dex, sorted by
@@ -2513,25 +2596,7 @@ end
 # to be empty.  The parameter "region" is zero-based.  For example, if two
 # regions are defined, they would each be specified as 0 and 1.
 def pbAllRegionalSpecies(region)
-  ret=[0]
-  pbRgssOpen("Data/regionals.dat","rb"){|f|
-     numRegions=f.fgetw
-     numDexDatas=f.fgetw
-     if region>=0 && region<numRegions
-       f.pos=4+region*numDexDatas*2
-       # "i" specifies the national species
-       for i in 0...numDexDatas
-         regionalNum=f.fgetw
-         ret[regionalNum]=i if regionalNum!=0
-       end
-       # Replace unspecified regional
-       # numbers with zeros
-       for i in 0...ret.length
-         ret[i]=0 if !ret[i]
-       end
-     end
-  }
-  return ret
+  return AzureRegionalDexCache.all_species(region).clone
 end
 
 # Gets the ID number for the current region based on the player's current
@@ -2547,44 +2612,52 @@ def pbGetCurrentRegion(defaultRegion=-1)
   end
 end
 
-# Decides which Dex lists are able to be viewed (i.e. they are unlocked and have
-# at least 1 seen species in them), and saves all viable dex region numbers
-# (National Dex comes after regional dexes).
-# If the Dex list shown depends on the player's location, this just decides if
-# a species in the current region has been seen - doesn't look at other regions.
-# Here, just used to decide whether to show the Pokédex in the Pause menu.
+# The National Dex is stored after the regional slots in save data.
+def pbEnsureDexSlots
+  global=$PokemonGlobal
+  num_regions=AzureRegionalDexCache.num_regions
+  unlocked=global.pokedexUnlocked || []
+  positions=global.pokedexIndex || []
+  old_regions=unlocked.length-1
+  if old_regions!=num_regions
+    global.pokedexUnlocked=Array.new(num_regions+1,false)
+    global.pokedexIndex=Array.new(num_regions+1,0)
+    for i in 0...[old_regions,num_regions].min
+      global.pokedexUnlocked[i]=unlocked[i]
+      global.pokedexIndex[i]=positions[i] || 0
+    end
+    global.pokedexUnlocked[num_regions]=old_regions<0 || unlocked[old_regions]
+    global.pokedexIndex[num_regions]=positions[old_regions] || 0 if old_regions>=0
+  end
+  if !global.instance_variable_get(:@azure_national_dex_default)
+    # Migrate the old default, which unlocked region 0 under the National name.
+    if old_regions>0 && unlocked[0] && unlocked.count(true)==1
+      global.pokedexUnlocked[0]=false if num_regions>0
+      global.pokedexUnlocked[num_regions]=true
+      global.pokedexDex=-1
+    end
+    global.instance_variable_set(:@azure_national_dex_default,true)
+  end
+end
+
+# Builds the list of Dexes available from CyberNav.
 def pbSetViableDexes
+  pbEnsureDexSlots
   $PokemonGlobal.pokedexViable=[]
   if DEXDEPENDSONLOCATION
     region=pbGetCurrentRegion
     region=-1 if region>=$PokemonGlobal.pokedexUnlocked.length-1
-    if $Trainer.pokedexSeen(region)>0
-      $PokemonGlobal.pokedexViable[0]=region
-    end
+    $PokemonGlobal.pokedexViable.push(region) if $Trainer.pokedexSeen(region)>0
   else
-    numDexes=$PokemonGlobal.pokedexUnlocked.length
-    case numDexes
-      when 1          # National Dex only
-        if $PokemonGlobal.pokedexUnlocked[0]
-          if $Trainer.pokedexSeen>0
-            $PokemonGlobal.pokedexViable.push(0)
-          end
-        end
-      else            # Regional dexes + National Dex
-        for i in 0...numDexes
-          regionToCheck=(i==numDexes-1) ? -1 : i
-          if $PokemonGlobal.pokedexUnlocked[i]
-            if $Trainer.pokedexSeen(regionToCheck)>0
-              $PokemonGlobal.pokedexViable.push(i)
-            end
-          end
-        end
+    $PokemonGlobal.pokedexUnlocked.each_with_index do |unlocked, index|
+      $PokemonGlobal.pokedexViable.push(index) if unlocked
     end
   end
 end
 
 # Unlocks a Dex list.  The National Dex is -1 here (or nil argument).
 def pbUnlockDex(dex=-1)
+  pbEnsureDexSlots
   index=dex
   index=$PokemonGlobal.pokedexUnlocked.length-1 if index<0
   index=$PokemonGlobal.pokedexUnlocked.length-1 if index>$PokemonGlobal.pokedexUnlocked.length-1
@@ -2593,6 +2666,7 @@ end
 
 # Locks a Dex list.  The National Dex is -1 here (or nil argument).
 def pbLockDex(dex=-1)
+  pbEnsureDexSlots
   index=dex
   index=$PokemonGlobal.pokedexUnlocked.length-1 if index<0
   index=$PokemonGlobal.pokedexUnlocked.length-1 if index>$PokemonGlobal.pokedexUnlocked.length-1
@@ -2636,7 +2710,7 @@ def pbMoveTutorAnnotations(move,movelist=nil)
   return ret
 end
 
-def pbMoveTutorChoose(move,movelist=nil,bymachine=false)
+def pbMoveTutorChoose(move,movelist=nil,bymachine=false,cost=0,color="Red")
   ret=false
   pbFadeOutIn(99999){
      scene=PokemonScreen_Scene.new
@@ -2647,22 +2721,97 @@ def pbMoveTutorChoose(move,movelist=nil,bymachine=false)
      loop do
        chosen=screen.pbChoosePokemon
        if chosen>=0
-         pokemon=$Trainer.party[chosen]
-         if pokemon.isEgg?
-           Kernel.pbMessage(_INTL("{1} can't be taught to an Egg.",movename))
-         elsif (pokemon.isShadow? rescue false)
-           Kernel.pbMessage(_INTL("Shadow Pokémon can't be taught any moves."))
-         elsif movelist && !movelist.any?{|j| j==pokemon.species }
-           Kernel.pbMessage(_INTL("{1} is not compatible with {2}.",pokemon.name,movename))
-           Kernel.pbMessage(_INTL("{1} can't be learned.",movename))
-         elsif !pokemon.isCompatibleWithMove?(move) # elsif !pbSpeciesCompatible?(pokemon.species,move,pokemon)
-           Kernel.pbMessage(_INTL("{1} is not compatible with {2}.",pokemon.name,movename))
-           Kernel.pbMessage(_INTL("{1} can't be learned.",movename))
-         else
-           if pbLearnMove(pokemon,move,false,bymachine)
-             ret=true
-             break
-           end
+        pokemon=$Trainer.party[chosen]
+        if pokemon.isEgg?
+          Kernel.pbMessage(_INTL("{1} can't be taught to an Egg.",movename))
+        elsif (pokemon.isShadow? rescue false)
+          Kernel.pbMessage(_INTL("Shadow Pokémon can't be taught any moves."))
+        elsif movelist && !movelist.any?{|j| j==pokemon.species }
+          Kernel.pbMessage(_INTL("{1} is not compatible with {2}.",pokemon.name,movename))
+          Kernel.pbMessage(_INTL("{1} can't be learned.",movename))
+        elsif !pokemon.isCompatibleWithMove?(move) # elsif !pbSpeciesCompatible?(pokemon.species,move,pokemon)
+          Kernel.pbMessage(_INTL("{1} is not compatible with {2}.",pokemon.name,movename))
+          Kernel.pbMessage(_INTL("{1} can't be learned.",movename))
+        else
+          if cost>0
+            if Kernel.pbConfirmMessage(_INTL("Purchase this move?"))
+              case color
+                when "Red"
+                  if $PokemonBag.pbQuantity(PBItems::REDSHARD)>cost
+                    pbSEPlay("save",volume=80,pitch=80)
+                    $PokemonBag.pbDeleteItem(PBItems::REDSHARD,cost)
+                    cost=0
+                    for i in 0...$Trainer.tutorlist.length
+                      if $Trainer.tutorlist[i][0]==move
+                        $Trainer.tutorlist[i][1]=0            
+                        if pbLearnMove(pokemon,move,false,bymachine)
+                          ret=true
+                          break
+                        end
+                      end
+                    end
+                  else
+                    Kernel.pbMessage(_INTL("You don't have enough shards."))
+                  end
+                when "Blue"
+                  if $PokemonBag.pbQuantity(PBItems::BLUESHARD)>cost
+                      pbSEPlay("save",volume=80,pitch=80)
+                      $PokemonBag.pbDeleteItem(PBItems::BLUESHARD,cost)
+                      cost=0
+                      for i in 0...$Trainer.tutorlist.length
+                        if $Trainer.tutorlist[i][0]==move
+                          $Trainer.tutorlist[i][1]=0            
+                          if pbLearnMove(pokemon,move,false,bymachine)
+                            ret=true
+                            break
+                          end
+                        end
+                      end
+                    else
+                      Kernel.pbMessage(_INTL("You don't have enough shards."))
+                    end
+                when "Green"
+                  if $PokemonBag.pbQuantity(PBItems::GREENSHARD)>cost
+                    pbSEPlay("save",volume=80,pitch=80)
+                    $PokemonBag.pbDeleteItem(PBItems::GREENSHARD,cost)
+                    cost=0
+                    for i in 0...$Trainer.tutorlist.length
+                      if $Trainer.tutorlist[i][0]==move
+                        $Trainer.tutorlist[i][1]=0            
+                        if pbLearnMove(pokemon,move,false,bymachine)
+                          ret=true
+                          break
+                        end
+                      end
+                    end
+                  else
+                    Kernel.pbMessage(_INTL("You don't have enough shards."))
+                  end
+                when "Yellow"
+                  if $PokemonBag.pbQuantity(PBItems::YELLOWSHARD)>cost
+                    pbSEPlay("save",volume=80,pitch=80)
+                    $PokemonBag.pbDeleteItem(PBItems::YELLOWSHARD,cost)
+                    cost=0
+                    for i in 0...$Trainer.tutorlist.length
+                      if $Trainer.tutorlist[i][0]==move
+                        $Trainer.tutorlist[i][1]=0            
+                          if pbLearnMove(pokemon,move,false,bymachine)
+                            ret=true
+                            break
+                          end
+                      end
+                    end
+                  else
+                    Kernel.pbMessage(_INTL("You don't have enough shards."))
+                  end
+              end
+            end
+          else            
+             if pbLearnMove(pokemon,move,false,bymachine)
+               ret=true
+               break
+             end
+          end
          end
        else
          break
@@ -2797,4 +2946,291 @@ end
 
 def pbGetSelfSwitch(mapid,event,switch)
   return $game_self_switches[[mapid,event,switch]]
+end
+
+def pbChooseTutorNetList(defaultMoveID=0)
+  cmdwin=pbListWindow([],300)
+  commands=[]
+  moveDefault=0
+  for i in 0...$Trainer.tutorlist.length  
+    if !$Trainer.tutorlist[i].is_a?(Array)
+      makeit=[$Trainer.tutorlist[i],0]
+      $Trainer.tutorlist[i]=makeit
+    end
+  end   
+  for i in $Trainer.tutorlist
+    name=PBMoves.getName(i[0])
+    if i[1]>0
+      name+=" - "+i[1].to_s+" "+i[2]
+    end  
+    commands.push([i,name]) if name!=nil && name!=""
+  end
+  commands.sort! {|a,b| a[1]<=>b[1]}
+  if defaultMoveID>0
+    commands.each_with_index {|item,index|
+       moveDefault=index if item[0]==defaultMoveID
+    }
+  end
+  realcommands=[]
+  for command in commands
+    realcommands.push(_ISPRINTF("{1:s}",command[1]))
+  end
+  ret=0
+  ret=pbCommands2(cmdwin,realcommands,-1,moveDefault,true) 
+  cmdwin.dispose
+  return ret>=0 ? commands[ret][0] : 0
+end
+
+#$Trainer.tutorNet
+def pbTutorNet
+  loop do
+    move=pbChooseTutorNetList
+    if move[0]!=0
+      #~ if move[1]>0
+        #~ if Kernel.pbConfirmMessage(_INTL("Purchase this move?"))
+          #~ if $Trainer.money>=move[1]
+            #~ pbSEPlay("save",volume=80,pitch=80)
+            #~ $Trainer.money-=move[1]
+            #~ for i in 0...$Trainer.tutorlist.length
+              #~ if $Trainer.tutorlist[i][0]==move[0]
+                #~ $Trainer.tutorlist[i][1]=0
+                #~ pbMoveTutorChoose(move[0],false,false)#,true)
+              #~ end
+            #~ end
+          #~ else
+            #~ Kernel.pbMessage(_INTL("You don't have enough money."))
+          #~ end    
+        #~ end
+      #~ else
+        #~ pbMoveTutorChoose(move[0],false,false)#,true)
+      #~ end  
+        pbMoveTutorChoose(move[0],false,false,move[1],move[2])
+        #pbMoveTutorListAdd(move[0],move[1])
+    else
+      return    
+    end
+  end  
+end
+    
+
+
+def pbMoveTutorListAdd(move,cost=0,color="Red",fast=false)
+  if !($Trainer.tutorlist)
+    $Trainer.tutorlist=[]
+  end
+  if !$game_switches[1492]
+    Kernel.pbMessage(_INTL("By the way are you aware of Tutor.net? It's a phone app we tutors have set up to make our services more accessible. Here, let me help you make an account."))
+    $game_switches[1492]=true
+  end
+  for i in 0...$Trainer.tutorlist.length  
+    if !$Trainer.tutorlist[i].is_a?(Array)
+      makeit=[$Trainer.tutorlist[i],0,"Red"]
+      $Trainer.tutorlist[i]=makeit
+    end
+  end
+  found=false
+  for i in $Trainer.tutorlist
+    if i[0]==move
+      found=true
+    end
+  end        
+  if !found#!($Trainer.tutorlist.include?(move))
+    if fast
+      $Trainer.tutorlist.push([move,cost,color])
+      if cost==0
+        Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))
+      else  
+        Kernel.pbMessage(_INTL("{1} has been added to your Tutor.net wishlist!",PBMoves.getName(move)))
+      end  
+      return true
+    end
+    case color
+      when "Red"
+        if $PokemonBag.pbQuantity(PBItems::REDSHARD)>cost
+          if pbMoveTutorChoose(move,false,false)#,true)
+            pbSEPlay("save",volume=80,pitch=80)
+            $PokemonBag.pbDeleteItem(PBItems::REDSHARD,cost)
+            $Trainer.tutorlist.push([move,0,color])
+            Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))    
+            return true        
+          else
+            if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::REDSHARD,cost)
+              $Trainer.tutorlist.push([move,0,color])
+              Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))
+              return true
+            else
+              return false  
+            end
+          end
+        else
+          $Trainer.tutorlist.push([move,cost,color])
+          Kernel.pbMessage(_INTL("You don't have enough shards. Move has been added to your Tutor.net wishlist."))
+          return false
+        end
+      when "Blue"
+        if $PokemonBag.pbQuantity(PBItems::BLUESHARD)>cost
+          if pbMoveTutorChoose(move,false,false)#,true)
+            pbSEPlay("save",volume=80,pitch=80)
+            $PokemonBag.pbDeleteItem(PBItems::BLUESHARD,cost)
+            $Trainer.tutorlist.push([move,0,color])
+            Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))    
+            return true        
+          else
+            if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::BLUESHARD,cost)
+              $Trainer.tutorlist.push([move,0,color])
+              Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))
+              return true
+            else
+              return false  
+            end
+          end
+        else
+          $Trainer.tutorlist.push([move,cost,color])
+          Kernel.pbMessage(_INTL("You don't have enough shards. Move has been added to your Tutor.net wishlist."))
+          return false
+        end
+      when "Green"
+        if $PokemonBag.pbQuantity(PBItems::GREENSHARD)>cost
+          if pbMoveTutorChoose(move,false,false)#,true)
+            pbSEPlay("save",volume=80,pitch=80)
+            $PokemonBag.pbDeleteItem(PBItems::GREENSHARD,cost)
+            $Trainer.tutorlist.push([move,0,color])
+            Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))    
+            return true        
+          else
+            if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::GREENSHARD,cost)
+              $Trainer.tutorlist.push([move,0,color])
+              Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))
+              return true
+            else
+              return false  
+            end
+          end
+        else
+          $Trainer.tutorlist.push([move,cost,color])
+          Kernel.pbMessage(_INTL("You don't have enough shards. Move has been added to your Tutor.net wishlist."))
+          return false
+        end
+      when "Yellow"
+        if $PokemonBag.pbQuantity(PBItems::YELLOWSHARD)>cost
+          if pbMoveTutorChoose(move,false,false)#,true)
+            pbSEPlay("save",volume=80,pitch=80)
+            $PokemonBag.pbDeleteItem(PBItems::YELLOWSHARD,cost)
+            $Trainer.tutorlist.push([move,0,color])
+            Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))    
+            return true        
+          else
+            if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::YELLOWSHARD,cost)
+              $Trainer.tutorlist.push([move,0,color])
+              Kernel.pbMessage(_INTL("{1} is now available on your Tutor.net account!",PBMoves.getName(move)))
+              return true
+            else
+              return false  
+            end
+          end
+        else
+          $Trainer.tutorlist.push([move,cost,color])
+          Kernel.pbMessage(_INTL("You don't have enough shards. Move has been added to your Tutor.net wishlist."))
+          return false
+        end
+    end  
+  else
+    return false if fast
+    for i in 0...$Trainer.tutorlist.length
+      if $Trainer.tutorlist[i][0]==move
+        if $Trainer.tutorlist[i][1]>0
+      case color
+      when "Red"
+      if $PokemonBag.pbQuantity(PBItems::REDSHARD)>cost
+            if pbMoveTutorChoose(move,false,false)#,true)
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::REDSHARD,cost)
+              $Trainer.tutorlist[i][1]=0
+              return true          
+            else
+              if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+                pbSEPlay("save",volume=80,pitch=80)
+                $PokemonBag.pbDeleteItem(PBItems::REDSHARD,cost)
+                $Trainer.tutorlist[i][1]=0    
+                Kernel.pbMessage(_INTL("Purchase successful."))
+                return true
+              end
+            end
+          else
+            Kernel.pbMessage(_INTL("You don't have enough shards."))
+          end
+      when "Blue"
+      if $PokemonBag.pbQuantity(PBItems::BLUESHARD)>cost
+            if pbMoveTutorChoose(move,false,false)#,true)
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::BLUESHARD,cost)
+              $Trainer.tutorlist[i][1]=0
+              return true          
+            else
+              if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+                pbSEPlay("save",volume=80,pitch=80)
+                $PokemonBag.pbDeleteItem(PBItems::BLUESHARD,cost)
+                $Trainer.tutorlist[i][1]=0    
+                Kernel.pbMessage(_INTL("Purchase successful."))
+                return true
+              end
+            end
+          else
+            Kernel.pbMessage(_INTL("You don't have enough shards."))
+          end
+      when "Green"
+      if $PokemonBag.pbQuantity(PBItems::GREENSHARD)>cost
+            if pbMoveTutorChoose(move,false,false)#,true)
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::GREENSHARD,cost)
+              $Trainer.tutorlist[i][1]=0
+              return true          
+            else
+              if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+                pbSEPlay("save",volume=80,pitch=80)
+                $PokemonBag.pbDeleteItem(PBItems::GREENSHARD,cost)
+                $Trainer.tutorlist[i][1]=0    
+                Kernel.pbMessage(_INTL("Purchase successful."))
+                return true
+              end
+            end
+          else
+            Kernel.pbMessage(_INTL("You don't have enough shards."))
+          end
+      when "Yellow"
+      if $PokemonBag.pbQuantity(PBItems::YELLOWSHARD)>cost
+            if pbMoveTutorChoose(move,false,false)#,true)
+              pbSEPlay("save",volume=80,pitch=80)
+              $PokemonBag.pbDeleteItem(PBItems::YELLOWSHARD,cost)
+              $Trainer.tutorlist[i][1]=0
+              return true          
+            else
+              if Kernel.pbConfirmMessage(_INTL("Permanently unlock this move?"))
+                pbSEPlay("save",volume=80,pitch=80)
+                $PokemonBag.pbDeleteItem(PBItems::YELLOWSHARD,cost)
+                $Trainer.tutorlist[i][1]=0    
+                Kernel.pbMessage(_INTL("Purchase successful."))
+                return true
+              end
+            end
+          else
+            Kernel.pbMessage(_INTL("You don't have enough shards."))
+          end
+      end
+        else
+          pbMoveTutorChoose(move,false,false)#,true)
+          return true  
+        end
+      end  
+    end                        
+  end
+  return false
 end

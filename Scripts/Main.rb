@@ -57,23 +57,48 @@ def mainFunction #:nodoc:
   return 1
 end
 
+def pbWriteAzureStartupProbe
+  token=ENV["AZURE_STARTUP_PROBE_TOKEN"]
+  return if !token || token !~ /\A[0-9a-f]{32}\z/i
+  temp=ENV["TEMP"] || ENV["TMP"] || "."
+  path=File.join(temp,"PokemonAzureStartup-#{token}.status")
+  cache_state=defined?($AZURE_SCRIPT_CACHE_STATE) ? $AZURE_SCRIPT_CACHE_STATE : :unknown
+  File.open(path,"wb") {|file|
+    file.write("token=#{token}\r\n")
+    file.write("title_bootstrap_reached=true\r\n")
+    file.write("script_cache=#{cache_state}\r\n")
+  }
+end
+
 def mainFunctionDebug #:nodoc:
   begin
-    $data_animations    = pbLoadRxData("Data/Animations")
-    $data_tilesets      = pbLoadRxData("Data/Tilesets")
-    $data_common_events = pbLoadRxData("Data/CommonEvents")
+    migrationFlag = "PBS/migrate_to_alt_pbs.txt"
+    migrationLog  = "PBS/alt_migration_startup.log"
+    if safeExists?(migrationFlag)
+      File.open(migrationLog,"ab"){|f| f.write("[#{Time.new}] migration flag detected\r\n") }
+      File.delete(migrationFlag) rescue nil
+      begin
+        backupDir=pbMigratePBSFilesToAltFormat("PBS","PBS/LegacyBackup",true)
+        File.open(migrationLog,"ab"){|f| f.write("[#{Time.new}] migration completed backup=#{backupDir}\r\n") }
+      rescue Exception
+        File.open(migrationLog,"ab"){|f|
+          f.write("[#{Time.new}] migration failed #{($!.class rescue Exception)}: #{($!.message rescue '')}\r\n")
+          f.write("#{$!.backtrace.join("\r\n")}\r\n") if $! && $!.backtrace
+        }
+        raise
+      end
+    end
     $data_system        = pbLoadRxData("Data/System")
-    $mapinfos           = load_data("Data/MapInfos.rxdata")
+    $mapinfos           = pbCachedRxData("Data/MapInfos")
     $game_system        = Game_System.new
 
-    #Game data preloading
-    $pkmn_dex           = load_data("Data/dexdata.rxdata")
-    $pkmn_move          = load_data("Data/moves.rxdata")
-    
+    # Common events and the immutable gameplay databases are loaded only after
+    # the player chooses Continue, New Game, or Mystery Gift.
     setScreenBorderName("border") # Sets image file for the border
     Graphics.update
     Graphics.freeze
     $scene = pbCallTitle
+    pbWriteAzureStartupProbe
     while $scene != nil
       $scene.main
     end

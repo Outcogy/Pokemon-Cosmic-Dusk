@@ -71,8 +71,8 @@ def pbGetEvolutionConst(i)
      "Silcoon","Cascoon","Ninjask","Shedinja","Beauty",
      "ItemMale","ItemFemale","DayHoldItem","NightHoldItem","HasMove",
      "HasInParty","LevelMale","LevelFemale","Location","TradeSpecies",
-     "Custom1","Custom2","Custom3","Custom4","Custom5","Custom6","Custom7",
-     "Custom8"
+     "BadInfluence","Custom2","Custom3","Custom4","Custom5","BattleCrits","Custom7",
+     "GimmiCoin"
   ]
   i=0 if i>=ret.length || i<0
   return ret[i]
@@ -108,7 +108,7 @@ def pbSavePokemonData
   messages=Messages.new("Data/messages.dat") rescue nil
   return if !dexdata || !messages
   metrics=load_data("Data/metrics.dat") rescue nil
-  atkdata=File.open("Data/attacksRS.dat","rb")
+  atkdata=File.open("Data/attacksRS.rxdata","rb")
   eggEmerald=File.open("Data/eggEmerald.dat","rb")
   regionaldata=File.open("Data/regionals.dat","rb")
   numRegions=regionaldata.fgetw
@@ -552,8 +552,8 @@ def pbSaveTrainerTypes()
   }
 end
 
-def pbSaveTrainerBattles()
-  data=load_data("Data/trainers.dat") rescue nil
+def pbSaveTrainerBattles(data=nil)
+  data=load_data("Data/trainers.dat") rescue nil if !data
   return if !data
   File.open("PBS/trainers.txt","wb"){|f|
      f.write(0xEF.chr)
@@ -581,8 +581,8 @@ def pbSaveTrainerBattles()
        for poke in trainer[3]
          maxindex=0
          towrite=[]
-         thistemp=getConstantName(PBSpecies,poke[TPSPECIES]) rescue pbGetSpeciesConst(poke[TPSPECIES]) rescue ""
-         towrite[TPSPECIES]=thistemp
+         thistemp=getConstantName(PBSpecies,poke[TSPECIES]) rescue pbGetSpeciesConst(poke[TSPECIES]) rescue ""
+         towrite[TSPECIES]=thistemp
          towrite[TPLEVEL]=poke[TPLEVEL].to_s
          thistemp=getConstantName(PBItems,poke[TPITEM]) rescue pbGetItemConst(poke[TPITEM]) rescue ""
          towrite[TPITEM]=thistemp
@@ -604,6 +604,13 @@ def pbSaveTrainerBattles()
          towrite[TPNAME]=(poke[TPNAME] ? poke[TPNAME] : "")
          towrite[TPSHADOW]=(poke[TPSHADOW] ? "true" : "")
          towrite[TPBALL]=(poke[TPBALL] && poke[TPBALL]!=TPDEFAULTS[TPBALL] ? poke[TPBALL].to_s : "")
+         if !poke[TPABILITYOVERRIDE].nil?
+           # Preserve the intervening legacy fields when exporting the optional override.
+           for i in TPHIDDENPOWER...TPABILITYOVERRIDE
+             towrite[i]=poke[i].nil? ? "" : poke[i].to_s
+           end
+           towrite[TPABILITYOVERRIDE]=getConstantName(PBAbilities,poke[TPABILITYOVERRIDE])
+         end
          for i in 0...towrite.length
            towrite[i]="" if !towrite[i]
            maxindex=i if towrite[i] && towrite[i]!=""
@@ -657,31 +664,42 @@ end
 
 def pbSerializeConnectionData(conndata,mapinfos)
   File.open("PBS/connections.txt","wb"){|f|
+     f.write("# Map connections use named sections. Each point is either an edge and offset\r\n")
+     f.write("# (for example North,12) or an absolute X,Y coordinate.\r\n")
+     connectionNumber=0
      for conn in conndata
        if mapinfos
          # Skip if map no longer exists
          next if !mapinfos[conn[0]] || !mapinfos[conn[3]]
+       end
+       connectionNumber+=1
+       if mapinfos
          f.write(sprintf("# %s (%d) - %s (%d)\r\n",
             mapinfos[conn[0]] ? mapinfos[conn[0]].name : "???",conn[0],
             mapinfos[conn[3]] ? mapinfos[conn[3]].name : "???",conn[3]))
-         end
-         if conn[1].is_a?(String) || conn[4].is_a?(String)
-           f.write(sprintf("%d,%s,%d,%d,%s,%d\r\n",conn[0],conn[1],
-              conn[2],conn[3],conn[4],conn[5]))
-         else
-           ret=normalizeConnectionPoint(conn)
-           f.write(writeConnectionPoint(
-              ret[0],
-              ret[1],
-              ret[2],
-              ret[3],
-              ret[4],
-              ret[5]
-           ))
-         end
        end
+       ret=conn.clone
+       point1=nil
+       point2=nil
+       if ret[1].is_a?(String) || ret[4].is_a?(String)
+         point1=pbConnectionPointText(ret[1],ret[2])
+         point2=pbConnectionPointText(ret[4],ret[5])
+       else
+         # Visual-editor coordinates are already a complete connection. Keep
+         # them verbatim so saving and recompiling cannot shift stored fields.
+         point1=pbConnectionPointText(ret[1],ret[2])
+         point2=pbConnectionPointText(ret[4],ret[5])
+       end
+       f.write(sprintf("[Connection_%03d]\r\n",connectionNumber))
+       f.write(sprintf("Map1 = %d\r\n",ret[0]))
+       f.write(sprintf("Map1Point = %s\r\n",point1))
+       f.write(sprintf("Map2 = %d\r\n",ret[3]))
+       f.write(sprintf("Map2Point = %s\r\n\r\n",point2))
+     end
   }
   save_data(conndata,"Data/connections.dat")
+  AzureDataCache.clear("Data/connections.dat") if defined?(AzureDataCache)
+  MapFactoryHelper.clear if defined?(MapFactoryHelper) && MapFactoryHelper.respond_to?(:clear)
 end
 
 def pbSaveMetadata
@@ -690,9 +708,72 @@ def pbSaveMetadata
   pbSerializeMetadata(data,pbLoadRxData("Data/MapInfos"))
 end
 
+class AzurePBSStringWriter
+  attr_reader :string
+  def initialize; @string=""; end
+  def write(value); @string+=value.to_s; end
+end
+
+def pbMetadataCsvString(record,schema)
+  writer=AzurePBSStringWriter.new
+  pbWriteCsvRecord(record,writer,schema)
+  return writer.string
+end
+
+def pbSerializeSplitMetadataPBS(metadata,mapinfos)
+  globalLines=[]
+  globalFields=[]
+  globalRow=metadata[0] || []
+  globalNames={"WildVictoryME"=>"WildVictoryBGM","TrainerVictoryME"=>"TrainerVictoryBGM"}
+  for key in PokemonMetadata::GlobalTypes.keys
+    next if key[/^Player/]
+    schema=PokemonMetadata::GlobalTypes[key]
+    record=globalRow[schema[0]]
+    next if record==nil
+    outputKey=globalNames[key] || key
+    globalFields.push([outputKey,pbMetadataCsvString(record,schema)])
+  end
+  pbAltPBSAppendSection(globalLines,"0",globalFields,nil)
+  playerFields=["TrainerType","WalkCharset","CycleCharset","SurfCharset",
+                "RunCharset","DiveCharset","FishCharset","SurfFishCharset"]
+  for index in 0..(MetadataPlayerY-MetadataPlayerA)
+    record=globalRow[MetadataPlayerA+index]
+    next if !record
+    fields=[["LegacyPlayerSlot","Player#{(65+index).chr}"]]
+    trainerName=(getConstantName(PBTrainers,record[0]) rescue pbGetTrainerConst(record[0]))
+    fields.push([playerFields[0],trainerName])
+    for fieldIndex in 1...playerFields.length
+      fields.push([playerFields[fieldIndex],record[fieldIndex]])
+    end
+    pbAltPBSAppendSection(globalLines,(index+1).to_s,fields,nil)
+  end
+
+  mapLines=[]
+  mapNames={"WildVictoryME"=>"WildVictoryBGM","TrainerVictoryME"=>"TrainerVictoryBGM"}
+  for mapid in 1...metadata.length
+    row=metadata[mapid]
+    next if !row
+    fields=[]
+    fields.push(["Name",mapinfos[mapid].name]) if mapinfos && mapinfos[mapid]
+    for key in PokemonMetadata::NonGlobalTypes.keys
+      schema=PokemonMetadata::NonGlobalTypes[key]
+      record=row[schema[0]]
+      next if record==nil
+      outputKey=mapNames[key] || key
+      fields.push([outputKey,pbMetadataCsvString(record,schema)])
+    end
+    pbAltPBSAppendSection(mapLines,sprintf("%03d",mapid),fields,nil)
+  end
+  pbAltPBSWriteText("PBS/metadata.txt",globalLines)
+  pbAltPBSWriteText("PBS/map_metadata.txt",mapLines)
+end
+
 def pbSerializeMetadata(metadata,mapinfos)
-  save_data(metadata,"Data/metadata.dat")
-  File.open("PBS/metadata.txt","wb"){|f|
+  splitFormat=pbUsesSplitMetadataPBS("PBS/metadata.txt","PBS/map_metadata.txt")
+  if splitFormat
+    pbSerializeSplitMetadataPBS(metadata,mapinfos)
+  else
+    File.open("PBS/metadata.txt","wb"){|f|
      f.write(0xEF.chr)
      f.write(0xBB.chr)
      f.write(0xBF.chr)
@@ -716,7 +797,10 @@ def pbSerializeMetadata(metadata,mapinfos)
          f.write(sprintf("\r\n"))
        end
     end
-  }
+    }
+  end
+  save_data(metadata,"Data/metadata.dat")
+  pbInvalidateMetadataData(metadata) if defined?(pbInvalidateMetadataData)
 end
 
 def pbSaveEncounterData()
@@ -779,34 +863,36 @@ def pbSaveTownMap()
   }
 end
 
-def pbSavePhoneData
-  data=load_data("Data/phone.dat") rescue nil
+def pbSavePhoneData(sourceOutput="PBS/phone.txt",dataInput="Data/phone.dat")
+  data=load_data(dataInput) rescue nil
   return if !data
-  File.open("PBS/phone.txt","wb"){|f|
+  File.open(sourceOutput,"wb"){|f|
      f.write(0xEF.chr)
      f.write(0xBB.chr)
      f.write(0xBF.chr)
-     f.write("[<Generics>]\r\n")
-     f.write(data.generics.join("\r\n")+"\r\n")
-     f.write("[<BattleRequests>]\r\n")
-     f.write(data.battleRequests.join("\r\n")+"\r\n")
-     f.write("[<GreetingsMorning>]\r\n")
-     f.write(data.greetingsMorning.join("\r\n")+"\r\n")
-     f.write("[<GreetingsEvening>]\r\n")
-     f.write(data.greetingsEvening.join("\r\n")+"\r\n")
-     f.write("[<Greetings>]\r\n")
-     f.write(data.greetings.join("\r\n")+"\r\n")
-     f.write("[<Bodies1>]\r\n")
-     f.write(data.bodies1.join("\r\n")+"\r\n")
-     f.write("[<Bodies2>]\r\n")
-     f.write(data.bodies2.join("\r\n")+"\r\n")
+     sections=[
+       ["<Generics>",:generics],
+       ["<BattleRequests>",:battleRequests],
+       ["<GreetingsMorning>",:greetingsMorning],
+       ["<GreetingsEvening>",:greetingsEvening],
+       ["<Greetings>",:greetings],
+       ["<Bodies1>",:bodies1],
+       ["<Bodies2>",:bodies2]
+     ]
+     for section in sections
+       f.write("[#{section[0]}]\r\n")
+       f.write(data.send(section[1]).join("\r\n")+"\r\n")
+     end
   }
+  return data
 end
 
-def pbSaveTrainerLists()
-  trainerlists=load_data("Data/trainerlists.dat") rescue nil
+def pbSaveTrainerLists(sourceOutput="PBS/trainerlists.txt",
+                       dataInput="Data/trainerlists.dat",sourceDir=nil)
+  trainerlists=load_data(dataInput) rescue nil
   return if !trainerlists
-  File.open("PBS/trainerlists.txt","wb"){|f|
+  sourceDir=File.dirname(sourceOutput) if !sourceDir
+  File.open(sourceOutput,"wb"){|f|
      f.write(0xEF.chr)
      f.write(0xBB.chr)
      f.write(0xBF.chr)
@@ -817,10 +903,13 @@ def pbSaveTrainerLists()
        if !tr[5]
          f.write("Challenges="+tr[2].join(",")+"\r\n")
        end
-       pbSaveBTTrainers(tr[0],"PBS/"+tr[3])
-       pbSaveBattlePokemon(tr[1],"PBS/"+tr[4])
+       trainerOutput=(sourceDir=="." || sourceDir=="") ? tr[3] : sourceDir+"/"+tr[3]
+       pokemonOutput=(sourceDir=="." || sourceDir=="") ? tr[4] : sourceDir+"/"+tr[4]
+       pbSaveBTTrainers(tr[0],trainerOutput)
+       pbSaveBattlePokemon(tr[1],pokemonOutput)
      end
   }
+  return trainerlists
 end
 
 def pbSaveBTTrainers(bttrainers,filename)
@@ -854,8 +943,9 @@ def pbSaveBTTrainers(bttrainers,filename)
          end
          f.write(sprintf("\r\n"))
        end
-     end
- }
+      end
+  }
+  return bttrainers
 end
 
 def pbSaveBattlePokemon(btpokemon,filename)
@@ -870,8 +960,9 @@ def pbSaveBattlePokemon(btpokemon,filename)
        pkmn=btpokemon[i]
        f.write(pbFastInspect(pkmn,moves,species,items,natures))
        f.write("\r\n")
-     end
+      end
   }
+  return btpokemon
 end
 
 def pbFastInspect(pkmn,moves,species,items,natures)
@@ -998,6 +1089,29 @@ def pbChooseMoveList(defaultMoveID=0)
   commands=[]
   moveDefault=0
   for i in 1..PBMoves.maxValue
+    name=PBMoves.getName(i)
+    commands.push([i,name]) if name!=nil && name!=""
+  end
+  commands.sort! {|a,b| a[1]<=>b[1]}
+  if defaultMoveID>0
+    commands.each_with_index {|item,index|
+       moveDefault=index if item[0]==defaultMoveID
+    }
+  end
+  realcommands=[]
+  for command in commands
+    realcommands.push(_ISPRINTF("{1:s}",command[1]))
+  end
+  ret=pbCommands2(cmdwin,realcommands,-1,moveDefault,true) 
+  cmdwin.dispose
+  return ret>=0 ? commands[ret][0] : 0
+end
+
+def pbChooseTutorList(defaultMoveID=0)
+  cmdwin=pbListWindow([],200)
+  commands=[]
+  moveDefault=0
+  for i in $Trainer.tutorlist
     name=PBMoves.getName(i)
     commands.push([i,name]) if name!=nil && name!=""
   end
@@ -1233,7 +1347,7 @@ def pbListScreen(title,lister)
       lister.refresh(list.index)
       selectedmap=list.index
     end
-    if Input.trigger?(Input::C) || (list.doubleclick? rescue false)
+    if Input.trigger?(Input::C) #|| (list.doubleclick? rescue false)
       break
     elsif Input.trigger?(Input::B)
       selectedmap=-1
@@ -1287,7 +1401,7 @@ def pbListScreenBlock(title,lister)
         list.index=list.commands.length
       end
       lister.refresh(list.index)
-    elsif Input.trigger?(Input::C) || (list.doubleclick? rescue false)
+    elsif Input.trigger?(Input::C) #|| (list.doubleclick? rescue false)
       yield(Input::C, lister.value(selectedmap))
       list.commands=lister.commands
       if list.index==list.commands.length
@@ -2085,7 +2199,7 @@ def pbPropertyList(title,data,properties,saveprompt=false)
           commands.push(sprintf("%s=%s",properties[i][0],propobj.format(data[i])))
         end
         list.commands=commands
-      elsif Input.trigger?(Input::C) || (list.doubleclick? rescue false)
+      elsif Input.trigger?(Input::C) #|| (list.doubleclick? rescue false)
         propobj=properties[selectedmap][1]
         oldsetting=data[selectedmap]
         newsetting=propobj.set(properties[selectedmap][0],oldsetting)
@@ -2180,7 +2294,7 @@ def pbEncounterEditorTypes(enc,enccmd)
       command=-1
       break
     end
-    if Input.trigger?(Input::C) || (enccmd.doubleclick? rescue false)
+    if Input.trigger?(Input::C) #|| (enccmd.doubleclick? rescue false)
       command=enccmd.index
       break
     end
@@ -2496,7 +2610,7 @@ end
 # Trainer editor
 ################################################################################
 class TrainerBattleLister
-  def initialize(selection,includeNew)
+  def initialize(selection,includeNew,editorData=nil)
     @sprite=IconSprite.new
     @sprite.bitmap=nil
     @sprite.z=2
@@ -2504,6 +2618,7 @@ class TrainerBattleLister
     @commands=[]
     @ids=[]
     @includeNew=includeNew
+    @editorData=editorData
     @trainers=nil
     @index=0
   end
@@ -2519,7 +2634,8 @@ class TrainerBattleLister
   def commands
     @commands.clear
     @ids.clear
-    @trainers=load_data("Data/trainers.dat")
+    @editorData=AzureTrainerTeamEditorData.load if !@editorData
+    @trainers=@editorData.records
     if @includeNew
       @commands.push(_ISPRINTF("[NEW TRAINER BATTLE]"))
       @ids.push(-1)
@@ -2636,31 +2752,30 @@ end
 
 def pbTrainerBattleEditor
   selection=0
-  trainers=load_data("Data/trainers.dat")
+  editorData=AzureTrainerTeamEditorData.load
   trainertypes=load_data("Data/trainertypes.dat")
   modified=false
-  for trainer in trainers
+  editorData.each {|index,trainer|
     trtype=trainer[0]
     if !trainertypes || !trainertypes[trtype]
       trainer[0]=0
       modified=true
     end
-  end
+  }
   if modified
-    save_data(trainers,"Data/trainers.dat")
+    editorData.commit
     pbConvertTrainerData
   end
-  pbListScreenBlock(_INTL("Trainer Battles"),TrainerBattleLister.new(selection,true)){|button,trtype|
+  pbListScreenBlock(_INTL("Trainer Battles"),TrainerBattleLister.new(selection,true,editorData)){|button,trtype|
      if trtype
        index=trtype[0]
        trainerdata=trtype[1]
        if button==Input::A
          if index>=0
-           if Kernel.pbConfirmMessageSerious("Delete this trainer battle?")
-             data=load_data("Data/trainers.dat")
-             data.delete_at(index)
-             save_data(data,"Data/trainers.dat")
-             pbConvertTrainerData
+            if Kernel.pbConfirmMessageSerious("Delete this trainer battle?")
+              editorData.delete_at(index)
+              editorData.commit
+              pbConvertTrainerData
              Kernel.pbMessage(_INTL("The Trainer battle was deleted."))
            end
          end
@@ -2685,13 +2800,13 @@ def pbTrainerBattleEditor
            end
            trainername=Kernel.pbMessageFreeText(_INTL("Now enter the trainer's name."),"",false,32)
            next  if trainername==""
-           trainerparty=pbGetFreeTrainerParty(trainertype,trainername)
+           trainerparty=pbGetFreeTrainerParty(trainertype,trainername,editorData)
            if trainerparty<0
              Kernel.pbMessage(_INTL("There is no room to create a trainer of that type and name."))
              next 
            end
            ###############
-           pbNewTrainer(trainertype,trainername,trainerparty)
+           pbNewTrainer(trainertype,trainername,trainerparty,editorData)
          else
            data=[
               trainerdata[0],      # Trainer type
@@ -2720,26 +2835,28 @@ def pbTrainerBattleEditor
                   data[0],
                   data[1],
                   [data[9],data[10],data[11],data[12],data[13],data[14],data[15],data[16]].find_all {|i| i && i!=0 },   # Item list
-                  [data[3],data[4],data[5],data[6],data[7],data[8]].find_all {|i| i && i[TPSPECIES]!=0 },   # Pokémon list
+                  [data[3],data[4],data[5],data[6],data[7],data[8]].find_all {|i| i && i[TSPECIES]!=0 },   # Pokémon list
                   data[2]
                ]
                if trainerdata[3].length==0
                  Kernel.pbMessage(_INTL("Can't save.  The Pokémon list is empty."))
-               elsif !trainerdata[1] || trainerdata[1].length==0
-                 Kernel.pbMessage(_INTL("Can't save.  No name was entered."))
-               else
+                elsif !trainerdata[1] || trainerdata[1].length==0
+                  Kernel.pbMessage(_INTL("Can't save.  No name was entered."))
+                elsif editorData.conflicting_index(trainerdata,index)
+                  conflict=editorData.conflicting_index(trainerdata,index)
+                  Kernel.pbMessage(_INTL("Can't save. Another Trainer battle with this type, name, and ID exists at index {1}.",conflict))
+                else
                  save=true
                  break
                end
              else
                break
              end
-           end
-           if save
-             data=load_data("Data/trainers.dat")
-             data[index]=trainerdata
-             save_data(data,"Data/trainers.dat")
-             pbConvertTrainerData
+            end
+            if save
+              editorData.replace_at(index,trainerdata)
+              editorData.commit
+              pbConvertTrainerData
            end
          end
        end
@@ -2803,12 +2920,12 @@ module TrainerPokemonProperty
     oldsetting[TPMOVE2]=moves[1] ? moves[1] : TPDEFAULTS[TPMOVE2]
     oldsetting[TPMOVE3]=moves[2] ? moves[2] : TPDEFAULTS[TPMOVE3]
     oldsetting[TPMOVE4]=moves[3] ? moves[3] : TPDEFAULTS[TPMOVE4]
-    oldsetting=nil if !oldsetting[TPSPECIES] || oldsetting[TPSPECIES]==0
+    oldsetting=nil if !oldsetting[TSPECIES] || oldsetting[TSPECIES]==0
     return oldsetting
   end
 
   def self.format(value)
-    return (!value || !value[TPSPECIES] || value[TPSPECIES]==0) ? "-" : PBSpecies.getName(value[TPSPECIES])
+    return (!value || !value[TSPECIES] || value[TSPECIES]==0) ? "-" : PBSpecies.getName(value[TSPECIES])
   end
 end
 
@@ -2879,12 +2996,10 @@ class MoveProperty2
   end
 end
 
-
-
 def pbGetLegalMoves(species)
   moves=[]
   return moves if !species || species<=0
-  pbRgssOpen("Data/attacksRS.dat","rb") {|atkdata|
+  pbRgssOpen("Data/attacksRS.rxdata","rb") {|atkdata|
      offset=atkdata.getOffset(species-1)
      length=atkdata.getLength(species-1)>>1
      atkdata.pos=offset
@@ -2906,19 +3021,13 @@ def pbGetLegalMoves(species)
     end
   end
   babyspecies=pbGetBabySpecies(species)
-  pbRgssOpen("Data/eggEmerald.dat","rb"){|f|
-     f.pos=(babyspecies-1)*8
-     offset=f.fgetdw
-     length=f.fgetdw
-     if length>0
-       f.pos=offset
-       i=0; loop do break unless i<length
-         atk=f.fgetw
-         moves.push(atk)
-         i+=1
-       end
-     end
-  }
+  movelist = $pkmn_egg[babyspecies]
+  if movelist
+    for i in movelist
+      atk = getID(PBMoves,i)
+      moves.push(atk)
+    end
+  end
   moves|=[]
   return moves
 end
@@ -3994,6 +4103,7 @@ GLOBALMETADATA=[
           serializeConnectionData
           serializeMetadata
           save_data(@encdata,"Data/encounters.dat")
+          pbInvalidateEncounterData if defined?(pbInvalidateEncounterData)
           pbSaveEncounterData()
           pbClearData
         end

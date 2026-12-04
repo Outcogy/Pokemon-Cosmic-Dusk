@@ -254,61 +254,16 @@ ItemHandlers::UseOnPokemon.add(:TIMEFLUTE,proc{|item,pokemon,scene|
 })
 
 ItemHandlers::BattleUseOnBattler.add(:JOYSCENT,proc{|item,battler,scene|
-   if !battler.isShadow?
+   if !battler.isShadow? || !battler.inHyperMode?
      scene.pbDisplay(_INTL("It won't have any effect."))
-     return false
+     next false
    end
-   if battler.inHyperMode?
-     battler.pokemon.hypermode=false
-     battler.pokemon.adjustHeart(-300)
-     scene.pbDisplay(_INTL("{1} came to its senses from the {2}!",battler.pbThis,PBItems.getName(item)))
-#     if battler.happiness!=255 || battler.pokemon.heartgauge!=0
-#       pbRaiseHappinessAndReduceHeart(battler.pokemon,scene,500)
-#     end
-     return true
-   end
-#   return pbRaiseHappinessAndReduceHeart(battler.pokemon,scene,500)
-   scene.pbDisplay(_INTL("It won't have any effect."))
-   return false
+   battler.pokemon.hypermode=false
+   battler.pokemon.adjustHeart(-300)
+   scene.pbDisplay(_INTL("{1} came to its senses from the {2}!",battler.pbThis,PBItems.getName(item)))
+   next true
 })
-
-ItemHandlers::BattleUseOnBattler.add(:EXCITESCENT,proc{|item,battler,scene|
-   if !battler.isShadow?
-     scene.pbDisplay(_INTL("It won't have any effect."))
-     return false
-   end
-   if battler.inHyperMode?
-     battler.pokemon.hypermode=false
-     battler.pokemon.adjustHeart(-300)
-     scene.pbDisplay(_INTL("{1} came to its senses from the {2}!",battler.pbThis,PBItems.getName(item)))
-#     if battler.happiness!=255 || battler.pokemon.heartgauge!=0
-#       pbRaiseHappinessAndReduceHeart(battler.pokemon,scene,1000)
-#     end
-     return true
-   end
-#   return pbRaiseHappinessAndReduceHeart(battler.pokemon,scene,1000)
-   scene.pbDisplay(_INTL("It won't have any effect."))
-   return false
-})
-
-ItemHandlers::BattleUseOnBattler.add(:VIVIDSCENT,proc{|item,battler,scene|
-   if !battler.isShadow?
-     scene.pbDisplay(_INTL("It won't have any effect."))
-     return false
-   end
-   if battler.inHyperMode?
-     battler.pokemon.hypermode=false
-     battler.pokemon.adjustHeart(-300)
-     scene.pbDisplay(_INTL("{1} came to its senses from the {2}!",battler.pbThis,PBItems.getName(item)))
- #    if battler.happiness!=255 || battler.pokemon.heartgauge!=0
-#       pbRaiseHappinessAndReduceHeart(battler.pokemon,scene,2000)
-#     end
-     return true
-   end
-#   return pbRaiseHappinessAndReduceHeart(battler.pokemon,scene,2000)
-   scene.pbDisplay(_INTL("It won't have any effect."))
-   return false
-})
+ItemHandlers::BattleUseOnBattler.copy(:JOYSCENT,:EXCITESCENT,:VIVIDSCENT)
 
 def pbApplyEVGain(pokemon,ev,evgain)
   totalev=0
@@ -400,7 +355,7 @@ class PokeBattle_Pokemon
     self.savedev=[0,0,0,0,0,0]
     self.shadowmoves=[0,0,0,0,0,0,0,0]
     # Retrieve shadow moves
-    moves=load_data("Data/shadowmoves.dat") rescue []
+    moves=pbCachedData("Data/shadowmoves.dat") rescue []
     if moves[self.species] && moves[self.species].length>0
       for i in 0...[4,moves[self.species].length].min
         self.shadowmoves[i]=moves[self.species][i]
@@ -522,39 +477,38 @@ end
 
 
 class PokeBattle_Battler
-  alias __shadow_pbInitPokemon pbInitPokemon
-
-  def pbInitPokemon(*arg)
-    if self.pokemonIndex>0 && self.inHyperMode? && !isFainted?
-      # Called out of hypermode
-      self.pokemon.hypermode=false
-      self.pokemon.adjustHeart(-50)
-    end
-    __shadow_pbInitPokemon(*arg)
-    # Called into battle
-    if self.isShadow?
-      if hasConst?(PBTypes,:SHADOW)
-        self.type1=getID(PBTypes,:SHADOW)
-        self.type2=getID(PBTypes,:SHADOW)
+  # PATCH: Use Module#prepend instead of aliasing pbInitPokemon/pbEndTurn at load-time.
+  module ShadowPokemon_BattlerPatch
+    def pbInitPokemon(*arg)
+      if self.pokemonIndex>0 && self.inHyperMode? && !isFainted?
+        # Called out of hypermode
+        self.pokemon.hypermode=false
+        self.pokemon.adjustHeart(-50)
       end
-      self.pokemon.adjustHeart(-30) if @battle.pbOwnedByPlayer?(@index)
+      super(*arg)
+      # Called into battle
+      if self.isShadow?
+        if hasConst?(PBTypes,:SHADOW)
+          self.type1=getID(PBTypes,:SHADOW)
+          self.type2=getID(PBTypes,:SHADOW)
+        end
+        self.pokemon.adjustHeart(-30) if @battle.pbOwnedByPlayer?(@index)
+      end
     end
-  end
 
-  alias __shadow_pbEndTurn pbEndTurn
-
-  def pbEndTurn(*arg)
-    __shadow_pbEndTurn(*arg)
-    if self.inHyperMode? && !self.battle.pbAllFainted?(self.battle.party1) && 
-       !self.battle.pbAllFainted?(self.battle.party2)
-      self.battle.pbDisplay(_INTL("Its hyper mode attack hurt {1}!",self.pbThis(true))) 
-      pbConfusionDamage
+    def pbEndTurn(*arg)
+      super(*arg)
+      if self.inHyperMode? && !self.battle.pbAllFainted?(self.battle.party1) &&
+         !self.battle.pbAllFainted?(self.battle.party2)
+        self.battle.pbDisplay(_INTL("Its hyper mode attack hurt {1}!",self.pbThis(true)))
+        pbConfusionDamage
+      end
     end
   end
 
   def isShadow?
-    p=self.pokemon
-    if p && p.respond_to?("heartgauge") && p.heartgauge>0
+    i=self.pokemon
+    if i && i.respond_to?("heartgauge") && i.heartgauge>0
       return true
     end
     return false
@@ -562,18 +516,18 @@ class PokeBattle_Battler
 
   def inHyperMode?
     return false if isFainted?
-    p=self.pokemon
-    if p && p.respond_to?("hypermode") && p.hypermode
+    i=self.pokemon
+    if i && i.respond_to?("hypermode") && i.hypermode
       return true
     end
     return false
   end
 
   def pbHyperMode
-    p=self.pokemon
-    if p.isShadow? && !p.hypermode && ((@battle.pbOwnedByPlayer?(@index)) || (!@battle.pbOwnedByPlayer?(@index) && $game_variables[646]<1))
-      if @battle.pbRandom(p.heartgauge)<=PokeBattle_Pokemon::HEARTGAUGESIZE/4
-        p.hypermode=true
+    i=self.pokemon
+    if i.isShadow? && !i.hypermode && ((@battle.pbOwnedByPlayer?(@index)) || (!@battle.pbOwnedByPlayer?(@index) && $game_variables[646]<1))
+      if @battle.pbRandom(i.heartgauge)<=PokeBattle_Pokemon::HEARTGAUGESIZE/4
+        i.hypermode=true
         @battle.pbDisplay(_INTL("{1}'s emotions rose to a fever pitch!\nIt entered Hyper Mode!",self.pbThis))
       end
     end
@@ -703,17 +657,14 @@ end
 ################################################################################
 class PokeBattle_Move_12E < PokeBattle_Move
   def pbEffect(attacker,opponent,hitnum=0,alltargets=nil,showanimation=true)
-    affected=[]
-    for i in 0...4
-      affected.push(i) if @battle.battlers[i].hp>1
-    end
+    affected=@battle.activeBattlerIndices.map { |index| @battle.battlers[index] }.select { |battler| battler.hp>1 }
     if affected.length==0
       @battle.pbDisplay(_INTL("But it failed!"))
       return -1
     end
     pbShowAnimation(@id,attacker,opponent,hitnum,alltargets,showanimation)
-    for i in affected
-      @battle.battlers[i].pbReduceHP((@battle.battlers[i].hp/2).floor)
+    affected.each do |battler|
+      battler.pbReduceHP(battler.hp/2)
     end
     @battle.pbDisplay(_INTL("Each Pokémon's HP was halved!"))
     attacker.effects[PBEffects::HyperBeam]=2

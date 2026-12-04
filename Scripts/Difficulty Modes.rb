@@ -2,6 +2,9 @@ module DifficultModes
   # Variable number that control the difficult.
   # To use a different variable, change this. 0 deactivates this script
   VARIABLE=200 
+  # A Normal-only party can override a shared base team without changing the
+  # base fallback used by Easy or Intense (for example, Bruce's Act 1 battle).
+  NORMAL_PARTY_OFFSET=50
   
   def self.currentMode
     difficultHash={}
@@ -43,10 +46,10 @@ module DifficultModes
     hardMode = Difficult.new
     hardMode.idJump = 200
     hardMode.levelProcedure = proc{|level|
-      next level*1.1
+      next level*1.0
     }
     hardMode.moneyProcedure = proc{|money|
-      next money*0.8
+      next money*1.0
     }
     difficultHash[2] = hardMode
     
@@ -73,6 +76,9 @@ module DifficultModes
       trainer=pbLoadTrainerDifficult(trainerid,trainername,
         partyid + difficultSelected.idJump) if difficultSelected.idJump>0
       procedure = difficultSelected.levelProcedure
+    elsif DifficultModes::VARIABLE>0 && pbGet(DifficultModes::VARIABLE)==0
+      trainer=pbLoadTrainerDifficult(trainerid,trainername,
+        partyid + NORMAL_PARTY_OFFSET)
     end
     return trainer ? trainer : pbLoadTrainerDifficult(
       trainerid,trainername,partyid,procedure)

@@ -17,6 +17,8 @@ def pbPokemonString(pkmn)
         status=" [PAR]"
       when PBStatuses::POISON
         status=" [PSN]"
+      when PBStatuses::CRUSHED #pk code
+        status=" [CRS]"
     end
   end
   return "#{pkmn.name} (Lv. #{pkmn.level})#{status} HP: #{pkmn.hp}/#{pkmn.totalhp}"
@@ -25,20 +27,20 @@ end
 #>>>>DemICE entered the chat
 def pbShowBattleStats(pkmn)
   friend=@battle.battlers[0]
-  atksbl="+"  
-  atksbl=" " if pkmn.stages[PBStats::ATTACK]<0
-  defsbl="+"  
-  defsbl=" " if pkmn.stages[PBStats::DEFENSE]<0
-  spasbl="+"
-  spasbl=" " if pkmn.stages[PBStats::SPATK]<0
-  spdsbl="+"
-  spdsbl=" " if pkmn.stages[PBStats::SPDEF]<0
-  spesbl="+"
-  spesbl=" " if pkmn.stages[PBStats::SPEED]<0
-  accsbl="+"
-  accsbl=" " if pkmn.stages[PBStats::ACCURACY]<0
-  evasbl="+"
-  evasbl=" " if pkmn.stages[PBStats::EVASION]<0
+  atksbl= "+"  
+  atksbl= " " if pkmn.stages[PBStats::ATTACK]<0
+  defsbl= "+"  
+  defsbl= " " if pkmn.stages[PBStats::DEFENSE]<0
+  spasbl= "+"
+  spasbl= " " if pkmn.stages[PBStats::SPATK]<0
+  spdsbl= "+"
+  spdsbl= " " if pkmn.stages[PBStats::SPDEF]<0
+  spesbl= "+"
+  spesbl= " " if pkmn.stages[PBStats::SPEED]<0
+  accsbl= "+"
+  accsbl= " " if pkmn.stages[PBStats::ACCURACY]<0
+  evasbl= "+"
+  evasbl= " " if pkmn.stages[PBStats::EVASION]<0
   c=pkmn.pbCalcCrit()
   if c==0
     crit=4
@@ -49,45 +51,53 @@ def pbShowBattleStats(pkmn)
   else 
     crit=100
   end  
+  
   if (pkmn.type1 != pkmn.type2)  
     report = [_INTL("Type: {1}/{2}",PBTypes.getName(pkmn.type1),PBTypes.getName(pkmn.type2))]  
   else  
     report = [_INTL("Type: {1}",PBTypes.getName(pkmn.type1))]  
   end
-  report.push(_INTL("Level: {1}",pkmn.level))
- # {1} {2} {3} {4}",pkmn.moves[0],pkmn.moves[1],pkmn.moves[2],pkmn.moves[3])"
- #if @battle.revealedMoves[0][pkmn.pokemonIndex].include?(pkmn.moves[0])
-  report.push(_INTL("Attack:        {1}   {2}{3}",pkmn.pbCalcAttack(),atksbl,pkmn.stages[PBStats::ATTACK]),
-              _INTL("Defense:      {1}   {2}{3}",pkmn.pbCalcDefense(),defsbl,pkmn.stages[PBStats::DEFENSE]),
-              _INTL("Sp.Attack:   {1}   {2}{3}",pkmn.pbCalcSpAtk(),spasbl,pkmn.stages[PBStats::SPATK]),
-              _INTL("Sp.Defense: {1}   {2}{3}",pkmn.pbCalcSpDef(),spdsbl,pkmn.stages[PBStats::SPDEF]),
-              _INTL("Speed:         {1}   {2}{3}",pkmn.pbSpeed(),spesbl,pkmn.stages[PBStats::SPEED]),
-              _INTL("Accuracy:   {1}% {2}{3}",pkmn.pbCalcAcc(),accsbl,pkmn.stages[PBStats::ACCURACY]),
-              _INTL("Evasion:       {1}% {2}{3}",pkmn.pbCalcEva(),evasbl,pkmn.stages[PBStats::EVASION]),
-              _INTL("Crit. Rate:    {1}%    +{2}/3",crit,c))
-  if (pkmn == @battle.battlers[1] || pkmn == @battle.battlers[3])
-    if @battle.revealedMoves[0][pkmn.pokemonIndex].length!=0
-    report.push(_INTL("Revealed Moves:"))
-      for i in @battle.revealedMoves[0][pkmn.pokemonIndex]
-        if i.id==pkmn.moves[0].id
-          report.push(_INTL("{1}:  {2} PP left",pkmn.moves[0].name,pkmn.moves[0].pp))
-        end
-        if i.id==pkmn.moves[1].id
-          report.push(_INTL("{1}:  {2} PP left",pkmn.moves[1].name,pkmn.moves[1].pp))
-        end
-        if i.id==pkmn.moves[2].id
-          report.push(_INTL("{1}:  {2} PP left",pkmn.moves[2].name,pkmn.moves[2].pp))
-        end
-        if i.id==pkmn.moves[3].id
-          report.push(_INTL("{1}:  {2} PP left",pkmn.moves[3].name,pkmn.moves[3].pp))
-        end
-      end
-    end
+  
+  # Get stat caps for display
+  atkcappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::ATTACK] || 0
+  atkcapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::ATTACK] || 0)
+  defcappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::DEFENSE] || 0
+  defcapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::DEFENSE] || 0)
+  spacappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::SPATK] || 0
+  spacapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::SPATK] || 0)
+  spdcappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::SPDEF] || 0
+  spdcapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::SPDEF] || 0)
+  specappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::SPEED] || 0
+  specapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::SPEED] || 0)
+  acccappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::ACCURACY] || 0
+  acccapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::ACCURACY] || 0)
+  evacappos = pkmn.effects[PBEffects::StatCapPositive][PBStats::EVASION] || 0
+  evacapneg = -(pkmn.effects[PBEffects::StatCapNegative][PBStats::EVASION] || 0)
+
+  alliedBattler = pkmn.respond_to?(:index) && !@battle.pbIsOpposing?(pkmn.index)
+  if alliedBattler || $INTERNAL==true
+    report.push(_INTL("Attack:        {1}   ({2}{3}) (+{4}/{5})",pkmn.pbCalcAttack(),atksbl,pkmn.stages[PBStats::ATTACK],atkcappos,atkcapneg),
+                _INTL("Defense:      {1}   ({2}{3}) (+{4}/{5})",pkmn.pbCalcDefense(),defsbl,pkmn.stages[PBStats::DEFENSE],defcappos,defcapneg),
+                _INTL("Sp.Attack:   {1}   ({2}{3}) (+{4}/{5})",pkmn.pbCalcSpAtk(),spasbl,pkmn.stages[PBStats::SPATK],spacappos,spacapneg),
+                _INTL("Sp.Defense: {1}   ({2}{3}) (+{4}/{5})",pkmn.pbCalcSpDef(),spdsbl,pkmn.stages[PBStats::SPDEF],spdcappos,spdcapneg),
+                _INTL("Speed:         {1}   ({2}{3}) (+{4}/{5})",pkmn.pbSpeed(),spesbl,pkmn.stages[PBStats::SPEED],specappos,specapneg),
+                _INTL("Accuracy:   {1}% ({2}{3}) (+{4}/{5})",pkmn.pbCalcAcc(),accsbl,pkmn.stages[PBStats::ACCURACY],acccappos,acccapneg),
+                _INTL("Evasion:       {1}% ({2}{3}) (+{4}/{5})",pkmn.pbCalcEva(),evasbl,pkmn.stages[PBStats::EVASION],evacappos,evacapneg),
+                _INTL("Crit. Rate:    {1}%    +{2}/3",crit,c))
+  else
+    report.push(_INTL("Attack:           ({1}{2}) (+{3}/{4})",atksbl,pkmn.stages[PBStats::ATTACK],atkcappos,atkcapneg),
+                _INTL("Defense:         ({1}{2}) (+{3}/{4})",defsbl,pkmn.stages[PBStats::DEFENSE],defcappos,defcapneg),
+                _INTL("Sp.Attack:      ({1}{2}) (+{3}/{4})",spasbl,pkmn.stages[PBStats::SPATK],spacappos,spacapneg),
+                _INTL("Sp.Defense:    ({1}{2}) (+{3}/{4})",spdsbl,pkmn.stages[PBStats::SPDEF],spdcappos,spdcapneg),
+                _INTL("Speed:            ({1}{2}) (+{3}/{4})",spesbl,pkmn.stages[PBStats::SPEED],specappos,specapneg),
+                _INTL("Accuracy:      ({1}{2}) (+{3}/{4})",accsbl,pkmn.stages[PBStats::ACCURACY],acccappos,acccapneg),
+                _INTL("Evasion:          ({1}{2}) (+{3}/{4})",evasbl,pkmn.stages[PBStats::EVASION],evacappos,evacapneg),
+                _INTL("Crit. Rate:  {1}%  +{2}",crit,c))
   end
   dur=@battle.weatherduration
-  dur="Permanent" if @battle.weatherduration<0
-  turns="turns"
-  turns="" if @battle.weatherduration<0
+  dur= "Permanent" if @battle.weatherduration<0
+  turns= "turns"
+  turns= "" if @battle.weatherduration<0
   if @battle.weather==PBWeather::RAINDANCE
     weatherreport=_INTL("Weather: Rain, {1} {2}",dur,turns)
     weatherreport=_INTL("Weather: Torrential Rain, {1} {2}",dur,turns) if @battle.field.effects[PBEffects::HeavyRain]
@@ -104,31 +114,43 @@ def pbShowBattleStats(pkmn)
     weatherreport=_INTL("Weather: Shadow Sky, {1} {2}",dur,turns)
   end
   report.push(weatherreport) if @battle.weather!=0
-  report.push(_INTL("Slow Start: {1} turns",(5-pkmn.turncount))) if pkmn.hasWorkingAbility(:SLOWSTART) && pkmn.turncount<=5 && (pkmn == @battle.battlers[0] || pkmn == @battle.battlers[2])
+  # Show disguised ability if Illusion is active
+  if pkmn.effects[PBEffects::Illusion] != nil
+    disguisedAbility = pkmn.effects[PBEffects::Illusion].ability
+    report.push(_INTL("Ability: {1}",disguisedAbility.nil? ? "Ability Negated" : PBAbilities.getName(disguisedAbility)))
+  else
+    report.push(_INTL("Ability: {1}",pkmn.ability.nil? ? "Ability Negated" : PBAbilities.getName(pkmn.ability)))
+  end
+  report.push(_INTL("Slow Start: {1} turns",(5-pkmn.turncount))) if pkmn.hasWorkingAbility(:SLOWSTART) && pkmn.turncount<=5 && alliedBattler
   report.push(_INTL("Throat Chop: {1} turns",pkmn.effects[PBEffects::ThroatChop])) if pkmn.effects[PBEffects::ThroatChop]!=0
-  report.push(_INTL("Unburdened")) if pkmn.unburdened && (pkmn == @battle.battlers[0] || pkmn == @battle.battlers[2]) && pkmn.hasWorkingAbility(:UNBURDEN)
+  report.push(_INTL("Unburdened")) if pkmn.unburdened && alliedBattler && pkmn.hasWorkingAbility(:UNBURDEN)
   report.push(_INTL("Speed Swap")) if pkmn.effects[PBEffects::SpeedSwap]!=0
-  report.push(_INTL("Burn Up")) if pkmn.effects[PBEffects::BurnUp]
+  report.push(_INTL("Burn Up")) if pkmn.pbBurnedOut?
+  report.push(_INTL("Lock-On")) if pkmn.effects[PBEffects::LockOnMove]
   report.push(_INTL("Uproar: {1} turns",pkmn.effects[PBEffects::Uproar])) if pkmn.effects[PBEffects::Uproar]!=0
-  report.push(_INTL("Truant")) if pkmn.effects[PBEffects::Truant] && (pkmn == @battle.battlers[0] || pkmn == @battle.battlers[2]) && pkmn.hasWorkingAbility(:TRUANT)
+  report.push(_INTL("Truant")) if pkmn.effects[PBEffects::Truant] && alliedBattler && pkmn.hasWorkingAbility(:TRUANT)
   report.push(_INTL("Toxic: {1} turns",pkmn.effects[PBEffects::Toxic])) if pkmn.effects[PBEffects::Toxic]!=0
   report.push(_INTL("Torment")) if pkmn.effects[PBEffects::Torment]
   report.push(_INTL("Miracle Eye")) if pkmn.effects[PBEffects::MiracleEye]
+  report.push(_INTL("Nightmare Aura")) if pkmn.effects[PBEffects::NightmareAura]
+  report.push(_INTL("Charge")) if pkmn.effects[PBEffects::Charge]
+  report.push(_INTL("Rebuild")) if pkmn.effects[PBEffects::Rebuild]>0
+  report.push(_INTL("Spritzed")) if pkmn.effects[PBEffects::Spritz]!=0
+  report.push(_INTL("Fertilize")) if pkmn.effects[PBEffects::Fertilize]
   report.push(_INTL("Minimized")) if pkmn.effects[PBEffects::Minimize]
   report.push(_INTL("Recharging")) if pkmn.effects[PBEffects::HyperBeam]!=0
   report.push(_INTL("Fury Cutter: +{1}",pkmn.effects[PBEffects::FuryCutter])) if pkmn.effects[PBEffects::FuryCutter]!=0
   report.push(_INTL("Echoed Voice: +{1}",pkmn.effects[PBEffects::EchoedVoice])) if pkmn.effects[PBEffects::EchoedVoice]!=0
+  report.push(_INTL("Cell Splitter: +{1}",pkmn.effects[PBEffects::CellSplitter])) if pkmn.effects[PBEffects::CellSplitter]!=0
   report.push(_INTL("Mean Look")) if pkmn.effects[PBEffects::MeanLook]>-1
+  report.push(_INTL("Jaw Lock")) if pkmn.effects[PBEffects::JawLock]
   report.push(_INTL("Foresight")) if pkmn.effects[PBEffects::Foresight]
-  report.push(_INTL("Follow Me")) if pkmn.effects[PBEffects::FollowMe]
-  report.push(_INTL("Rage Powder")) if pkmn.effects[PBEffects::RagePowder]
   report.push(_INTL("Flash Fire")) if pkmn.effects[PBEffects::FlashFire]
   report.push(_INTL("Substitute")) if pkmn.effects[PBEffects::Substitute]!=0
   report.push(_INTL("Perish Song: {1} turns",pkmn.effects[PBEffects::PerishSong])) if pkmn.effects[PBEffects::PerishSong]>0
   report.push(_INTL("Leech Seed")) if pkmn.effects[PBEffects::LeechSeed]>-1
   report.push(_INTL("Gastro Acid")) if pkmn.effects[PBEffects::GastroAcid]
   report.push(_INTL("Curse")) if pkmn.effects[PBEffects::Curse]
-  report.push(_INTL("Nightmare")) if pkmn.effects[PBEffects::Nightmare]
   report.push(_INTL("Confused")) if pkmn.effects[PBEffects::Confusion]!=0
   report.push(_INTL("Aqua Ring")) if pkmn.effects[PBEffects::AquaRing]
   report.push(_INTL("Ingrain")) if pkmn.effects[PBEffects::Ingrain]
@@ -151,7 +173,13 @@ def pbShowBattleStats(pkmn)
   report.push(_INTL("Aurora Veil: {1} turns",pkmn.pbOwnSide.effects[PBEffects::AuroraVeil])) if pkmn.pbOwnSide.effects[PBEffects::AuroraVeil]>0
   report.push(_INTL("Safeguard: {1} turns",pkmn.pbOwnSide.effects[PBEffects::Safeguard])) if pkmn.pbOwnSide.effects[PBEffects::Safeguard]>0
   report.push(_INTL("Lucky Chant: {1} turns",pkmn.pbOwnSide.effects[PBEffects::LuckyChant])) if pkmn.pbOwnSide.effects[PBEffects::LuckyChant]>0
-  report.push(_INTL("Mist: {1} turns",pkmn.pbOwnSide.effects[PBEffects::Mist])) if pkmn.pbOwnSide.effects[PBEffects::Mist]>0 
+  report.push(_INTL("Mist: {1} turns",pkmn.pbOwnSide.effects[PBEffects::Mist])) if pkmn.pbOwnSide.effects[PBEffects::Mist]>0
+  report.push(_INTL("Quick Guard: {1} turns",pkmn.pbOwnSide.effects[PBEffects::QuickGuard])) if pkmn.pbOwnSide.effects[PBEffects::QuickGuard]>0
+  report.push(_INTL("Wide Guard: {1} turns",pkmn.pbOwnSide.effects[PBEffects::WideGuard])) if pkmn.pbOwnSide.effects[PBEffects::WideGuard]>0
+  report.push(_INTL("Crafty Shield active")) if pkmn.pbOwnSide.effects[PBEffects::CraftyShield]
+  report.push(_INTL("Mat Block active")) if pkmn.pbOwnSide.effects[PBEffects::MatBlock]
+  report.push(_INTL("Dune Defense: {1} turns",pkmn.pbOwnSide.effects[PBEffects::DuneDefense])) if pkmn.pbOwnSide.effects[PBEffects::DuneDefense] && pkmn.pbOwnSide.effects[PBEffects::DuneDefense]>0
+  report.push(_INTL("Battle Cry")) if pkmn.pbOwnSide.effects[PBEffects::BattleCry] % 2 == 1
   report.push(_INTL("Altered Field: {1} turns",@battle.field.effects[PBEffects::Terrain])) if @battle.field.effects[PBEffects::Terrain]>0
   report.push(_INTL("Messed up Field: {1} turns",@battle.field.effects[PBEffects::Splintered])) if @battle.field.effects[PBEffects::Splintered]>0  
   report.push(_INTL("Electric Terrain: {1} turns",@battle.field.effects[PBEffects::ElectricTerrain])) if @battle.field.effects[PBEffects::ElectricTerrain]>0  
@@ -161,35 +189,38 @@ def pbShowBattleStats(pkmn)
   report.push(_INTL("Rainbow: {1} turns",@battle.field.effects[PBEffects::Rainbow])) if @battle.field.effects[PBEffects::Rainbow]>0
   report.push(_INTL("Magic Room: {1} turns",@battle.field.effects[PBEffects::MagicRoom])) if @battle.field.effects[PBEffects::MagicRoom]>0
   report.push(_INTL("Wonder Room: {1} turns",@battle.field.effects[PBEffects::WonderRoom])) if @battle.field.effects[PBEffects::WonderRoom]>0
-  report.push(_INTL("Water Sport: {1} turns",@battle.field.effects[PBEffects::WaterSport])) if @battle.field.effects[PBEffects::WaterSport]>0
-  report.push(_INTL("Mud Sport: {1} turns",@battle.field.effects[PBEffects::MudSport])) if @battle.field.effects[PBEffects::MudSport]>0
   report.push(_INTL("Spikes: {1} layers",pkmn.pbOwnSide.effects[PBEffects::Spikes])) if pkmn.pbOwnSide.effects[PBEffects::Spikes]>0
-  report.push(_INTL("Toxic Spikes: {1} layers",pkmn.pbOwnSide.effects[PBEffects::ToxicSpikes])) if pkmn.pbOwnSide.effects[PBEffects::ToxicSpikes]>0
+  report.push(_INTL("Mystical Tree: {1} planted",pkmn.pbOwnSide.effects[PBEffects::MysticTree])) if pkmn.pbOwnSide.effects[PBEffects::MysticTree]>0
+  report.push(_INTL("Poison Barbs active")) if pkmn.pbOwnSide.effects[PBEffects::ToxicSpikes]>0
   report.push(_INTL("Stealth Rock active")) if pkmn.pbOwnSide.effects[PBEffects::StealthRock]
   report.push(_INTL("Sticky Web active")) if pkmn.pbOwnSide.effects[PBEffects::StickyWeb]
-  report.push()
+  report.push(_INTL("Bonfire active")) if pkmn.pbOwnSide.effects[PBEffects::Bonfire] && pkmn.pbOwnSide.effects[PBEffects::Bonfire]>0
+  report.push(_INTL("Scorching Ground active")) if pkmn.pbOwnSide.effects[PBEffects::ScorchingGround] && pkmn.pbOwnSide.effects[PBEffects::ScorchingGround]>0
+  report.push(_INTL("Caltrops active")) if pkmn.pbOwnSide.effects[PBEffects::Caltrops] && pkmn.pbOwnSide.effects[PBEffects::Caltrops]>0
+  report.push(_INTL("Pressure Plate active")) if pkmn.pbOwnSide.effects[PBEffects::PressurePlate] && pkmn.pbOwnSide.effects[PBEffects::PressurePlate]>0
+  report.push(_INTL("Undertow active")) if pkmn.pbOwnSide.effects[PBEffects::Undertow] && pkmn.pbOwnSide.effects[PBEffects::Undertow]>0
+  report.push(_INTL("Presents active")) if pkmn.pbOwnSide.effects[PBEffects::Presents] && pkmn.pbOwnSide.effects[PBEffects::Presents]>0
+  report.push(_INTL("Mana Bond active")) if pkmn.pbOwnSide.effects[PBEffects::ManaBond] && pkmn.pbOwnSide.effects[PBEffects::ManaBond]>0
   report.push(_INTL("Wonder Room Stat Swap active")) if pkmn.wonderroom==true
-  fieldnames = ["No Field", "Electric Terrain", "Grassy Terrain", "Misty Terrain", "Dark Crystal Cavern",
-                "Chess Board", "Big Top Arena", "Volcanic Field", "Swamp Field", "Rainbow Field",
-                "Corrosive Field", "Corrosive Mist Field", "Desert Field", "Icy Field", "Rocky Field",
-                "Forest Field", "Volcanic Top Field", "Factory Field", "Short-circuit Field", "Wasteland",
-                "Ashen Beach", "Water Surface", "Underwater", "Cave", "Glitch Field",
-                "Crystal Cavern", "Murkwater Surface", "Mountain", "Snowy Mountain", "Blessed Field",
-                "Mirror Arena", "Fairy Tale Field", "Dragon's Den", "Flower Garden Field", "Starlight Arena",
-                "New World", "Inverse Field", "Psychic Terrain", "Dimensional Field", "Frozen Dimensional Field",
-                "Haunted Field", "Corrupted Cave", "Bewitched Woods", "Sky Field", "Colosseum Field", 
-                "Infernal Field"]
-  report.push(_INTL("Field effect: {1}", fieldnames[$fefieldeffect]))
-  party=@battle.pbParty(pkmn.index)
-  participants=0
-  for i in 0...party.length
-    participants+=1 if party[i] && !party[i].isEgg? &&
-    party[i].hp>0 && party[i].status==0 && !party[i].nil?
-  end
-  report.push(_INTL("Remaining Pokemon: {1} ",(participants)))
+  report.push(_INTL("Field effect: {1}",pbGetFieldEffectName($fefieldeffect || 0))) #pk code
   Kernel.pbMessage((_INTL"Inspecting {1}:",pkmn.name),report, report.length)
 end
-#DemICE left the chat>>>>    
+#DemICE left the chat>>>>
+
+# Battle Field Manual - Shows current field effect details
+def pbShowBattleFieldManual
+  #pk code
+  field_id=pbFieldEffectID($fefieldeffect || 0)
+  if field_id==0
+    Kernel.pbMessage(_INTL("No field effect is currently active."))
+    return
+  end
+  if !Scene_FieldEffectsManual::FIELD_IDS.include?(field_id)
+    Kernel.pbMessage(_INTL("Field Manual entry unavailable."))
+    return
+  end
+  Scene_FieldEffectsManual_Info.new(field_id).main
+end
 
 class Window_Pokemon < SpriteWindow_Base
   attr_reader :highlighted
@@ -354,7 +385,7 @@ class PokeBattle_DebugScene
 
   def pbFrameUpdate(cw=nil)
     cw.update if cw
-    for i in 0..3
+    for i in 0...@pkmnwindows.length
       @pkmnwindows[i].update if @pkmnwindows[i]
     end 
 #   @exceptwindow.text="Exceptions: #{$PBDebugExceptions}"
@@ -362,7 +393,7 @@ class PokeBattle_DebugScene
   end
 
   def pbRefresh
-    for i in 0..3
+    for i in 0...@pkmnwindows.length
       @pkmnwindows[i].refresh if @pkmnwindows[i]
     end 
 #   @exceptwindow.refresh
@@ -375,10 +406,10 @@ class PokeBattle_DebugScene
 # Called whenever the battle begins
   def pbStartBattle(battle)
     @battle=battle
-    @lastcmd=[0,0,0,0]
-    @lastmove=[0,0,0,0]
-    numwindows=battle.doublebattle ? 4 : 2
-    for i in 0...numwindows
+    activeIndices = battle.activeBattlerIndices
+    @lastcmd=Array.new(battle.battlers.length,0)
+    @lastmove=Array.new(battle.battlers.length,0)
+    for i in activeIndices
       @pkmnwindows[i]=Window_Pokemon.new(@battle.battlers[i])
       @pkmnwindows[i].y=i*64
     end
@@ -388,7 +419,7 @@ class PokeBattle_DebugScene
   end
 
   def pbEndBattle(result)
-    for i in 0..3
+    for i in 0...@pkmnwindows.length
       @pkmnwindows[i].dispose if @pkmnwindows[i]
     end
 #   @exceptwindow.dispose
@@ -462,6 +493,8 @@ class PokeBattle_DebugScene
           status=" [PAR]"
         when PBStatuses::POISON
           status=" [PSN]"
+        when PBStatuses::CRUSHED #pk code
+          status=" [CRS]"
       end
     end
     return "#{pkmn.name} (Lv. #{pkmn.level})#{status} HP: #{pkmn.hp}/#{pkmn.totalhp}"
@@ -516,33 +549,35 @@ class PokeBattle_DebugScene
   end
 
   def pbFirstTarget(index)
-    for i in 0...4
-      if i!=index && !@battle.battlers[i].isFainted?
-        return i
-      end  
+    @battle.eachOtherSideBattler(index) do |battler|
+      next if battler.isFainted?
+      return battler.index
     end
     return -1
   end
 
   def pbNextTarget(cur,index)
-    return -1 if cur>=3
-    for i in cur+1..3
-      if i!=index && !@battle.battlers[i].isFainted?
-        return i
-      end  
+    targets = []
+    @battle.eachOtherSideBattler(index) do |battler|
+      next if battler.isFainted?
+      targets.push(battler.index)
     end
-    return -1
+    return -1 if targets.length == 0
+    curindex = targets.index(cur) || -1
+    return -1 if curindex < 0 || curindex >= targets.length - 1
+    return targets[curindex + 1]
   end
 
   def pbPrevTarget(cur,index)
-    return -1 if cur<=0
-    ret=-1
-    for i in 0..cur-1
-      if i!=index && !@battle.battlers[i].isFainted?
-        ret=i
-      end  
+    targets = []
+    @battle.eachOtherSideBattler(index) do |battler|
+      next if battler.isFainted?
+      targets.push(battler.index)
     end
-    return ret
+    return -1 if targets.length == 0
+    curindex = targets.index(cur) || -1
+    return -1 if curindex <= 0
+    return targets[curindex - 1]
   end
 
 # Use this method to make the player choose a target 
@@ -552,8 +587,8 @@ class PokeBattle_DebugScene
     if curwindow==-1
       raise RuntimeError.new("No targets somehow...")
     end
-    numwindows=@battle.doublebattle ? 4 : 2
-    for i in 0...numwindows
+    numwindows=@battle.activeBattlerIndices
+    for i in numwindows
       @pkmnwindows[i].highlighted=(i==curwindow)
     end
     pbRefresh
@@ -565,7 +600,7 @@ class PokeBattle_DebugScene
         newwindow=pbNextTarget(curwindow,index)
         if newwindow>=0
           curwindow=newwindow
-          for i in 0...numwindows
+          for i in numwindows
             @pkmnwindows[i].highlighted=(i==curwindow)
           end
         end
@@ -574,20 +609,20 @@ class PokeBattle_DebugScene
         newwindow=pbPrevTarget(curwindow,index)
         if newwindow>=0
           curwindow=newwindow
-          for i in 0...numwindows
+          for i in numwindows
             @pkmnwindows[i].highlighted=(i==curwindow)
           end
         end
       end
       if Input.trigger?(Input::B)
-        for i in 0...numwindows
+        for i in numwindows
           @pkmnwindows[i].highlighted=false
           @pkmnwindows[i].update
         end
         return -1
       end
       if Input.trigger?(Input::C)
-        for i in 0...numwindows
+        for i in numwindows
           @pkmnwindows[i].highlighted=false
           @pkmnwindows[i].update
         end
@@ -599,29 +634,35 @@ class PokeBattle_DebugScene
   def pbSwitch(index,lax,cancancel)
     party=@battle.pbParty(index)
     commands=[]
-    inactives=[1,1,1,1,1,1]
+    inactives=[1,1,1,1,1,1,1,1,1,1,1,1]  # Extended for larger parties
     partypos=[]
     activecmd=0
-    numactive=(@doublebattle)?2:1
-    battler=@battle.battlers[0]
-    commands[commands.length]=pbPokemonString(party[battler.pokemonIndex])
-    activecmd=0 if battler.index==index
-    inactives[battler.pokemonIndex]=0
-    partypos[partypos.length]=battler.pokemonIndex
-    if @battle.doublebattle
-      battler=@battle.battlers[2]
-      commands[commands.length]=pbPokemonString(party[battler.pokemonIndex])
-      activecmd=1 if battler.index==index
-      inactives[battler.pokemonIndex]=0
-      partypos[partypos.length]=battler.pokemonIndex
+    numactive=@battle.pbSideSize(index)
+
+    # Determine party range for partner control
+    startIdx = 0
+    endIdx = party.length - 1
+    if $game_switches[2030] && @battle.player.is_a?(Array) && index == 2
+      startIdx = @battle.pbSecondPartyBegin(index)
+    elsif $game_switches[2030] && @battle.player.is_a?(Array) && index == 0
+      endIdx = @battle.pbSecondPartyBegin(0) - 1
     end
-    for i in 0..party.length-1
-      if inactives[i]==1
-        commands[commands.length]=pbPokemonString(party[i]) 
+
+    @battle.eachSameSideBattler(index) do |battler|
+      if battler.pokemonIndex >= startIdx && battler.pokemonIndex <= endIdx
+        commands[commands.length]=pbPokemonString(party[battler.pokemonIndex])
+        activecmd=commands.length-1 if battler.index==index
+        inactives[battler.pokemonIndex]=0
+        partypos[partypos.length]=battler.pokemonIndex
+      end
+    end
+    for i in startIdx..endIdx
+      if inactives[i]==1 && party[i]
+        commands[commands.length]=pbPokemonString(party[i])
         partypos[partypos.length]=i
       end
     end
-    for i in 0..3
+    for i in 0...@pkmnwindows.length
       @pkmnwindows[i].visible=false if @pkmnwindows[i]
     end
     cw = Window_Command.new(480, commands)
@@ -768,7 +809,20 @@ class PokeBattle_SceneNonInteractive < PokeBattle_Scene
   end
 
   def pbSwitch(index,lax,cancancel)
-    for i in 0...@battle.pbParty(index).length
+    party = @battle.pbParty(index)
+    startIdx = 0
+    endIdx = party.length
+
+    # Adjust range for partner control
+    if $game_switches[2030] && @battle.player.is_a?(Array)
+      if index == 2
+        startIdx = @battle.pbSecondPartyBegin(index)
+      elsif index == 0
+        endIdx = @battle.pbSecondPartyBegin(0)
+      end
+    end
+
+    for i in startIdx...endIdx
       if lax
         return i if @battle.pbCanSwitchLax?(index,i,false)
       else
@@ -883,7 +937,20 @@ class PokeBattle_DebugSceneNoLogging
   end
 
   def pbSwitch(index,lax,cancancel)
-    for i in 0..@battle.pbParty(index).length-1
+    party = @battle.pbParty(index)
+    startIdx = 0
+    endIdx = party.length
+
+    # Adjust range for partner control
+    if $game_switches[2030] && @battle.player.is_a?(Array)
+      if index == 2
+        startIdx = @battle.pbSecondPartyBegin(index)
+      elsif index == 0
+        endIdx = @battle.pbSecondPartyBegin(0)
+      end
+    end
+
+    for i in startIdx...endIdx
       if lax
         return i if @battle.pbCanSwitchLax?(index,i,false)
       else
@@ -1067,7 +1134,20 @@ class PokeBattle_DebugSceneNoGraphics
   end
 
   def pbSwitch(index,lax,cancancel)
-    for i in 0..@battle.pbParty(index).length-1
+    party = @battle.pbParty(index)
+    startIdx = 0
+    endIdx = party.length
+
+    # Adjust range for partner control
+    if $game_switches[2030] && @battle.player.is_a?(Array)
+      if index == 2
+        startIdx = @battle.pbSecondPartyBegin(index)
+      elsif index == 0
+        endIdx = @battle.pbSecondPartyBegin(0)
+      end
+    end
+
+    for i in startIdx...endIdx
       if lax
         return i if @battle.pbCanSwitchLax?(index,i,false)
       else

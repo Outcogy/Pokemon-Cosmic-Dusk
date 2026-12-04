@@ -11,20 +11,20 @@ def gameCornerShop(index)
   # List of prizes in internal name
   prizes = [
     [],
-    [:SEEL,:SPOINK,:MARACTUS,:HELIOPTILE,0],
-    [:ADAMANTMINT,:JOLLYMINT,:BRAVEMINT,:MODESTMINT,:TIMIDMINT,:QUIETMINT,:CALMMINT,:BOLDMINT,:NAUGHTYMINT,:RASHMINT,:LONELYMINT,:MILDMINT,:ABILITYCAPSULE,:PPUP],
+    [:SLUGMA,:MUNNA,:HELIOPTILE,:SPINDA,0],
+    [:HEALTHWING,:MUSCLEWING,:RESISTWING,:GENIUSWING,:CLEVERWING,:SWIFTWING,:HPUP,:PROTEIN,:IRON,:CALCIUM,:ZINC,:CARBOS,:EXPCANDYM,:GOURMETTREAT],
     [:ARON,:DURANT,:MIENFOO,:RUFFLET,:AXEW,0]
   ]
   # List of prices
   prices = [
     [],
-    [1000,4000,5000,6500,0],
-    [3,3,3,3,3,3,3,3,3,3,3,3,3,6],
+    [5,7,10,13,0],
+    [1,1,1,1,1,1,3,3,3,3,3,3,5,5],
     [5000,13500,15000,20000,30000,0]
   ]  
   # Only sell key items not already obtained
-  check_prizes = [:GOLDENAXE,:GOLDENHAMMER,:GOLDENSURFBOARD,:GOLDENGAUNTLET,:GOLDENSCUBAGEAR,:GOLDENWINGS,:GOLDENJETPACK,:GOLDENDRIFTBOARD,:GOLDENCLAWS]
-  check_prices = [10,10,15,15,15,20,20,20,20]
+  check_prizes = [:GOLDENAXE,:GOLDENHAMMER,:GOLDENSURFBOARD,:GOLDENGAUNTLET,:GOLDENSCUBAGEAR,:GOLDENWINGS,:GOLDENJETPACK,:GOLDENDRIFTBOARD,:GOLDENCLAWS,:EXPSHARE]
+  check_prices = [10,10,15,20,20,20,20,20,20,20]
   for i in 0...check_prizes.length
     if !$PokemonBag.pbHasItem?(check_prizes[i])
       prizes[2].insert(-1,check_prizes[i])
@@ -45,23 +45,27 @@ def gameCornerShop(index)
   prizes[0].insert(-1,0)
   prices[0].insert(-1,0)  
   post5_prizes = [:TM56,:TM47]
-  post5_prices = [5, 5]
-  for i in 0...post5_prizes.length
-    if !$PokemonBag.pbHasItem?(post5_prizes[i]) && badges>4
-      prizes[2].insert(-1,post5_prizes[i])
-      prices[2].insert(-1,post5_prices[i])
+  post5_prices = [15, 15]
+  if badges>=4
+    for i in 0...post5_prizes.length
+      if !$PokemonBag.pbHasItem?(post5_prizes[i])
+        prizes[2].insert(-1,post5_prizes[i])
+        prices[2].insert(-1,post5_prices[i])
+      end
     end
   end
-  if !$PokemonBag.pbHasItem?(:EXPALL) && !$PokemonBag.pbHasItem?(:EXPALLOFF)
+  if badges>=5 && !$PokemonBag.pbHasItem?(:EXPALL) && !$PokemonBag.pbHasItem?(:EXPALLOFF)
     prizes[2].insert(-1,:EXPALL)
     prices[2].insert(-1,30)
   end
   post7_prizes = [:HPCARD, :ATKCARD, :DEFCARD, :SPEEDCARD, :SPATKCARD, :SPDEFCARD]
   post7_prices = [10,10,10,10,10,10]
-  for i in 0...post7_prizes.length
-    if !$PokemonBag.pbHasItem?(post7_prizes[i])
-      prizes[2].insert(-1,post7_prizes[i])
-      prices[2].insert(-1,post7_prices[i])
+  if badges>=5
+    for i in 0...post7_prizes.length
+      if !$PokemonBag.pbHasItem?(post7_prizes[i])
+        prizes[2].insert(-1,post7_prizes[i])
+        prices[2].insert(-1,post7_prices[i])
+      end
     end
   end
 
@@ -88,7 +92,7 @@ def gameCornerShop(index)
   text_1 = "\\CN"
   text_2 = "\\CN"
   text_3 = "\\CN"
-  if index==2
+  if index==2 || index==1
     text   = "\\AP"
     text_0 = "\\AP"
     text_1 = "\\AP"
@@ -113,7 +117,7 @@ def gameCornerShop(index)
       prizename = PBItems.getName(itemid)
       price = prices[index][i]
     end
-    if index==2
+    if index==2 || index==1
       text_0 += "#{prizename} - #{price} AP,"
     else
       text_0 += "#{prizename} - #{price} coins,"
@@ -147,7 +151,7 @@ def gameCornerShop(index)
       # Calculate price in coins
       price = prices[index][choice]
 
-      if index==2
+      if index==2 || index == 1
         # Not enough AP
         if price > $game_variables[526]
           text_2 += "#{strings[5]}"
@@ -158,9 +162,23 @@ def gameCornerShop(index)
           Kernel.pbMessage(_INTL("{1}",text_3))
         # Pay for prize (in AP)
         else
-          $game_variables[526]-=price
+        $game_variables[526]-=price
+    if index == 1
+    i = PokeBattle_Pokemon.new(itemid,10,$Trainer)
+            if itemid == 218
+              i.pbLearnMove(:STOCKPILE)
+            elsif itemid == 517
+              i.pbLearnMove(:HEALINGWISH)
+            elsif itemid == 694
+              i.pbLearnMove(:GLARE)
+            elsif itemid == 327
+              i.pbLearnMove(:ROLEPLAY)
+    end
+            Kernel.pbAddPokemon(i)
+        else
           Kernel.pbReceiveItem(itemid)
         end
+       end
       else
         # Not enough coins
         if price > $PokemonGlobal.coins
@@ -176,27 +194,27 @@ def gameCornerShop(index)
           if index==0
             Kernel.pbReceiveItem(itemid)
           else
-            p = PokeBattle_Pokemon.new(itemid,10,$Trainer)
+            i = PokeBattle_Pokemon.new(itemid,10,$Trainer)
             if itemid == 86
-              p.pbLearnMove(:STOCKPILE)
+              i.pbLearnMove(:STOCKPILE)
             elsif itemid == 325
-              p.pbLearnMove(:FUTURESIGHT)
+              i.pbLearnMove(:FUTURESIGHT)
             elsif itemid == 556
-              p.pbLearnMove(:SPIKES)
+              i.pbLearnMove(:SPIKES)
             elsif itemid == 694
-              p.pbLearnMove(:GLARE)
+              i.pbLearnMove(:GLARE)
             elsif itemid == 304
-              p.pbLearnMove(:HEADSMASH)
+              i.pbLearnMove(:HEADSMASH)
             elsif itemid == 632
-              p.pbLearnMove(:BATONPASS)
+              i.pbLearnMove(:BATONPASS)
             elsif itemid == 619
-              p.pbLearnMove(:KNOCKOFF)
+              i.pbLearnMove(:KNOCKOFF)
             elsif itemid == 627
-              p.pbLearnMove(:UTURN)
+              i.pbLearnMove(:UTURN)
             elsif itemid == 610
-              p.pbLearnMove(:NIGHTSLASH)
+              i.pbLearnMove(:NIGHTSLASH)
             end
-            Kernel.pbAddPokemon(p)
+            Kernel.pbAddPokemon(i)
           end
         end
       end

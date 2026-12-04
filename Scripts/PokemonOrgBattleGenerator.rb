@@ -72,7 +72,7 @@ $tmMoves         = nil
 def pbGetLegalMoves2(species,maxlevel)
   moves=[]
   return moves if !species || species<=0
-  $pkmn_moves = load_data("Data/attacksRS.rxdata") if !$pkmn_moves
+  $pkmn_moves = pbCachedData("Data/attacksRS.rxdata") if !$pkmn_moves
   # Generating move list
   movelist=[]
   for k in 0...$pkmn_moves[species].length
@@ -100,19 +100,13 @@ def pbGetLegalMoves2(species,maxlevel)
     end
   end
   babyspecies=babySpecies(species)
-  pbRgssOpen("Data/eggEmerald.dat","rb"){|f|
-     f.pos=(babyspecies-1)*8
-     offset=f.fgetdw
-     length=f.fgetdw
-     if length>0
-       f.pos=offset
-       i=0; loop do break unless i<length
-         atk=f.fgetw
-         addMove(moves,atk,2)
-         i+=1
-       end
-     end
-  }
+  movelist = $pkmn_egg[babyspecies]
+  if movelist
+    for i in movelist
+      atk = getID(PBMoves,i)
+      addMove(moves,atk,2)
+    end
+  end
   movedatas=[]
   for move in moves
     movedatas.push([move,moveData(move)])
@@ -983,22 +977,22 @@ def pbRuledBattle(team1,team2,rule)
     items2=[]
     level=rule.ruleset.suggestedLevel
     team1.length.times {|i|
-       p=team1[i]
-       if p.level!=level
-         p.level=level
-         p.calcStats
+       team=team1[i]
+       if team.level!=level
+         team.level=level
+         team.calcStats
        end
-       items1.push(p.item)
-       trainer1.party.push(p)
+       items1.push(team.item)
+       trainer1.party.push(team)
     }
     team2.length.times {|i|
-       p=team2[i]
-       if p.level!=level
-         p.level=level
-         p.calcStats
+       team=team2[i]
+       if team.level!=level
+         team.level=level
+         team.calcStats
        end
-       items2.push(p.item)
-       trainer2.party.push(p)
+       items2.push(team.item)
+       trainer2.party.push(team)
     }
     battle=rule.createBattle(scene,trainer1,trainer2)
     battle.debug=true
@@ -1006,16 +1000,16 @@ def pbRuledBattle(team1,team2,rule)
     battle.endspeech="..."
     battle.internalbattle=false
     decision=battle.pbStartBattle
-    #p [items1,items2]
+    #team [items1,items2]
     team1.length.times {|i|
-       p=team1[i]
-       p.heal
-       p.setItem(items1[i])
+       team=team1[i]
+       team.heal
+       team.setItem(items1[i])
     }
     team2.length.times {|i|
-       p=team2[i]
-       p.heal
-       p.setItem(items2[i])
+       team=team2[i]
+       team.heal
+       team.setItem(items2[i])
     }
   end
   if decision==1 # Team 1 wins
@@ -1037,7 +1031,9 @@ def getTypes(species)
 end
 
 def pbTrainerInfo(pokemonlist,trfile,rules)
-  bttrainers=pbGetBTTrainers(trfile)
+  # This generator may add/sort trainers. Request an independent mutable load;
+  # gameplay callers retain the shared read-only cache.
+  bttrainers=pbGetBTTrainers(trfile,true)
   btpokemon=pbGetBTPokemon(trfile)
   trainertypes=load_data("Data/trainertypes.dat")
   if bttrainers.length==0
@@ -1205,6 +1201,7 @@ def pbTrainerInfo(pokemonlist,trfile,rules)
   end
   yield(nil) if block_given?
   save_data(trlists,"Data/trainerlists.dat")
+  pbInvalidateBTTrainerLists
   yield(nil) if block_given?
   pbSaveTrainerLists()
   yield(nil) if block_given?
@@ -1452,6 +1449,7 @@ def pbWriteCup(id,rules)
         trlists[cmd][2].push(id)
       end
       save_data(trlists,"Data/trainerlists.dat")
+      pbInvalidateBTTrainerLists
       Graphics.update
       pbSaveTrainerLists()
       Graphics.update

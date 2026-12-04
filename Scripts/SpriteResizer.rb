@@ -229,21 +229,15 @@ def timerTest(test=1, runs=10000000)
   File.open(betalog,"ab"){|f| f.write(message) }
 end
 
+
 def pbSetResizeFactor(factor)
   if !$ResizeInitialized
     Graphics.resize_screen(DEFAULTSCREENWIDTH, DEFAULTSCREENHEIGHT)
     $ResizeInitialized = true
   end
-  begin
-    if factor < 0 || factor == 4 
-      Graphics.fullscreen = true if !Graphics.fullscreen
-    else
-      Graphics.fullscreen = false if Graphics.fullscreen
-      Graphics.scale = (factor + 1) * 0.5
-      Graphics.center
-    end
-  rescue
-    factor = 2
+  if factor < 0 || factor == 4
+    Graphics.fullscreen = true if !Graphics.fullscreen
+  else
     Graphics.fullscreen = false if Graphics.fullscreen
     Graphics.scale = (factor + 1) * 0.5
     Graphics.center

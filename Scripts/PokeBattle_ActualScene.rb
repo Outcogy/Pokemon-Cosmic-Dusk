@@ -333,6 +333,10 @@ class FightMenuDisplay
 
   def refresh
     return if !@battler
+    target=@battler.pbPreferredOpposingTarget
+    @move_types=@battler.moves.first(4).map do |move|
+      move && move.id!=0 ? move.pbType(move.type,@battler,target) : nil
+    end
     commands=[]
     for i in 0...4
       break if @battler.moves[i].id==0
@@ -340,7 +344,7 @@ class FightMenuDisplay
     end
     @window.commands=commands
     selmove=@battler.moves[@index]
-    movetype=PBTypes.getName(selmove.type)
+    movetype=PBTypes.getName(@move_types[@index] || selmove.type)
     if selmove.totalpp==0
       @info.text=_ISPRINTF("{1:s}PP: ---<br>TYPE/{2:s}",@ctag,movetype)
     else
@@ -355,7 +359,7 @@ class FightMenuDisplay
     @display.update if @display
     if @buttons
       moves=@battler ? @battler.moves : nil
-      @buttons.update(self.index,moves,@megaButton,@zButton)
+      @buttons.update(self.index,moves,@megaButton,@zButton,@move_types)
     end
   end
 end
@@ -384,14 +388,13 @@ class FightMenuButtons < BitmapSprite
     super
   end
 
-  def update(index=0,moves=nil,megaButton=0,zButton=0)
-    refresh(index,moves,megaButton,zButton)
+  def update(index=0,moves=nil,megaButton=0,zButton=0,move_types=nil)
+    refresh(index,moves,megaButton,zButton,move_types)
   end
 
-  def refresh(index,moves,megaButton,zButton)
+  def refresh(index,moves,megaButton,zButton,move_types=nil)
     return if !moves
     self.bitmap.clear
-    moveboxes=_INTL("Graphics/Pictures/Battle/battleFightButtons")
     textpos=[]
     if !$MKXP
       for i in 0...4
@@ -400,8 +403,9 @@ class FightMenuButtons < BitmapSprite
         x=((i%2)==0) ? 4 : 192
         y=((i/2)==0) ? 6 : 48
         y+=UPPERGAP
-        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(0,moves[i].type*46,192,46))
-        textpos.push([_INTL("{1}",moves[i].name),x+96,y+8,2,
+        type_id=(move_types && move_types[i]) || moves[i].type
+        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(0,type_id*46,192,46))
+        textpos.push([moves[i].name,x+96,y+8,2,
            PokeBattle_SceneConstants::MENUBASECOLOR,PokeBattle_SceneConstants::MENUSHADOWCOLOR])
       end
       ppcolors=[
@@ -417,9 +421,10 @@ class FightMenuButtons < BitmapSprite
         x=((i%2)==0) ? 4 : 192
         y=((i/2)==0) ? 6 : 48
         y+=UPPERGAP
-        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(192,moves[i].type*46,192,46))
-        self.bitmap.blt(416,20+UPPERGAP,@typebitmap.bitmap,Rect.new(0,moves[i].type*28,64,28))
-        textpos.push([_INTL("{1}",moves[i].name),x+96,y+8,2,
+        type_id=(move_types && move_types[i]) || moves[i].type
+        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(192,type_id*46,192,46))
+        self.bitmap.blt(416,20+UPPERGAP,@typebitmap.bitmap,Rect.new(0,type_id*28,64,28))
+        textpos.push([moves[i].name,x+96,y+8,2,
            PokeBattle_SceneConstants::MENUBASECOLOR,PokeBattle_SceneConstants::MENUSHADOWCOLOR])
         if moves[i].totalpp>0
           ppfraction=(4.0*moves[i].pp/moves[i].totalpp).ceil
@@ -434,8 +439,9 @@ class FightMenuButtons < BitmapSprite
         x=((i%2)==0) ? 4 : 192
         y=((i/2)==0) ? 6 : 48
         y+=UPPERGAP
-        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(0,moves[i].type*46,192,46))
-        textpos.push([_INTL("{1}",moves[i].name),x+96,y+12,2,
+        type_id=(move_types && move_types[i]) || moves[i].type
+        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(0,type_id*46,192,46))
+        textpos.push([moves[i].name,x+96,y+12,2,
            PokeBattle_SceneConstants::MENUBASECOLOR,PokeBattle_SceneConstants::MENUSHADOWCOLOR])
       end
       ppcolors=[
@@ -451,23 +457,21 @@ class FightMenuButtons < BitmapSprite
         x=((i%2)==0) ? 4 : 192
         y=((i/2)==0) ? 6 : 48
         y+=UPPERGAP
-        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(192,moves[i].type*46,192,46))
-        self.bitmap.blt(416,20+UPPERGAP,@typebitmap.bitmap,Rect.new(0,moves[i].type*28,64,28))
-        textpos.push([_INTL("{1}",moves[i].name),x+96,y+12,2,
+        type_id=(move_types && move_types[i]) || moves[i].type
+        self.bitmap.blt(x,y,@buttonbitmap.bitmap,Rect.new(192,type_id*46,192,46))
+        self.bitmap.blt(416,20+UPPERGAP,@typebitmap.bitmap,Rect.new(0,type_id*28,64,28))
+        textpos.push([moves[i].name,x+96,y+12,2,
            PokeBattle_SceneConstants::MENUBASECOLOR,PokeBattle_SceneConstants::MENUSHADOWCOLOR])
         if moves[i].totalpp>0
           ppfraction=(4.0*moves[i].pp/moves[i].totalpp).ceil
           textpos.push([_INTL("PP: {1}/{2}",moves[i].pp,moves[i].totalpp),
              448,50+UPPERGAP,2,ppcolors[(4-ppfraction)*2],ppcolors[(4-ppfraction)*2+1]])
         end
-      end
+      end      
     end
     pbDrawTextPositions(self.bitmap,textpos)
     if megaButton>0
       self.bitmap.blt(146,0,@megaevobitmap.bitmap,Rect.new(0,(megaButton-1)*46,96,46))
-    end
-    if zButton>0
-      self.bitmap.blt(146,0,@zmovebitmap.bitmap,Rect.new(0,(zButton-1)*46,96,46))
     end
   end
 end
@@ -476,6 +480,7 @@ end
 
 class PokemonBattlerSprite < RPG::Sprite
   attr_accessor :selected
+  attr_reader :battle_sprite_bitmap_path
 
   def initialize(doublebattle,index,viewport=nil)
     super(viewport)
@@ -491,6 +496,7 @@ class PokemonBattlerSprite < RPG::Sprite
     @spriteYExtra=0
     @spriteVisible=false
     @_iconbitmap=nil
+    @battle_sprite_bitmap_path=nil
     self.visible=false
   end
 
@@ -518,6 +524,7 @@ class PokemonBattlerSprite < RPG::Sprite
   def dispose
     @_iconbitmap.dispose if @_iconbitmap
     @_iconbitmap=nil
+    @battle_sprite_bitmap_path=nil
     self.bitmap=nil if !self.disposed?
     super
   end
@@ -536,14 +543,15 @@ class PokemonBattlerSprite < RPG::Sprite
   end
 
   def setPokemonBitmap(pokemon,back=false)
-    @_iconbitmap.dispose if @_iconbitmap
-    @_iconbitmap=pbLoadPokemonBitmap(pokemon,back)
-    self.bitmap=@_iconbitmap ? @_iconbitmap.bitmap : nil
+    setPokemonBitmapSpecies(pokemon,pokemon ? pokemon.species : nil,back)
   end
 
   def setPokemonBitmapSpecies(pokemon,species,back=false)
     @_iconbitmap.dispose if @_iconbitmap
-    @_iconbitmap=pbLoadPokemonBitmapSpecies(pokemon,species,back)
+    @battle_sprite_bitmap_path=nil
+    @_iconbitmap=pokemon ? pbLoadPokemonBitmapSpecies(pokemon,species,back) {|path|
+      @battle_sprite_bitmap_path=path if pokemon!="substitute"
+    } : nil
     self.bitmap=@_iconbitmap ? @_iconbitmap.bitmap : nil
   end
 
@@ -634,7 +642,7 @@ class PokemonDataBox < SpriteWrapper
   attr_reader :animatingHP
   attr_reader :animatingEXP
 
-  def initialize(battler,doublebattle,viewport=nil)
+  def initialize(battler,doublebattle,viewport=nil,battle)
     super(viewport)
     @explevel=0
     @battler=battler
@@ -654,24 +662,16 @@ class PokemonDataBox < SpriteWrapper
     else
       @spritebaseX=16
     end
-    if doublebattle
-      case @battler.index
-        when 0
-          @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battlePlayerBoxD")
-          @spriteX=PokeBattle_SceneConstants::PLAYERBOXD1_X
-          @spriteY=PokeBattle_SceneConstants::PLAYERBOXD1_Y
-        when 1 
-          @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battleFoeBoxD")
-          @spriteX=PokeBattle_SceneConstants::FOEBOXD1_X
-          @spriteY=PokeBattle_SceneConstants::FOEBOXD1_Y
-        when 2 
-          @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battlePlayerBoxD")
-          @spriteX=PokeBattle_SceneConstants::PLAYERBOXD2_X
-          @spriteY=PokeBattle_SceneConstants::PLAYERBOXD2_Y
-        when 3 
-          @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battleFoeBoxD")
-          @spriteX=PokeBattle_SceneConstants::FOEBOXD2_X
-          @spriteY=PokeBattle_SceneConstants::FOEBOXD2_Y
+    sideSize = battle ? battle.pbSideSize(@battler.index) : (doublebattle ? 2 : 1)
+    if sideSize > 1
+      if (@battler.index & 1) == 0
+        @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battlePlayerBoxD")
+      else
+        @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battleFoeBoxD")
+      end
+      @spriteX,@spriteY = PokeBattle_SceneConstants.pbDataBoxPosition(@battler.index, sideSize)
+      if @battler.issossmon && (@battler.index & 1) == 1 # SOS PLACEMENT HEALTH BAR
+        @spriteY+=28
       end
     else
       case @battler.index
@@ -682,7 +682,7 @@ class PokemonDataBox < SpriteWrapper
           @showhp=true
           @showexp=true
         when 1 
-#          if $game_switches[1500]
+#          if $game_switches[:Boss_Battle]
 #            @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/boss_bar")
 #          else
             @databox=AnimatedBitmap.new("Graphics/Pictures/Battle/battleFoeBoxS")
@@ -761,7 +761,7 @@ class PokemonDataBox < SpriteWrapper
   def aGetStage(i)
     if i == 3
       return -6 if @battler.pbOpposingSide.effects[PBEffects::LuckyChant] > 0
-      return 6 if @battler.effects[PBEffects::LaserFocus]
+      return 6 if @battler.effects[PBEffects::LaserFocus]>0 || @battler.effects[PBEffects::LockOnMove]
       return @battler.effects[PBEffects::FocusEnergy]
     else
       case i
@@ -988,7 +988,7 @@ class PokemonDataBox < SpriteWrapper
     end
     pbDrawTextPositions(self.bitmap,textpos)
     pbSetSmallFont(self.bitmap)
-    if (@battler.index&1)!=0 && $game_switches[1306]
+    if (@battler.index&1)!=0 && $game_switches[1906]
       textpos=[
          [_INTL("Lv???"),@spritebaseX+202,8,true,base,shadow]
       ]
@@ -1035,7 +1035,7 @@ class PokemonDataBox < SpriteWrapper
          Rect.new(0,(@battler.status-1)*16,44,16))
     end
     hpGaugeSize=PokeBattle_SceneConstants::HPGAUGESIZE
-#    if $game_switches[1500] && !((@battler.index&1)==0)
+#    if $game_switches[:Boss_Battle] && !((@battler.index&1)==0)
 #      hpGaugeSize=240
 #    end
     hpgauge=@battler.totalhp==0 ? 0 : (self.hp*hpGaugeSize/@battler.totalhp)
@@ -1043,6 +1043,13 @@ class PokemonDataBox < SpriteWrapper
     hpzone=0
     hpzone=1 if self.hp<=(@battler.totalhp/2).floor
     hpzone=2 if self.hp<=(@battler.totalhp/4).floor
+    shieldhp=@battler.pbShieldHP rescue 0
+    shieldgauge=0
+    if shieldhp && @battler.totalhp>0
+      shieldgauge=shieldhp*hpGaugeSize/@battler.totalhp
+      spaceleft=hpGaugeSize-hpgauge
+      shieldgauge=spaceleft if shieldgauge>spaceleft
+    end
     hpcolors=[
        PokeBattle_SceneConstants::HPCOLORGREENDARK,
        PokeBattle_SceneConstants::HPCOLORGREEN,
@@ -1054,7 +1061,7 @@ class PokemonDataBox < SpriteWrapper
     # fill with black (shows what the HP used to be)
     hpGaugeX=PokeBattle_SceneConstants::HPGAUGE_X
     hpGaugeY=PokeBattle_SceneConstants::HPGAUGE_Y
-#    if $game_switches[1500] && !((@battler.index&1)==0)
+#    if $game_switches[:Boss_Battle] && !((@battler.index&1)==0)
 #      hpGaugeY=25
 #    end
     if @animatingHP && self.hp>0
@@ -1064,6 +1071,12 @@ class PokemonDataBox < SpriteWrapper
     # fill with HP color
     self.bitmap.fill_rect(@spritebaseX+hpGaugeX,hpGaugeY,hpgauge,2,hpcolors[hpzone*2])
     self.bitmap.fill_rect(@spritebaseX+hpGaugeX,hpGaugeY+2,hpgauge,4,hpcolors[hpzone*2+1])
+    if shieldgauge>0
+      shieldcolor1=Color.new(120,120,120)
+      shieldcolor2=Color.new(80,80,80)
+      self.bitmap.fill_rect(@spritebaseX+hpGaugeX+hpgauge,hpGaugeY,shieldgauge,2,shieldcolor1)
+      self.bitmap.fill_rect(@spritebaseX+hpGaugeX+hpgauge,hpGaugeY+2,shieldgauge,4,shieldcolor2)
+    end
     if @showexp
       # fill with EXP color
       expGaugeX=PokeBattle_SceneConstants::EXPGAUGE_X
@@ -1159,7 +1172,7 @@ end
 
 
 def showShadow?(species)
-  metrics=load_data("Data/metrics.dat")
+  metrics=pbCachedData("Data/metrics.dat")
   return metrics[2][species]>0
 end
 
@@ -1174,7 +1187,7 @@ class PokeballSendOutAnimation
   STARTZOOM=0.125
 
 #### JERICHO - 001 - START  
-  def initialize(sprite,spritehash,pkmn,doublebattle,illusionpoke)
+  def initialize(sprite,spritehash,pkmn,doublebattle,illusionpoke,battle=nil)
 #### JERICHO - 001 - END
     @disposed=false
     @ballused=pkmn.pokemon ? pkmn.pokemon.ballused : 0
@@ -1183,12 +1196,9 @@ class PokeballSendOutAnimation
     @PokemonBattlerSprite.tone=Tone.new(248,248,248,248)
     @pokeballsprite=IconSprite.new(0,0,sprite.viewport)
     @pokeballsprite.setBitmap(sprintf("Graphics/Pictures/Battle/ball%02d",@ballused))
-    if (doublebattle && !($game_switches[1500]==true || $game_variables[246]==17))
-      @spritex=PokeBattle_SceneConstants::FOEBATTLERD1_X if pkmn.index==1 
-      @spritex=PokeBattle_SceneConstants::FOEBATTLERD2_X if pkmn.index==3
-    else
-      @spritex=PokeBattle_SceneConstants::FOEBATTLER_X 
-    end
+    foeSideSize = battle ? battle.pbSideSize(pkmn.index) : (doublebattle ? 2 : 1)
+    battlerPos = PokeBattle_SceneConstants.pbBattlerPosition(pkmn.index, foeSideSize)
+    @spritex=battlerPos[0]
     @spritey=0
 #### JERICHO - 001 - START     
     @illusionpoke = illusionpoke #ILLUSION
@@ -1198,15 +1208,8 @@ class PokeballSendOutAnimation
       @endspritey=adjustBattleSpriteY(sprite,pkmn.species,pkmn.index)
     end #ILLUSION
 #### JERICHO - 001 - END    
-    if doublebattle
-      @spritey=PokeBattle_SceneConstants::FOEBATTLERD1_Y if pkmn.index==1
-      @spritey=PokeBattle_SceneConstants::FOEBATTLERD2_Y if pkmn.index==3
-      @endspritey+=PokeBattle_SceneConstants::FOEBATTLERD1_Y if pkmn.index==1
-      @endspritey+=PokeBattle_SceneConstants::FOEBATTLERD2_Y if pkmn.index==3
-    else
-      @spritey=PokeBattle_SceneConstants::FOEBATTLER_Y
-      @endspritey+=PokeBattle_SceneConstants::FOEBATTLER_Y
-    end
+    @spritey=battlerPos[1]
+    @endspritey+=battlerPos[1]
     @spritehash=spritehash
     @pokeballsprite.x=@spritex-@pokeballsprite.bitmap.width/2
     @pokeballsprite.y=@spritey-@pokeballsprite.bitmap.height/2-4
@@ -1274,7 +1277,7 @@ class PokeballSendOutAnimation
       @spritehash["enemybase"].color=color
       @spritehash["playerbase"].color=color   
       @spritehash["battlebg"].color=color
-      for i in 0...4
+      for i in 0...6
         @spritehash["shadow#{i}"].color=color if @spritehash["shadow#{i}"]
       end
     end
@@ -1285,7 +1288,7 @@ class PokeballSendOutAnimation
       @spritehash["enemybase"].color=color
       @spritehash["playerbase"].color=color   
       @spritehash["battlebg"].color=color
-      for i in 0...4
+      for i in 0...6
         @spritehash["shadow#{i}"].color=color if @spritehash["shadow#{i}"]
       end
     end
@@ -1322,7 +1325,7 @@ class PokeballPlayerSendOutAnimation
   STARTZOOM=0.125
 
 #### JERICHO - 001 - START  
-  def initialize(sprite,spritehash,pkmn,doublebattle,illusionpoke)
+  def initialize(sprite,spritehash,pkmn,doublebattle,illusionpoke,battle)
 #### JERICHO - 001 - END
     @disposed=false
     @PokemonBattlerSprite=sprite
@@ -1330,12 +1333,9 @@ class PokeballPlayerSendOutAnimation
     @PokemonBattlerSprite.visible=false
     @PokemonBattlerSprite.tone=Tone.new(248,248,248,248)
     @spritehash=spritehash
-    if doublebattle
-      @spritex=PokeBattle_SceneConstants::PLAYERBATTLERD1_X if pkmn.index==0
-      @spritex=PokeBattle_SceneConstants::PLAYERBATTLERD2_X if pkmn.index==2
-    else
-      @spritex=PokeBattle_SceneConstants::PLAYERBATTLER_X
-    end
+    playerSideSize = battle ? battle.pbSideSize(pkmn.index) : (doublebattle ? 2 : 1)
+    battlerPos = PokeBattle_SceneConstants.pbBattlerPosition(pkmn.index, playerSideSize)
+    @spritex=battlerPos[0]
     @spritey=0
 #### JERICHO - 001 - START    
     @illusionpoke = illusionpoke #ILLUSION
@@ -1345,15 +1345,8 @@ class PokeballPlayerSendOutAnimation
       @endspritey=adjustBattleSpriteY(sprite,pkmn.species,pkmn.index)
     end #ILLUSION
 #### JERICHO - 001 - END    
-    if doublebattle
-      @spritey+=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y if pkmn.index==0
-      @spritey+=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y if pkmn.index==2
-      @endspritey+=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y if pkmn.index==0
-      @endspritey+=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y if pkmn.index==2
-    else
-      @spritey+=PokeBattle_SceneConstants::PLAYERBATTLER_Y
-      @endspritey+=PokeBattle_SceneConstants::PLAYERBATTLER_Y
-    end
+    @spritey+=battlerPos[1]
+    @endspritey+=battlerPos[1]
     @animdone=false
     @frame=0
   end
@@ -1530,7 +1523,8 @@ end
 def pokeballThrow(ball,shakes,critical,critsuccess,targetBattler,scene,battler,burst=-1,showplayer=false)
   balltype=pbGetBallType(ball)
   animtrainer=false
-  if showplayer && @sprites["player"].bitmap.width>@sprites["player"].bitmap.height
+  if showplayer && @sprites["player"].bitmap &&
+     @sprites["player"].bitmap.width>@sprites["player"].bitmap.height
     animtrainer=true
   end
   oldvisible=@sprites["shadow#{targetBattler}"].visible
@@ -1699,6 +1693,73 @@ end
 
 ####################################################
 
+module AzureBattlebackGraphics
+  ROOT="Graphics/Battlebacks/"
+  # These older field names do not have a matching background in the shipped art.
+  ALIASES={
+    "Burning"=>"Volcano", "Corrosive"=>"Poison", "Holy"=>"Ruin",
+    "AmethystCave"=>"CrystalCavern",
+    "ColosseumFieldPlaceholder"=>"GoldenArena",
+    "InfernalFieldPlaceholder"=>"GoldenArena"
+  }
+
+  def self.canonical_backdrop(backdrop)
+    return "IndoorA" unless backdrop.is_a?(String) && !backdrop.empty?
+    ALIASES.each_pair { |name,replacement| return replacement if name.casecmp?(backdrop) }
+    return backdrop
+  end
+
+  def self.first_available(paths)
+    paths.uniq.each do |path|
+      resolved=pbResolveBitmap(path)
+      return resolved if resolved
+    end
+    return nil
+  end
+
+  def self.paths(backdrop,environment,timenow=pbGetTimeNow)
+    backdrop=canonical_backdrop(backdrop)
+    time=if PBDayNight.isNight?(timenow)
+      "Night"
+    elsif PBDayNight.isEvening?(timenow)
+      "Eve"
+    else
+      ""
+    end
+    terrain=if environment==PBEnvironment::Grass || environment==PBEnvironment::TallGrass
+      "Grass"
+    elsif environment==PBEnvironment::Sand
+      "Sand"
+    elsif $PokemonGlobal && ($PokemonGlobal.surfing || $PokemonGlobal.swimming)
+      "Water"
+    elsif $PokemonGlobal && $PokemonGlobal.lavasurfing
+      "Volcano"
+    else
+      ""
+    end
+    background=first_available([ROOT+"battlebg"+backdrop+time,ROOT+"battlebg"+backdrop,
+      ROOT+"battlebgIndoorA"])
+    bases=["enemybase","playerbase"].map do |stem|
+      # Bases have their own optional terrain/time variants. Beach, Library and
+      # some other complete backgrounds deliberately have no separate bases.
+      first_available([ROOT+stem+backdrop+terrain+time,ROOT+stem+backdrop+terrain,
+        ROOT+stem+backdrop+time,ROOT+stem+backdrop])
+    end
+    return [background,*bases]
+  end
+
+  def self.resolve_path(path)
+    return path unless path && path.start_with?(ROOT)
+    stem_path=path.sub(AzureBitmapFiles::IMAGE_EXTENSION,"")
+    match=stem_path.match(/\A#{Regexp.escape(ROOT)}(battlebg|enemybase|playerbase)(.+)\z/i)
+    return path unless match
+    stem,backdrop=match.captures
+    stem=stem.downcase
+    resolved=pbResolveBitmap(ROOT+stem+canonical_backdrop(backdrop))
+    return resolved || (stem=="battlebg" ? pbResolveBitmap(ROOT+"battlebgIndoorA") : nil)
+  end
+end
+
 class PokeBattle_Scene
   attr_accessor :abortable
   attr_reader :viewport
@@ -1710,9 +1771,9 @@ class PokeBattle_Scene
 
   def initialize
     @battle=nil
-    @lastcmd=[0,0,0,0]
-    @lastmove=[0,0,0,0]
-    @pkmnwindows=[nil,nil,nil,nil]
+    @lastcmd=[]
+    @lastmove=[]
+    @pkmnwindows=[]
     @sprites={}
     @battlestart=true
     @messagemode=false
@@ -1722,21 +1783,36 @@ class PokeBattle_Scene
   
   # to update databox shield display every hit
   def pbUpdateShield(shield, index)
+    return false if !@battle.battlers[index]
+    @battle.battlers[index].pokemon.shieldCount = shield
     @sprites["battlebox#{index}"].shieldCount = shield
     @sprites["battlebox#{index}"].refresh
+    if @battle.battlers[index].lastAttacker
+      opponentindex = @battle.battlers[index].lastAttacker
+    else
+      opponentindex = @battle.battlers[index].pbOppositeOpposing.index
+    end
+    @battle.battlers[index].shieldsBrokenThisTurn[opponentindex] += 1
+    if @battle.battlers[index].capturable
+      if @battle.battlers[index].shieldCount==0
+        @battle.pbDisplayPaused(_INTL("{1}'s guard is low! Try capturing it!", @battle.battlers[index].pbThis))
+      end
+    end
   end
+
 
   # to update @battle.shieldCount in case mon enters as rift form
   # no shield due to transformation
   def pbUpdateBattleShield(index)
     @battle.shieldCount = @sprites["battlebox#{index}"].shieldCount
-    if @battle.shieldCount > 0
-      @battle.shieldSetup = 1
-    else
-      @battle.shieldSetup = -1
-    end
   end
   
+  
+  # to update @battle.shieldCount in case mon enters as rift form
+  # no shield due to transformation
+  def pbUpdateBattleShield(index)
+    @battle.shieldCount = @sprites["battlebox#{index}"].shieldCount
+  end
   
   def pbUpdate
     partyAnimationUpdate
@@ -1762,7 +1838,7 @@ class PokeBattle_Scene
   end
 
   def pbApplyBGSprite(sprite,filename)
-    @sprites[sprite].setBitmap(filename)
+    @sprites[sprite].setBitmap(AzureBattlebackGraphics.resolve_path(filename))
   end
   
   def pbShowWindow(windowtype)
@@ -2049,7 +2125,7 @@ class PokeBattle_Scene
     end       
     # Field Effect override from variable    
     if $game_variables[298] != 0
-      $feoverride = $game_variables[298]
+      $feoverride = pbFieldEffectID($game_variables[298]) #pk code
     end          
     # Field Effect - in battle
     if $fetempfield != 0
@@ -2182,6 +2258,10 @@ class PokeBattle_Scene
         backdrop="GoldenArena"
       elsif $feoverride == 45
         backdrop="GoldenArena"
+      elsif $feoverride == 46
+        backdrop="Beach"
+      elsif $feoverride == 47
+        backdrop="Library"
       else
         $fetempfield = 0
       end
@@ -2190,33 +2270,6 @@ class PokeBattle_Scene
     #End Field Effect stuff  END OF  UPDATE
     if $PokemonGlobal && $PokemonGlobal.nextBattleBack
       backdrop=$PokemonGlobal.nextBattleBack
-    end
-    # Choose bases
-    base=""
-    trialname=""
-    if environ==PBEnvironment::Grass || environ==PBEnvironment::TallGrass
-      trialname="Grass"
-    elsif environ==PBEnvironment::Sand
-      trialname="Sand"
-#    elsif $PokemonGlobal.surfing
-#      trialname="Water"
-    elsif $PokemonGlobal.lavasurfing
-      trialname="Volcano"
-    end
-    if pbResolveBitmap(sprintf("Graphics/Battlebacks/playerbase"+backdrop+trialname))
-      base=trialname
-    end
-    # Choose time of day
-    time=""
-    trialname=""
-    timenow=pbGetTimeNow
-    if PBDayNight.isNight?(timenow)
-      trialname="Night"
-    elsif PBDayNight.isEvening?(timenow)
-      trialname="Eve"
-    end
-    if pbResolveBitmap(sprintf("Graphics/Battlebacks/battlebg"+backdrop+trialname))
-      time=trialname
     end
     # Apply graphics  
     if $feoverride != 0
@@ -2355,6 +2408,10 @@ class PokeBattle_Scene
       fieldbd = 44
     elsif backdrop=="InfernalFieldPlaceholder"
       fieldbd = 45
+    elsif backdrop=="Beach"
+      fieldbd = 46
+    elsif backdrop=="Library"
+      fieldbd = 47
     else
       fieldbd = 0
     end
@@ -2362,13 +2419,20 @@ class PokeBattle_Scene
       fieldbd = 26
       backdrop = "MurkwaterSurface"
     end
-    if $PokemonGlobal.surfing
+    if $PokemonGlobal.surfing || $PokemonGlobal.swimming
+      fieldbd = 21
+      backdrop = "Water"
+    end
+	if $PokemonTemp.encounterType &&
+       ($PokemonTemp.encounterType==EncounterTypes::OldRod ||
+        $PokemonTemp.encounterType==EncounterTypes::GoodRod ||
+        $PokemonTemp.encounterType==EncounterTypes::SuperRod)
       fieldbd = 21
       backdrop = "Water"
     end
     #>>DemICE
     if $game_variables[708] != 0
-      fieldbd = $game_variables[708]
+      fieldbd = pbFieldEffectID($game_variables[708]) #pk code
       # Apply override
       if $feoverride == 0
         #    $fefieldeffect = $feoverride
@@ -2385,7 +2449,7 @@ class PokeBattle_Scene
         elsif fieldbd == 6
           backdrop="BigTop"
         elsif fieldbd == 7
-          backdrop="Volcano"
+          backdrop="Burning"
         elsif fieldbd == 8
           backdrop="Swamp"
         elsif fieldbd == 9
@@ -2433,7 +2497,7 @@ class PokeBattle_Scene
         elsif fieldbd == 28
           backdrop="SnowyMountain"
         elsif fieldbd == 29
-          backdrop="Ruin"
+          backdrop="Holy"
         elsif fieldbd == 30
           backdrop="Mirror"
         elsif fieldbd == 31
@@ -2466,20 +2530,22 @@ class PokeBattle_Scene
           backdrop="ColosseumFieldPlaceholder"
         elsif fieldbd == 45
           backdrop="InfernalFieldPlaceholder"
+        elsif fieldbd == 46
+          backdrop="Beach"
+        elsif fieldbd == 47
+          backdrop="Library"
         end 
         backdrop3 = backdrop
-        #$febackgroundstore = backdrop3
+        $febackgroundstore = backdrop3
       end        
     end  
     $fefieldeffect = fieldbd
     $febackup = $fefieldeffect
     $fefieldeffect = $feoverride if $feoverride != 0
     backdrop = backdrop3 if backdrop3
-    #$febackgroundstore = backdrop if !defined?($febackgroundstore)
+    $febackgroundstore = AzureBattlebackGraphics.canonical_backdrop(backdrop)
     # END
-    battlebg="Graphics/Battlebacks/battlebg"+backdrop+time
-    enemybase="Graphics/Battlebacks/enemybase"+backdrop+base+time
-    playerbase="Graphics/Battlebacks/playerbase"+backdrop+base+time
+    battlebg,enemybase,playerbase=AzureBattlebackGraphics.paths(backdrop,environ)
     pbAddPlane("battlebg",battlebg,@viewport)
     pbAddSprite("playerbase",
        PokeBattle_SceneConstants::PLAYERBASEX,
@@ -2542,10 +2608,10 @@ class PokeBattle_Scene
     if @sprites["partybarplayer"]
       @sprites["partybarplayer"].x+=Graphics.width-PokeBattle_SceneConstants::PLAYERPARTYBAR_X
     end
-      for i in 0...6
-        pbDisposeSprite(@sprites,"enemy#{i}") unless !oppside
-        pbDisposeSprite(@sprites,"player#{i}")
-      end    
+    for i in 0...6
+      pbDisposeSprite(@sprites,"enemy#{i}") unless !oppside
+      pbDisposeSprite(@sprites,"player#{i}")
+    end    
   end  
   
   # Shows the party line-ups appearing on-screen
@@ -2653,57 +2719,103 @@ class PokeBattle_Scene
   end
 
   def createPokemonDataBox(battler, doublebattle, viewport)
-    if @battle.opponent && (battler.index == 1 || battler.index == 3)
-      if (isBossPokemon?(@battle.party2[5]) && battler.pokemonIndex==5) || (isBossPokemon?(@battle.party2[4]) && battler.pokemonIndex==4)
-        @battle.bossfight = true
-        if $game_variables[704]>0
-          @battle.shieldCount = $game_variables[704]
-        else
-          @battle.shieldCount = 2
-        end
-        if (isBossPokemon?(@battle.party2[5]) && battler.pokemonIndex==5)
-          return BossPokemonDataBox.new(@battle.party2[5], doublebattle, viewport,battler.index,@battle)
-        elsif (isBossPokemon?(@battle.party2[4]) && battler.pokemonIndex==4)
-          return BossPokemonDataBox.new(@battle.party2[4], doublebattle, viewport,battler.index,@battle)
-        end
-      end
-      if isBossPokemon?(@battle.party2[0]) || isBossPokemonInRiftForm?(@battle.party2[0])
-        @battle.bossfight = true
-        if $game_variables[704]!=0
-          @battle.shieldCount = $game_variables[704]
-        else
-          @battle.shieldCount = 2
-        end
-        return BossPokemonDataBox.new(@battle.party2[0], doublebattle, viewport,battler.index,@battle)
-      end
+    if @battle.opponent && (battler.index & 1) == 1
       if battler.isbossmon 
-       @battle.bossfight = true
-       if $game_variables[704]!=0
-         @battle.shieldCount = $game_variables[704]
-       else
-         @battle.shieldCount = 2
-       end
-       return BossPokemonDataBox.new(@battle.party2[0], doublebattle, viewport,battler.index,@battle)
+        return BossPokemonDataBox.new(battler, doublebattle, viewport,battler.index,@battle)
       end
     elsif !@battle.opponent 
-      if ($game_switches[1500]==true || battler.isbossmon || @battle.raidbattle) && (battler.index == 1 || battler.index == 3)
-       @battle.bossfight = true
-       if $game_variables[704]!=0
-        @battle.shieldCount = $game_variables[704]
-       else
-        @battle.shieldCount = 2
-       end
-       return BossPokemonDataBox.new(@battle.party2[0], doublebattle, viewport,battler.index,@battle)
+      if (battler.isbossmon || @battle.raidbattle) && (battler.index & 1) == 1
+        return BossPokemonDataBox.new(battler, doublebattle, viewport,battler.index,@battle)
       end
     end
-    return PokemonDataBox.new(battler, doublebattle, viewport)
+    return PokemonDataBox.new(battler, doublebattle, viewport, @battle)
+  end
+
+  def pbSceneNumBattlers
+    return pbSceneActiveIndices.length
+  end
+
+  def pbSceneActiveIndices
+    return (@battle) ? @battle.activeBattlerIndices : [0,1]
+  end
+
+  def pbSceneBattlerPosition(index)
+    sideSize = @battle ? @battle.pbSideSize(index) : 1
+    return PokeBattle_SceneConstants.pbBattlerPosition(index, sideSize)
+  end
+
+  def pbSceneAvailableTargets(index, same_side = false, include_self = false, move = nil)
+    ret = []
+    attacker = @battle.battlers[index]
+    if same_side
+      @battle.eachSameSideBattler(index) do |battler|
+        next if battler.isFainted?
+        next if !include_self && battler.index == index
+        next if move && !@battle.pbMoveCanTargetInTriple?(attacker, battler, move)
+        ret.push(battler.index)
+      end
+    else
+      @battle.eachOtherSideBattler(index) do |battler|
+        next if battler.isFainted?
+        next if move && !@battle.pbMoveCanTargetInTriple?(attacker, battler, move)
+        ret.push(battler.index)
+      end
+    end
+    return ret
+  end
+
+  def pbShiftBattlers(index1,index2)
+    ["pokemon","shadow","battlebox"].each do |prefix|
+      key1 = "#{prefix}#{index1}"
+      key2 = "#{prefix}#{index2}"
+      @sprites[key1],@sprites[key2]=@sprites[key2],@sprites[key1]
+    end
+    pbRefreshShiftedBattler(index1)
+    pbRefreshShiftedBattler(index2)
+    pbRefresh
+  end
+
+  def pbRefreshShiftedBattler(index)
+    battler=@battle.battlers[index]
+    return if !battler
+    sideSize=@battle.pbSideSize(index)
+    battlerX,battlerY=PokeBattle_SceneConstants.pbBattlerPosition(index,sideSize)
+    pkmnsprite=@sprites["pokemon#{index}"]
+    if pkmnsprite
+      pkmnsprite.instance_variable_set(:@index,index)
+      pkmnsprite.x=battlerX-(pkmnsprite.width/2)
+      pkmnsprite.y=battlerY+adjustBattleSpriteY(pkmnsprite,battler.species,index)
+      pkmnsprite.z=@battle.pbIsOpposing?(index) ? (16-((index/2)*5)) : (21+((index/2)*5))
+      pkmnsprite.visible=!battler.isFainted?
+    end
+    shadow=@sprites["shadow#{index}"]
+    if shadow
+      shadow.x=battlerX
+      shadow.y=battlerY
+      shadow.x-=shadow.bitmap.width/2 if shadow.bitmap
+      shadow.y-=shadow.bitmap.height/2 if shadow.bitmap
+      shadow.visible=showShadow?(battler.species) && !battler.isFainted?
+    end
+    battlebox=@sprites["battlebox#{index}"]
+    if battlebox
+      boxX,boxY=PokeBattle_SceneConstants.pbDataBoxPosition(index,sideSize)
+      boxY+=28 if battler.issossmon && (index&1)==1
+      battlebox.instance_variable_set(:@battler,battler)
+      battlebox.instance_variable_set(:@spriteX,boxX)
+      battlebox.instance_variable_set(:@spriteY,boxY)
+      battlebox.x=boxX
+      battlebox.y=boxY
+      battlebox.refresh if battlebox.respond_to?(:refresh)
+      battlebox.visible=!battler.isFainted?
+    end
   end
 
   def pbStartBattle(battle)
     # Called whenever the battle begins
+    pbLoadBattleAnimations if battle.battlescene
     @battle=battle
-    @lastcmd=[0,0,0,0]
-    @lastmove=[0,0,0,0]
+    @lastcmd=Array.new(battle.maxBattlerIndex+1,0)
+    @lastmove=Array.new(battle.maxBattlerIndex+1,0)
     @showingplayer=true
     @showingenemy=true
     @sprites.clear
@@ -2785,10 +2897,9 @@ class PokeBattle_Scene
            PokeBattle_SceneConstants::FOETRAINER_Y,trainerfile,@viewport)
       end
     else
-      trainerfile="Graphics/Characters/trfront"
       pbAddSprite("trainer",
            PokeBattle_SceneConstants::FOETRAINER_X,
-           PokeBattle_SceneConstants::FOETRAINER_Y,trainerfile,@viewport)
+           PokeBattle_SceneConstants::FOETRAINER_Y,nil,@viewport)
     end
     if @sprites["trainer"].bitmap
       @sprites["trainer"].x-=(@sprites["trainer"].bitmap.width/2)
@@ -2800,31 +2911,17 @@ class PokeBattle_Scene
       @sprites["trainer2"].y-=@sprites["trainer2"].bitmap.height
       @sprites["trainer2"].z=7
     end
-    @sprites["shadow0"]=IconSprite.new(0,0,@viewport)
-    @sprites["shadow0"].z=3
-    pbAddSprite("shadow1",0,0,"Graphics/Pictures/Battle/battleShadow",@viewport)
-    @sprites["shadow1"].z=3
-    @sprites["shadow1"].visible=false
-    @sprites["pokemon0"]=PokemonBattlerSprite.new(battle.doublebattle,0,@viewport)
-    @sprites["pokemon0"].z=21
-    @sprites["pokemon1"]=PokemonBattlerSprite.new(battle.doublebattle,1,@viewport)
-    @sprites["pokemon1"].z=16
-    if battle.doublebattle
-      @sprites["shadow2"]=IconSprite.new(0,0,@viewport)
-      @sprites["shadow2"].z=3
-      pbAddSprite("shadow3",0,0,"Graphics/Pictures/Battle/battleShadow",@viewport)
-      @sprites["shadow3"].z=3
-      @sprites["shadow3"].visible=false
-      @sprites["pokemon2"]=PokemonBattlerSprite.new(battle.doublebattle,2,@viewport)
-      @sprites["pokemon2"].z=26 # Editing to see
-      @sprites["pokemon3"]=PokemonBattlerSprite.new(battle.doublebattle,3,@viewport)
-      @sprites["pokemon3"].z=11
-    end
-    @sprites["battlebox0"]=createPokemonDataBox(battle.battlers[0],battle.doublebattle,@viewport)
-    @sprites["battlebox1"]=createPokemonDataBox(battle.battlers[1],battle.doublebattle,@viewport)
-    if battle.doublebattle
-      @sprites["battlebox2"]=createPokemonDataBox(battle.battlers[2],battle.doublebattle,@viewport)
-      @sprites["battlebox3"]=createPokemonDataBox(battle.battlers[3],battle.doublebattle,@viewport)
+    pbSceneActiveIndices.each do |i|
+      if battle.pbIsOpposing?(i)
+        pbAddSprite("shadow#{i}",0,0,"Graphics/Pictures/Battle/battleShadow",@viewport)
+        @sprites["shadow#{i}"].visible=false
+      else
+        @sprites["shadow#{i}"]=IconSprite.new(0,0,@viewport)
+      end
+      @sprites["shadow#{i}"].z=3
+      @sprites["pokemon#{i}"]=PokemonBattlerSprite.new(battle.pbSideSize(i)>1,i,@viewport)
+      @sprites["pokemon#{i}"].z = battle.pbIsOpposing?(i) ? (16 - ((i/2)*5)) : (21 + ((i/2)*5))
+      @sprites["battlebox#{i}"]=createPokemonDataBox(battle.battlers[i],battle.pbSideSize(i)>1,@viewport)
     end
     pbAddSprite("messagebox",0,Graphics.height-96,"Graphics/Pictures/Battle/battleMessage",@viewport)
     @sprites["messagebox"].z=90
@@ -3013,30 +3110,151 @@ class PokeBattle_Scene
     end
   end
 
+  def pbIntroBoss(battle,sosmonindex=nil)
+    # Called on sos summon
+    @battle=battle
+    @lastcmd=Array.new(battle.maxBattlerIndex+1,0)
+    @lastmove=Array.new(battle.maxBattlerIndex+1,0)
+    if @battle.opponent
+      if @battle.opponent.is_a?(Array)
+        trainerfile=pbTrainerSpriteFile(@battle.opponent[1].trainertype)
+        pbAddSprite("trainer2",
+           PokeBattle_SceneConstants::FOETRAINERD2_X,
+           PokeBattle_SceneConstants::FOETRAINERD2_Y,trainerfile,@viewport)
+        trainerfile=pbTrainerSpriteFile(@battle.opponent[0].trainertype)
+        pbAddSprite("trainer",
+           PokeBattle_SceneConstants::FOETRAINERD1_X,
+           PokeBattle_SceneConstants::FOETRAINERD1_Y,trainerfile,@viewport)
+        @sprites["trainer2"].visible=false
+      else
+        trainerfile=pbTrainerSpriteFile(@battle.opponent.trainertype)
+        pbAddSprite("trainer",
+           PokeBattle_SceneConstants::FOETRAINER_X,
+           PokeBattle_SceneConstants::FOETRAINER_Y,trainerfile,@viewport)
+      end
+      @sprites["trainer"].visible=false
+    else
+      trainerfile="Graphics/Characters/trfront"
+      pbAddSprite("trainer",
+           PokeBattle_SceneConstants::FOETRAINER_X,
+           PokeBattle_SceneConstants::FOETRAINER_Y,trainerfile,@viewport)
+      @sprites["trainer"].visible=false
+    end
+    pbAddSprite("shadow3",0,0,"Graphics/Pictures/Battle/battleShadow",@viewport)
+    for i in @battle.battlers
+      battler = i if i.isbossmon
+    end
+    battlerIndex= battler.index
+    sosIndex = sosmonindex
+    # @sprites["shadow3"].z=3
+    @sprites["shadow3"].visible=false
+    species=@battle.party2[0].species
+    bossposition = battlerIndex==1 ? [PokeBattle_SceneConstants::FOEBATTLERD1_X,PokeBattle_SceneConstants::FOEBATTLERD1_Y] : [PokeBattle_SceneConstants::FOEBATTLERD2_X,PokeBattle_SceneConstants::FOEBATTLERD2_Y]
+    if sosIndex != 2
+      sosposition = sosIndex == 1 ? [PokeBattle_SceneConstants::FOEBATTLERD1_X,PokeBattle_SceneConstants::FOEBATTLERD1_Y] : [PokeBattle_SceneConstants::FOEBATTLERD2_X,PokeBattle_SceneConstants::FOEBATTLERD2_Y]
+    else
+      sosposition = [PokeBattle_SceneConstants::PLAYERBATTLERD2_X,PokeBattle_SceneConstants::PLAYERBATTLERD2_Y] 
+    end
+    @sprites["pokemon"+battlerIndex.to_s].x=bossposition[0]
+    @sprites["pokemon"+battlerIndex.to_s].x-=@sprites["pokemon"+battlerIndex.to_s].width/2 
+    @sprites["pokemon"+battlerIndex.to_s].y=bossposition[1]
+    @sprites["pokemon"+battlerIndex.to_s].y+=adjustBattleSpriteY(@sprites["pokemon"+battlerIndex.to_s],species,battlerIndex)
+    @sprites["shadow"+battlerIndex.to_s].x=bossposition[0]
+    @sprites["shadow"+battlerIndex.to_s].y=bossposition[1]
+    @sprites["shadow"+battlerIndex.to_s].x-=@sprites["shadow"+battlerIndex.to_s].bitmap.width/2 if @sprites["shadow"+battlerIndex.to_s].bitmap!=nil
+    @sprites["shadow"+battlerIndex.to_s].y-=@sprites["shadow"+battlerIndex.to_s].bitmap.height/2 if @sprites["shadow"+battlerIndex.to_s].bitmap!=nil
+    @sprites["shadow"+battlerIndex.to_s].visible=showShadow?(species)
+    if @battle.party2.length>=1
+        species=@battle.party2[-1].species
+        # another line to account for me running absolute BS for one battle; double check that the battler on the battler box is actually the battler on that index
+        @sprites["battlebox"+sosIndex.to_s].dispose if @sprites["battlebox"+sosIndex.to_s] && @sprites["battlebox"+sosIndex.to_s].battler != battle.battlers[sosIndex]
+        @sprites["battlebox"+sosIndex.to_s]=createPokemonDataBox(battle.battlers[sosIndex],battle.doublebattle,@viewport) if !@sprites["battlebox"+sosIndex.to_s] || @sprites["battlebox"+sosIndex.to_s].disposed?
+        @sprites["pokemon"+sosIndex.to_s]=PokemonBattlerSprite.new(battle.doublebattle,sosIndex,@viewport) if !@sprites["pokemon"+sosIndex.to_s]
+        if sosIndex == 2
+          @sprites["pokemon"+sosIndex.to_s].setPokemonBitmap(@battle.party2[-1],true)
+        else
+          @sprites["pokemon"+sosIndex.to_s].setPokemonBitmap(@battle.party2[-1],false)
+        end
+        @sprites["pokemon"+sosIndex.to_s].tone=Tone.new(-128,-128,-128,-128)
+        @sprites["pokemon"+sosIndex.to_s].x=sosposition[0]
+        @sprites["pokemon"+sosIndex.to_s].x-=@sprites["pokemon"+sosIndex.to_s].width/2 
+        @sprites["pokemon"+sosIndex.to_s].y=sosposition[1]
+        @sprites["pokemon"+sosIndex.to_s].y+=adjustBattleSpriteY(@sprites["pokemon"+sosIndex.to_s],species,sosIndex)
+        case sosIndex
+        when 1
+          @sprites["pokemon"+sosIndex.to_s].z=16 
+        when 2
+          @sprites["pokemon"+sosIndex.to_s].z=26 
+        when 3
+          @sprites["pokemon"+sosIndex.to_s].z=11
+        end
+        @sprites["pokemon"+sosIndex.to_s].visible=true
+        if sosIndex == 2
+          @sprites["shadow"+sosIndex.to_s]=IconSprite.new(0,0,@viewport) if !@sprites["shadow"+sosIndex.to_s]
+        end
+        @sprites["shadow"+sosIndex.to_s].x=sosposition[0]
+        @sprites["shadow"+sosIndex.to_s].y=sosposition[1]
+        @sprites["shadow"+sosIndex.to_s].x-=@sprites["shadow"+sosIndex.to_s].bitmap.width/2 if @sprites["shadow"+sosIndex.to_s].bitmap!=nil
+        @sprites["shadow"+sosIndex.to_s].y-=@sprites["shadow"+sosIndex.to_s].bitmap.height/2 if @sprites["shadow"+sosIndex.to_s].bitmap!=nil
+        @sprites["shadow"+sosIndex.to_s].visible=showShadow?(species)
+        trainersprite2=@sprites["pokemon"+sosIndex.to_s]
+    end
+    #################
+    appearspeed=12
+    (1+Graphics.width/appearspeed).times do
+      tobreak=true
+      if @viewport.rect.y>0
+        @viewport.rect.y-=appearspeed/2
+        @viewport.rect.y=0 if @viewport.rect.y<0
+        @viewport.rect.height+=appearspeed
+        @viewport.rect.height=Graphics.height if @viewport.rect.height>Graphics.height
+        tobreak=false
+      end
+      if !tobreak
+        for i in @sprites
+          next if i[1].nil?
+          i[1].ox=@viewport.rect.x
+          i[1].oy=@viewport.rect.y
+        end
+      end
+      pbGraphicsUpdate
+      Input.update
+      break if tobreak
+    end
+    # Play cry for wild Pokémon
+    pbPlayCry(@battle.party2[-1])          
+      @sprites["battlebox"+sosIndex.to_s].appear if @battle.party2.length>=2 
+      appearing=true
+      begin
+        pbGraphicsUpdate
+        Input.update
+        @sprites["battlebox"+sosIndex.to_s].update
+        @sprites["pokemon"+sosIndex.to_s].tone.red+=8 if @sprites["pokemon"+sosIndex.to_s].tone.red<0
+        @sprites["pokemon"+sosIndex.to_s].tone.blue+=8 if @sprites["pokemon"+sosIndex.to_s].tone.blue<0
+        @sprites["pokemon"+sosIndex.to_s].tone.green+=8 if @sprites["pokemon"+sosIndex.to_s].tone.green<0
+        @sprites["pokemon"+sosIndex.to_s].tone.gray+=8 if @sprites["pokemon"+sosIndex.to_s].tone.gray<0
+        appearing=(@sprites["battlebox"+sosIndex.to_s].appearing)
+      end while appearing
+      # Show shiny animation for wild Pokémon
+      if @battle.party2[-1].isShiny? && @battle.battlescene
+        pbCommonAnimation("Shiny",@battle.battlers[3],nil)
+      end
+  end
+
   def pbEndBattle(result)
     @abortable=false
     pbShowWindow(BLANK)
     # Fade out all sprites
-    pbBGMFade(1.0) if $game_switches[1404] != true #don't stop the music switch
+    pbBGMFade(1.0) if $game_switches[2100] != true #don't stop the music switch
     pbFadeOutAndHide(@sprites)
     pbDisposeSprites
   end
 
   def pbRecall(battlerindex)
     @briefmessage=false
+    origin=pbSceneBattlerPosition(battlerindex)[1]
     if @battle.pbIsOpposing?(battlerindex)
-      origin=PokeBattle_SceneConstants::FOEBATTLER_Y
-      if @battle.doublebattle
-        origin=PokeBattle_SceneConstants::FOEBATTLERD1_Y if battlerindex==1
-        origin=PokeBattle_SceneConstants::FOEBATTLERD2_Y if battlerindex==3
-      end
       @sprites["shadow#{battlerindex}"].visible=false
-    else
-      origin=PokeBattle_SceneConstants::PLAYERBATTLER_Y
-      if @battle.doublebattle
-        origin=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y if battlerindex==0
-        origin=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y if battlerindex==2
-      end
     end
     spritePoke=@sprites["pokemon#{battlerindex}"]
     picturePoke=PictureEx.new(spritePoke.z)
@@ -3081,43 +3299,48 @@ class PokeBattle_Scene
     end
     sendout=PokeballSendOutAnimation.new(@sprites["pokemon#{battlerindex}"],
        @sprites,@battle.battlers[battlerindex],@battle.doublebattle,
-       @battle.battlers[battlerindex].effects[PBEffects::Illusion]) #Illusion
+       @battle.battlers[battlerindex].effects[PBEffects::Illusion],@battle) #Illusion
        @sprites["pokemon#{battlerindex}"].opacity = 255
-    if !isBossPokemon?(battler)
+    if !@battle.battlers[battlerindex].isbossmon
 #### JERICHO - 001 - END 
-    loop do
-      pbGraphicsUpdate
-      pbInputUpdate
-      fadeanim.update if fadeanim
-      frame+=1    
-      if frame==1
-        @sprites["battlebox#{battlerindex}"].appear
+      if defined?(@sprites["battlebox#{battlerindex}"].shieldCount)
+        @sprites["battlebox#{battlerindex}"].visible=false
+        pbDisposeSprite(@sprites,["battlebox#{battlerindex}"])
+        @sprites["battlebox#{battlerindex}"]=createPokemonDataBox(@battle.battlers[battlerindex],@battle.doublebattle,@viewport)   
       end
-      if frame>=10
-        sendout.update
-      end
-      @sprites["battlebox#{battlerindex}"].update
-      break if (!fadeanim || fadeanim.animdone?) && sendout.animdone? &&
-        !@sprites["battlebox#{battlerindex}"].appearing
+      loop do
+        pbGraphicsUpdate
+        pbInputUpdate
+        fadeanim.update if fadeanim
+        frame+=1    
+        if frame==1
+          @sprites["battlebox#{battlerindex}"].appear
+        end
+        if frame>=10
+          sendout.update
+        end
+        @sprites["battlebox#{battlerindex}"].update
+        break if (!fadeanim || fadeanim.animdone?) && sendout.animdone? &&
+          !@sprites["battlebox#{battlerindex}"].appearing
       end 
     else
       @sprites["battlebox#{battlerindex}"].visible=false
       pbDisposeSprite(@sprites,["battlebox#{battlerindex}"])
       @sprites["battlebox#{battlerindex}"]=createPokemonDataBox(@battle.battlers[battlerindex],@battle.doublebattle,@viewport)   
       loop do
-      pbGraphicsUpdate
-      pbInputUpdate
-      fadeanim.update if fadeanim
-      frame+=1    
-      if frame==1
-        @sprites["battlebox#{battlerindex}"].appear
-      end
-      if frame>=10
-        sendout.update
-      end
-      @sprites["battlebox#{battlerindex}"].update
-      break if (!fadeanim || fadeanim.animdone?) && sendout.animdone? &&
-        !@sprites["battlebox#{battlerindex}"].appearing
+        pbGraphicsUpdate
+        pbInputUpdate
+        fadeanim.update if fadeanim
+        frame+=1    
+        if frame==1
+          @sprites["battlebox#{battlerindex}"].appear
+        end
+        if frame>=10
+          sendout.update
+        end
+        @sprites["battlebox#{battlerindex}"].update
+        break if (!fadeanim || fadeanim.animdone?) && sendout.animdone? &&
+          !@sprites["battlebox#{battlerindex}"].appearing
       end 
     end
 #### JERICHO - 001 - START        
@@ -3158,7 +3381,7 @@ class PokeBattle_Scene
     spriteBall.visible=false
     angle=0
     multiplier=1.0
-    if @battle.doublebattle
+    if @battle.doublebattle && @battle.sosbattle!=3
       multiplier=(battlerindex==0) ? 0.7 : 1.3
     end
     for coord in path
@@ -3184,7 +3407,7 @@ class PokeBattle_Scene
     end 
     sendout=PokeballPlayerSendOutAnimation.new(@sprites["pokemon#{battlerindex}"],
        @sprites,@battle.battlers[battlerindex],@battle.doublebattle,
-       @battle.battlers[battlerindex].effects[PBEffects::Illusion]) #Illusion
+       @battle.battlers[battlerindex].effects[PBEffects::Illusion],@battle) #Illusion
        @sprites["pokemon#{battlerindex}"].opacity = 255
 #### JERICHO - 001 - END     
     loop do
@@ -3262,7 +3485,7 @@ class PokeBattle_Scene
   end
 
   def pbResetCommandIndices
-    @lastcmd=[0,0,0,0]
+    @lastcmd=Array.new((@battle ? @battle.maxBattlerIndex + 1 : 4),0)
   end
 
   def pbResetMoveIndex(index)
@@ -3284,12 +3507,10 @@ class PokeBattle_Scene
   def pbCommandMenu(index)
     #shadowTrainer=(hasConst?(PBTypes,:SHADOW) && @battle.opponent)
     shadowTrainer = false
-    if @battle.battlers[0].isShadow?
-      shadowTrainer = true
-    end
-    if @battle.doublebattle && $Trainer.ablePokemonCount>1
-      if @battle.battlers[2].isShadow?
+    @battle.eachSameSideBattler(index) do |battler|
+      if battler.isShadow?
         shadowTrainer = true
+        break
       end
     end
     ret=pbCommandMenuEx(index,[
@@ -3297,13 +3518,13 @@ class PokeBattle_Scene
        _INTL("Fight"),
        _INTL("Bag"),
        _INTL("Pokémon"),
-       shadowTrainer ? _INTL("Call") : _INTL("Run")
+       shadowTrainer ? _INTL("Call") : _INTL("Run") #pk code
     ],(shadowTrainer ? 1 : 0))
     ret=4 if ret==3 && shadowTrainer   # Convert "Run" to "Call"
     return ret
   end
 
-  def pbCommandMenuEx(index,texts,mode=0)      # Mode: 0 - regular battle
+  def pbCommandMenuEx(index,texts,mode=0)     # Mode: 0 - regular battle
     pbShowWindow(COMMANDBOX)                   #       1 - Shadow Pokémon battle
     cw=@sprites["commandwindow"]               #       2 - Safari Zone
     cw.setTexts(texts)                         #       3 - Bug Catching Contest
@@ -3312,6 +3533,7 @@ class PokeBattle_Scene
     pbSelectBattler(index)
     pbRefresh
     loop do
+      goodbyeb=false
       pbGraphicsUpdate
       pbInputUpdate
       pbFrameUpdate(cw)
@@ -3330,17 +3552,20 @@ class PokeBattle_Scene
         cw.index+=2
       elsif Input.trigger?(Input::Y)  #Show Battle Stats feature made by DemICE
         statstarget=pbStatInfo(index)
-        return -1 if statstarget==-1      
-        if !pbInSafari?
-          pbShowBattleStats(statstarget)
-        end
+        pbShowBattleStats(statstarget) if statstarget!=-1
+        pbSelectBattler(index)
+        next #pk code
+      elsif Input.triggerex?(:M) #pk code
+        pbShowBattleFieldManual
+        pbSelectBattler(index)
+        next
       end
       if Input.trigger?(Input::C)   # Confirm choice
         pbPlayDecisionSE()
         ret=cw.index
         @lastcmd[index]=ret
         return ret
-      elsif Input.trigger?(Input::B) && index==2 #&& @lastcmd[0]!=2 # Cancel #Commented out for cancelling switches in doubles
+      elsif Input.trigger?(Input::B) && @battle.pbSidePosition(index)>0 && !goodbyeb
         pbPlayDecisionSE()
         return -1
       end
@@ -3352,6 +3577,7 @@ class PokeBattle_Scene
     pbShowWindow(FIGHTBOX)
     cw = @sprites["fightwindow"]
     battler=@battle.battlers[index]
+    battler.pbDisableTributeDraco if battler.tributeDracoActive
     cw.battler=battler
     lastIndex=@lastmove[index]
     if battler.moves[lastIndex].id!=0
@@ -3360,9 +3586,10 @@ class PokeBattle_Scene
       cw.setIndex(0)
     end
     cw.megaButton=0
-    cw.megaButton=1 if (@battle.pbCanMegaEvolve?(index) && !@battle.pbCanZMove?(index))
+    draco_button=@battle.pbCanDracoTribute?(index)
+    cw.megaButton=1 if (@battle.pbCanMegaEvolve?(index) && !@battle.pbCanZMove?(index) && !draco_button)
     cw.zButton=0
-    cw.zButton=1 if @battle.pbCanZMove?(index)
+    cw.zButton=1 if @battle.pbCanZMove?(index) || draco_button
     pbSelectBattler(index)
     pbRefresh
     movesarray=[]
@@ -3378,6 +3605,7 @@ class PokeBattle_Scene
       end
     end
     loop do
+      goodbyeb=false
       pbGraphicsUpdate
       pbInputUpdate
       pbFrameUpdate(cw)
@@ -3392,30 +3620,45 @@ class PokeBattle_Scene
         pbPlayCursorSE() if cw.setIndex(cw.index+2)
       elsif Input.trigger?(Input::Y)  #Show Battle Stats feature made by DemICE
         statstarget=pbStatInfoF(index)
-        return -1 if statstarget==-1          
-        pbShowBattleStats(statstarget)
+        pbShowBattleStats(statstarget) if statstarget!=-1
+        pbSelectBattler(index)
+        next #pk code
+      elsif Input.triggerex?(:M) #pk code
+        pbShowBattleFieldManual
+        pbSelectBattler(index)
+        next
       end
       if Input.trigger?(Input::C)   # Confirm choice
         ret=cw.index
         if cw.zButton==2
-          for i in 0...4
-            battler.moves[i]=movesarray[i]
-            battler.moves[i].pp=movepp[i]
-            battler.moves[i].totalpp=movemaxpp[i]
-          end
-          if battler.pbCompatibleZMoveFromIndex?(ret)
-            pbPlayDecisionSE()     
-            @lastmove[index]=ret
-            return ret
-          else
-            @battle.pbDisplay(_INTL("{1} is not compatible with {2}!",PBMoves.getName(battler.moves[ret]),PBItems.getName(battler.item)))   
-            @lastmove[index]=cw.index     
+          if @battle.pbCanZMove?(index)
             for i in 0...4
               battler.moves[i]=movesarray[i]
               battler.moves[i].pp=movepp[i]
               battler.moves[i].totalpp=movemaxpp[i]
-            end     
-            return -1
+            end
+            if battler.pbCompatibleZMoveFromIndex?(ret)
+              pbPlayDecisionSE()
+              @lastmove[index]=ret
+              return ret
+            else
+              @battle.pbDisplay(_INTL("{1} is not compatible with {2}!",PBMoves.getName(battler.moves[ret]),PBItems.getName(battler.item)))
+              @lastmove[index]=cw.index
+              for i in 0...4
+                battler.moves[i]=movesarray[i]
+                battler.moves[i].pp=movepp[i]
+                battler.moves[i].totalpp=movemaxpp[i]
+              end
+              return -1
+            end
+          elsif @battle.pbCanDracoTribute?(index)
+            if ret!=0
+              @battle.pbDisplay(_INTL("Select the inscribed move to invoke the Draco Tribute!"))
+              next
+            end
+            pbPlayDecisionSE()
+            @lastmove[index]=ret
+            return ret
           end
         else
           for i in 0...4
@@ -3427,15 +3670,7 @@ class PokeBattle_Scene
           @lastmove[index]=ret   
           return ret
         end          
-      elsif Input.trigger?(Input::X)   # Use Mega Evolution 
-        if @battle.pbCanMegaEvolve?(index) && !pbIsZCrystal?(battler.item)
-          #
-          @battle.pbRegisterMegaEvolution(index)
-          
-          #battler.effects[PBEffects::WillMega]=true
-          cw.megaButton=2
-          pbPlayDecisionSE()
-        end
+      elsif Input.trigger?(Input::X)   # Use Mega Evolution / Z Move / Draco Tribute
         if @battle.pbCanZMove?(index)  # Use Z Move
           @battle.pbRegisterZMove(index)
           if cw.zButton!=2
@@ -3450,16 +3685,36 @@ class PokeBattle_Scene
             cw.zButton=1
           end
           pbPlayDecisionSE()
+        elsif @battle.pbCanDracoTribute?(index)
+          if cw.zButton!=2
+            draco_moves=@battle.pbRegisterDracoTribute(index,true)
+            next if !draco_moves
+            movesarray=draco_moves
+            cw.zButton=2
+          else
+            for i in 0...4
+              battler.moves[i]=movesarray[i]
+              battler.moves[i].pp=movepp[i]
+              battler.moves[i].totalpp=movemaxpp[i]
+            end
+            battler.pbDisableTributeDraco if battler.respond_to?(:pbDisableTributeDraco)
+            cw.zButton=1
+          end
+          pbPlayDecisionSE()
+        elsif @battle.pbCanMegaEvolve?(index) && !pbIsZCrystal?(battler.item)
+          @battle.pbRegisterMegaEvolution(index)
+          cw.megaButton=2
+          pbPlayDecisionSE()
         end        
-      elsif Input.trigger?(Input::B)   # Cancel fight menu
+      elsif Input.trigger?(Input::B) && !goodbyeb  # Cancel fight menu
         @lastmove[index]=cw.index
         for i in 0...4
           battler.moves[i]=movesarray[i]
           battler.moves[i].pp=movepp[i]
           battler.moves[i].totalpp=movemaxpp[i]
         end  
+        battler.pbDisableTributeDraco if battler.respond_to?(:pbDisableTributeDraco)
         battler.effects[PBEffects::Attacking]=false
-        battler.effects[PBEffects::WillMega]=false
         pbPlayCancelSE()
         return -1
       end
@@ -3469,270 +3724,200 @@ class PokeBattle_Scene
 # Use this method to display the inventory
 # The return value is the item chosen, or 0 if the choice was canceled.
 def pbItemMenu(index)
+  PBDebug.log("[pbItemMenu called with index=#{index}]")
   ret=0
   retindex=-1
+  move_index=nil
   pkmnid=-1
-  endscene=true
-  oldsprites=pbFadeOutAndHide(@sprites)
-  itemscene=PokemonBag_Scene.new
-  itemscene.pbStartScene($PokemonBag)
-  loop do
-    item=itemscene.pbChooseItem
-    break if item==0
-    usetype=$ItemData[item][ITEMBATTLEUSE]
-    cmdUse=-1
-    commands=[]
-    if usetype==0
-      commands[commands.length]=_INTL("Cancel")
-    else
-      commands[cmdUse=commands.length]=_INTL("Use")
-      commands[commands.length]=_INTL("Cancel")
-    end
-    itemname=PBItems.getName(item)
-    command=itemscene.pbShowCommands(_INTL("{1} is selected.",itemname),commands)
-    if cmdUse>=0 && command==cmdUse
-      if (usetype==1 || usetype==3) 
-        if (($game_variables[200]==2) && @battle.opponent) && $game_switches[1409]==true
-          itemscene.pbDisplay(_INTL("Use of items in Trainer battles is not allowed on Intense mode."))
-        elsif ($game_variables[200]==2) && $game_switches[1500]==true && $game_switches[1409]==true
-          itemscene.pbDisplay(_INTL("Use of items in Boss battles is not allowed on Intense mode."))
-        else
-          modparty=[]
-          for i in 0...6
-            modparty.push(@battle.party1[@battle.partyorder[i]])
-          end
-          pkmnlist=PokemonScreen_Scene.new
-          pkmnscreen=PokemonScreen.new(pkmnlist,modparty)
-          itemscene.pbEndScene
-          pkmnscreen.pbStartScene(_INTL("Use on which Pokémon?"),@battle.doublebattle)
-          activecmd=pkmnscreen.pbChoosePokemon
-          pkmnid=@battle.partyorder[activecmd]
-          if activecmd!=-1 && !pbCanUseBattleItem(pkmnid, item)
-            pkmnscreen.pbDisplay(_INTL("It won't have any effect."))
-          else
-            if activecmd>=0 && pkmnid>=0 && ItemHandlers.hasBattleUseOnPokemon(item)
-              pkmnlist.pbEndScene
-              ret=item
-              retindex=pkmnid
-              endscene=false
-              break
-            end
-          end
-          pkmnlist.pbEndScene
-          itemscene.pbStartScene($PokemonBag)
+  belt_items=pbBattleBeltItems
+  PBDebug.log("[pbItemMenu initial: ret=#{ret}, retindex=#{retindex}]")
+
+  # Helper to get pokeballs from bag
+  getBallsFromBag = proc do
+    balls = []
+    if $PokemonBag
+      for pocket in $PokemonBag.pockets
+        next if !pocket
+        for slot in pocket
+          next if !slot
+          itm = slot[0]
+          qty = slot[1]
+          next if !itm || qty.to_i <= 0
+          next if !pbIsPokeBall?(itm)
+          balls << itm
         end
-      elsif (usetype==2 || usetype==4) 
-        if ($game_variables[200]==2 && $game_switches[1409]==true) && (@battle.opponent || $game_switches[1500]==true)
-          if pbIsPokeBall?(item)
-            if ItemHandlers.hasBattleUseOnBattler(item)
-              ret=item
-              retindex=index
-              break
-            end
-          else
-            itemscene.pbDisplay(_INTL("Use of items in trainer battles is not allowed on Intense mode."))
-          end
+      end
+      balls.uniq!
+    end
+    balls
+  end
+#  if belt_items.empty?
+#    pbDisplayMessage(_INTL("No belt items are available!"))
+#    pbFadeInAndShow(@sprites,oldsprites)
+#    return [ret,retindex]
+#  end
+  PBDebug.log("[pbItemMenu entering loop]")
+  loop do
+    PBDebug.log("[pbItemMenu loop iteration start, ret=#{ret}, retindex=#{retindex}]")
+    belt_items=pbBattleBeltItems
+
+	# Build commands list with belt items and pokeballs
+	commands = belt_items.map { |itm| _INTL("{1} (x{2})", PBItems.getName(itm), $PokemonBag.pbQuantity(itm)) }
+	item_mapping = belt_items.dup
+
+	# Add pokeballs directly to the menu
+	balls = getBallsFromBag.call
+	PBDebug.log("[Found #{balls.length} pokeballs for menu]")
+	for ball in balls
+	  commands << _INTL("{1} (x{2})", PBItems.getName(ball), $PokemonBag.pbQuantity(ball))
+	  item_mapping << ball
+	end
+
+	commands << _INTL("Cancel")
+	PBDebug.log("[pbItemMenu showing menu with #{belt_items.length} belt items and #{balls.length} balls]")
+	choice = pbShowCommands(_INTL("Choose an item."), commands, commands.length - 1)
+	PBDebug.log("[pbItemMenu user selected choice=#{choice}, total_items=#{item_mapping.length}]")
+
+	# Check if cancel was selected
+    if choice<0 || choice>=item_mapping.length
+      PBDebug.log("[Choice is cancel or invalid (#{choice}), breaking]")
+      break
+    end
+
+	# Get the selected item
+    item=item_mapping[choice]
+    PBDebug.log("[User selected item choice=#{choice}, item=#{item} (#{PBItems.getName(item)})]")
+    next if $PokemonBag.pbQuantity(item)<=0
+    usetype=$ItemData[item][ITEMBATTLEUSE]
+    PBDebug.log("[Item usetype=#{usetype}]")
+    next if usetype==0
+    if (usetype==1 || usetype==3)
+      if (($game_variables[:Difficulty_Mode]==2) && @battle.opponent) && $game_switches[1493]
+        pbDisplayMessage(_INTL("Use of items in Trainer battles is not allowed on Intense mode."))
+      elsif ($game_variables[:Difficulty_Mode]==2) && @battle.isBossBattle? && $game_switches[1493]
+        pbDisplayMessage(_INTL("Use of items in Boss battles is not allowed on Intense mode."))
+      else
+        modparty=[]
+        for i in 0...6
+          modparty.push(@battle.party1[@battle.partyorder[i]])
+        end
+        pkmnlist=PokemonScreen_Scene.new
+        pkmnscreen=PokemonScreen.new(pkmnlist,modparty)
+        pkmnscreen.pbStartScene(_INTL("Use on which Pokémon?"),@battle.doublebattle)
+        activecmd=pkmnscreen.pbChoosePokemon
+        pkmnid=@battle.partyorder[activecmd] if activecmd && activecmd>=0
+        if activecmd!=-1 && !pbCanUseBattleItem(pkmnid, item)
+          pkmnscreen.pbDisplay(_INTL("It won't have any effect."))
         else
-          if ItemHandlers.hasBattleUseOnBattler(item)
+          if activecmd && activecmd>=0 && pkmnid && ItemHandlers.hasBattleUseOnPokemon(item)
+            pkmnlist.pbEndScene
+            if ItemHandlers.single_move_pp_item?(item)
+              pokemon=@battle.party1[pkmnid]
+              move_index=pbChooseMove(pokemon,_INTL("Restore which move?"))
+              next if move_index<0
+              move=pokemon.moves[move_index]
+              if !move || move.id==0 || move.pp>=move.totalpp
+                pbDisplayMessage(_INTL("It won't have any effect."))
+                next
+              end
+            end
             ret=item
-            retindex=index
+            retindex=pkmnid
             break
           end
         end
+        pkmnlist.pbEndScene
+      end
+    elsif (usetype==2 || usetype==4)
+      if $game_switches[1493] && (@battle.opponent || @battle.isBossBattle?)
+        if pbIsPokeBall?(item)
+          pbDisplayMessage(_INTL("You can't use items."))
+		  next
+        end
+      end
+	  if pbIsPokeBall?(item)
+		PBDebug.log("[Item is pokeball from belt, setting ret=#{item}, retindex=#{index}]")
+		ret = item
+		retindex = index
+        break
+      end
+      if ItemHandlers.hasBattleUseOnBattler(item)
+        retindex=index
+        if [:RESETURGE,:ABILITYURGE,:ITEMURGE,:ITEMDROP].any? { |name| isConst?(item,PBItems,name) }
+          allies=@battle.battlers[index].sameSideLivingBattlers(true)
+          if allies.length>1
+            choices=allies.map(&:name)
+            choices.push(_INTL("Cancel"))
+            selection=pbShowCommands(_INTL("Use on which Pokémon?"),choices,choices.length-1)
+            next if selection<0 || selection>=allies.length
+            retindex=allies[selection].index
+          end
+        end
+        ret=item
+        break
       end
     end
   end
+  PBDebug.log("[pbItemMenu exited loop, ret=#{ret}, retindex=#{retindex}]")
+  pbShowWindow(BLANK)
+  pbSetMessageMode(false)
+  pbShowWindow(BLANK)
+  pbSetMessageMode(false)
+  PBDebug.log("[pbItemMenu returning ret=#{ret}, retindex=#{retindex}]")
   if ret > 0
-    pbConsumeItemInBattle($PokemonBag,ret) 
+    PBDebug.log("[Item name: #{PBItems.getName(ret)}, isPokeBall: #{pbIsPokeBall?(ret)}]")
   end
-  itemscene.pbEndScene if endscene
-  pbFadeInAndShow(@sprites,oldsprites)
-  return [ret,retindex]
+  return [ret,retindex,move_index]
 end
 
 # Tests whether or not the battle item will have any effect  
-  def pbCanUseBattleItem(pkmnid, item) 
-      pokemon = @battle.party1[pkmnid]
-      #battler = @battle.battlers[pkmnid]
-      battler = false
-      for i in @battle.battlers
-        moncheck = i.pokemon
-        if pokemon == moncheck
-          battler = i
-        end
-      end
-    if battler && battler.effects[PBEffects::Embargo]>0
+  def pbCanUseBattleItem(pkmnid,item)
+    return false if !pkmnid || pkmnid<0 || !ItemHandlers.hasBattleUseOnPokemon(item)
+    pokemon=@battle.party1[pkmnid]
+    return false if !pokemon || pokemon.isEgg?
+    battler=@battle.battlers.find do |active|
+      active && active.pokemon.equal?(pokemon)
+    end
+    if battler && (battler.effects[PBEffects::Embargo]>0 ||
+                   battler.effects[PBEffects::MultiTurnAttack]==PBMoves::BINDINGWORD)
       return false
-    end       
-    if  pokemon.hp < pokemon.totalhp && pokemon.hp>0 &&
-        (isConst?(item,PBItems,:POTION)      ||
-         isConst?(item,PBItems,:SUPERPOTION) ||
-         isConst?(item,PBItems,:CHINESEFOOD) ||
-         isConst?(item,PBItems,:ULTRAPOTION) ||
-         isConst?(item,PBItems,:HYPERPOTION) ||
-         isConst?(item,PBItems,:MAXPOTION) ||
-         isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:BERRYJUICE) ||
-         isConst?(item,PBItems,:RAGECANDYBAR) ||
-         isConst?(item,PBItems,:SWEETHEART) ||
-         isConst?(item,PBItems,:FRESHWATER) ||
-         isConst?(item,PBItems,:SODAPOP) ||
-         isConst?(item,PBItems,:LEMONADE) ||
-         isConst?(item,PBItems,:MOOMOOMILK) ||
-         isConst?(item,PBItems,:ENERGYPOWDER) ||
-         isConst?(item,PBItems,:ENERGYROOT) ||
-         isConst?(item,PBItems,:ORANBERRY) ||
-         isConst?(item,PBItems,:SITRUSBERRY) ||
-         isConst?(item,PBItems,:CHOCOLATEIC) ||
-         isConst?(item,PBItems,:VANILLAIC) ||
-         isConst?(item,PBItems,:STRAWBIC) ||
-         isConst?(item,PBItems,:STRAWCAKE) ||
-         isConst?(item,PBItems,:BLUEMIC))
-           return true
     end
-    if  pokemon.status == PBStatuses::POISON &&
-        (isConst?(item,PBItems,:ANTIDOTE) ||
-         isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:PECHABERRY) ||
-         isConst?(item,PBItems,:PEPPERMINT) ||
-         isConst?(item,PBItems,:FULLHEAL) ||
-         isConst?(item,PBItems,:LAVACOOKIE) ||
-         isConst?(item,PBItems,:OLDGATEAU) ||
-         isConst?(item,PBItems,:CASTELIACONE) ||
-         isConst?(item,PBItems,:HEALPOWDER) ||
-         isConst?(item,PBItems,:LUMBERRY) ||
-         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
-         isConst?(item,PBItems,:RAZZTART) ||
-         isConst?(item,PBItems,:BIGMALASADA))              
-           return true
+
+    healing=[:POTION,:SUPERPOTION,:CHINESEFOOD,:ULTRAPOTION,:HYPERPOTION,:MAXPOTION,
+             :FULLRESTORE,:BERRYJUICE,:RAGECANDYBAR,:SWEETHEART,:FRESHWATER,:SODAPOP,
+             :LEMONADE,:MOOMOOMILK,:ENERGYPOWDER,:ENERGYROOT,:ORANBERRY,:SITRUSBERRY,
+             :CHOCOLATEIC,:VANILLAIC,:STRAWBIC,:STRAWCAKE,:BLUEMIC,:CHESTNUT]
+    if pokemon.hp>0 && pokemon.hp<pokemon.totalhp && healing.any? { |name| isConst?(item,PBItems,name) }
+      return true
     end
-    if  pokemon.status == PBStatuses::PARALYSIS &&
-        (isConst?(item,PBItems,:PARLYZHEAL) ||
-         isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:CHERIBERRY) ||
-         isConst?(item,PBItems,:CHEWINGGUM) ||
-         isConst?(item,PBItems,:FULLHEAL) ||
-         isConst?(item,PBItems,:LAVACOOKIE) ||
-         isConst?(item,PBItems,:OLDGATEAU) ||
-         isConst?(item,PBItems,:CASTELIACONE) ||
-         isConst?(item,PBItems,:HEALPOWDER) ||
-         isConst?(item,PBItems,:LUMBERRY) ||
-         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
-         isConst?(item,PBItems,:RAZZTART) ||
-         isConst?(item,PBItems,:BIGMALASADA))
-           return true
+    revives=[:REVIVE,:MAXREVIVE,:FUNNELCAKE,:REVIVALHERB,:COTTONCANDY,:HERBALTEA]
+    if pokemon.hp<=0
+      invalid_form=[PBSpecies::PARAS,PBSpecies::PARASECT].include?(pokemon.species) && pokemon.form==2
+      return !invalid_form && revives.any? { |name| isConst?(item,PBItems,name) }
     end
-    if  pokemon.status == PBStatuses::BURN &&
-        (isConst?(item,PBItems,:BURNHEAL) ||
-         isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:RAWSTBERRY) ||
-         isConst?(item,PBItems,:SALTWATERTAFFY) ||
-         isConst?(item,PBItems,:FULLHEAL) ||
-         isConst?(item,PBItems,:LAVACOOKIE) ||
-         isConst?(item,PBItems,:OLDGATEAU) ||
-         isConst?(item,PBItems,:CASTELIACONE) ||
-         isConst?(item,PBItems,:HEALPOWDER) ||
-         isConst?(item,PBItems,:LUMBERRY) ||
-         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
-         isConst?(item,PBItems,:RAZZTART) ||
-         isConst?(item,PBItems,:BIGMALASADA))
-           return true
+
+    universal=[:FULLRESTORE,:FULLHEAL,:LAVACOOKIE,:OLDGATEAU,:CASTELIACONE,:HEALPOWDER,
+               :LUMBERRY,:LUMIOSEGALETTE,:RAZZTART,:BIGMALASADA]
+    cures={
+      PBStatuses::POISON=>[:ANTIDOTE,:PECHABERRY,:PEPPERMINT],
+      PBStatuses::PARALYSIS=>[:PARLYZHEAL,:CHERIBERRY,:CHEWINGGUM],
+      PBStatuses::BURN=>[:BURNHEAL,:RAWSTBERRY,:SALTWATERTAFFY],
+      PBStatuses::SLEEP=>[:AWAKENING,:CHESTOBERRY,:POPROCKS,:BLUEFLUTE,:POKEFLUTE],
+      PBStatuses::FROZEN=>[:ICEHEAL,:ASPEARBERRY,:REDHOTS],
+      PBStatuses::CRUSHED=>[:LEVIABERRY]
+    }
+    if pokemon.status!=0 && (universal+cures.fetch(pokemon.status,[])).any? { |name| isConst?(item,PBItems,name) }
+      return true
     end
-    if  pokemon.status == PBStatuses::SLEEP &&
-        (isConst?(item,PBItems,:AWAKENING) ||
-         isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:CHESTOBERRY) ||
-         isConst?(item,PBItems,:POPROCKS) ||
-         isConst?(item,PBItems,:FULLHEAL) ||
-         isConst?(item,PBItems,:LAVACOOKIE) ||
-         isConst?(item,PBItems,:OLDGATEAU) ||
-         isConst?(item,PBItems,:CASTELIACONE) ||
-         isConst?(item,PBItems,:HEALPOWDER) ||
-         isConst?(item,PBItems,:LUMBERRY) ||
-         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
-         isConst?(item,PBItems,:RAZZTART) ||
-         isConst?(item,PBItems,:BIGMALASADA))
-           return true
+    if battler && battler.effects[PBEffects::Confusion]>0 &&
+       (universal+[:PERSIMBERRY,:YELLOWFLUTE]).any? { |name| isConst?(item,PBItems,name) }
+      return true
     end
-    if  pokemon.status == PBStatuses::FROZEN &&
-        (isConst?(item,PBItems,:ICEHEAL) ||
-         isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:ASPEARBERRY) ||
-         isConst?(item,PBItems,:REDHOTS) ||
-         isConst?(item,PBItems,:FULLHEAL) ||
-         isConst?(item,PBItems,:LAVACOOKIE) ||
-         isConst?(item,PBItems,:OLDGATEAU) ||
-         isConst?(item,PBItems,:CASTELIACONE) ||
-         isConst?(item,PBItems,:HEALPOWDER) ||
-         isConst?(item,PBItems,:LUMBERRY) ||
-         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
-         isConst?(item,PBItems,:RAZZTART) ||
-         isConst?(item,PBItems,:BIGMALASADA))
-           return true
+    return !!(battler && battler.effects[PBEffects::Attract]>=0) if isConst?(item,PBItems,:REDFLUTE)
+    return !!(battler && battler.pbShieldHP<battler.totalhp) if isConst?(item,PBItems,:COCONBERRY)
+    if ItemHandlers.single_move_pp_item?(item) || [:ELIXIR,:MAXELIXIR,:HOPOBERRY].any? { |name| isConst?(item,PBItems,name) }
+      return pokemon.moves.any? { |move| move && move.id>0 && move.pp<move.totalpp }
     end
-    if  battler &&  battler.effects[PBEffects::Confusion]>0 &&
-        (isConst?(item,PBItems,:FULLRESTORE) ||
-         isConst?(item,PBItems,:PERSIMBERRY) ||
-         isConst?(item,PBItems,:FULLHEAL) ||
-         isConst?(item,PBItems,:LAVACOOKIE) ||
-         isConst?(item,PBItems,:OLDGATEAU) ||
-         isConst?(item,PBItems,:CASTELIACONE) ||
-         isConst?(item,PBItems,:HEALPOWDER) ||
-         isConst?(item,PBItems,:LUMBERRY) ||
-         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
-         isConst?(item,PBItems,:RAZZTART) ||
-         isConst?(item,PBItems,:BIGMALASADA))
-           return true
-    end
-    if  pokemon.hp<=0 && !((pokemon.species==PBSpecies::PARAS && pokemon.form==2) || (pokemon.species==PBSpecies::PARASECT && pokemon.form==2))
-        (isConst?(item,PBItems,:REVIVE) ||
-         isConst?(item,PBItems,:MAXREVIVE) ||
-         isConst?(item,PBItems,:FUNNELCAKE) ||
-         isConst?(item,PBItems,:REVIVALHERB) ||
-         isConst?(item,PBItems,:COTTONCANDY) ||
-         isConst?(item,PBItems,:HERBALTEA))              
-           return true
-    end
-     if (isConst?(item,PBItems,:ETHER) ||
-         isConst?(item,PBItems,:MAXETHER) ||
-         isConst?(item,PBItems,:ELIXIR) ||
-         isConst?(item,PBItems,:MAXELIXIR) ||
-         isConst?(item,PBItems,:LEPPABERRY))
-           ppcheck = false
-           for i in pokemon.moves 
-             if i.pp != i.totalpp  
-              if (isConst?(item,PBItems,:ETHER) ||
-                  isConst?(item,PBItems,:LEPPABERRY)) 
-                  move=pbChooseMove(pokemon,_INTL("Restore which move?"))
-                   if move>=0
-                     if pbBattleRestorePP(pokemon,battler,move,10)==0
-                        ppcheck=false
-                     else
-                        return true #ppcheck=true
-                     end                        
-                   else
-                      ppcheck=false
-                   end                      
-              elsif isConst?(item,PBItems,:MAXETHER)
-                  move=pbChooseMove(pokemon,_INTL("Restore which move?"))
-                   if move>=0
-                     if pbBattleRestorePP(pokemon,battler,move,pokemon.moves[move].totalpp-pokemon.moves[move].pp)==0
-                        ppcheck=false
-                     else
-                        return true #ppcheck=true
-                     end                        
-                   else
-                      ppcheck=false
-                   end 
-              else                      
-               ppcheck = true
-              end             
-             end
-           end  
-           return ppcheck
-     end
-      
-         
     return false
   end
   
@@ -3765,38 +3950,30 @@ end
   end
 
   def pbSelectBattler(index,selectmode=1)
-    numwindows=@battle.doublebattle ? 4 : 2
-    for i in 0...numwindows
+    pbSceneActiveIndices.each do |i|
       sprite=@sprites["battlebox#{i}"]
+      next if !sprite
       sprite.selected=(i==index) ? selectmode : 0
       sprite=@sprites["pokemon#{i}"]
+      next if !sprite
       sprite.selected=(i==index) ? selectmode : 0
     end
   end
 
   def pbFirstTarget(index)
-    for i in 0...4
-      if i!=index && !@battle.battlers[i].isFainted? && 
-         @battle.battlers[index].pbIsOpposing?(i)
-        return i
-      end  
-    end
-    return -1
+    targets = pbSceneAvailableTargets(index,false)
+    return (targets.length > 0) ? targets[0] : -1
   end
 
   def pbAcupressureTarget(index)
-    for i in 0...4
-      if (index&1)==(i&1) && !@battle.battlers[i].isFainted? 
-         !@battle.battlers[index].pbIsOpposing?(i)
-        return i
-      end  
-    end
-    return -1
+    targets = pbSceneAvailableTargets(index,true,true)
+    return (targets.length > 0) ? targets[0] : -1
   end  
   
   def pbUpdateSelected(index)
-    numwindows=@battle.doublebattle ? 4 : 2
-    for i in 0...numwindows
+    pbSceneActiveIndices.each do |i|
+      next if !@sprites["battlebox#{i}"]
+      next if !@sprites["pokemon#{i}"]
       if i==index
         @sprites["battlebox#{i}"].selected=2
         @sprites["pokemon#{i}"].selected=2
@@ -3813,10 +3990,17 @@ end
 # for certain moves in double battles.
   def pbChooseTarget(index)
     pbShowWindow(FIGHTBOX)
-    curwindow=pbFirstTarget(index)
-    if curwindow==-1
-      raise RuntimeError.new(_INTL("No targets somehow..."))
+    targets=pbSceneSelectableMoveTargets(index,@battle.choices[index][2])
+    if targets.length == 0
+      return -1
     end
+    if !@battle.singleBattle? && !@battle.tripleBattle?
+      user_is_opposing=@battle.pbIsOpposing?(index)
+      opponents,allies=targets.partition { |target| @battle.pbIsOpposing?(target)!=user_is_opposing }
+      targets=opponents.sort_by { |target| pbSceneBattlerPosition(target).first }+allies
+    end
+    targetpos = 0
+    curwindow = targets[targetpos]
     loop do
       pbGraphicsUpdate
       pbInputUpdate
@@ -3831,169 +4015,71 @@ end
       end
       if curwindow>=0
         if Input.trigger?(Input::RIGHT) || Input.trigger?(Input::DOWN)
-          loop do
-            newcurwindow=3 if curwindow==0
-            newcurwindow=1 if curwindow==3
-            newcurwindow=2 if curwindow==1
-            newcurwindow=0 if curwindow==2
-            curwindow=newcurwindow
-            next if curwindow==index
-            break if !@battle.battlers[curwindow].isFainted?
-          end
+          targetpos=(targetpos+1)%targets.length
+          curwindow=targets[targetpos]
         elsif Input.trigger?(Input::LEFT) || Input.trigger?(Input::UP)
-          loop do 
-            newcurwindow=2 if curwindow==0
-            newcurwindow=1 if curwindow==2
-            newcurwindow=3 if curwindow==1
-            newcurwindow=0 if curwindow==3
-            curwindow=newcurwindow
-            next if curwindow==index
-            break if !@battle.battlers[curwindow].isFainted?
-          end
+          targetpos=(targetpos-1)%targets.length
+          curwindow=targets[targetpos]
         end
       end
     end
   end
 
+  def pbSceneSelectableMoveTargets(index,move)
+    if move && move.id==PBMoves::MINIMIZE
+      return [index]+pbSceneAvailableTargets(index,false,false,move)
+    end
+    mode=@battle.battlers[index].pbTarget(move) if move
+    targets=pbSceneAvailableTargets(index,mode==PBTargets::Partner,false,move)
+    targets.concat(pbSceneAvailableTargets(index,true,false,move)) if mode==PBTargets::SingleNonUser
+    return targets
+  end
+
 #>>>>DemICE entered the chat    
+  def pbSceneInspectTargets(index)
+    return pbSceneAvailableTargets(index,true,true)+pbSceneAvailableTargets(index)
+  end
+
   def StatInfoTarget(index)
-    for i in 0...4
-      if (index&1)==(i&1) && !@battle.battlers[i].isFainted? 
-        return i
-      end  
-    end
-    return -1
-  end 
-      
-  def pbStatInfo(index)
-    pbShowWindow(COMMANDBOX)
-    curwindow=StatInfoTarget(index)
-    if curwindow==-1
-      raise RuntimeError.new(_INTL("No targets somehow..."))
-    end
+    return pbSceneInspectTargets(index).first || -1
+  end
+
+  def pbStatInfo(index,window=COMMANDBOX)
+    targets=pbSceneInspectTargets(index)
+    return -1 if targets.empty?
+    pbShowWindow(window)
+    targetpos=0
     loop do
       pbGraphicsUpdate
       pbInputUpdate
+      curwindow=targets[targetpos]
       pbUpdateSelected(curwindow)
       if Input.trigger?(Input::C)
         pbUpdateSelected(-1)
-        statstarget=@battle.battlers[curwindow]
-        return statstarget
-      end
-      if Input.trigger?(Input::B)
+        return @battle.battlers[curwindow]
+      elsif Input.trigger?(Input::B)
         pbUpdateSelected(-1)
         return -1
-      end
-      if curwindow>=0
-        if Input.trigger?(Input::RIGHT)
-          loop do
-            newcurwindow=2 if curwindow==0
-            newcurwindow=0 if curwindow==3
-            newcurwindow=3 if curwindow==1
-            newcurwindow=1 if curwindow==2
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end
-        elsif Input.trigger?(Input::DOWN)
-          loop do 
-            newcurwindow=2 if curwindow==0
-            newcurwindow=0 if curwindow==2
-            newcurwindow=2 if curwindow==1
-            newcurwindow=0 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end  
-        elsif Input.trigger?(Input::LEFT)
-          loop do 
-            newcurwindow=3 if curwindow==0
-            newcurwindow=0 if curwindow==2
-            newcurwindow=2 if curwindow==1
-            newcurwindow=1 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end  
-        elsif Input.trigger?(Input::UP)
-          loop do 
-            newcurwindow=3 if curwindow==0
-            newcurwindow=1 if curwindow==2
-            newcurwindow=3 if curwindow==1
-            newcurwindow=1 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?                          
-          end
-        end
+      elsif Input.trigger?(Input::RIGHT) || Input.trigger?(Input::DOWN)
+        targetpos=(targetpos+1)%targets.length
+      elsif Input.trigger?(Input::LEFT) || Input.trigger?(Input::UP)
+        targetpos=(targetpos-1)%targets.length
       end
     end
-  end     
-  
+  end
+
   def pbStatInfoF(index)
-    pbShowWindow(FIGHTBOX)
-    curwindow=StatInfoTarget(index)
-    if curwindow==-1
-      raise RuntimeError.new(_INTL("No targets somehow..."))
-    end
-    loop do
-      pbGraphicsUpdate
-      pbInputUpdate
-      pbUpdateSelected(curwindow)
-      if Input.trigger?(Input::C)
-        pbUpdateSelected(-1)
-        statstarget=@battle.battlers[curwindow]
-        return statstarget
-      end
-      if Input.trigger?(Input::B)
-        pbUpdateSelected(-1)
-        return -1
-      end
-      if curwindow>=0
-        if Input.trigger?(Input::RIGHT)
-          loop do
-            newcurwindow=2 if curwindow==0
-            newcurwindow=0 if curwindow==3
-            newcurwindow=3 if curwindow==1
-            newcurwindow=1 if curwindow==2
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end
-        elsif Input.trigger?(Input::DOWN)
-          loop do 
-            newcurwindow=2 if curwindow==0
-            newcurwindow=0 if curwindow==2
-            newcurwindow=2 if curwindow==1
-            newcurwindow=0 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end  
-        elsif Input.trigger?(Input::LEFT)
-          loop do 
-            newcurwindow=3 if curwindow==0
-            newcurwindow=0 if curwindow==2
-            newcurwindow=2 if curwindow==1
-            newcurwindow=1 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end  
-        elsif Input.trigger?(Input::UP)
-          loop do 
-            newcurwindow=3 if curwindow==0
-            newcurwindow=1 if curwindow==2
-            newcurwindow=3 if curwindow==1
-            newcurwindow=1 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?                          
-          end
-        end
-      end
-    end
-  end   
+    return pbStatInfo(index,FIGHTBOX)
+  end
 #DemICE left the chat>>>>    
 
   def pbChooseTargetAcupressure(index)
     pbShowWindow(FIGHTBOX)
-    curwindow=pbAcupressureTarget(index)
-    if curwindow==-1
-      raise RuntimeError.new(_INTL("No targets somehow..."))
-    end
+    currentMove=@battle.choices[index][2]
+    targets = pbSceneAvailableTargets(index,true,true,currentMove)
+    raise RuntimeError.new(_INTL("No targets somehow...")) if targets.length == 0
+    targetpos = 0
+    curwindow = targets[targetpos]
     loop do
       pbGraphicsUpdate
       pbInputUpdate
@@ -4008,38 +4094,37 @@ end
       end
       if curwindow>=0
         if Input.trigger?(Input::RIGHT) || Input.trigger?(Input::DOWN)
-          loop do
-            newcurwindow=2 if curwindow==0
-            newcurwindow=1 if curwindow==3
-            newcurwindow=3 if curwindow==1
-            newcurwindow=0 if curwindow==2
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end
+          targetpos=(targetpos+1)%targets.length
+          curwindow=targets[targetpos]
         elsif Input.trigger?(Input::LEFT) || Input.trigger?(Input::UP)
-          loop do 
-            newcurwindow=2 if curwindow==0
-            newcurwindow=0 if curwindow==2
-            newcurwindow=3 if curwindow==1
-            newcurwindow=1 if curwindow==3
-            curwindow=newcurwindow
-            break if !@battle.battlers[curwindow].isFainted?
-          end
+          targetpos=(targetpos-1)%targets.length
+          curwindow=targets[targetpos]
         end
       end
     end
-  end  
+  end
   
   def pbSwitch(index,lax,cancancel)
     party=@battle.pbParty(index)
     partypos=@battle.partyorder
+
+    # For partner Pokemon with control enabled, adjust party view
+    if $game_switches[2030] && @battle.player.is_a?(Array) && index == 2
+      secondParty = @battle.pbSecondPartyBegin(index)
+      # Build party positions for partner's Pokemon only
+      partypos = []
+      for i in secondParty...party.length
+        partypos.push(i)
+      end
+    end
+
     ret=-1
     # Fade out and hide all sprites
 #    visiblesprites=pbFadeOutAndHide(@sprites)
     pbShowWindow(BLANK)
     pbSetMessageMode(true)
     modparty=[]
-    for i in 0...6
+    for i in 0...partypos.length
       modparty.push(party[partypos[i]])
     end
     visiblesprites=pbFadeOutAndHide(@sprites)
@@ -4059,19 +4144,32 @@ end
         cmdShift=-1
         cmdSummary=-1
         pkmnindex=partypos[activecmd]
-        commands[cmdShift=commands.length]=_INTL("Switch In") if !party[pkmnindex].isEgg?
+        activeBattler=@battle.pbActiveSameSideBattlerForPartyIndex(index,pkmnindex)
+        shiftCommand=@battle.tripleBattle? && !@battle.battlers[index].isFainted? &&
+           activeBattler && activeBattler.index!=index &&
+           @battle.pbGetOwnerIndex(index)==@battle.pbGetOwnerIndex(activeBattler.index)
+        commands[cmdShift=commands.length]=_INTL(shiftCommand ? "Shift" : "Switch In") if !party[pkmnindex].isEgg?
         commands[cmdSummary=commands.length]=_INTL("Summary")
         commands[commands.length]=_INTL("Cancel")
         command=scene.pbShowCommands(_INTL("Do what with {1}?",party[pkmnindex].name),commands)
         if cmdShift>=0 && command==cmdShift
-          canswitch=lax ? @battle.pbCanSwitchLax?(index,pkmnindex,true) :
-             @battle.pbCanSwitch?(index,pkmnindex,true)
-          if canswitch
-            ret=pkmnindex
-            break
+          if shiftCommand
+            if @battle.pbCanShift?(index,activeBattler.index,true)
+              ret=@battle.pbEncodeShiftSelection(activeBattler.index)
+              break
+            end
+          else
+            canswitch=lax ? @battle.pbCanSwitchLax?(index,pkmnindex,true) :
+               @battle.pbCanSwitch?(index,pkmnindex,true)
+            if canswitch
+              ret=pkmnindex
+              break
+            end
           end
         elsif cmdSummary>=0 && command==cmdSummary
+          $donteditEVs=true
           scene.pbSummary(activecmd)
+          $donteditEVs=false
         end
       end
     end
@@ -4157,19 +4255,7 @@ end
     end
     @sprites["shadow#{pkmn.index}"].visible=false 
     pkmnsprite=@sprites["pokemon#{pkmn.index}"]
-    ycoord=0
-    if @battle.doublebattle
-      ycoord=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y if pkmn.index==0
-      ycoord=PokeBattle_SceneConstants::FOEBATTLERD1_Y if pkmn.index==1
-      ycoord=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y if pkmn.index==2
-      ycoord=PokeBattle_SceneConstants::FOEBATTLERD2_Y if pkmn.index==3
-    else
-      if @battle.pbIsOpposing?(pkmn.index)
-        ycoord=PokeBattle_SceneConstants::FOEBATTLER_Y
-      else
-        ycoord=PokeBattle_SceneConstants::PLAYERBATTLER_Y
-      end
-    end
+    ycoord=pbSceneBattlerPosition(pkmn.index)[1]
     pbSEPlay("faint")
     heightsave=pkmnsprite.src_rect.height
     loop do
@@ -4202,19 +4288,7 @@ end
     end
     @sprites["shadow#{pkmn.index}"].visible=false 
     pkmnsprite=@sprites["pokemon#{pkmn.index}"]
-    ycoord=0
-    if @battle.doublebattle
-      ycoord=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y if pkmn.index==0
-      ycoord=PokeBattle_SceneConstants::FOEBATTLERD1_Y if pkmn.index==1
-      ycoord=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y if pkmn.index==2
-      ycoord=PokeBattle_SceneConstants::FOEBATTLERD2_Y if pkmn.index==3
-    else
-      if @battle.pbIsOpposing?(pkmn.index)
-        ycoord=PokeBattle_SceneConstants::FOEBATTLER_Y
-      else
-        ycoord=PokeBattle_SceneConstants::PLAYERBATTLER_Y
-      end
-    end
+    ycoord=pbSceneBattlerPosition(pkmn.index)[1]
     pbSEPlay("faint")
     heightsave=pkmnsprite.src_rect.height
     loop do
@@ -4250,7 +4324,7 @@ end
     pbInputUpdate    
   end
   def pbUnVanishSprite(pkmn,fade=true)
-    pkmn.vanished =false
+    pkmn.vanished = false
     @battle.pbCommonAnimation("Fade in",pkmn,nil) if fade
     pkmnsprite=@sprites["pokemon#{pkmn.index}"]
     pkmnsprite.opacity+=1000
@@ -4287,7 +4361,7 @@ end
 # This method is called when the player wins a Trainer battle.
 # This method can change the battle's music for example.
   def pbTrainerBattleSuccess
-    pbBGMPlay(pbGetTrainerVictoryME(@battle.opponent)) if $game_switches[1404] != true
+    pbBGMPlay(pbGetTrainerVictoryME(@battle.opponent)) if $game_switches[2100] != true
   end
 
   def pbEXPBar(pokemon,battler,startexp,endexp,tempexp1,tempexp2)
@@ -4309,11 +4383,17 @@ end
     end
   end
 
-  def pbShowPokedex(species)
+  def pbShowPokedex(subject)
+    pokemon=nil
+    species=subject
+    if subject.respond_to?(:species)
+      pokemon=subject
+      species=subject.species
+    end
     pbFadeOutIn(99999){
        scene=PokemonPokedexScene.new
        screen=PokemonPokedex.new(scene)
-       screen.pbDexEntry(species)
+       screen.pbDexEntry(species,pokemon)
     }
   end
   
@@ -4323,29 +4403,7 @@ end
     shadow=@sprites["shadow#{attacker.index}"]
     back=!@battle.pbIsOpposing?(attacker.index)
     pkmn.setPokemonBitmapSpecies(attacker.pokemon,species,back)
-    pkmn.x=-pkmn.bitmap.width/2  
-    pkmn.y=adjustBattleSpriteY(pkmn,species,attacker.index)
-    if @battle.doublebattle
-      case attacker.index
-        when 0
-          pkmn.x+=PokeBattle_SceneConstants::PLAYERBATTLERD1_X
-          pkmn.y+=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y
-        when 1
-          pkmn.x+=PokeBattle_SceneConstants::FOEBATTLERD1_X
-          pkmn.y+=PokeBattle_SceneConstants::FOEBATTLERD1_Y
-        when 2
-          pkmn.x+=PokeBattle_SceneConstants::PLAYERBATTLERD2_X
-          pkmn.y+=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y
-        when 3
-          pkmn.x+=PokeBattle_SceneConstants::FOEBATTLERD2_X
-          pkmn.y+=PokeBattle_SceneConstants::FOEBATTLERD2_Y
-      end
-    else
-      pkmn.x+=PokeBattle_SceneConstants::PLAYERBATTLER_X if attacker.index==0
-      pkmn.y+=PokeBattle_SceneConstants::PLAYERBATTLER_Y if attacker.index==0
-      pkmn.x+=PokeBattle_SceneConstants::FOEBATTLER_X if attacker.index==1
-      pkmn.y+=PokeBattle_SceneConstants::FOEBATTLER_Y if attacker.index==1
-    end
+    pbReanchorPokemonSprite(pkmn,species,attacker.index)
     if shadow && !back
       shadow.visible=showShadow?(species)
     end
@@ -4356,43 +4414,31 @@ end
     shadow=@sprites["shadow#{attacker.index}"]
     back=!@battle.pbIsOpposing?(attacker.index)
     pkmn.setPokemonBitmap(pokemon,back)
-    pkmn.x=-pkmn.bitmap.width/2  
-    pkmn.y=adjustBattleSpriteY(pkmn,pokemon.species,attacker.index)
-    if @battle.doublebattle
-      case attacker.index
-        when 0
-          pkmn.x+=PokeBattle_SceneConstants::PLAYERBATTLERD1_X
-          pkmn.y+=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y
-        when 1
-          pkmn.x+=PokeBattle_SceneConstants::FOEBATTLERD1_X
-          pkmn.y+=PokeBattle_SceneConstants::FOEBATTLERD1_Y
-        when 2
-          pkmn.x+=PokeBattle_SceneConstants::PLAYERBATTLERD2_X
-          pkmn.y+=PokeBattle_SceneConstants::PLAYERBATTLERD2_Y
-        when 3
-          pkmn.x+=PokeBattle_SceneConstants::FOEBATTLERD2_X
-          pkmn.y+=PokeBattle_SceneConstants::FOEBATTLERD2_Y
-      end
-    else
-      pkmn.x+=PokeBattle_SceneConstants::PLAYERBATTLER_X if attacker.index==0
-      pkmn.y+=PokeBattle_SceneConstants::PLAYERBATTLER_Y if attacker.index==0
-      pkmn.x+=PokeBattle_SceneConstants::FOEBATTLER_X if attacker.index==1
-      pkmn.y+=PokeBattle_SceneConstants::FOEBATTLER_Y if attacker.index==1
-    end
+    pbReanchorPokemonSprite(pkmn,pokemon.species,attacker.index)
     if shadow && !back
       shadow.visible=showShadow?(pokemon.species)
     end
   end
+
+  def pbReanchorPokemonSprite(sprite,species,index)
+    x,y=pbSceneBattlerPosition(index)
+    if @battle.doublebattle && index==0 && @battle.sosbattle==3
+      x=PokeBattle_SceneConstants::PLAYERBATTLER_X
+      y=PokeBattle_SceneConstants::PLAYERBATTLERD1_Y
+    end
+    sprite.x=x-sprite.width/2
+    sprite.y=y+adjustBattleSpriteY(sprite,species,index)
+  end
   
   def pbSaveShadows
     shadows=[]
-    for i in 0...4
+    pbSceneActiveIndices.each do |i|
       s=@sprites["shadow#{i}"]
       shadows[i]=s ? s.visible : false
       s.visible=false if s
     end
     yield
-    for i in 0...4
+    pbSceneActiveIndices.each do |i|
       s=@sprites["shadow#{i}"]
       s.visible=shadows[i] if s
     end
@@ -4400,7 +4446,7 @@ end
 
   def pbFindAnimation(moveid,userIndex,hitnum)
     begin
-      move2anim=load_data("Data/move2anim.dat")
+      move2anim=pbCachedData("Data/move2anim.dat")
       noflip=false
       if (userIndex&1)==0   # On player's side
         anim=move2anim[0][moveid]
@@ -4421,29 +4467,24 @@ end
     return nil
   end
 
-  def pbCommonAnimation(animname,user,target,hitnum=0)
+  def pbCommonAnimation(animname,user=nil,target=nil,hitnum=0)
     unless defined?(user.vanished).nil?
       return if user.vanished
     end    
     unless defined?(target.vanished).nil?
       return if target.vanished
     end
-    $pkmn_animations = load_data_anim("Data/PkmnAnimations.rxdata") if !$pkmn_animations
-    animations=$pkmn_animations #load_data("Data/PkmnAnimations.rxdata")
-    for i in 0...animations.length
-      if animations[i] && animations[i].name=="Common:"+animname
-        pbAnimationCore(animations[i],user,(target!=nil) ? target : user)
-        return
-      end
-    end
+    animations=pbLoadBattleAnimations
+    index=pbFindBattleAnimationByName("Common:"+animname,animations)
+    return if !index
+    pbAnimationCore(animations[index],user,(target!=nil) ? target : user)
   end
 
   def pbAnimation(moveid,user,target,hitnum=0)
     animid=pbFindAnimation(moveid,user.index,hitnum)
     return if !animid
     anim=animid[0]
-    $pkmn_animations = load_data_anim("Data/PkmnAnimations.rxdata") if !$pkmn_animations
-    animations=$pkmn_animations #load_data("Data/PkmnAnimations.rxdata")
+    animations=pbLoadBattleAnimations
     pbSaveShadows {
        if animid[1] # On opposing side and using OppMove animation
          pbAnimationCore(animations[anim],target,user,true)
@@ -4554,19 +4595,14 @@ end
   def pbThrow(ball,shakes,critical,critsuccess,targetBattler,showplayer=false)
     @briefmessage=false
     burst=-1
-    $pkmn_animations = load_data_anim("Data/PkmnAnimations.rxdata") if !$pkmn_animations
-    animations=$pkmn_animations #load_data("Data/PkmnAnimations.rxdata")
-    for i in 0...2
-      t=(i==0) ? ball : 0
-      for j in 0...animations.length
-        if animations[j]
-          if animations[j].name=="Common:BallBurst#{t}"
-            burst=t if burst<0
-            break
-          end
-        end
+    if @battle.battlescene
+      animations=pbLoadBattleAnimations
+      for i in 0...2
+        t=(i==0) ? ball : 0
+        index=pbFindBattleAnimationByName("Common:BallBurst#{t}",animations)
+        burst=t if index && burst<0
+        break if burst>=0
       end
-      break if burst>=0
     end
     pokeballThrow(ball,shakes,critical,critsuccess,targetBattler,self,@battle.battlers[targetBattler],burst,showplayer)
   end
@@ -4598,7 +4634,7 @@ end
   def pbThrowBait
     ball=sprintf("Graphics/Pictures/Battle/battleBait")
     armanim=false
-    if @sprites["player"].bitmap.width>@sprites["player"].bitmap.height
+    if @sprites["player"].bitmap && @sprites["player"].bitmap.width>@sprites["player"].bitmap.height
       armanim=true
     end
     # sprites
@@ -4676,7 +4712,7 @@ end
     ball=sprintf("Graphics/Pictures/Battle/battleRock")
     anger=sprintf("Graphics/Pictures/Battle/battleAnger")
     armanim=false
-    if @sprites["player"].bitmap.width>@sprites["player"].bitmap.height
+    if @sprites["player"].bitmap && @sprites["player"].bitmap.width>@sprites["player"].bitmap.height
       armanim=true
     end
     # sprites

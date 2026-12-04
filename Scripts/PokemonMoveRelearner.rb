@@ -14,24 +14,17 @@ def pbGetBabyMoves(pokemon, babyspecies)
   formcheck = MultipleForms.call("getEggMoves",egg)
   if formcheck!=nil
     for move in formcheck
-    atk = getID(PBMoves,move)
+      atk = getID(PBMoves,move)
       emoves.push(atk) if !pokemon.knowsMove?(atk)
     end
   else
-  pbRgssOpen("Data/eggEmerald.dat","rb"){|f|
-     f.pos=(babyspecies-1)*8
-     offset=f.fgetdw
-     length=f.fgetdw
-     if length>0
-       f.pos=offset
-       i=0; loop do break unless i<length
-       atk = f.fgetw
-       emoves.push(atk) if !pokemon.knowsMove?(atk)
-
-       i+=1
-       end
-     end
-  }
+    movelist = $pkmn_egg[babyspecies]
+    if movelist
+      for i in movelist
+        atk = getID(PBMoves,i)
+        emoves.push(atk) if !pokemon.knowsMove?(atk)
+      end
+    end
   end
   # Volt Tackle
   if isConst?(pokemon.species,PBSpecies,:PICHU) || isConst?(pokemon.species,PBSpecies,:PIKACHU) || isConst?(pokemon.species,PBSpecies,:RAICHU)
@@ -52,24 +45,17 @@ def pbGetBabyCompatibleMoves(pokemon, babyspecies)
   formcheck = MultipleForms.call("getEggMoves",egg)
   if formcheck!=nil
     for move in formcheck
-    atk = getID(PBMoves,move)
+      atk = getID(PBMoves,move)
       emoves.push(atk) #if !pokemon.knowsMove?(atk)
     end
   else
-  pbRgssOpen("Data/eggEmerald.dat","rb"){|f|
-     f.pos=(babyspecies-1)*8
-     offset=f.fgetdw
-     length=f.fgetdw
-     if length>0
-       f.pos=offset
-       i=0; loop do break unless i<length
-       atk = f.fgetw
-       emoves.push(atk) #if !pokemon.knowsMove?(atk)
-
-       i+=1
-       end
-     end
-  }
+    movelist = $pkmn_egg[babyspecies]
+    if movelist
+      for i in movelist
+        atk = getID(PBMoves,i)
+        emoves.push(atk)
+      end
+    end
   end
   # Volt Tackle
   if isConst?(pokemon.species,PBSpecies,:PICHU) || isConst?(pokemon.species,PBSpecies,:PIKACHU) || isConst?(pokemon.species,PBSpecies,:RAICHU)
@@ -81,22 +67,44 @@ def pbGetBabyCompatibleMoves(pokemon, babyspecies)
 end
 #>>DemICE
 
+# Helper function to check if a Pokemon knows any form of Hidden Power
+def pbKnowsAnyHiddenPower?(pokemon)
+  return false if !pokemon
+  for i in 0...4
+    next if !pokemon.moves[i]
+    return true if pbIsHiddenPowerMove?(pokemon.moves[i].id)
+  end
+  return false
+end
+
 def pbHasRelearnableMove?(pokemon)
   return pbGetRelearnableMoves(pokemon).length>0
 end
 
-def pbGetRelearnableMoves(pokemon)
+def pbGetRelearnableMoves(pokemon, exclude_level1=false)
   return [] if !pokemon || pokemon.isEgg? || (pokemon.isShadow? rescue false)
   moves=[]
+  # Check if Pokemon already knows any form of Hidden Power
+  knowsHiddenPower = pbKnowsAnyHiddenPower?(pokemon)
 
   pbEachNaturalMove(pokemon){|move,level|
      if level<=pokemon.level && !pokemon.knowsMove?(move)
+       # Skip Hidden Power if Pokemon already knows any Hidden Power variant
+       next if pbIsHiddenPowerMove?(move) && knowsHiddenPower
+       # Exclude level 1 moves that haven't been learned before
+       if level==1
+         # Check if this move was in the Pokemon's original moveset
+         next unless pokemon.firstmoves && pokemon.firstmoves.include?(move)
+       end
        moves.push(move) if !moves.include?(move)
      end
   }
   tmoves=[]
   if pokemon.firstmoves
     for i in pokemon.firstmoves
+      i=PBMove.current_id(i)
+      # Skip Hidden Power if Pokemon already knows any Hidden Power variant
+      next if pbIsHiddenPowerMove?(i) && knowsHiddenPower
       tmoves.push(i) if !pokemon.knowsMove?(i) && !moves.include?(i)
     end
   end
@@ -141,6 +149,7 @@ def pbGetCompatibleMoves(pokemon)
   tmoves=[]
   if pokemon.firstmoves
     for i in pokemon.firstmoves
+      i=PBMove.current_id(i)
       tmoves.push(i) if !pokemon.knowsMove?(i) && !moves.include?(i)
     end
   end
@@ -194,9 +203,8 @@ class MoveRelearnerScene
 
   def pbStartScene(pokemon,moves)
     @pokemon=pokemon
-    @moves=moves
-    moveCommands=[]
-    moves.each{|i| moveCommands.push(PBMoves.getName(i)) }
+    @moves=moves.select { |move| move && move!=0 }
+    moveCommands=@moves.map { |move| PBMoves.getName(move) }
     # Create sprite hash
     @viewport=Viewport.new(0,0,Graphics.width,Graphics.height)
     @viewport.z=99999
@@ -333,8 +341,8 @@ class MoveRelearnerScreen
     @scene = scene
   end
 
-  def pbStartScreen(pokemon)
-    moves=pbGetRelearnableMoves(pokemon)
+  def pbStartScreen(pokemon, moves=nil)
+    moves = pbGetRelearnableMoves(pokemon) if !moves
     @scene.pbStartScene(pokemon,moves)
     loop do
       move=@scene.pbChooseMove
@@ -358,12 +366,12 @@ end
 
 
 
-def pbRelearnMoveScreen(pokemon)
+def pbRelearnMoveScreen(pokemon, moves=nil)
   retval=true
   pbFadeOutIn(99999){
      scene=MoveRelearnerScene.new
      screen=MoveRelearnerScreen.new(scene)
-     retval=screen.pbStartScreen(pokemon)
+     retval=screen.pbStartScreen(pokemon, moves)
   }
   return retval
 end

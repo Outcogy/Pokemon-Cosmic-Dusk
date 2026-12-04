@@ -28,8 +28,9 @@ end
 
 
 class Scene_PokedexMenu
-  def initialize(menu_index = 0)
+  def initialize(menu_index = 0, return_scene = nil)
     @menu_index = menu_index
+    @return_scene = return_scene
   end
 
   def main
@@ -90,14 +91,14 @@ class Scene_PokedexMenu
   def update_command
     if Input.trigger?(Input::B)
       pbPlayCancelSE()
-      $scene = Scene_Map.new
+      $scene = @return_scene || Scene_Map.new
       return
     end
     if Input.trigger?(Input::C)
       case @sprites["commands"].index
         when @sprites["commands"].itemCount-1
           pbPlayDecisionSE()
-          $scene = Scene_Map.new
+          $scene = @return_scene || Scene_Map.new
         else
           pbPlayDecisionSE()
           $PokemonGlobal.pokedexDex=$PokemonGlobal.pokedexViable[@sprites["commands"].index]
@@ -176,8 +177,6 @@ class Window_Pokedex < Window_DrawableCommand
     if $Trainer.seen[species]
       if $Trainer.owned[species]
         pbCopyBitmap(self.contents,@pokeballOwned.bitmap,rect.x-6,rect.y+8)
-      else
-        pbCopyBitmap(self.contents,@pokeballSeen.bitmap,rect.x-6,rect.y+8)
       end
       text=_ISPRINTF("{1:03d}{2:s} {3:s}",(@commands[index][5]) ? indexNumber-1 : indexNumber," ",@commands[index][1])
     else
@@ -441,46 +440,16 @@ class PokemonPokedexScene
     return ret
   end
 
-  def pbCanAddForModeList?(mode,nationalSpecies)
-    case mode
-      when 0
-        return true
-      when 1
-        return $Trainer.seen[nationalSpecies]
-      when 2, 3, 4, 5
-        return $Trainer.owned[nationalSpecies]
-    end
-  end
-
-  def pbCanAddForModeSearch?(mode,nationalSpecies)
-    case mode
-     when 0, 1
-       return $Trainer.seen[nationalSpecies]
-     when 2, 3, 4, 5
-       return $Trainer.owned[nationalSpecies]
-    end
-  end
-
-  def pbGetDexList()
+  def pbGetDexList
+    region=pbGetPokedexRegion
+    shift=DEXINDEXOFFSETS.include?(region)
+    species_list=region<0 ? (0..PBSpecies.maxValue) : pbAllRegionalSpecies(region)
     dexlist=[]
-    region=-1
-    regionalSpecies=pbAllRegionalSpecies(region)
-    if regionalSpecies.length==1
-      # If no regional species defined, use National Pokédex order
-      for i in 1..PBSpecies.maxValue
-        regionalSpecies.push(i)
-      end
-    end
-    for i in 1...regionalSpecies.length
-      nationalSpecies=regionalSpecies[i]
-      if pbCanAddForModeList?($PokemonGlobal.pokedexMode,nationalSpecies)
-        height=$pkmn_dex[nationalSpecies][14]
-        weight=$pkmn_dex[nationalSpecies][15]
-        # Pushing national species, name, height, weight, index number
-        shift=DEXINDEXOFFSETS.include?(region)
-        dexlist.push([nationalSpecies,
-           PBSpecies.getName(nationalSpecies),height,weight,i,shift])
-      end
+    species_list.each_with_index do |species, number|
+      next if !species || species==0
+      entry=$pkmn_dex[species]
+      next if !entry
+      dexlist.push([species,PBSpecies.getName(species),entry[14],entry[15],number,shift])
     end
     return dexlist
   end
@@ -489,18 +458,19 @@ class PokemonPokedexScene
     dexlist=pbGetDexList()
     case $PokemonGlobal.pokedexMode
       when 0 # Numerical mode
-        # Remove species not seen from the list
-        i=0; loop do break unless i<dexlist.length
-          break if $Trainer.seen[dexlist[i][0]]
-          dexlist[i]=nil
-          i+=1
-        end
-        i=dexlist.length-1; loop do break unless i>=0
-          break if !dexlist[i] || $Trainer.seen[dexlist[i][0]]
-          dexlist[i]=nil
-          i-=1
-        end
-        dexlist.compact!
+        # Show all Pokemon - don't filter by seen status
+        # # Remove species not seen from the list
+        # i=0; loop do break unless i<dexlist.length
+        #   break if $Trainer.seen[dexlist[i][0]]
+        #   dexlist[i]=nil
+        #   i+=1
+        # end
+        # i=dexlist.length-1; loop do break unless i>=0
+        #   break if !dexlist[i] || $Trainer.seen[dexlist[i][0]]
+        #   dexlist[i]=nil
+        #   i-=1
+        # end
+        # dexlist.compact!
         # Sort species in ascending order by index number, not national species
         dexlist.sort!{|a,b| a[4]<=>b[4]}
       when 1 # Alphabetical mode
@@ -542,7 +512,13 @@ class PokemonPokedexScene
     end
     @dexlist=dexlist
     @sprites["pokedex"].commands=@dexlist
-    @sprites["pokedex"].index=index
+    if @dexlist.empty?
+      @sprites["pokedex"].index=0
+    else
+      index=0 if index<0
+      index=@dexlist.length-1 if index>=@dexlist.length
+      @sprites["pokedex"].index=index
+    end
     @sprites["pokedex"].refresh
     # Draw the slider
     ycoord=62
@@ -663,15 +639,18 @@ class PokemonPokedexScene
     messagebox.text=searchlist.getText(helptexts,searchlist.index)
   end
 
-  def pbChangeToDexEntry(species)
+  def pbChangeToDexEntry(species,pokemon=nil)
     @sprites["dexentry"].visible=true
-      if @sprites["dexbar"] && $game_switches[704]
-         @sprites["dexbar"].visible=true 
-      end 
+      if @sprites["dexbar"]
+         @sprites["dexbar"].visible=true
+      end
     @sprites["overlay"].visible=true
     @sprites["overlay"].bitmap.clear
     basecolor=Color.new(88,88,80)
     shadowcolor=Color.new(168,184,184)
+    if pokemon
+      species=pokemon.species
+    end
     indexNumber=pbGetRegionalNumber(pbGetPokedexRegion(),species)
     indexNumber=species if indexNumber==0
     indexNumber-=1 if DEXINDEXOFFSETS.include?(pbGetPokedexRegion)
@@ -682,12 +661,17 @@ class PokemonPokedexScene
        [sprintf(_INTL("WT")),318,190,0,basecolor,shadowcolor]
     ]
     if $Trainer.owned[species]
-      type1=$pkmn_dex[species][3]
-      type2=$pkmn_dex[species][4]
-      height=$pkmn_dex[species][14]
-      weight=$pkmn_dex[species][15]
+      type1=pokemon ? pokemon.type1 : $pkmn_dex[species][3]
+      type2=pokemon ? pokemon.type2 : $pkmn_dex[species][4]
+      height=pokemon ? pokemon.height : $pkmn_dex[species][14]
+      weight=pokemon ? pokemon.weight : $pkmn_dex[species][15]
       kind=pbGetMessage(MessageTypes::Kinds,species)
       dexentry=pbGetMessage(MessageTypes::Entries,species)
+      if pokemon
+        dexentryproc=MultipleForms.getFunction(species,"dexEntry") rescue nil
+        formentry=dexentryproc.call(pokemon) if dexentryproc
+        dexentry=formentry if formentry && formentry!=""
+      end
       inches=(height/0.254).round
       pounds=(weight/0.45359).round
       textpos.push([_ISPRINTF("{1:s} Pokémon",kind),244,74,0,basecolor,shadowcolor])
@@ -724,28 +708,28 @@ class PokemonPokedexScene
       end
     end
     pbDrawTextPositions(@sprites["overlay"].bitmap,textpos)
-    pkmnbitmap=AnimatedBitmap.new(pbPokemonBitmapFile(species,false))
+    pkmnbitmap=pokemon ? pbLoadPokemonBitmap(pokemon) : AnimatedBitmap.new(pbPokemonBitmapFile(species,false))
     @sprites["overlay"].bitmap.blt(
        40-(pkmnbitmap.width-128)/2,
        70-(pkmnbitmap.height-128)/2,
        pkmnbitmap.bitmap,pkmnbitmap.bitmap.rect)
     pkmnbitmap.dispose
-    pbPlayCry(species)
+    pbPlayCry(pokemon || species)
   end
 
-  def pbStartDexEntryScene(species)     # Used only when capturing a new species
+  def pbStartDexEntryScene(species,pokemon=nil)     # Used only when capturing a new species
     @sprites={}
     @viewport=Viewport.new(0,0,Graphics.width,Graphics.height)
     @viewport.z=99999
     @sprites["dexentry"]=IconSprite.new(0,0,@viewport)
-    @sprites["dexentry"].setBitmap(_INTL("Graphics/Pictures/Pokedex/pokedexentry"))
+    @sprites["dexentry"].setBitmap(_INTL("Graphics/Pictures/Pokedex/pokedexEntry"))
     @sprites["dexentry"].visible=false
     @sprites["overlay"]=BitmapSprite.new(Graphics.width,Graphics.height,@viewport)
     pbSetSystemFont(@sprites["overlay"].bitmap)
     @sprites["overlay"].x=0
     @sprites["overlay"].y=0
     @sprites["overlay"].visible=false
-    pbChangeToDexEntry(species)
+    pbChangeToDexEntry(species,pokemon)
     pbDrawImagePositions(@sprites["overlay"].bitmap,[[_INTL("Graphics/Pictures/Pokedex/pokedexBlank"),0,0,0,0,-1,-1]])
     pbFadeInAndShow(@sprites)
   end
@@ -768,7 +752,7 @@ class PokemonPokedexScene
     pbFadeInAndShow(@sprites)
     curindex=index
     page=1
-    newpage=0
+    newpage=4  # Start on Advanced Pokedex page
     ret=0
     pbActivateWindow(@sprites,nil){
        loop do
@@ -812,7 +796,7 @@ class PokemonPokedexScene
            newpage=page-1 if page>1
            pbPlayCursorSE() if newpage>1
          elsif Input.trigger?(Input::RIGHT) || ret==6
-           newpage=page+1 if page<($game_switches[704] ? 4 : 3)
+           newpage=page+1 if page<4  # Advanced page always available
            pbPlayCursorSE() if newpage>1
          elsif Input.trigger?(Input::A)
            pbPlayCry(@dexlist[curindex][0])
@@ -1103,8 +1087,8 @@ class PokemonPokedex
     @scene=scene
   end
 
-  def pbDexEntry(species)
-    @scene.pbStartDexEntryScene(species)
+  def pbDexEntry(species,pokemon=nil)
+    @scene.pbStartDexEntryScene(species,pokemon)
     @scene.pbMiddleDexEntryScene
     @scene.pbEndScene
   end

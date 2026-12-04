@@ -224,8 +224,17 @@ end
 
 
 
-def pbGetBTTrainers(challengeID)
-  trlists=(load_data("Data/trainerlists.dat") rescue [])
+def pbInvalidateBTTrainerLists
+  AzureDataCache.clear("Data/trainerlists.dat") if defined?(AzureDataCache)
+end
+
+def pbLoadBTTrainerLists(mutable=false)
+  return (load_data("Data/trainerlists.dat") rescue []) if mutable
+  return (pbCachedData("Data/trainerlists.dat") rescue [])
+end
+
+def pbGetBTTrainers(challengeID,mutable=false)
+  trlists=pbLoadBTTrainerLists(mutable)
   for i in 0...trlists.length
     tr=trlists[i]
     if !tr[5] && tr[2].include?(challengeID)
@@ -241,8 +250,8 @@ def pbGetBTTrainers(challengeID)
   return []
 end
 
-def pbGetBTPokemon(challengeID)
-  trlists=(load_data("Data/trainerlists.dat") rescue [])
+def pbGetBTPokemon(challengeID,mutable=false)
+  trlists=pbLoadBTTrainerLists(mutable)
   for tr in trlists
     if !tr[5] && tr[2].include?(challengeID)
       return tr[1]
@@ -983,8 +992,8 @@ def pbOrganizedBattleEx(opponent,challengedata,endspeech,endspeechwin)
   for i in 0...$Trainer.party.length
     $Trainer.party[i].heal
   end
-  olditems=$Trainer.party.transform{|p| p.item }
-  olditems2=$Trainer.party.transform{|p| p.item }
+  olditems=$Trainer.party.transform{|i| i.item }
+  olditems2=$Trainer.party.transform{|i| i.item }
   battle=challengedata.createBattle(scene,$Trainer,opponent)
   battle.internalbattle=false
   battle.endspeech=endspeech

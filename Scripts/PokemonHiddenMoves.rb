@@ -11,6 +11,57 @@ module HiddenMoveHandlers
   ConfirmUseMove = MoveHandlerHash.new
   UseMove        = MoveHandlerHash.new
 
+  #pk code
+  FIELD_MOVE_CATEGORIES = {
+    PBMoves::CUT       => PBStuff::SLASHINGMOVE,
+    PBMoves::ROCKSMASH => PBStuff::BLUDGEONINGMOVE | PBStuff::BOMBMOVE,
+    PBMoves::STRENGTH  => PBStuff::DISPLACEMENTMOVE,
+    PBMoves::HEADBUTT  => PBStuff::DISPLACEMENTMOVE,
+    PBMoves::FLASH     => PBStuff::LIGHTMOVE,
+    PBMoves::ROCKCLIMB => PBStuff::SCALINGMOVE,
+    PBMoves::WATERFALL => PBStuff::SCALINGMOVE,
+    PBMoves::FLY       => PBStuff::TRANSPORTMOVE
+  }.freeze
+
+  def self.known_move(pokemon, action)
+    return nil if !pokemon || pokemon.isEgg?
+    for move in pokemon.moves
+      return move if move && move.id==action
+    end
+    category=FIELD_MOVE_CATEGORIES[action]
+    return nil if !category
+    for move in pokemon.moves
+      return move if move && category.include?(move.id)
+    end
+    return nil
+  end
+
+  def self.party_user(action)
+    return nil if !$Trainer || !$Trainer.party
+    for pokemon in $Trainer.party
+      return pokemon if known_move(pokemon,action)
+    end
+    return nil
+  end
+
+  def self.move_name(action, pokemon)
+    move=known_move(pokemon,action)
+    return PBMoves.getName(move ? move.id : action)
+  end
+
+  def self.available_category_actions(pokemon, known_ids)
+    return FIELD_MOVE_CATEGORIES.keys.select do |action|
+      !known_ids.include?(action) && known_move(pokemon, action) &&
+        triggerCanUseMove(action, pokemon, false)
+    end
+  end
+
+  def self.event_runs?(event, script)
+    return event&.list&.any? do |command|
+      command.code==111 && command.parameters[0]==12 && command.parameters[1]==script
+    end
+  end
+
   def self.addCanUseMove(item,proc); CanUseMove.add(item,proc); end
   def self.addConfirmUseMove(item,proc); ConfirmUseMove.add(item,proc); end
   def self.addUseMove(item,proc); UseMove.add(item,proc); end
@@ -54,59 +105,80 @@ def Kernel.pbHiddenMoveEvent
   Events.onAction.trigger(nil)
 end
 
-def pbCheckHiddenMoveBadge(badge=-1,showmsg=true)
-  return true if badge<0   # No badge requirement
+def pbCheckHiddenMoveSwitch(switch_num=-1,showmsg=true)
+  return true if switch_num<0   # No switch requirement
   return true if $DEBUG
-  if (HIDDENMOVESCOUNTBADGES) ? $Trainer.numbadges>=badge : $Trainer.badges[badge]
+  if $game_switches[switch_num]
     return true
   end
-  Kernel.pbMessage(_INTL("Sorry, a new Badge is required.")) if showmsg
+  Kernel.pbMessage(_INTL("You are not able to use this move yet.")) if showmsg
   return false
 end
 
 def pbHiddenMoveAnimation(pokemon)
   return false if !pokemon
-  viewport=Viewport.new(0,0,0,0)
+  return false if $PokemonSystem && $PokemonSystem.field_move_animation==1
+  strobes=[]
+  screen_width=Graphics.width
+  screen_height=Graphics.height
+  viewport=Viewport.new(0,0,screen_width,screen_height)
+  viewport_rect=viewport.rect
+  viewport.visible=false
   viewport.z=99999
   bg=Sprite.new(viewport)
-  bg.bitmap=BitmapCache.load_bitmap("Graphics/Pictures/hiddenMovebg")
+  background=BitmapCache.load_bitmap("Graphics/Pictures/hiddenMovebg")
+  bg.bitmap=background
+  background_height=background.height
+  background_top=(screen_height-background_height)/2
   sprite=PokemonSprite.new(viewport)
   sprite.setPokemonBitmap(pokemon)
+  BitmapCache.retain_hidden_move_bitmap(sprite.bitmap)
   sprite.z=1
-  sprite.ox=sprite.bitmap.width/2
+  sprite_half_width=sprite.bitmap.width/2
+  sprite.ox=sprite_half_width
   sprite.oy=sprite.bitmap.height/2
   sprite.visible=false
   strobebitmap=AnimatedBitmap.new("Graphics/Pictures/hiddenMoveStrobes")
-  strobes=[]
+  strobe_texture=strobebitmap.bitmap
+  strobe_width=strobe_texture.width
+  strobe_rows=background_height/16-2
   15.times do |i|
-    strobe=BitmapSprite.new(26*2,8*2,viewport)
-    strobe.bitmap.blt(0,0,strobebitmap.bitmap,Rect.new(0,(i%2)*8*2,26*2,8*2))
+    strobe=Sprite.new(viewport)
+    strobes.push(strobe)
+    strobe.bitmap=strobe_texture
+    strobe.src_rect.set(0,(i%2)*16,52,16)
     strobe.z=((i%2)==0 ? 2 : 0)
     strobe.visible=false
-    strobes.push(strobe)
   end
-  strobebitmap.dispose
-  interp=RectInterpolator.new(
-     Rect.new(0,Graphics.height/2,Graphics.width,0),
-     Rect.new(0,(Graphics.height-bg.bitmap.height)/2,Graphics.width,bg.bitmap.height),
-     10)
+  closed_rect=Rect.new(0,screen_height/2,screen_width,0)
+  open_rect=Rect.new(0,background_top,screen_width,background_height)
+  interp=RectInterpolator.new(closed_rect,open_rect,10)
   ptinterp=nil
   phase=1
   frames=0
+  Graphics.frame_reset
   begin
     Graphics.update
     Input.update
     case phase
-    when 1 # Expand viewport height from zero to full
+    when 1, 5 # Open or close the viewport
       interp.update
-      interp.set(viewport.rect)
-      bg.oy=(bg.bitmap.height-viewport.rect.height)/2
+      interp.set(viewport_rect)
+      viewport_height=viewport_rect.height
+      viewport.visible=viewport_height>0
+      bg.oy=(background_height-viewport_height)/2
+      strobe_origin_y=viewport_rect.y
+      strobes.each { |strobe| strobe.oy=strobe_origin_y }
       if interp.done?
-        phase=2
-        ptinterp=PointInterpolator.new(
-           Graphics.width+(sprite.bitmap.width/2),bg.bitmap.height/2,
-           Graphics.width/2,bg.bitmap.height/2,
-           16)
+        if phase==1
+          phase=2
+          ptinterp=PointInterpolator.new(
+             screen_width+sprite_half_width,background_height/2,
+             screen_width/2,background_height/2,
+             16)
+        else
+          phase=6
+        end
       end
     when 2 # Slide Pokémon sprite in from right to centre
       ptinterp.update
@@ -123,8 +195,8 @@ def pbHiddenMoveAnimation(pokemon)
       if frames>30
         phase=4
         ptinterp=PointInterpolator.new(
-           Graphics.width/2,bg.bitmap.height/2,
-           -(sprite.bitmap.width/2),bg.bitmap.height/2,
+           screen_width/2,background_height/2,
+           -sprite_half_width,background_height/2,
            16)
         frames=0
       end
@@ -135,52 +207,40 @@ def pbHiddenMoveAnimation(pokemon)
       if ptinterp.done?
         phase=5
         sprite.visible=false
-        interp=RectInterpolator.new(
-           Rect.new(0,(Graphics.height-bg.bitmap.height)/2,Graphics.width,bg.bitmap.height),
-           Rect.new(0,Graphics.height/2,Graphics.width,0),
-           10)
+        interp.restart(open_rect,closed_rect,10)
       end
-    when 5 # Shrink viewport height from full to zero
-      interp.update
-      interp.set(viewport.rect)
-      bg.oy=(bg.bitmap.height-viewport.rect.height)/2
-      phase=6 if interp.done?    
     end
     for strobe in strobes
-      strobe.ox=strobe.viewport.rect.x
-      strobe.oy=strobe.viewport.rect.y
       if !strobe.visible
-        randomY=16*(1+rand(bg.bitmap.height/16-2))
-        strobe.y=randomY+(Graphics.height-bg.bitmap.height)/2
-        strobe.x=rand(Graphics.width)
+        strobe.y=16*(1+rand(strobe_rows))+background_top
+        strobe.x=rand(screen_width)
         strobe.visible=true
-      elsif strobe.x<Graphics.width
-        strobe.x+=32
+      elsif (strobe_x=strobe.x)<screen_width
+        strobe.x=strobe_x+32
       else
-        randomY=16*(1+rand(bg.bitmap.height/16-2))
-        strobe.y=randomY+(Graphics.height-bg.bitmap.height)/2
-        strobe.x=-strobe.bitmap.width-rand(Graphics.width/4)
+        strobe.y=16*(1+rand(strobe_rows))+background_top
+        strobe.x=-strobe_width-rand(screen_width/4)
       end
     end
     pbUpdateSceneMap
   end while phase!=6
-  sprite.dispose
-  for strobe in strobes
-    strobe.dispose
-  end
-  strobes.clear
-  bg.dispose
-  viewport.dispose
   return true
+ensure
+  sprite.dispose if sprite
+  strobes.each { |strobe| strobe.dispose } if strobes
+  bg.dispose if bg
+  strobebitmap.dispose if strobebitmap
+  background.dispose if background
+  viewport.dispose if viewport
 end
 
 #===============================================================================
 # Cut
 #===============================================================================
 def Kernel.pbCut
-  move = getID(PBMoves,:CUT)
-  movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORCUT,false) || !$PokemonBag.pbHasItem?(:HM01) || 
+  move = PBMoves::CUT
+  movefinder = HiddenMoveHandlers.party_user(move)
+  if !pbCheckHiddenMoveSwitch(SWITCHFORCUT,false) || !$PokemonBag.pbHasItem?(:HM01) ||
    (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENAXE) )
     Kernel.pbMessage(_INTL("This tree looks like it can be cut down."))
     return false
@@ -196,7 +256,7 @@ def Kernel.pbCut
     if speciesname==$Trainer.name && $PokemonBag.pbHasItem?(:GOLDENAXE)
       Kernel.pbMessage(_INTL("{1} used the Golden Axe!",speciesname))
     else
-      Kernel.pbMessage(_INTL("{1} used Cut!",speciesname))
+      Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(move,movefinder)))
     end
     pbHiddenMoveAnimation(movefinder)
     return true
@@ -205,8 +265,9 @@ def Kernel.pbCut
 end
 
 HiddenMoveHandlers::CanUseMove.add(:CUT,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORCUT,showmsg)
-  facingEvent = $game_player.pbFacingEvent   
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORCUT,showmsg)
+  facingEvent = $game_player.pbFacingEvent
+  return true if HiddenMoveHandlers.event_runs?(facingEvent,"Kernel.pbCut")
   if !facingEvent || (facingEvent.name!="Tree" && facingEvent.graphicName!="Object tree 1" && facingEvent.graphicName!="Object tree 3")
     Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
     return false
@@ -215,10 +276,14 @@ HiddenMoveHandlers::CanUseMove.add(:CUT,lambda{|move,pkmn,showmsg|
 })
 
 HiddenMoveHandlers::UseMove.add(:CUT,lambda{|move,pokemon|
-   if !pbHiddenMoveAnimation(pokemon)
-     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
-   end
    facingEvent = $game_player.pbFacingEvent
+   if HiddenMoveHandlers.event_runs?(facingEvent,"Kernel.pbCut")
+     facingEvent.start
+     return true
+   end
+   if !pbHiddenMoveAnimation(pokemon)
+     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
+   end
    if facingEvent
      facingEvent.erase
      $PokemonMap.addErasedEvent(facingEvent.id)
@@ -230,7 +295,6 @@ HiddenMoveHandlers::UseMove.add(:CUT,lambda{|move,pokemon|
 # Headbutt
 #===============================================================================
 def Kernel.pbHeadbuttEffect(event)
-=begin
   a=((event.x*event.y+event.x*event.y)/5)%10
   b=($Trainer.id&0xFFFF)%10
   chance=1
@@ -241,25 +305,24 @@ def Kernel.pbHeadbuttEffect(event)
   elsif a<b && (a-b).abs>5
     chance=5
   end
-  chance=8
-  if rand(10)>=chance
-
+  enctype=chance==1 ? EncounterTypes::HeadbuttLow : EncounterTypes::HeadbuttHigh
+  alternative=enctype==EncounterTypes::HeadbuttLow ? EncounterTypes::HeadbuttHigh : EncounterTypes::HeadbuttLow
+  if !Kernel.pbDisplacementEncounterAvailable?(enctype) &&
+     Kernel.pbDisplacementEncounterAvailable?(alternative)
+    enctype=alternative
+  end
+  # Always trigger encounter if available
+  if !pbEncounter(enctype)
     Kernel.pbMessage(_INTL("Nope.  Nothing..."))
-  else
-    if !pbEncounter(chance==1 ? EncounterTypes::HeadbuttLow : EncounterTypes::HeadbuttHigh)
-=end
-    if !pbEncounter(EncounterTypes::HeadbuttHigh)
-      Kernel.pbMessage(_INTL("Nope.  Nothing..."))
-    end
-#  end
+  end
 end
 
 def Kernel.pbHeadbutt(event)
-  movefinder=Kernel.pbCheckMove(:HEADBUTT)
+  movefinder=Kernel.pbDisplacementCheck
   if $DEBUG || movefinder
     if Kernel.pbConfirmMessage(_INTL("A Pokémon could be in this tree.  Would you like to use Headbutt?"))
       speciesname=!movefinder ? $Trainer.name : movefinder.name
-      Kernel.pbMessage(_INTL("{1} used Headbutt!",speciesname))
+      Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(PBMoves::HEADBUTT,movefinder)))
       pbHiddenMoveAnimation(movefinder)
       Kernel.pbHeadbuttEffect(event)
     end
@@ -276,26 +339,23 @@ def Kernel.pbHeadbuttEffect2(event)
   chance=1
   if a==b
     chance=8
-elsif a>b && (a-b).abs<5
+  elsif a>b && (a-b).abs<5
     chance=5
   elsif a<b && (a-b).abs>5
     chance=5
   end
-  if rand(10)>=chance
+  # Always trigger encounter if available
+  if !pbEncounter(chance==1 ? EncounterTypes::HeadbuttLow : EncounterTypes::HeadbuttHigh)
     Kernel.pbMessage(_INTL("Nope.  Nothing..."))
-  else
-    if !pbEncounter(chance==1 ? EncounterTypes::HeadbuttLow : EncounterTypes::HeadbuttHigh)
-      Kernel.pbMessage(_INTL("Nope.  Nothing..."))
-    end
   end
 end
 
 def Kernel.pbHeadbutt2(event)
-  movefinder=Kernel.pbCheckMove(:HEADBUTT)
+  movefinder=Kernel.pbDisplacementCheck
   if $DEBUG || movefinder
     if Kernel.pbConfirmMessage(_INTL("A Pokémon might fall from this pole.  Want to headbutt it?"))
       speciesname=!movefinder ? $Trainer.name : movefinder.name
-      Kernel.pbMessage(_INTL("{1} did a headbutt!",speciesname))
+      Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(PBMoves::HEADBUTT,movefinder)))
       pbHiddenMoveAnimation(movefinder)
       Kernel.pbHeadbuttEffect2(event)
     end
@@ -306,7 +366,59 @@ def Kernel.pbHeadbutt2(event)
   return
 end
 
+#===============================================================================
+# Displacement Move Encounters (any move that can shake trees/objects)
+#===============================================================================
+#pk code
+def Kernel.pbDisplacementCheck
+  return HiddenMoveHandlers.party_user(PBMoves::HEADBUTT)
+end
+
+def Kernel.pbDisplacementEncounterAvailable?(enctype=nil)
+  return false if !$game_map || !$PokemonEncounters
+  data=PBEncounterData.try_get($game_map.map_id)
+  return false if !data
+  types=enctype ? [enctype] : [EncounterTypes::HeadbuttLow,EncounterTypes::HeadbuttHigh]
+  return types.any? do |type|
+    table=data.try_get(type)
+    table && !table.slots.empty?
+  end
+end
+
+def Kernel.pbDisplacementEncounter(event=nil, movefinder=nil)
+  movefinder ||= Kernel.pbDisplacementCheck
+  move=HiddenMoveHandlers.known_move(movefinder,PBMoves::HEADBUTT)
+  return false if !move || !Kernel.pbDisplacementEncounterAvailable?
+
+  if !event
+    facing=pbFacingTile
+    return false if !facing || facing[0]!=$game_map.map_id
+    event=Struct.new(:x, :y).new(facing[1],facing[2])
+  end
+
+  if Kernel.pbConfirmMessage(_INTL("You might be able to shake a Pokémon down. Use a displacement move?"))
+    Kernel.pbMessage(_INTL("{1} used {2}!",movefinder.name,PBMoves.getName(move.id)))
+    pbHiddenMoveAnimation(movefinder)
+    backdrop=pbGetMetadata($game_map.map_id,MetadataBattleBack)
+    cave=backdrop.to_s.start_with?("Cave")
+    old_field=$game_variables[708] if cave
+    begin
+      $game_variables[708]=23 if cave
+      Kernel.pbHeadbuttEffect(event)
+    ensure
+      $game_variables[708]=old_field if cave
+    end
+  end
+  Input.update
+  return true
+end
+
 HiddenMoveHandlers::CanUseMove.add(:HEADBUTT,lambda{|move,pkmn,showmsg|
+   if Kernel.pbFacingTerrainTag==PBTerrain::Displacement
+     return true if HiddenMoveHandlers.known_move(pkmn,move) && Kernel.pbDisplacementEncounterAvailable?
+     Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
+     return false
+   end
    facingEvent=$game_player.pbFacingEvent
    if !facingEvent || (facingEvent.name!="HeadbuttTree" && facingEvent.graphicName!="Object tree 2")
      Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
@@ -316,8 +428,11 @@ HiddenMoveHandlers::CanUseMove.add(:HEADBUTT,lambda{|move,pkmn,showmsg|
 })
 
 HiddenMoveHandlers::UseMove.add(:HEADBUTT,lambda{|move,pokemon|
+   if Kernel.pbFacingTerrainTag==PBTerrain::Displacement
+     return Kernel.pbDisplacementEncounter(nil,pokemon)
+   end
    if !pbHiddenMoveAnimation(pokemon)
-     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
+     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
    end
    facingEvent=$game_player.pbFacingEvent
    Kernel.pbHeadbuttEffect(facingEvent)
@@ -327,17 +442,17 @@ HiddenMoveHandlers::UseMove.add(:HEADBUTT,lambda{|move,pokemon|
 # Rock Smash
 #===============================================================================
 def pbRockSmashRandomEncounter
-  if rand(100)<25
-    pbEncounter(EncounterTypes::RockSmash)
-  end
+  # Always trigger Rock Smash encounter if available
+  pbEncounter(EncounterTypes::RockSmash)
 end
 
 def Kernel.pbRockSmash
-  move = getID(PBMoves,:ROCKSMASH)
-  movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORROCKSMASH,false) || 
+  move = PBMoves::ROCKSMASH
+  movefinder = HiddenMoveHandlers.party_user(move)
+  wall = $game_switches[999]
+  if !pbCheckHiddenMoveSwitch(SWITCHFORROCKSMASH,false) ||
    (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENHAMMER) )
-    if $game_switches[999] == true
+    if wall
       Kernel.pbMessage(_INTL("It's a brittle wall. A Pokémon may be able to smash it."))
     else
       Kernel.pbMessage(_INTL("It's a rugged rock, but a Pokémon may be able to smash it."))
@@ -349,35 +464,23 @@ def Kernel.pbRockSmash
     Kernel.pbMessage(_INTL("Golden items cannot be used at this time."))
     return false
   end
-  if $game_switches[999] == true
-    if Kernel.pbConfirmMessage(_INTL("This wall appears to be breakable. Would you like to smash it?"))
-      speciesname=!movefinder ? $Trainer.name : movefinder.name
-      if speciesname==$Trainer.name && $PokemonBag.pbHasItem?(:GOLDENHAMMER) && $PokemonBag.pbHasItem?(:TM94)
-        Kernel.pbMessage(_INTL("{1} used the Golden Hammer!",speciesname))
-      else
-        Kernel.pbMessage(_INTL("{1} used Rock Smash!",speciesname))
-      end
-      pbHiddenMoveAnimation(movefinder)
-      return true      
-    end
+  prompt = wall ? _INTL("This wall appears to be breakable. Would you like to smash it?") :
+    _INTL("This rock appears to be breakable. Would you like to smash it?")
+  return false if !Kernel.pbConfirmMessage(prompt)
+  speciesname=movefinder ? movefinder.name : $Trainer.name
+  if !movefinder && $PokemonBag.pbHasItem?(:GOLDENHAMMER) && $PokemonBag.pbHasItem?(:TM94)
+    Kernel.pbMessage(_INTL("{1} used the Golden Hammer!",speciesname))
   else
-    if Kernel.pbConfirmMessage(_INTL("This rock appears to be breakable. Would you like to smash it?"))
-      speciesname=!movefinder ? $Trainer.name : movefinder.name
-      if speciesname==$Trainer.name && $PokemonBag.pbHasItem?(:GOLDENHAMMER) && $PokemonBag.pbHasItem?(:TM94)
-        Kernel.pbMessage(_INTL("{1} used the Golden Hammer!",speciesname))
-      else
-        Kernel.pbMessage(_INTL("{1} used Rock Smash!",speciesname))
-      end
-      pbHiddenMoveAnimation(movefinder)
-      return true
-    end
+    Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(move,movefinder)))
   end
-  return false
+  pbHiddenMoveAnimation(movefinder)
+  return true
 end
 
 HiddenMoveHandlers::CanUseMove.add(:ROCKSMASH,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORROCKSMASH,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORROCKSMASH,showmsg)
   facingEvent=$game_player.pbFacingEvent
+  return true if HiddenMoveHandlers.event_runs?(facingEvent,"Kernel.pbRockSmash")
   if !facingEvent || (facingEvent.name!="Rock" && facingEvent.graphicName!="Object rock")
     Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
     return false
@@ -386,10 +489,14 @@ HiddenMoveHandlers::CanUseMove.add(:ROCKSMASH,lambda{|move,pkmn,showmsg|
 })
 
 HiddenMoveHandlers::UseMove.add(:ROCKSMASH,lambda{|move,pokemon|
-  if !pbHiddenMoveAnimation(pokemon)
-    Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
-  end
   facingEvent = $game_player.pbFacingEvent
+  if HiddenMoveHandlers.event_runs?(facingEvent,"Kernel.pbRockSmash")
+    facingEvent.start
+    return true
+  end
+  if !pbHiddenMoveAnimation(pokemon)
+    Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
+  end
   if facingEvent
     facingEvent.erase
     $PokemonMap.addErasedEvent(facingEvent.id)
@@ -406,9 +513,9 @@ def Kernel.pbStrength
     Kernel.pbMessage(_INTL("You are now able to move boulders around."))
     return false
   end
-  move = getID(PBMoves,:STRENGTH)
-  movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORSTRENGTH,false) || !$PokemonBag.pbHasItem?(:HM04) || 
+  move = PBMoves::STRENGTH
+  movefinder = HiddenMoveHandlers.party_user(move)
+  if !pbCheckHiddenMoveSwitch(SWITCHFORSTRENGTH,false) || !$PokemonBag.pbHasItem?(:HM04) ||
     (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENGAUNTLET) )
     Kernel.pbMessage(_INTL("It's a big boulder, but a Pokémon may be able to push it aside."))
     return false
@@ -425,7 +532,7 @@ def Kernel.pbStrength
     if speciesname==$Trainer.name && $PokemonBag.pbHasItem?(:GOLDENGAUNTLET)
       Kernel.pbMessage(_INTL("{1} used the Golden Gauntlet!",speciesname))
     else
-      Kernel.pbMessage(_INTL("{1} used Strength!",speciesname))
+      Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(move,movefinder)))
     end
     pbHiddenMoveAnimation(movefinder)
     Kernel.pbMessage(_INTL("{1}'s Strength made it possible to move boulders around!",speciesname))
@@ -438,17 +545,17 @@ end
 
 Events.onAction+=lambda{|sender,e|
   facingEvent = $game_player.pbFacingEvent
-  if facingEvent and facingEvent.name.length>=7
-    # so we can have "boulder" with extra stuff in name
-    eventName = (facingEvent.name[0,7]).downcase
-    if eventName=="boulder"
-      Kernel.pbStrength
-    end
+  next if !facingEvent
+  #pk code
+  if facingEvent.name[0,7].downcase=="boulder" || facingEvent.character_name.casecmp?("Object Boulder")
+    Kernel.pbStrength
+  elsif facingEvent.character_name.casecmp?("Object Rock") && facingEvent.list&.size==1
+    Kernel.pbMessage(_INTL("It's a rugged rock, but a Pokémon may be able to smash it."))
   end
 }
 
 HiddenMoveHandlers::CanUseMove.add(:STRENGTH,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORSTRENGTH,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORSTRENGTH,showmsg)
   #if $PokemonMap.strengthUsed
   if $strengthUsed
     Kernel.pbMessage(_INTL("You can already move boulders.")) if showmsg
@@ -459,7 +566,7 @@ HiddenMoveHandlers::CanUseMove.add(:STRENGTH,lambda{|move,pkmn,showmsg|
 
 HiddenMoveHandlers::UseMove.add(:STRENGTH,lambda{|move,pokemon|
   if !pbHiddenMoveAnimation(pokemon)
-    Kernel.pbMessage(_INTL("{1} used {2}!\1",pokemon.name,PBMoves.getName(move)))
+    Kernel.pbMessage(_INTL("{1} used {2}!\1",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
   end
   Kernel.pbMessage(_INTL("It is now possible to move boulders around!",pokemon.name))
   #$PokemonMap.strengthUsed = true
@@ -474,7 +581,7 @@ def Kernel.pbSurf
   return false if $game_player.pbHasDependentEvents?
   move = getID(PBMoves,:SURF)
   movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORSURF,false) || !$PokemonBag.pbHasItem?(:HM03) || 
+  if !pbCheckHiddenMoveSwitch(SWITCHFORSURF,false) || !$PokemonBag.pbHasItem?(:HM03) ||
     (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENSURFBOARD) )
     return false
   end
@@ -504,6 +611,7 @@ end
 def pbStartSurfing()
   Kernel.pbCancelVehicles
   $PokemonEncounters.clearStepCount
+  $PokemonGlobal.swimming = false if $PokemonGlobal.respond_to?(:swimming)
   $PokemonGlobal.surfing = true
   $PokemonTemp.surfJump = $MapFactory.getFacingCoords($game_player.x,$game_player.y,$game_player.direction)
   Kernel.pbUpdateVehicle
@@ -512,6 +620,7 @@ def pbStartSurfing()
   Kernel.pbUpdateVehicle
   $game_player.check_event_trigger_here([1,2])
 end
+
 
 def pbEndSurf(xOffset,yOffset)
   return false if !$PokemonGlobal.surfing
@@ -529,6 +638,40 @@ def pbEndSurf(xOffset,yOffset)
     end
     $PokemonTemp.surfJump = nil
     return true
+  end
+  return false
+end
+
+def pbEndSwim(xOffset,yOffset)
+  return false if !$PokemonGlobal.respond_to?(:swimming) || !$PokemonGlobal.swimming
+  return false if $PokemonGlobal.surfing  # Don't interfere with surfing
+  x = $game_player.x
+  y = $game_player.y
+  currentTag = $game_map.terrain_tag(x,y)
+  facingTag = Kernel.pbFacingTerrainTag
+  # Check if we're on still water and facing non-water (land transition)
+  if pbIsStillWaterTag?(currentTag) && !pbIsWaterTag?(facingTag)
+    # Calculate destination coordinates
+    newX = x + xOffset
+    newY = y + yOffset
+    # Check if the destination tile is passable from land (including events)
+    if !$game_map.valid?(newX, newY)
+      return true if !$MapFactory
+      return true if !$MapFactory.isPassableFromEdge?(newX, newY)
+      return false
+    end
+    # Block landing on non-through character events even if swimming is passable
+    for event in $game_map.events.values
+      next unless event.x == newX && event.y == newY
+      next if event.through
+      next if event.tile_id && event.tile_id > 0
+      return true if event.character_name.to_s.strip != ""
+    end
+    # Check if the destination tile itself is passable (ignoring direction from water)
+    passable = $game_map.passableStrict?(newX, newY, 0) rescue true
+    return true unless passable
+    # Destination is clear, allow movement to proceed
+    return false
   end
   return false
 end
@@ -551,13 +694,13 @@ end
 Events.onAction+=lambda{|sender,e|
   return if $PokemonGlobal.surfing
   return if pbGetMetadata($game_map.map_id,MetadataBicycleAlways)
-  return if !pbIsWaterTag?(Kernel.pbFacingTerrainTag)
+  return if !pbIsRoughWaterTag?(Kernel.pbFacingTerrainTag)
   return if !$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
+  return if $game_player.pbHasDependentEvents?
   Kernel.pbSurf
 }
-
 HiddenMoveHandlers::CanUseMove.add(:SURF,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORSURF,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORSURF,showmsg)
   if $PokemonGlobal.surfing
     Kernel.pbMessage(_INTL("You're already surfing.")) if showmsg
     return false
@@ -570,7 +713,7 @@ HiddenMoveHandlers::CanUseMove.add(:SURF,lambda{|move,pkmn,showmsg|
     Kernel.pbMessage(_INTL("Let's enjoy cycling!")) if showmsg
     return false
   end
-  if !pbIsWaterTag?(Kernel.pbFacingTerrainTag) ||
+  if !pbIsRoughWaterTag?(Kernel.pbFacingTerrainTag) ||
      !$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
     Kernel.pbMessage(_INTL("No surfing here!")) if showmsg
     return false
@@ -596,7 +739,7 @@ def Kernel.pbLavaSurf
   return false if $game_player.pbHasDependentEvents?
   move = getID(PBMoves,:LAVASURF)
   movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORLAVASURF,false) || !$PokemonBag.pbHasItem?(:TM110) || 
+  if !pbCheckHiddenMoveSwitch(SWITCHFORLAVASURF,false) || !$PokemonBag.pbHasItem?(:TM110) ||
    (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENDRIFTBOARD) )
     return false
   end
@@ -674,11 +817,12 @@ Events.onAction+=lambda{|sender,e|
   return if pbGetMetadata($game_map.map_id,MetadataBicycleAlways)
   return if !pbIsPassableLavaTag?(Kernel.pbFacingTerrainTag)
   return if !$game_map.passable?($game_player.x,$game_player.y,$game_player.direction)
+  return if $game_player.pbHasDependentEvents?
   Kernel.pbLavaSurf
 }
 
 HiddenMoveHandlers::CanUseMove.add(:LAVASURF,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORLAVASURF,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORLAVASURF,showmsg)
   if $PokemonGlobal.lavasurfing
     Kernel.pbMessage(_INTL("You're already surfing.")) if showmsg
     return false
@@ -752,9 +896,9 @@ def Kernel.pbDescendWaterfall(event=nil)
 end
 
 def Kernel.pbWaterfall
-  move = getID(PBMoves,:WATERFALL)
-  movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORWATERFALL,false) || !$PokemonBag.pbHasItem?(:HM05) || 
+  move = PBMoves::WATERFALL
+  movefinder = HiddenMoveHandlers.party_user(move)
+  if !pbCheckHiddenMoveSwitch(SWITCHFORWATERFALL,false) || !$PokemonBag.pbHasItem?(:HM05) ||
     (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENJETPACK) )
     Kernel.pbMessage(_INTL("A wall of water is crashing down with a mighty roar."))
     return false
@@ -769,7 +913,7 @@ def Kernel.pbWaterfall
     if speciesname==$Trainer.name && $PokemonBag.pbHasItem?(:GOLDENJETPACK)
       Kernel.pbMessage(_INTL("{1} used the Golden Jetpack!",speciesname))
     else
-      Kernel.pbMessage(_INTL("{1} used Waterfall!",speciesname))
+      Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(move,movefinder)))
     end
     pbHiddenMoveAnimation(movefinder)
     pbAscendWaterfall
@@ -790,7 +934,7 @@ Events.onAction+=lambda{|sender,e|
 }
 
 HiddenMoveHandlers::CanUseMove.add(:WATERFALL,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORWATERFALL,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORWATERFALL,showmsg)
    if Kernel.pbFacingTerrainTag!=PBTerrain::Waterfall
      Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
      return false
@@ -800,7 +944,7 @@ HiddenMoveHandlers::CanUseMove.add(:WATERFALL,lambda{|move,pkmn,showmsg|
 
 HiddenMoveHandlers::UseMove.add(:WATERFALL,lambda{|move,pokemon|
    if !pbHiddenMoveAnimation(pokemon)
-     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
+     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
    end
    Kernel.pbAscendWaterfall
    return true
@@ -810,11 +954,12 @@ HiddenMoveHandlers::UseMove.add(:WATERFALL,lambda{|move,pokemon|
 # Dive
 #===============================================================================
 def Kernel.pbDive
+  return false if $game_player.pbHasDependentEvents?
   divemap = pbGetMetadata($game_map.map_id,MetadataDiveMap)
   return false if !divemap
   move = getID(PBMoves,:DIVE)
   movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORDIVE,false) || 
+  if !pbCheckHiddenMoveSwitch(SWITCHFORDIVE,false) ||
    (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENSCUBAGEAR))
     Kernel.pbMessage(_INTL("The sea is deep here. A Pokémon may be able to go underwater."))
     return false
@@ -862,7 +1007,7 @@ def Kernel.pbSurfacing
   return if !divemap
   move = getID(PBMoves,:DIVE)
   movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORDIVE,false) || 
+  if !pbCheckHiddenMoveSwitch(SWITCHFORDIVE,false) ||
    (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENSCUBAGEAR))
     Kernel.pbMessage(_INTL("Light is filtering down from above. A Pokémon may be able to surface here."))
     return false
@@ -930,7 +1075,7 @@ Events.onAction+=lambda{|sender,e|
 }
 
 HiddenMoveHandlers::CanUseMove.add(:DIVE,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORDIVE,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORDIVE,showmsg)
   if $PokemonGlobal.diving
     return true if DIVINGSURFACEANYWHERE
     divemap = nil
@@ -994,18 +1139,18 @@ HiddenMoveHandlers::UseMove.add(:DIVE,lambda{|move,pokemon|
 # Fly
 #===============================================================================
 HiddenMoveHandlers::CanUseMove.add(:FLY,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORFLY,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORFLY,showmsg)
   return false if !$PokemonBag.pbHasItem?(:HM02)
   if inPast?
-    Kernel.pbMessage(_INTL("You are unable to travel in the past!"))
+    Kernel.pbMessage(_INTL("You are unable to travel in the past!")) if showmsg
     return false
   end
   if $game_player.pbHasDependentEvents?
-    Kernel.pbMessage(_INTL("It can't be used when you have someone with you."))
+    Kernel.pbMessage(_INTL("It can't be used when you have someone with you.")) if showmsg
     return false
   end
   if $game_switches[999]
-    Kernel.pbMessage(_INTL("It can't be used while riding a Pokemon.")) if showmsg
+    Kernel.pbMessage(_INTL("It can't be used while riding a Pokémon.")) if showmsg
     return false
   end
   if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
@@ -1021,7 +1166,7 @@ HiddenMoveHandlers::UseMove.add(:FLY,lambda{|move,pokemon|
      return false
    end
    if !pbHiddenMoveAnimation(pokemon)
-     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
+     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
    end
    pbFadeOutIn(99999){
       $strengthUsed = false
@@ -1044,7 +1189,7 @@ HiddenMoveHandlers::UseMove.add(:FLY,lambda{|move,pokemon|
 # Flash
 #===============================================================================
 HiddenMoveHandlers::CanUseMove.add(:FLASH,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORFLASH,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORFLASH,showmsg)
   if !pbGetMetadata($game_map.map_id,MetadataDarkMap)
     Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
     return false
@@ -1060,7 +1205,7 @@ HiddenMoveHandlers::UseMove.add(:FLASH,lambda{|move,pokemon|
    darkness = $PokemonTemp.darknessSprite
    return false if !darkness || darkness.disposed?
    if !pbHiddenMoveAnimation(pokemon)
-     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
+     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
    end
    $PokemonGlobal.flashUsed = true
    while darkness.radius<176
@@ -1070,61 +1215,6 @@ HiddenMoveHandlers::UseMove.add(:FLASH,lambda{|move,pokemon|
      darkness.radius += 4
    end
    return true
-})
-
-#===============================================================================
-# Teleport
-#===============================================================================
-HiddenMoveHandlers::CanUseMove.add(:TELEPORT,lambda{|move,pkmn,showmsg|
-  if !pbGetMetadata($game_map.map_id,MetadataOutdoor)
-    Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
-    return false
-  end
-  if $game_switches[999]
-    Kernel.pbMessage(_INTL("It can't be used while riding a Pokemon.")) if showmsg
-    return false
-  end
-  healing = $PokemonGlobal.healingSpot
-  healing = pbGetMetadata(0,MetadataHome) if !healing # Home
-  if !healing
-    Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
-    return false
-  end
-  if $game_player.pbHasDependentEvents?
-    Kernel.pbMessage(_INTL("It can't be used when you have someone with you.")) if showmsg
-    return false
-  end
-  return true
-})
-
-HiddenMoveHandlers::ConfirmUseMove.add(:TELEPORT,lambda{|move,pkmn|
-   healing = $PokemonGlobal.healingSpot
-   healing = pbGetMetadata(0,MetadataHome) if !healing   # Home
-   return false if !healing
-   mapname = pbGetMapNameFromId(healing[0])
-   return Kernel.pbConfirmMessage(_INTL("Want to return to the healing spot used last in {1}?",mapname))
-})
-
-HiddenMoveHandlers::UseMove.add(:TELEPORT,lambda{|move,pokemon|
-  healing = $PokemonGlobal.healingSpot
-  healing = pbGetMetadata(0,MetadataHome) if !healing # Home
-  return false if !healing
-  if !pbHiddenMoveAnimation(pokemon)
-    Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
-  end
-  pbFadeOutIn(99999){
-     $game_temp.player_new_map_id    = healing[0]
-     $game_temp.player_new_x         = healing[1]
-     $game_temp.player_new_y         = healing[2]
-     $game_temp.player_new_direction = 2
-     Kernel.pbCancelVehicles
-     $scene.transfer_player
-     $game_map.autoplay
-     $game_map.refresh
-     $game_variables[298] = 0
-  }
-  pbEraseEscapePoint
-  return true
 })
 
 #===============================================================================
@@ -1273,9 +1363,9 @@ def Kernel.pbAscendDescendRock(event=nil)
 end
 
 def Kernel.pbRockClimb
-  move = getID(PBMoves,:ROCKCLIMB)
-  movefinder = Kernel.pbCheckMove(move)
-  if !pbCheckHiddenMoveBadge(BADGEFORROCKCLIMB,false) || !$PokemonBag.pbHasItem?(:TM101) || 
+  move = PBMoves::ROCKCLIMB
+  movefinder = HiddenMoveHandlers.party_user(move)
+  if !pbCheckHiddenMoveSwitch(SWITCHFORROCKCLIMB,false) || !$PokemonBag.pbHasItem?(:TM101) ||
    (!$DEBUG && !movefinder && !$PokemonBag.pbHasItem?(:GOLDENCLAWS) )
     Kernel.pbMessage(_INTL("A wall of rock is in front of you."))
     return false
@@ -1291,7 +1381,7 @@ def Kernel.pbRockClimb
     if speciesname==$Trainer.name && $PokemonBag.pbHasItem?(:GOLDENCLAWS) && $PokemonBag.pbHasItem?(:TM101)
       Kernel.pbMessage(_INTL("{1} used the Golden Claws!",speciesname))
     else
-      Kernel.pbMessage(_INTL("{1} used Rock Climb!",speciesname))
+      Kernel.pbMessage(_INTL("{1} used {2}!",speciesname,HiddenMoveHandlers.move_name(move,movefinder)))
     end
     pbHiddenMoveAnimation(movefinder)
     pbAscendDescendRock
@@ -1309,7 +1399,7 @@ Events.onAction+=lambda{|sender,e|
 }
 
 HiddenMoveHandlers::CanUseMove.add(:ROCKCLIMB,lambda{|move,pkmn,showmsg|
-  return false if !pbCheckHiddenMoveBadge(BADGEFORROCKCLIMB,showmsg)
+  return false if !pbCheckHiddenMoveSwitch(SWITCHFORROCKCLIMB,showmsg)
   if Kernel.pbFacingTerrainTag!=PBTerrain::RockClimb
     Kernel.pbMessage(_INTL("Can't use that here.")) if showmsg
     return false
@@ -1319,7 +1409,7 @@ HiddenMoveHandlers::CanUseMove.add(:ROCKCLIMB,lambda{|move,pkmn,showmsg|
 
 HiddenMoveHandlers::UseMove.add(:ROCKCLIMB,lambda{|move,pokemon|
    if !pbHiddenMoveAnimation(pokemon)
-     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,PBMoves.getName(move)))
+     Kernel.pbMessage(_INTL("{1} used {2}!",pokemon.name,HiddenMoveHandlers.move_name(move,pokemon)))
    end
    pbSEPlay("PRSFX- Rock Climb")
    Kernel.pbAscendDescendRock

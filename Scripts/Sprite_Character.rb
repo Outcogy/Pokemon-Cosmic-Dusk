@@ -72,54 +72,96 @@ class Sprite_Character < RPG::Sprite
     @bushbitmap=nil
     @charbitmap.dispose if @charbitmap
     @charbitmap=nil
+    disposeAlternateCharset
     super
+  end
+
+  def disposeAlternateCharset
+    @alternateCharset.dispose if @alternateCharset
+    @alternateCharset=nil
+  end
+
+  #pk code
+  def loadCharacterCharset(name,hue)
+    retain=!$INEDITOR && (@character.equal?($game_player) || @character.move_route_forcing)
+    keepCurrent=retain && @charbitmapAnimated && @charbitmap && @charbitmap.length==1
+    return @charbitmap if keepCurrent && @character_name==name && @character_hue==hue
+
+    if retain && @alternateCharset && @alternateCharsetName==name && @alternateCharsetHue==hue
+      bitmap=@alternateCharset
+      @alternateCharset=nil
+    else
+      bitmap=AnimatedBitmap.new("Graphics/Characters/"+name,hue)
+      disposeAlternateCharset
+    end
+    # Reuse one static sheet during walking/running and scripted graphic changes.
+    if keepCurrent
+      @alternateCharset=@charbitmap
+      @alternateCharsetName=@character_name
+      @alternateCharsetHue=@character_hue
+    else
+      @charbitmap.dispose if @charbitmap
+    end
+    return bitmap
   end
 
   def update
     super
-    currentbushdepth = bush_depth
-    if @tile_id != @character.tile_id || @character_name != @character.character_name || @character_hue != @character.character_hue ||  @oldbushdepth != currentbushdepth
-      @tile_id = @character.tile_id
-      @character_name = @character.character_name
-      @character_hue = @character.character_hue
-      if @tile_id >= 384
+    tileId=@character.tile_id
+    name=@character.character_name
+    hue=@character.character_hue
+    graphic_changed = @tile_id != tileId || @character_name != name || @character_hue != hue
+    #pk code
+    # Invisible triggers still update event logic and animations.
+    if !graphic_changed && @character.is_a?(Game_Event) && tileId==0 && name.empty? &&
+       @character.animation_id==0 && @loopAnimations.empty? && @animations.none?(&:active?)
+      return
+    end
+    currentbushdepth = @character.bush_depth
+    if graphic_changed
+      if tileId >= 384
         @charbitmap.dispose if @charbitmap
-        @charbitmap = pbGetTileBitmap(@character.map.tileset_name,
-           @tile_id, @character.character_hue)
+        disposeAlternateCharset
+        @charbitmap = pbGetTileBitmap(@character.map.tileset_name,tileId,hue)
         @charbitmapAnimated=false
-        @bushbitmap.dispose if @bushbitmap
-        @bushbitmap=nil
         @cw = 32  # added
         @ch = 32  # added
         self.src_rect.set(0, 0, 32, 32)
         self.ox = Game_Map::TILEWIDTH/2
         self.oy = Game_Map::TILEHEIGHT
       else
-        @charbitmap.dispose if @charbitmap
-        @charbitmap = AnimatedBitmap.new( "Graphics/Characters/"+@character.character_name, @character.character_hue)
+        @charbitmap = loadCharacterCharset(name,hue)
         @charbitmapAnimated=true
-        @bushbitmap.dispose if @bushbitmap
-        @bushbitmap=nil
         @cw = @charbitmap.width / 4
         @ch = @charbitmap.height / 4
         self.ox = @cw / 2
-        if @character_name[/offset/]
+        if name[/offset/]
           self.oy = @ch - 16
         else
           self.oy = @ch
         end
       end
+      @tile_id = tileId
+      @character_name = name
+      @character_hue = hue
+    end
+    if graphic_changed || @oldbushdepth != currentbushdepth
+      @bushbitmap.dispose if @bushbitmap
+      @bushbitmap=nil
+      @oldbushdepth=currentbushdepth
     end
     @charbitmap.update if @charbitmapAnimated
-    if @character.bush_depth==0
-      self.bitmap=@charbitmapAnimated ? @charbitmap.bitmap : @charbitmap
+    if currentbushdepth==0
+      bitmap=@charbitmapAnimated ? @charbitmap.bitmap : @charbitmap
     else
       if !@bushbitmap
-        @bushbitmap=BushBitmap.new(@charbitmap,@tile_id >= 384,@character.bush_depth)
+        @bushbitmap=BushBitmap.new(@charbitmap,@tile_id >= 384,currentbushdepth)
       end
-      self.bitmap=@bushbitmap.bitmap
+      bitmap=@bushbitmap.bitmap
     end
-    self.visible = !@character.transparent
+    self.bitmap = bitmap if graphic_changed || !self.bitmap.equal?(bitmap)
+    visible = !@character.transparent
+    self.visible = visible if self.visible != visible
     if @tile_id == 0
       if @character==$game_player 
         if $PokemonGlobal.surfing || $PokemonGlobal.diving || $PokemonGlobal.lavasurfing
@@ -129,12 +171,13 @@ class Sprite_Character < RPG::Sprite
       end
       if @character==$game_player && !$PokemonGlobal.fishing && ($PokemonGlobal.surfing || $PokemonGlobal.diving || $PokemonGlobal.lavasurfing)
         sx = bob * @cw
-        sy = (@character.direction - 2) / 2 * @ch
-        self.src_rect.set(sx, sy, @cw, @ch)
       else
         sx = @character.pattern * @cw
-        sy = (@character.direction - 2) / 2 * @ch
-        self.src_rect.set(sx, sy, @cw, @ch)
+      end
+      sy = (@character.direction - 2) / 2 * @ch
+      rect = self.src_rect
+      if rect.x != sx || rect.y != sy || rect.width != @cw || rect.height != @ch
+        rect.set(sx, sy, @cw, @ch)
       end
     end
     if self.visible
@@ -144,16 +187,19 @@ class Sprite_Character < RPG::Sprite
         pbDayNightTint(self)
       end
     end
-    self.x = @character.screen_x
-    self.y = @character.screen_y
-    self.z = @character.screen_z(@ch)
-#    self.zoom_x = Game_Map::TILEWIDTH/32.0
-#    self.zoom_y = Game_Map::TILEHEIGHT/32.0
-    self.opacity = @character.opacity
-    self.blend_type = @character.blend_type
+    x = @character.screen_x
+    y = @character.screen_y
+    z = @character.screen_z(@ch)
+    opacity = @character.opacity
+    blend = @character.blend_type
+    self.x = x if self.x != x
+    self.y = y if self.y != y
+    self.z = z if self.z != z
+    self.opacity = opacity if self.opacity != opacity
+    self.blend_type = blend if self.blend_type != blend
 #    self.bush_depth = @character.bush_depth
     if @character.animation_id != 0
-      animation = $data_animations[@character.animation_id]
+      animation = pbLoadRPGAnimations[@character.animation_id]
       animation(animation, true)
       @character.animation_id = 0
     end

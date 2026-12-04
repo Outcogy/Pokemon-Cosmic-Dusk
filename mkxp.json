@@ -122,7 +122,7 @@
     // Don't use alpha blending when rendering text
     // (default: disabled)
     //
-    // "solidFonts": false,
+    "solidFonts": true,
 
 
     // Work around buggy graphics drivers which don't
@@ -334,6 +334,6 @@
                      "y": "Autorun",
                      "z": "Quicksave,Special",
                      "l": "Previous Page",
-                     "r": "Next Page"},
+                     "r": "Next Page"}
 
 }

@@ -296,20 +296,14 @@ def pbDayCareGenerateEgg
       moves.push(atk) if mother.knowsMove?(atk)
     end
   else  
-  pbRgssOpen("Data/eggEmerald.dat","rb"){|f|
-     f.pos=(babyspecies-1)*8
-     offset=f.fgetdw
-     length=f.fgetdw
-     if length>0
-       f.pos=offset
-       i=0; loop do break unless i<length
-         atk=f.fgetw
-         moves.push(atk) if father.knowsMove?(atk)
-         moves.push(atk) if mother.knowsMove?(atk)
-         i+=1
-       end
-     end
-  }
+    movelist = $pkmn_egg[babyspecies]
+    if movelist
+      for i in movelist
+        atk = getID(PBMoves,i)
+        moves.push(atk) if father.knowsMove?(atk)
+        moves.push(atk) if mother.knowsMove?(atk)
+      end
+    end
   end
   # Volt Tackle
   lightball=false
@@ -496,6 +490,21 @@ Events.onStepTaken+=proc {|sender,e|
        if hasConst?(PBItems,:OVALCHARM) && $PokemonBag.pbQuantity(PBItems::OVALCHARM)>0
          compatval=[0,40,80,88][pbDayCareGetCompat]
        end
+       parent0=$PokemonGlobal.daycare[0][0]
+       parent1=$PokemonGlobal.daycare[1][0]
+       if parent0 && parent1
+         if parent0.happiness==255 && parent1.happiness==255
+           compatval=100 if pbDayCareGetCompat>0
+         elsif parent0.happiness==0 && parent1.happiness==0
+           compatval=0
+         else
+           parent0_multiplier=[(parent0.happiness/100.0),0.5].max
+           parent1_multiplier=[(parent1.happiness/100.0),0.5].max
+           compatval=(compatval*parent0_multiplier).floor
+           compatval=(compatval*parent1_multiplier).floor
+           compatval=[compatval,100].min
+         end
+       end
        rnd=rand(100)
        if rnd<compatval
          # Egg is generated
@@ -503,12 +512,12 @@ Events.onStepTaken+=proc {|sender,e|
        end
      end
    end
-   for i in 0...2
-     pkmn=$PokemonGlobal.daycare[i][0]
-     next if !pkmn
-     maxexp=PBExperience.pbGetMaxExperience(pkmn.growthrate)
-     levelLimits = [18, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 85]
-     leadersDefeated = $Trainer.numbadges
+ #  for i in 0...2
+ #    pkmn=$PokemonGlobal.daycare[i][0]
+ #    next if !pkmn
+ #    maxexp=PBExperience.pbGetMaxExperience(pkmn.growthrate)
+ #    levelLimits = [15, 20, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 85]
+ #    leadersDefeated = $Trainer.numbadges
      #if pkmn.exp<maxexp && pkmn.level<levelLimits[leadersDefeated]
       # oldlevel=pkmn.level
        #pkmn.exp+=1
@@ -520,5 +529,5 @@ Events.onStepTaken+=proc {|sender,e|
 #         end
       # end
      #end
-   end
+   #end
 }

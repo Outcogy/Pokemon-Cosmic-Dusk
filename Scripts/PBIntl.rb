@@ -22,12 +22,12 @@ end
 def pbSetTextMessages
   Graphics.update
   begin
-    t = Time.now.to_i
+    t = Time.new.to_i
     texts=[]
     for script in $RGSS_SCRIPTS
       next if script[2] == nil
-      if Time.now.to_i - t >= 5
-        t = Time.now.to_i
+      if Time.new.to_i - t >= 5
+        t = Time.new.to_i
         Graphics.update
       end
       scr=Zlib::Inflate.inflate(script[2])
@@ -39,8 +39,8 @@ def pbSetTextMessages
     items=[]
     choices=[]
     for event in commonevents.compact
-      if Time.now.to_i - t >= 5
-        t = Time.now.to_i
+      if Time.new.to_i - t >= 5
+        t = Time.new.to_i
         Graphics.update
       end
       begin
@@ -89,23 +89,23 @@ def pbSetTextMessages
         end
       end
     end
-    if Time.now.to_i - t >= 5
-      t = Time.now.to_i
+    if Time.new.to_i - t >= 5
+      t = Time.new.to_i
       Graphics.update
     end
     items|=[]
     choices|=[]
     items.concat(choices)
     MessageTypes.setMapMessagesAsHash(0,items)
-    mapinfos = pbLoadRxData("Data/MapInfos")
+    mapinfos = pbCachedRxData("Data/MapInfos")
     mapnames=[]
     for id in mapinfos.keys
       mapnames[id]=mapinfos[id].name
     end
     MessageTypes.setMessages(MessageTypes::MapNames,mapnames)
     for id in mapinfos.keys
-      if Time.now.to_i - t >= 5
-        t = Time.now.to_i
+      if Time.new.to_i - t >= 5
+        t = Time.new.to_i
         Graphics.update
       end
       filename=sprintf("Data/Map%03d.%s",id,$RPGVX ? "rvdata" : "rxdata")
@@ -114,8 +114,8 @@ def pbSetTextMessages
       items=[]
       choices=[]
       for event in map.events.values
-        if Time.now.to_i - t >= 5
-          t = Time.now.to_i
+        if Time.new.to_i - t >= 5
+          t = Time.new.to_i
           Graphics.update
         end
         begin
@@ -166,16 +166,16 @@ def pbSetTextMessages
           end
         end
       end
-      if Time.now.to_i - t >= 5
-        t = Time.now.to_i
+      if Time.new.to_i - t >= 5
+        t = Time.new.to_i
         Graphics.update
       end
       items|=[]
       choices|=[]
       items.concat(choices)
       MessageTypes.setMapMessagesAsHash(id,items)
-      if Time.now.to_i - t >= 5
-        t = Time.now.to_i
+      if Time.new.to_i - t >= 5
+        t = Time.new.to_i
         Graphics.update
       end
     end
@@ -363,6 +363,17 @@ class Messages
       loadMessageFile(@filename)
       @filename=nil
     end
+  end
+
+  #pk code
+  # Old message tables can tag UTF-8 as binary.
+  def self.utf8Text(text)
+    return text if !text.respond_to?(:encoding)
+    if text.encoding == Encoding::BINARY
+      return text.dup.force_encoding(Encoding::UTF_8).scrub!
+    end
+    return text if text.encoding == Encoding::UTF_8 && text.valid_encoding?
+    return text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
   end
 
   def self.stringToKey(str)
@@ -730,9 +741,9 @@ def _INTL(*arg)
   rescue
     string=arg[0]
   end
-  string=string.clone
+  string=Messages.utf8Text(string).dup
   for i in 1...arg.length
-    string.gsub!(/\{#{i}\}/,"#{arg[i]}")
+    string.gsub!(/\{#{i}\}/,Messages.utf8Text(arg[i].to_s))
   end
   return string
 end
@@ -746,10 +757,10 @@ def _ISPRINTF(*arg)
   rescue
     string=arg[0]
   end
-  string=string.clone
+  string=Messages.utf8Text(string).dup
   for i in 1...arg.length
     string.gsub!(/\{#{i}\:([^\}]+?)\}/){|m|
-       next sprintf("%"+$1,arg[i])
+       next Messages.utf8Text(sprintf("%"+$1,arg[i]))
     }
   end
   return string
@@ -761,19 +772,19 @@ end
 
 def _MAPINTL(mapid,*arg)
   string=MessageTypes.getFromMapHash(mapid,arg[0])
-  string=string.clone
+  string=Messages.utf8Text(string).dup
   for i in 1...arg.length
-    string.gsub!(/\{#{i}\}/,"#{arg[i]}")
+    string.gsub!(/\{#{i}\}/,Messages.utf8Text(arg[i].to_s))
   end
   return string
 end
 
 def _MAPISPRINTF(mapid,*arg)
   string=MessageTypes.getFromMapHash(mapid,arg[0])
-  string=string.clone
+  string=Messages.utf8Text(string).dup
   for i in 1...arg.length
     string.gsub!(/\{#{i}\:([^\}]+?)\}/){|m|
-       next sprintf("%"+$1,arg[i])
+       next Messages.utf8Text(sprintf("%"+$1,arg[i]))
     }
   end
   return string

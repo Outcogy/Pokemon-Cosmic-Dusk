@@ -1,3 +1,34 @@
+# Shared descriptions of Azure's Z-Power stat effects. The runtime's existing
+# branch order decides non-stat effects; AI uses the same stat groups to preview caps.
+module AzureZStatusStatBoosts
+  GROUPS={
+    :atk1 => [[PBMoves::BULKUP,PBMoves::HONECLAWS,PBMoves::HOWL,PBMoves::LASERFOCUS,PBMoves::LEER,PBMoves::MEDITATE,PBMoves::ODORSLEUTH,PBMoves::POWERTRICK,PBMoves::ROTOTILLER,PBMoves::SCREECH,PBMoves::SHARPEN,PBMoves::TAILWHIP,PBMoves::TAUNT,PBMoves::TOPSYTURVY,PBMoves::WILLOWISP,PBMoves::WORKUP],PBStats::ATTACK,1],
+    :atk2 => [[PBMoves::MIRRORMOVE,PBMoves::OCTOLOCK],PBStats::ATTACK,2],
+    :atk3 => [[PBMoves::SPLASH],PBStats::ATTACK,3],
+    :def1 => [[PBMoves::AQUARING,PBMoves::BABYDOLLEYES,PBMoves::BANEFULBUNKER,PBMoves::BLOCK,PBMoves::CHARM,PBMoves::DEFENDORDER,PBMoves::FAIRYLOCK,PBMoves::FEATHERDANCE,PBMoves::FLOWERSHIELD,PBMoves::GRASSYTERRAIN,PBMoves::GROWL,PBMoves::HARDEN,PBMoves::MATBLOCK,PBMoves::NOBLEROAR,PBMoves::PAINSPLIT,PBMoves::PLAYNICE,PBMoves::POISONGAS,PBMoves::POISONPOWDER,PBMoves::QUICKGUARD,PBMoves::REFLECT,PBMoves::ROAR,PBMoves::SPIDERWEB,PBMoves::SPIKES,PBMoves::SPIKYSHIELD,PBMoves::STEALTHROCK,PBMoves::STRENGTHSAP,PBMoves::TEARFULLOOK,PBMoves::TICKLE,PBMoves::TORMENT,PBMoves::TOXIC,PBMoves::TOXICSPIKES,PBMoves::VENOMDRENCH,PBMoves::WIDEGUARD,PBMoves::WITHDRAW],PBStats::DEFENSE,1],
+    :spatk1 => [[PBMoves::CONFUSERAY,PBMoves::ELECTRIFY,PBMoves::EMBARGO,PBMoves::FAKETEARS,PBMoves::GEARUP,PBMoves::GRAVITY,PBMoves::GROWTH,PBMoves::INSTRUCT,PBMoves::IONDELUGE,PBMoves::METALSOUND,PBMoves::MINDREADER,PBMoves::MIRACLEEYE,PBMoves::NIGHTMARE,PBMoves::PSYCHICTERRAIN,PBMoves::REFLECTTYPE,PBMoves::SIMPLEBEAM,PBMoves::SOAK,PBMoves::MAGICPOWDER,PBMoves::SWEETKISS,PBMoves::TEETERDANCE,PBMoves::TELEKINESIS],PBStats::SPATK,1],
+    :spatk2 => [[PBMoves::HEALBLOCK,PBMoves::PSYCHOSHIFT,PBMoves::TARSHOT],PBStats::SPATK,2],
+    :spdef1 => [[PBMoves::CHARGE,PBMoves::CONFIDE,PBMoves::COSMICPOWER,PBMoves::CRAFTYSHIELD,PBMoves::EERIEIMPULSE,PBMoves::ENTRAINMENT,PBMoves::FLATTER,PBMoves::GLARE,PBMoves::INGRAIN,PBMoves::LIGHTSCREEN,PBMoves::MAGICROOM,PBMoves::MAGNETICFLUX,PBMoves::MEANLOOK,PBMoves::MISTYTERRAIN,PBMoves::SPOTLIGHT,PBMoves::STUNSPORE,PBMoves::THUNDERWAVE,PBMoves::WHIRLWIND,PBMoves::WISH,PBMoves::WONDERROOM],PBStats::SPDEF,1],
+    :spdef2 => [[PBMoves::AROMATICMIST,PBMoves::CAPTIVATE,PBMoves::IMPRISON,PBMoves::MAGICCOAT,PBMoves::POWDER],PBStats::SPDEF,2],
+    :speed1 => [[PBMoves::AFTERYOU,PBMoves::AURORAVEIL,PBMoves::ELECTRICTERRAIN,PBMoves::ENCORE,PBMoves::GASTROACID,PBMoves::GUARDSPLIT,PBMoves::GUARDSWAP,PBMoves::HAIL,PBMoves::HYPNOSIS,PBMoves::LOCKON,PBMoves::LOVELYKISS,PBMoves::POWERSPLIT,PBMoves::POWERSWAP,PBMoves::QUASH,PBMoves::RAINDANCE,PBMoves::ROLEPLAY,PBMoves::SAFEGUARD,PBMoves::SANDSTORM,PBMoves::SCARYFACE,PBMoves::SING,PBMoves::SKILLSWAP,PBMoves::SLEEPPOWDER,PBMoves::SPEEDSWAP,PBMoves::STICKYWEB,PBMoves::STRINGSHOT,PBMoves::SUNNYDAY,PBMoves::SUPERSONIC,PBMoves::TOXICTHREAD,PBMoves::WORRYSEED,PBMoves::YAWN],PBStats::SPEED,1],
+    :speed2 => [[PBMoves::ALLYSWITCH,PBMoves::BESTOW,PBMoves::MEFIRST,PBMoves::RECYCLE,PBMoves::SNATCH,PBMoves::SWITCHEROO,PBMoves::TRICK],PBStats::SPEED,2],
+    :acc1 => [[PBMoves::COPYCAT,PBMoves::DEFENSECURL,PBMoves::DEFOG,PBMoves::FOCUSENERGY,PBMoves::MIMIC,PBMoves::SWEETSCENT,PBMoves::TRICKROOM],PBStats::ACCURACY,1],
+    :eva1 => [[PBMoves::CAMOUFLAGE,PBMoves::DETECT,PBMoves::FLASH,PBMoves::LUCKYCHANT,PBMoves::MAGNETRISE,PBMoves::SANDATTACK,PBMoves::SMOKESCREEN],PBStats::EVASION,1],
+    :stat1 => [[PBMoves::CONVERSION,PBMoves::FORESTSCURSE,PBMoves::GEOMANCY,PBMoves::PURIFY,PBMoves::SKETCH,PBMoves::TRICKORTREAT,PBMoves::TEATIME,PBMoves::STUFFCHEEKS],nil,1],
+  }.freeze
+  GROUPS.each_value { |entry| entry[0].freeze; entry.freeze }
+  EMPTY=[].freeze
+
+  def self.moves(group)
+    entry=GROUPS[group]
+    return entry ? entry[0] : EMPTY
+  end
+
+  def self.effect(move_id)
+    return GROUPS.values.find { |entry| entry[0].include?(move_id) }
+  end
+end
+
 class PokeBattle_ZMoves < PokeBattle_Move
   attr_accessor(:id)
   attr_reader(:battle)
@@ -21,7 +52,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
   attr_reader(:status)
   attr_reader(:oldname)
   attr_accessor(:zmove)
-  
+
   ################################################################################
   # Z Move data
   ################################################################################
@@ -113,7 +144,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
       end
     end
   end
-  
+
   ZMOVENAMES = ["Breakneck Blitz","All-Out Pummeling","Supersonic Skystrike","Acid Downpour","Tectonic Rage",
     "Continental Crush","Savage Spin-Out","Never-Ending Nightmare","Corkscrew Crash","Inferno Overdrive",
     "Hydro Vortex","Bloom Doom","Gigavolt Havoc","Shattered Psyche","Subzero Slammer",
@@ -122,14 +153,14 @@ class PokeBattle_ZMoves < PokeBattle_Move
     "Genesis Supernova","Guardian of Alola","Soul-Stealing 7-Star Strike","Clangorous Soulblaze","Splintered Stormshards",
     "Let's Snuggle Forever","Searing Sunraze Smash","Menacing Moonraze Maelstrom","Light That Burns The Sky","Dash","Shield",
     "Illusion","Strike"]
-  
+
   ZMOVEFLAGS = ["f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","af","f","","","af","af","","af","kf","f","f","f","f","f","f","f","f","f"] #good luck
-  
+
   ################################################################################
   # Creating a z move
   ################################################################################
-  def initialize(battle,battler,move,crystal,simplechoice=false,setup=false,moveindex=0) 
-    # added 2 arguments here, setup is for making z-moves display in the fightbox, moveindex is the 
+  def initialize(battle,battler,move,crystal,simplechoice=false,setup=false,moveindex=0)
+    # added 2 arguments here, setup is for making z-moves display in the fightbox, moveindex is the
     if !(crystal == PBItems::INTERCEPTZ2)
       @status     = !(move.pbIsPhysical?(move.type) || move.pbIsSpecial?(move.type))
       @oldmove    = move
@@ -162,12 +193,12 @@ class PokeBattle_ZMoves < PokeBattle_Move
       if setup==false
         battler.pbBeginTurn(self)
         @battle.pbDisplayBrief(_INTL("{1} unleashed its full force Z-Move!",battler.pbThis))
-        @battle.pbDisplayBrief(_INTL("{1}!",@name))   
+        @battle.pbDisplayBrief(_INTL("{1}!",@name))
         zchoice=@battle.choices[battler.index] #[0,0,move,move.target]
         if simplechoice!=false
           zchoice=simplechoice
-        end   
-      end  
+        end
+      end
     else
       @status     = (moveindex==1 || moveindex==2)
       @oldmove    = move
@@ -220,58 +251,35 @@ class PokeBattle_ZMoves < PokeBattle_Move
       if setup==false
         battler.pbBeginTurn(self)
         @battle.pbDisplayBrief(_INTL("{1} unleashed its full force Z-Move!",battler.pbThis))
-        @battle.pbDisplayBrief(_INTL("{1}!",@name))   
+        @battle.pbDisplayBrief(_INTL("{1}!",@name))
         zchoice=@battle.choices[battler.index] #[0,0,move,move.target]
         if simplechoice!=false
           zchoice=simplechoice
-        end   
+        end
       end
-    end   
+    end
     if setup==false
       ztargets=[]
-      user=battler.pbFindUser(zchoice,ztargets)
-      if @thismove.target==PBTargets::AllOpposing && crystal==PBItems::KOMMONIUMZ2 && ztargets.length!=0
-        user.pbAddTarget(ztargets,ztargets[0].pbPartner)
-      end
-      if user.hasWorkingAbility(:MOLDBREAKER) || user.hasWorkingAbility(:TERAVOLT) || user.hasWorkingAbility(:TURBOBLAZE)
-        for battlers in ztargets
-          battlers.moldbroken = true
-        end
-      else
-        for battlers in ztargets
-          battlers.moldbroken = false
-        end
-      end 
-      ###
-      for target in ztargets
-        target.damagestate.reset
-        if target.hasWorkingItem(:FOCUSBAND) && @battle.pbRandom(10)==0
-          target.damagestate.focusband=true
-        end
-        if target.hasWorkingItem(:FOCUSSASH)
-          target.damagestate.focussash=true
-        end
-        if target.hasWorkingItem(:RAMPCREST) && target.pokemon.species == PBSpecies::RAMPARDOS
-          target.damagestate.rampcrest=true
-        end
-      end
+      target_choice=zchoice.dup
+      target_choice[2]=self if crystal==PBItems::KOMMONIUMZ2
+      user=battler.pbFindUser(target_choice,ztargets)
       protype=@type
       if isConst?(battler.ability,PBAbilities,:PROTEAN) ||
         isConst?(battler.ability,PBAbilities,:LIBERO)
         prot1 = battler.type1
-        prot2 = battler.type2 
+        prot2 = battler.type2
         if !battler.pbHasType?(protype) || (defined?(prot2) && prot1 != prot2)
           battler.type1=protype
           battler.type2=protype
           typename=PBTypes.getName(protype)
           @battle.pbDisplay(_INTL("{1} had its type changed to {3}!",battler.pbThis,PBAbilities.getName(battler.ability),typename))
         end
-      end 
+      end
       if isConst?(battler.ability, PBAbilities, :STANCECHANGE)
         battler.pbCheckForm(self)
       end
       ###
-      if ztargets.length==0 && !(crystal == PBItems::INTERCEPTZ2)    
+      if ztargets.length==0 && !(crystal == PBItems::INTERCEPTZ2)
         if @thismove.target==PBTargets::SingleNonUser ||
           @thismove.target==PBTargets::RandomOpposing ||
           @thismove.target==PBTargets::AllOpposing ||
@@ -279,21 +287,21 @@ class PokeBattle_ZMoves < PokeBattle_Move
           @thismove.target==PBTargets::Partner ||
           @thismove.target==PBTargets::UserOrPartner ||
           @thismove.target==PBTargets::SingleOpposing ||
-          @thismove.target==PBTargets::OppositeOpposing 
+          @thismove.target==PBTargets::OppositeOpposing
           @battle.pbDisplay(_INTL("But there was no target..."))
         else
           #selftarget status moves here
-          pbZStatus(@id,battler)    
-          if !(crystal == PBItems::INTERCEPTZ2)    
+          @battle.pbWithStatChangeSource([:move,@id,:z_status]) { pbZStatus(@id,battler) }
+          if !(crystal == PBItems::INTERCEPTZ2)
             zchoice[2].name = @name
             battler.pbUseMove(zchoice)
             @oldmove.name = @oldname
           end
-        end      
+        end
       else
         if @status
           #targeted status Z's here
-          pbZStatus(@id,battler)
+          @battle.pbWithStatChangeSource([:move,@id,:z_status]) { pbZStatus(@id,battler) }
           if !(crystal == PBItems::INTERCEPTZ2)
             zchoice[2].name = @name
             battler.pbUseMove(zchoice)
@@ -301,25 +309,36 @@ class PokeBattle_ZMoves < PokeBattle_Move
           end
         else
           movesucceeded=false
+          @thismove.gem_item_used=nil
           turneffects=[]
           turneffects[PBEffects::SpecialUsage]=false
           turneffects[PBEffects::PassedTrying]=false
           turneffects[PBEffects::TotalDamage]=0
-          #looping through all targets
-          for i in 0...ztargets.length
-            userandtarget=[user,ztargets[i]]
-            if battler.effects[PBEffects::Powder] && (thismove.type == PBTypes::FIRE)
+          affected_indices=ztargets.map(&:index)
+          @thismove.spread_target_count=affected_indices.length
+          actual_targets=[]
+          show_animation=true
+          ztargets.each do |target|
+            userandtarget=[user,target]
+            if battler.effects[PBEffects::Powder] && type==PBTypes::FIRE
               @battle.pbDisplay(_INTL("The powder around {1} exploded!",battler.pbThis))
               @battle.pbCommonAnimation("Powder",battler,nil)
               battler.pbReduceHP((battler.totalhp/4.0).floor)
               battler.pbFaint if battler.hp<1
-              return false
+              return false if battler.hp<1
             end
-            success = battler.pbChangeTarget(@thismove,userandtarget,ztargets)
-            next if !success
-            hitcheck = battler.pbProcessMoveAgainstTarget(@thismove,user,ztargets[0],1,turneffects,false,nil,true)
+            next if !battler.pbChangeTarget(@thismove,userandtarget,ztargets)
+            source,recipient=userandtarget
+            recipient.moldbroken=source.pbBypassesTargetAbility?(@thismove)
+            recipient.pbPrepareMoveDamageState
+            actual_targets.push(recipient)
+            hitcheck=battler.pbProcessMoveAgainstTarget(@thismove,source,recipient,1,turneffects,false,affected_indices,show_animation)
             movesucceeded = true if hitcheck && hitcheck > 0
+            show_animation=false if hitcheck && hitcheck>0
+            break if battler.isFainted?
           end
+          @thismove.spread_target_count=nil
+          @thismove.pbConsumeUsedGem(user)
           if movesucceeded
             if @id==PBMoves::THEOLIASTRIKE
               if battler.pbOpposingSide.effects[PBEffects::Reflect]>0
@@ -346,12 +365,12 @@ class PokeBattle_ZMoves < PokeBattle_Move
                   @battle.pbDisplay(_INTL("Your team's Aurora Veil wore off!"))
                 end
               end
-              if battler.pbOpposingSide.effects[PBEffects::AreniteWall]>0
-                battler.pbOpposingSide.effects[PBEffects::AreniteWall]=0
+              if battler.pbOpposingSide.effects[PBEffects::DuneDefense]>0
+                battler.pbOpposingSide.effects[PBEffects::DuneDefense]=0
                 if !@battle.pbIsOpposing?(battler.index)
-                  @battle.pbDisplay(_INTL("The opposing team's Arenite Wall wore off!"))
+                  @battle.pbDisplay(_INTL("The opposing team's Dune Defense wore off!"))
                 else
-                  @battle.pbDisplay(_INTL("Your team's Arenite Wall wore off!"))
+                  @battle.pbDisplay(_INTL("Your team's Dune Defense wore off!"))
                 end
               end
             end
@@ -387,18 +406,18 @@ class PokeBattle_ZMoves < PokeBattle_Move
             end
           end
           battler.pbReducePPOther(@oldmove)
-          for i in 0...ztargets.length
-            if ztargets[i].userSwitch == true
-              ztargets[i].userSwitch = false
-              @battle.pbDisplay(_INTL("{1} went back to {2}!",ztargets[i].pbThis,@battle.pbGetOwner(ztargets[0].index).name))
+          actual_targets.uniq.each do |target|
+            if target.userSwitch
+              target.userSwitch = false
+              @battle.pbDisplay(_INTL("{1} went back to {2}!",target.pbThis,@battle.pbGetOwner(target.index).name))
               newpoke=0
-              newpoke=@battle.pbSwitchInBetween(ztargets[i].index,true,false)
-              @battle.pbMessagesOnReplace(ztargets[i].index,newpoke)
-              ztargets[i].vanished=false
-              ztargets[i].pbResetForm
-              @battle.pbReplace(ztargets[i].index,newpoke,false)
-              @battle.pbOnActiveOne(ztargets[i])
-              ztargets[i].pbAbilitiesOnSwitchIn(true)
+              newpoke=@battle.pbSwitchInBetween(target.index,true,false)
+              @battle.pbMessagesOnReplace(target.index,newpoke)
+              target.vanished=false
+              target.pbResetForm
+              @battle.pbReplace(target.index,newpoke,false)
+              @battle.pbOnActiveOne(target)
+              target.pbAbilitiesOnSwitchIn(true)
             end
           end
           # End of move usage
@@ -406,20 +425,20 @@ class PokeBattle_ZMoves < PokeBattle_Move
           battler.pbEndTurn(zchoice)
           @battle.pbJudgeSwitch
         end
-      end  
-    end  
+      end
+    end
   end
-  
+
   def pbZMoveName(oldmove,id,crystal)
     if (crystal == PBItems::INTERCEPTZ2)
       PokeBattle_ZMoves::ZMOVENAMES[@id-10001]
-    elsif @status 
+    elsif @status
       return "Z-" + oldmove.name
     else
       PokeBattle_ZMoves::ZMOVENAMES[@id-10001]
     end
   end
-  
+
   def pbZMoveFunction(oldmove,crystal,moveindex)
     if @status && !(crystal == PBItems::INTERCEPTZ2)
       return oldmove.function
@@ -431,9 +450,9 @@ class PokeBattle_ZMoves < PokeBattle_Move
       end
     else
       "Z"
-    end 
+    end
   end
-  
+
   def pbZMoveBaseDamage(oldmove,crystal,moveindex=0,id=oldmove.id)
     if @status
       return 0
@@ -568,7 +587,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
       end
     end
   end
-  
+
   def pbZMoveAccuracy(oldmove,crystal)
     if @status
       return oldmove.accuracy
@@ -576,8 +595,8 @@ class PokeBattle_ZMoves < PokeBattle_Move
       return 0 #Z Moves can't miss
     end
   end
-  
-  
+
+
   def pbZMoveFlags(oldmove,id,crystal)
     if @status && !(crystal == PBItems::INTERCEPTZ2)
       return oldmove.flags
@@ -603,7 +622,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
       return flaglist
     end
   end
-  
+
   ################################################################################
   # About the move
   ################################################################################
@@ -626,41 +645,41 @@ class PokeBattle_ZMoves < PokeBattle_Move
     end
     return true
   end
-  
+
   ################################################################################
   # PokeBattle_Move Features needed for move use
   ################################################################################
   def pbModifyDamage(damagemult,attacker,opponent)
     if !opponent.effects[PBEffects::ProtectNegation] && (opponent.pbOwnSide.effects[PBEffects::MatBlock] ||
         opponent.effects[PBEffects::Protect] || opponent.effects[PBEffects::KingsShield] ||  opponent.effects[PBEffects::Obstruct] ||
-        opponent.effects[PBEffects::SpikyShield] || opponent.effects[PBEffects::BanefulBunker])
+        opponent.effects[PBEffects::SpikyShield] || opponent.effects[PBEffects::BanefulBunker] || opponent.effects[PBEffects::Stormhold])
       @battle.pbDisplay(_INTL("{1} couldn't fully protect itself!",opponent.pbThis))
       return (damagemult/4.0).floor
     else
       return damagemult
     end
   end
-  
+
   def pbZMoveEffects(attacker,opponent)
     if @id == PBMoves::STOKEDSPARKSURFER
       if opponent.pbCanParalyze?(false)
         opponent.pbParalyze(attacker)
         @battle.pbDisplay(_INTL("{1} is paralyzed! It may be unable to move!",opponent.pbThis))
       end
-      if $fefieldeffect!=1 && $fefieldeffect!=35 
-        if $febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0 
+      if $fefieldeffect!=1 && $fefieldeffect!=35
+        if $febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0
           if @battle.field.effects[PBEffects::ElectricTerrain]==0
             @battle.field.effects[PBEffects::ElectricTerrain]=3
             @battle.pbDisplay(_INTL("The terrain became electrified!"))
-          end  
-        else          
-          $fetempfield = 1 
+          end
+        else
+          $fetempfield = 1
           $fefieldeffect = $fetempfield
           @battle.pbChangeBGSprite
           @battle.field.effects[PBEffects::Terrain]=3
-          @battle.field.effects[PBEffects::ElectricTerrain]=3 
+          @battle.field.effects[PBEffects::ElectricTerrain]=3
           @battle.pbDisplay(_INTL("The terrain became electrified!"))
-        end  
+        end
         @battle.seedCheck
       end
     elsif @id == PBMoves::TECTONICRAGE # Tectonic Rage
@@ -679,7 +698,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
         $febackup = 23
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The dark crystals were shattered!"))
-        @battle.seedCheck    
+        @battle.seedCheck
       elsif $fefieldeffect == 13 # Icy Field
         if $fefieldeffect == $febackup
           $fefieldeffect = 23
@@ -707,6 +726,11 @@ class PokeBattle_ZMoves < PokeBattle_Move
               user.pbOpposingSide.effects[PBEffects::StickyWeb] = false
               hazardsExist = true
             end
+            if user.pbOwnSide.effects[PBEffects::MysticTree]>0 || user.pbOpposingSide.effects[PBEffects::MysticTree]>0
+              user.pbOwnSide.effects[PBEffects::MysticTree] = 0
+              user.pbOpposingSide.effects[PBEffects::MysticTree] = 0
+              hazardsExist = true
+            end
             if hazardsExist
               @battle.pbDisplay(_INTL("Removed all hazards from field!"))
             end
@@ -722,61 +746,103 @@ class PokeBattle_ZMoves < PokeBattle_Move
         @battle.pbDisplay(_INTL("The field was broken!"))
         @battle.seedCheck
       elsif $fefieldeffect == 23 # Cave
-        $fecounter+=1 
+        $fecounter+=1
         case $fecounter
         when 1
           @battle.pbDisplay(_INTL("Bits of rock fell from the crumbling ceiling!"))
         when 2
           @battle.pbDisplay(_INTL("The quake collapsed the ceiling!"))
+          # Set Stealth Rocks for both sides
+          for side in 0...2
+            next if @battle.sides[side].effects[PBEffects::StealthRock]
+            @battle.sides[side].effects[PBEffects::StealthRock]=true
+          end
+          @battle.pbDisplay(_INTL("Pointed stones float in the air!"))
+
+          # Activate Stealth Rocks immediately - deal damage to all Pokemon
           for i in 0...4
-            quakedrop = @battle.battlers[i].hp
-            next if quakedrop==0
-            invulcheck=$pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0]
+            battler = @battle.battlers[i]
+            next if battler.hp==0
+            if battler.pbOwnSide.effects[PBEffects::StealthRock]
+              if !battler.hasWorkingAbility(:MAGICGUARD) && !(battler.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44) && !battler.hasWorkingItem(:HEAVYDUTYBOOTS) && !battler.hasWorkingAbility(:LIMBER)
+                atype=getConst(PBTypes,:ROCK) || 0
+                eff=PBTypes.getCombinedEffectiveness(atype,battler.type1,battler.type2)
+                if eff>0
+                  # Double damage on Cave Field
+                  eff = eff*2
+                  @battle.scene.pbDamageAnimation(battler,0)
+                  battler.pbReduceHP([(battler.totalhp*eff/32).floor,1].max)
+                  @battle.pbDisplay(_INTL("{1} was hurt by stealth rocks!",battler.pbThis))
+                end
+              end
+            end
+            battler.pbFaint if battler.isFainted?
+          end
+
+          # Apply crushing status to all Pokemon
+          for i in 0...4
+            battler = @battle.battlers[i]
+            next if battler.hp==0
+            # Check invulnerability
+            invulcheck=PBMoveData.new(battler.effects[PBEffects::TwoTurnAttack]).function
             case invulcheck
             when 0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE
-              quakedrop = 0
+              next
             end
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::SkyDrop]
-            quakedrop-=1 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::STURDY)                 
-            quakedrop/=3 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::SOLIDROCK)
-            quakedrop/=2 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::SHELLARMOR)
-            quakedrop/=2 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::BATTLEARMOR)
-            quakedrop =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::BULLETPROOF)
-            quakedrop =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::ROCKHEAD)
-            quakedrop/=3 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::PRISMARMOR)
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::Protect] == true
-            quakedrop=0 if @battle.battlers[i].isbossmon
-            quakedrop =0 if @battle.battlers[i].pbOwnSide.effects[PBEffects::WideGuard] == true
-            quakedrop-=1 if @battle.battlers[i].effects[PBEffects::Endure] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::KingsShield] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::Obstruct] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::SpikyShield] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::MatBlock] == true
-            @battle.battlers[i].pbReduceHP(quakedrop) if quakedrop != 0
-            @battle.battlers[i].pbFaint if @battle.battlers[i].isFainted?           
-          end 
-        end       
+            next if battler.effects[PBEffects::SkyDrop]
+            next if battler.isbossmon
+
+            # Check immunities
+            if battler.hasWorkingAbility(:BATTLEARMOR) || battler.hasWorkingAbility(:SHELLARMOR) ||
+               battler.hasWorkingAbility(:SOLIDROCK) || battler.hasWorkingAbility(:PRISMARMOR) ||
+               battler.hasWorkingAbility(:BULLETPROOF) || battler.hasWorkingAbility(:ROCKHEAD) ||
+               @battle.SilvallyCheck(battler,PBTypes::ROCK)
+              next
+            end
+
+            # Check protection
+            if battler.effects[PBEffects::Protect] || battler.effects[PBEffects::WideGuard] ||
+               battler.effects[PBEffects::KingsShield] || battler.effects[PBEffects::SpikyShield] ||
+               battler.effects[PBEffects::MatBlock] || battler.pbOwnSide.effects[PBEffects::DuneDefense]>0
+              next
+            end
+
+            # Endure, Miracle, Sturdy - survive at 1 HP instead of being crushed
+            if battler.hasWorkingAbility(:STURDY) || battler.effects[PBEffects::Endure] ||
+               battler.hasWorkingAbility(:MIRACLE)
+              if battler.hp > 1
+                @battle.scene.pbDamageAnimation(battler,0)
+                battler.pbReduceHP(battler.hp - 1)
+                @battle.pbDisplay(_INTL("{1} endured the cave-in!",battler.pbThis))
+              end
+              next
+            end
+
+            # Apply crushing status
+            if battler.pbCanCrush?(false)
+              battler.pbCrush(user)
+              @battle.pbDisplay(_INTL("{1} was crushed by the falling rocks!",battler.pbThis))
+            end
+          end
+          $fecounter = 0
+        end
       elsif $fefieldeffect == 25 # Crystal Cavern
         $fefieldeffect = 23
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The crystals were broken up!"))
-        @battle.seedCheck             
+        @battle.seedCheck
       elsif $fefieldeffect == 30 # Mirror Arena
         @battle.pbDisplay(_INTL("The mirror arena shattered!"))
         for i in 0...4
           shatter = @battle.battlers[i].totalhp
           next if shatter==0
           shatter/=2
-          invulcheck=$pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0]
-          case invulcheck
-          when 0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE
-            shatter = 0
-          end
+          shatter =0 if [0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE, 0x23C].include?($pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0])
           shatter =0 if @battle.battlers[i].effects[PBEffects::SkyDrop]
           shatter =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::SHELLARMOR)
           shatter =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::BATTLEARMOR)
           shatter =0 if @battle.battlers[i].effects[PBEffects::Protect] == true
-          shatter =0 if @battle.battlers[i].pbOwnSide.effects[PBEffects::WideGuard] == true
+          shatter =0 if @battle.battlers[i].pbOwnSide.effects[PBEffects::WideGuard] > 0
           shatter =0 if @battle.battlers[i].effects[PBEffects::Obstruct] == true
           shatter =0 if @battle.battlers[i].effects[PBEffects::KingsShield] == true
           shatter =0 if @battle.battlers[i].effects[PBEffects::SpikyShield] == true
@@ -785,47 +851,47 @@ class PokeBattle_ZMoves < PokeBattle_Move
           @battle.battlers[i].pbFaint if @battle.battlers[i].isFainted?
           $fefieldeffect = 0
           $febackup = 0
-          @battle.pbChangeBGSprite           
-          @battle.seedCheck            
-        end 
+          @battle.pbChangeBGSprite
+          @battle.seedCheck
+        end
       end
     elsif @id == PBMoves::BLOOMDOOM
       if $fefieldeffect!=2 && $fefieldeffect!=35
-        if ($febackup>0 && $febackup<46 && @battle.field.effects[PBEffects::Splintered]==0) ||  ($game_map.map_id==53)
+        if ($febackup>0 && $febackup<51 && @battle.field.effects[PBEffects::Splintered]==0) ||  ($game_map.map_id==53)
           if @battle.field.effects[PBEffects::GrassyTerrain]==0
             @battle.field.effects[PBEffects::GrassyTerrain]=3
             @battle.pbDisplay(_INTL("The terrain became grassy!"))
-          end  
-        else           
+          end
+        else
           $fetempfield = 2
           $fefieldeffect = $fetempfield
           @battle.pbChangeBGSprite
-          @battle.field.effects[PBEffects::Terrain]=3 
+          @battle.field.effects[PBEffects::Terrain]=3
           @battle.field.effects[PBEffects::GrassyTerrain]=3
           @battle.pbDisplay(_INTL("The terrain became grassy!"))
-        end  
-        @battle.seedCheck        
-      end          
+        end
+        @battle.seedCheck
+      end
       if $fefieldeffect==33
         if $fecounter<4
           $fecounter+=1
           @battle.pbChangeBGSprite
           @battle.pbDisplay(_INTL("Bloom Doom grew the garden a little!"))
-        end  
-      end        
+        end
+      end
     elsif @id == PBMoves::ACIDDOWNPOUR
       if $fefieldeffect==2  # Grassy
         $fetempfield = 10
         $fefieldeffect = $fetempfield
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The grassy terrain was corroded!"))
-        @battle.seedCheck     
-      elsif $fefieldeffect==3 # Misty 
+        @battle.seedCheck
+      elsif $fefieldeffect==3 # Misty
         $fetempfield = 11
         $fefieldeffect = $fetempfield
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("Poison spread through the mist!"))
-        @battle.seedCheck   
+        @battle.seedCheck
       elsif $fefieldeffect==19 # Wasteland
         if ((!opponent.pbHasType?(:POISON) && !opponent.pbHasType?(:STEEL)) || opponent.corroded) &&
           !(opponent.ability == PBAbilities::TOXICBOOST) &&
@@ -872,18 +938,18 @@ class PokeBattle_ZMoves < PokeBattle_Move
         end
       end
     elsif @id == PBMoves::GENESISSUPERNOVA && $fefieldeffect!=37 && $fefieldeffect!=35 && $fefieldeffect!=22 && $fefieldeffect!=38 && $fefieldeffect!=39
-      if $febackup>0 && $febackup<38 && @battle.field.effects[PBEffects::Splintered]==0 
+      if $febackup>0 && $febackup<38 && @battle.field.effects[PBEffects::Splintered]==0
         if @battle.field.effects[PBEffects::PsychicTerrain]==0
           @battle.field.effects[PBEffects::PsychicTerrain]=5
           @battle.pbDisplay(_INTL("The terrain became mysterious!"))
-        end  
-      else      
+        end
+      else
         $fetempfield = 37
         $fefieldeffect = $fetempfield
         @battle.pbChangeBGSprite
         @battle.field.effects[PBEffects::Terrain]=5
         @battle.pbDisplay(_INTL("The terrain became mysterious!"))
-      end   
+      end
       @battle.seedCheck
     elsif @id == PBMoves::INFERNOOVERDRIVE # Inferno Overdrive
       if $fefieldeffect==13  # Icy Field
@@ -894,7 +960,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
         end
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The ice melted away!"))
-        @battle.seedCheck  
+        @battle.seedCheck
       elsif $fefieldeffect == 11 # Corrosive Mist Field
         dampcheck=0
         for i in 0...4
@@ -904,16 +970,12 @@ class PokeBattle_ZMoves < PokeBattle_Move
           for i in 0...4
             combust = @battle.battlers[i].hp
             next if combust==0
-            invulcheck=$pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0]
-            case invulcheck
-            when 0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE
-              combust = 0
-            end
+            combust =0 if [0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE, 0x23C].include?($pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0])
             combust =0 if @battle.battlers[i].effects[PBEffects::SkyDrop]
             combust-=1 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::STURDY)
             combust =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::FLASHFIRE)
             combust =0 if @battle.battlers[i].effects[PBEffects::Protect] == true
-            combust =0 if @battle.battlers[i].pbOwnSide.effects[PBEffects::WideGuard] == true
+            combust =0 if @battle.battlers[i].pbOwnSide.effects[PBEffects::WideGuard] > 0
             combust-=1 if @battle.battlers[i].effects[PBEffects::Endure] == true
             combust =0 if @battle.battlers[i].effects[PBEffects::Obstruct] == true
             combust =0 if @battle.battlers[i].effects[PBEffects::KingsShield] == true
@@ -923,8 +985,8 @@ class PokeBattle_ZMoves < PokeBattle_Move
             @battle.battlers[i].pbFaint if @battle.battlers[i].isFainted?
           end
         else
-          @battle.pbDisplay(_INTL("A Pokemon's Damp ability prevented a complete explosion!"))
-        end        
+          @battle.pbDisplay(_INTL("A Pokémon's Damp ability prevented a complete explosion!"))
+        end
         if $fefieldeffect == $febackup
           $fefieldeffect = 0
         else
@@ -933,24 +995,24 @@ class PokeBattle_ZMoves < PokeBattle_Move
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The toxic mist combusted!"))
         @battle.field.effects[PBEffects::Terrain]=0
-        @battle.seedCheck 
+        @battle.seedCheck
       elsif $fefieldeffect == 27 # Mountain
         $fefieldeffect = 16
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The mountain erupted!"))
-        @battle.seedCheck 
+        @battle.seedCheck
       elsif $fefieldeffect == 28 # Snowy Mountain
         $fefieldeffect = 27
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The snow melted away!"))
-        @battle.seedCheck 
+        @battle.seedCheck
       elsif $fefieldeffect==33 # Flower Garden Field
         if $fecounter>0
           $fefieldeffect = 7
           @battle.pbChangeBGSprite
           @battle.pbDisplay(_INTL("The garden caught fire!"))
           @battle.seedCheck
-        end 
+        end
       end
     elsif @id == PBMoves::CONTINENTALCRUSH # Continental Crush
       if $fefieldeffect == 7 # Volcanic Field
@@ -964,40 +1026,87 @@ class PokeBattle_ZMoves < PokeBattle_Move
         @battle.field.effects[PBEffects::Terrain]=0
         @battle.seedCheck
       elsif $fefieldeffect == 23 # Cave
-        $fecounter+=1 
+        $fecounter+=1
         case $fecounter
         when 1
           @battle.pbDisplay(_INTL("Bits of rock fell from the crumbling ceiling!"))
         when 2
           @battle.pbDisplay(_INTL("The quake collapsed the ceiling!"))
+          # Set Stealth Rocks for both sides
+          for side in 0...2
+            next if @battle.sides[side].effects[PBEffects::StealthRock]
+            @battle.sides[side].effects[PBEffects::StealthRock]=true
+          end
+          @battle.pbDisplay(_INTL("Pointed stones float in the air!"))
+
+          # Activate Stealth Rocks immediately - deal damage to all Pokemon
           for i in 0...4
-            quakedrop = @battle.battlers[i].hp
-            next if quakedrop==0
-            invulcheck=$pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0]
+            battler = @battle.battlers[i]
+            next if battler.hp==0
+            if battler.pbOwnSide.effects[PBEffects::StealthRock]
+              if !battler.hasWorkingAbility(:MAGICGUARD) && !(battler.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44) && !battler.hasWorkingItem(:HEAVYDUTYBOOTS) && !battler.hasWorkingAbility(:LIMBER)
+                atype=getConst(PBTypes,:ROCK) || 0
+                eff=PBTypes.getCombinedEffectiveness(atype,battler.type1,battler.type2)
+                if eff>0
+                  # Double damage on Cave Field
+                  eff = eff*2
+                  @battle.scene.pbDamageAnimation(battler,0)
+                  battler.pbReduceHP([(battler.totalhp*eff/32).floor,1].max)
+                  @battle.pbDisplay(_INTL("{1} was hurt by stealth rocks!",battler.pbThis))
+                end
+              end
+            end
+            battler.pbFaint if battler.isFainted?
+          end
+
+          # Apply crushing status to all Pokemon
+          for i in 0...4
+            battler = @battle.battlers[i]
+            next if battler.hp==0
+            # Check invulnerability
+            invulcheck=PBMoveData.new(battler.effects[PBEffects::TwoTurnAttack]).function
             case invulcheck
             when 0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE
-              quakedrop = 0
+              next
             end
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::SkyDrop]
-            quakedrop-=1 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::STURDY)                 
-            quakedrop/=3 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::SOLIDROCK)
-            quakedrop/=2 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::SHELLARMOR)
-            quakedrop/=2 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::BATTLEARMOR)
-            quakedrop =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::BULLETPROOF)
-            quakedrop =0 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::ROCKHEAD)
-            quakedrop/=3 if (!@battle.battlers[i].abilitynulled && @battle.battlers[i].ability == PBAbilities::PRISMARMOR)
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::Protect] == true
-            quakedrop =0 if @battle.battlers[i].pbOwnSide.effects[PBEffects::WideGuard] == true
-            quakedrop-=1 if @battle.battlers[i].effects[PBEffects::Endure] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::Obstruct] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::KingsShield] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::SpikyShield] == true
-            quakedrop =0 if @battle.battlers[i].effects[PBEffects::MatBlock] == true
-            @battle.battlers[i].pbReduceHP(quakedrop) if quakedrop != 0
-            @battle.battlers[i].pbFaint if @battle.battlers[i].isFainted?            
+            next if battler.effects[PBEffects::SkyDrop]
+            next if battler.isbossmon
+
+            # Check immunities
+            if battler.hasWorkingAbility(:BATTLEARMOR) || battler.hasWorkingAbility(:SHELLARMOR) ||
+               battler.hasWorkingAbility(:SOLIDROCK) || battler.hasWorkingAbility(:PRISMARMOR) ||
+               battler.hasWorkingAbility(:BULLETPROOF) || battler.hasWorkingAbility(:ROCKHEAD) ||
+               @battle.SilvallyCheck(battler,PBTypes::ROCK)
+              next
+            end
+
+            # Check protection
+            if battler.effects[PBEffects::Protect] || battler.effects[PBEffects::WideGuard] ||
+               battler.effects[PBEffects::KingsShield] || battler.effects[PBEffects::SpikyShield] ||
+               battler.effects[PBEffects::MatBlock] || battler.pbOwnSide.effects[PBEffects::DuneDefense]>0
+              next
+            end
+
+            # Endure, Miracle, Sturdy - survive at 1 HP instead of being crushed
+            if battler.hasWorkingAbility(:STURDY) || battler.effects[PBEffects::Endure] ||
+               battler.hasWorkingAbility(:MIRACLE)
+              if battler.hp > 1
+                @battle.scene.pbDamageAnimation(battler,0)
+                battler.pbReduceHP(battler.hp - 1)
+                @battle.pbDisplay(_INTL("{1} endured the cave-in!",battler.pbThis))
+              end
+              next
+            end
+
+            # Apply crushing status
+            if battler.pbCanCrush?(false)
+              battler.pbCrush(user)
+              @battle.pbDisplay(_INTL("{1} was crushed by the falling rocks!",battler.pbThis))
+            end
           end
-        end         
-      end   
+          $fecounter = 0
+        end
+      end
     elsif @id == PBMoves::SUBZEROSLAMMER # Subzero Slammer
       if $fefieldeffect == 16 # Volcanic Top Field
         if $fefieldeffect == $febackup
@@ -1013,24 +1122,21 @@ class PokeBattle_ZMoves < PokeBattle_Move
         $fefieldeffect = 13
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The water froze over!"))
-        @battle.seedCheck 
+        @battle.seedCheck
       elsif $fefieldeffect == 23 # Cave Field
-        $fefieldeffect = 13
-        @battle.pbChangeBGSprite
-        @battle.pbDisplay(_INTL("The cavern froze over!"))
-        @battle.seedCheck 
+        # Cave Field transformation removed - field is now stable
       elsif $fefieldeffect == 26 # Murkwater Surface
         $febackup=26
         $fefieldeffect = 13
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The toxic water froze over!"))
-        @battle.seedCheck     
+        @battle.seedCheck
       elsif $fefieldeffect == 27 # Mountain
         $fefieldeffect = 28
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The mountain was covered in snow!"))
-        @battle.seedCheck                   
-      end  
+        @battle.seedCheck
+      end
     elsif @id == PBMoves::HYDROVORTEX # Hydro Vortex
       if $fefieldeffect == 7 # Burning Field
         if $fefieldeffect == $febackup
@@ -1045,34 +1151,30 @@ class PokeBattle_ZMoves < PokeBattle_Move
       elsif $fefieldeffect == 16 # Volcanic Top Field
         @battle.pbDisplay(_INTL("Steam shot up from the field!"))
         for i in 0...4
-          canthit = 0
-          invulcheck=$pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0]
-          case invulcheck
-          when 0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE
-            canthit = 1
-          end
-          canthit =1 if @battle.battlers[i].effects[PBEffects::SkyDrop]
-          if canthit = 0 && @battle.battlers[i].pbCanReduceStatStage?(PBStats::ACCURACY)
+          canthit = false
+          canthit = true if [0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE, 0x23C].include?($pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0])
+          canthit = true if @battle.battlers[i].effects[PBEffects::SkyDrop]
+          if !canthit && @battle.battlers[i].pbCanReduceStatStage?(PBStats::ACCURACY)
             @battle.battlers[i].pbReduceStatBasic(PBStats::ACCURACY,1)
             @battle.pbCommonAnimation("StatDown",@battle.battlers[i],nil)
             @battle.pbDisplay(_INTL("{1}'s Accuracy fell!",@battle.battlers[i].pbThis))
           end
-        end                     
-      end     
+        end
+      end
     elsif @id == PBMoves::GIGAVOLTHAVOC # Gigavolt Havoc
       if $fefieldeffect==17 # Factory Field
         $fefieldeffect = 18
         $febackup = 18
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("The field shorted out!"))
-        @battle.seedCheck     
+        @battle.seedCheck
       elsif $fefieldeffect==18 # Short-Circuit Field
         $fefieldeffect = 17
         $febackup = 17
         @battle.pbChangeBGSprite
         @battle.pbDisplay(_INTL("SYSTEM ONLINE."))
-        @battle.seedCheck       
-      end       
+        @battle.seedCheck
+      end
     elsif @id == PBMoves::OCEANICOPERETTA # Oceanic Operetta
       if $fefieldeffect == 7 # Volcanic Field
         if $fefieldeffect == $febackup
@@ -1087,20 +1189,16 @@ class PokeBattle_ZMoves < PokeBattle_Move
       elsif $fefieldeffect == 16 # Volcanic Top Field
         @battle.pbDisplay(_INTL("Steam shot up from the field!"))
         for i in 0...4
-          canthit = 0
-          invulcheck=$pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0]
-          case invulcheck
-          when 0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE
-            canthit = 1
-          end
-          canthit =1 if @battle.battlers[i].effects[PBEffects::SkyDrop]
-          if canthit = 0 && @battle.battlers[i].pbCanReduceStatStage?(PBStats::ACCURACY)
+          canthit = false
+          canthit = true if [0xC9, 0xCC, 0xCA, 0xCB, 0xCD, 0xCE, 0x23C].include?($pkmn_move[@battle.battlers[i].effects[PBEffects::TwoTurnAttack]][0])
+          canthit = true if @battle.battlers[i].effects[PBEffects::SkyDrop]
+          if !canthit && @battle.battlers[i].pbCanReduceStatStage?(PBStats::ACCURACY)
             @battle.battlers[i].pbReduceStatBasic(PBStats::ACCURACY,1)
             @battle.pbCommonAnimation("StatDown",@battle.battlers[i],nil)
             @battle.pbDisplay(_INTL("{1}'s Accuracy fell!",@battle.battlers[i].pbThis))
           end
-        end    
-      end     
+        end
+      end
     elsif @id == PBMoves::SUPERSONICSKYSTRIKE # Supersonic Skystrike
       if $fefieldeffect == 3 # Misty Terrain
         if $fefieldeffect == $febackup
@@ -1122,14 +1220,10 @@ class PokeBattle_ZMoves < PokeBattle_Move
         @battle.pbDisplay(_INTL("The mist was blown away!"))
         @battle.field.effects[PBEffects::Terrain]=0
         @battle.seedCheck
-      end     
-    elsif @id == PBMoves::DEVASTATINGDRAKE 
+      end
+    elsif @id == PBMoves::DEVASTATINGDRAKE
       if $fefieldeffect == 23 # Cave Field
-        @battle.basefield==23
-        $fefieldeffect = 32
-        @battle.pbChangeBGSprite
-        @battle.pbDisplay(_INTL("The explosion of draconic energy mutated the field!"))
-        @battle.seedCheck
+        # Cave Field transformation removed - field is now stable
       end
     elsif @id == PBMoves::SHATTEREDPSYCHE && $fefieldeffect==37
       if opponent.pbCanConfuse?(false)
@@ -1143,7 +1237,7 @@ class PokeBattle_ZMoves < PokeBattle_Move
         $fetempfield = 0
         $fefieldeffect = $fetempfield
         @battle.pbChangeBGSprite
-        @battle.field.effects[PBEffects::Splintered]=3 if $febackup>0 && $febackup<46
+        @battle.field.effects[PBEffects::Splintered]=3 if $febackup>0 && $febackup<51
         @battle.field.effects[PBEffects::Terrain]=3
         @battle.pbDisplay(_INTL("The field was devastated!"))
       end
@@ -1151,13 +1245,13 @@ class PokeBattle_ZMoves < PokeBattle_Move
   end
 ################################################################################
 # PokeBattle_ActualScene Feature for playing animation (based on common anims)
-################################################################################    
+################################################################################
 
 def pbShowAnimation(movename,user,target,hitnum=0,alltargets=nil,showanimation=true)
   if @battle.battlescene
+    movename=@name if movename.is_a?(Integer) && movename==@id
     animname=movename.delete(" ").delete("-").upcase
-    $pkmn_animations = load_data_anim("Data/PkmnAnimations.rxdata") if !$pkmn_animations
-    animations=$pkmn_animations
+    animations=pbLoadBattleAnimations
     i = animations.length
     until i == 0 do
       if @battle.pbBelongsToPlayer?(user.index)
@@ -1173,7 +1267,7 @@ def pbShowAnimation(movename,user,target,hitnum=0,alltargets=nil,showanimation=t
           @battle.scene.pbAnimationCore(animations[i],user,(target!=nil) ? target : user)
           return
         end
-      end 
+      end
       i-=1
     end
   end
@@ -1184,32 +1278,32 @@ end
 ################################################################################
 
 def pbZStatus(move,attacker)
-  atk1 =   [PBMoves::BULKUP,PBMoves::HONECLAWS,PBMoves::HOWL,PBMoves::LASERFOCUS,PBMoves::LEER,PBMoves::MEDITATE,PBMoves::ODORSLEUTH,PBMoves::POWERTRICK,PBMoves::ROTOTILLER,PBMoves::SCREECH,PBMoves::SHARPEN,PBMoves::TAILWHIP,PBMoves::TAUNT,PBMoves::TOPSYTURVY,PBMoves::WILLOWISP,PBMoves::WORKUP]
-  atk2 =   [PBMoves::MIRRORMOVE,PBMoves::OCTOLOCK]
-  atk3 =   [PBMoves::SPLASH]
-  def1 =   [PBMoves::AQUARING,PBMoves::BABYDOLLEYES,PBMoves::BANEFULBUNKER,PBMoves::BLOCK,PBMoves::CHARM,PBMoves::DEFENDORDER,PBMoves::FAIRYLOCK,PBMoves::FEATHERDANCE,PBMoves::FLOWERSHIELD,PBMoves::GRASSYTERRAIN,PBMoves::GROWL,PBMoves::HARDEN,PBMoves::MATBLOCK,PBMoves::NOBLEROAR,PBMoves::PAINSPLIT,PBMoves::PLAYNICE,PBMoves::POISONGAS,PBMoves::POISONPOWDER,PBMoves::QUICKGUARD,PBMoves::REFLECT,PBMoves::ROAR,PBMoves::SPIDERWEB,PBMoves::SPIKES,PBMoves::SPIKYSHIELD,PBMoves::STEALTHROCK,PBMoves::STRENGTHSAP,PBMoves::TEARFULLOOK,PBMoves::TICKLE,PBMoves::TORMENT,PBMoves::TOXIC,PBMoves::TOXICSPIKES,PBMoves::VENOMDRENCH,PBMoves::WIDEGUARD,PBMoves::WITHDRAW]
-  def2 =   []
-  def3 =   []
-  spatk1 = [PBMoves::CONFUSERAY,PBMoves::ELECTRIFY,PBMoves::EMBARGO,PBMoves::FAKETEARS,PBMoves::GEARUP,PBMoves::GRAVITY,PBMoves::GROWTH,PBMoves::INSTRUCT,PBMoves::IONDELUGE,PBMoves::METALSOUND,PBMoves::MINDREADER,PBMoves::MIRACLEEYE,PBMoves::NIGHTMARE,PBMoves::PSYCHICTERRAIN,PBMoves::REFLECTTYPE,PBMoves::SIMPLEBEAM,PBMoves::SOAK,PBMoves::MAGICPOWDER,PBMoves::SWEETKISS,PBMoves::TEETERDANCE,PBMoves::TELEKINESIS]
-  spatk2 = [PBMoves::HEALBLOCK,PBMoves::PSYCHOSHIFT,PBMoves::TARSHOT]
-  spatk3 = []
-  spdef1 = [PBMoves::CHARGE,PBMoves::CONFIDE,PBMoves::COSMICPOWER,PBMoves::CRAFTYSHIELD,PBMoves::EERIEIMPULSE,PBMoves::ENTRAINMENT,PBMoves::FLATTER,PBMoves::GLARE,PBMoves::INGRAIN,PBMoves::LIGHTSCREEN,PBMoves::MAGICROOM,PBMoves::MAGNETICFLUX,PBMoves::MEANLOOK,PBMoves::MISTYTERRAIN,PBMoves::MUDSPORT,PBMoves::SPOTLIGHT,PBMoves::STUNSPORE,PBMoves::THUNDERWAVE,PBMoves::WATERSPORT,PBMoves::WHIRLWIND,PBMoves::WISH,PBMoves::WONDERROOM]
-  spdef2 = [PBMoves::AROMATICMIST,PBMoves::CAPTIVATE,PBMoves::IMPRISON,PBMoves::MAGICCOAT,PBMoves::POWDER]
-  spdef3 = []
-  speed1 = [PBMoves::AFTERYOU,PBMoves::AURORAVEIL,PBMoves::ELECTRICTERRAIN,PBMoves::ENCORE,PBMoves::GASTROACID,PBMoves::GRASSWHISTLE,PBMoves::GUARDSPLIT,PBMoves::GUARDSWAP,PBMoves::HAIL,PBMoves::HYPNOSIS,PBMoves::LOCKON,PBMoves::LOVELYKISS,PBMoves::POWERSPLIT,PBMoves::POWERSWAP,PBMoves::QUASH,PBMoves::RAINDANCE,PBMoves::ROLEPLAY,PBMoves::SAFEGUARD,PBMoves::SANDSTORM,PBMoves::SCARYFACE,PBMoves::SING,PBMoves::SKILLSWAP,PBMoves::SLEEPPOWDER,PBMoves::SPEEDSWAP,PBMoves::STICKYWEB,PBMoves::STRINGSHOT,PBMoves::SUNNYDAY,PBMoves::SUPERSONIC,PBMoves::TOXICTHREAD,PBMoves::WORRYSEED,PBMoves::YAWN]
-  speed2 = [PBMoves::ALLYSWITCH,PBMoves::BESTOW,PBMoves::MEFIRST,PBMoves::RECYCLE,PBMoves::SNATCH,PBMoves::SWITCHEROO,PBMoves::TRICK]
-  speed3 = []
-  acc1   = [PBMoves::COPYCAT,PBMoves::DEFENSECURL,PBMoves::DEFOG,PBMoves::FOCUSENERGY,PBMoves::MIMIC,PBMoves::SWEETSCENT,PBMoves::TRICKROOM]
-  acc2   = []
-  acc3   = []
-  eva1   = [PBMoves::CAMOUFLAGE,PBMoves::DETECT,PBMoves::FLASH,PBMoves::KINESIS,PBMoves::LUCKYCHANT,PBMoves::MAGNETRISE,PBMoves::SANDATTACK,PBMoves::SMOKESCREEN]
-  eva2   = []
-  eva3   = []
-  stat1  = [PBMoves::CONVERSION,PBMoves::FORESTSCURSE,PBMoves::GEOMANCY,PBMoves::PURIFY,PBMoves::SKETCH,PBMoves::TRICKORTREAT,PBMoves::TEATIME,PBMoves::STUFFCHEEKS]
-  stat2  = []
-  stat3  = []
+  atk1 = AzureZStatusStatBoosts.moves(:atk1)
+  atk2 = AzureZStatusStatBoosts.moves(:atk2)
+  atk3 = AzureZStatusStatBoosts.moves(:atk3)
+  def1 = AzureZStatusStatBoosts.moves(:def1)
+  def2 = AzureZStatusStatBoosts.moves(:def2)
+  def3 = AzureZStatusStatBoosts.moves(:def3)
+  spatk1 = AzureZStatusStatBoosts.moves(:spatk1)
+  spatk2 = AzureZStatusStatBoosts.moves(:spatk2)
+  spatk3 = AzureZStatusStatBoosts.moves(:spatk3)
+  spdef1 = AzureZStatusStatBoosts.moves(:spdef1)
+  spdef2 = AzureZStatusStatBoosts.moves(:spdef2)
+  spdef3 = AzureZStatusStatBoosts.moves(:spdef3)
+  speed1 = AzureZStatusStatBoosts.moves(:speed1)
+  speed2 = AzureZStatusStatBoosts.moves(:speed2)
+  speed3 = AzureZStatusStatBoosts.moves(:speed3)
+  acc1 = AzureZStatusStatBoosts.moves(:acc1)
+  acc2 = AzureZStatusStatBoosts.moves(:acc2)
+  acc3 = AzureZStatusStatBoosts.moves(:acc3)
+  eva1 = AzureZStatusStatBoosts.moves(:eva1)
+  eva2 = AzureZStatusStatBoosts.moves(:eva2)
+  eva3 = AzureZStatusStatBoosts.moves(:eva3)
+  stat1 = AzureZStatusStatBoosts.moves(:stat1)
+  stat2 = AzureZStatusStatBoosts.moves(:stat2)
+  stat3 = AzureZStatusStatBoosts.moves(:stat3)
   crit1  = [PBMoves::ACUPRESSURE,PBMoves::FORESIGHT,PBMoves::HEARTSWAP,PBMoves::SLEEPTALK,PBMoves::TAILWIND]
-  reset  = [PBMoves::ACIDARMOR,PBMoves::AGILITY,PBMoves::AMNESIA,PBMoves::ATTRACT,PBMoves::AUTOTOMIZE,PBMoves::BARRIER,PBMoves::BATONPASS,PBMoves::CALMMIND,PBMoves::CLANGOROUSSOUL,PBMoves::COIL,PBMoves::COTTONGUARD,PBMoves::COTTONSPORE,PBMoves::COURTCHANGE,PBMoves::DARKVOID,PBMoves::DISABLE,PBMoves::DOUBLETEAM,PBMoves::DRAGONDANCE,PBMoves::ENDURE,PBMoves::FLORALHEALING,PBMoves::FOLLOWME,PBMoves::HEALORDER,PBMoves::HEALPULSE,PBMoves::HELPINGHAND,PBMoves::IRONDEFENSE,PBMoves::KINGSSHIELD,PBMoves::LEECHSEED,PBMoves::MILKDRINK,PBMoves::MINIMIZE,PBMoves::MOONLIGHT,PBMoves::MORNINGSUN,PBMoves::NASTYPLOT,PBMoves::NORETREAT,PBMoves::OBSTRUCT,PBMoves::PERISHSONG,PBMoves::PROTECT,PBMoves::QUIVERDANCE,PBMoves::RAGEPOWDER,PBMoves::RECOVER,PBMoves::REST,PBMoves::ROCKPOLISH,PBMoves::ROOST,PBMoves::SHELLSMASH,PBMoves::SHIFTGEAR,PBMoves::SHOREUP,PBMoves::SHELLSMASH,PBMoves::SHIFTGEAR,PBMoves::SHOREUP,PBMoves::SLACKOFF,PBMoves::SOFTBOILED,PBMoves::SPORE,PBMoves::SUBSTITUTE,PBMoves::SWAGGER,PBMoves::SWALLOW,PBMoves::SWORDSDANCE,PBMoves::SYNTHESIS,PBMoves::TAILGLOW]
+  reset  = [PBMoves::ACIDARMOR,PBMoves::AGILITY,PBMoves::AMNESIA,PBMoves::ENCHANT,PBMoves::AUTOTOMIZE,PBMoves::BARRIER,PBMoves::BATONPASS,PBMoves::CALMMIND,PBMoves::CLANGOROUSSOUL,PBMoves::COIL,PBMoves::COTTONGUARD,PBMoves::COTTONSPORE,PBMoves::COURTCHANGE,PBMoves::DARKVOID,PBMoves::DISABLE,PBMoves::DOUBLETEAM,PBMoves::DRAGONDANCE,PBMoves::ENDURE,PBMoves::FLORALHEALING,PBMoves::FOLLOWME,PBMoves::HEALORDER,PBMoves::HEALPULSE,PBMoves::HELPINGHAND,PBMoves::IRONDEFENSE,PBMoves::KINGSSHIELD,PBMoves::LEECHSEED,PBMoves::MILKDRINK,PBMoves::MINIMIZE,PBMoves::MOONLIGHT,PBMoves::MORNINGSUN,PBMoves::NASTYPLOT,PBMoves::NORETREAT,PBMoves::OBSTRUCT,PBMoves::PERISHSONG,PBMoves::PROTECT,PBMoves::QUIVERDANCE,PBMoves::RAGEPOWDER,PBMoves::RECOVER,PBMoves::REST,PBMoves::ROCKPOLISH,PBMoves::ROOST,PBMoves::SHELLSMASH,PBMoves::SHIFTGEAR,PBMoves::SHOREUP,PBMoves::SLACKOFF,PBMoves::SOFTBOILED,PBMoves::SPORE,PBMoves::SUBSTITUTE,PBMoves::SWAGGER,PBMoves::SWALLOW,PBMoves::SWORDSDANCE,PBMoves::SYNTHESIS,PBMoves::TAILGLOW]
   heal   = [PBMoves::AROMATHERAPY,PBMoves::BELLYDRUM,PBMoves::CONVERSION2,PBMoves::DECORATE,PBMoves::HAZE,PBMoves::HEALBELL,PBMoves::LIFEDEW,PBMoves::MIST,PBMoves::PSYCHUP,PBMoves::REFRESH,PBMoves::SPITE,PBMoves::STOCKPILE,PBMoves::TELEPORT,PBMoves::TRANSFORM]
   heal2  = [PBMoves::MEMENTO,PBMoves::PARTINGSHOT]
   centre = [PBMoves::DESTINYBOND,PBMoves::GRUDGE]
@@ -1223,17 +1317,16 @@ def pbZStatus(move,attacker)
     sublife=[(attacker.totalhp/4).floor,1].max
     if attacker.hp<=sublife
       @battle.pbDisplay(_INTL("It was too weak to make a substitute!"))
-      return -1  
-    end    
+      return -1
+    end
     #@battle.scene.pbSubstituteSprite(attacker,attacker.pbIsOpposing?(1))
-    attacker.effects[PBEffects::MultiTurn]=0
-    attacker.effects[PBEffects::MultiTurnAttack]=0
+    attacker.pbClearMultiTurn
     attacker.effects[PBEffects::Substitute]=sublife
     @battle.pbDisplayBrief(_INTL("{1} put in a substitute!",attacker.pbThis))
   elsif protectmove.include?(move)
     attacker.effects[PBEffects::Protect]=true
     attacker.effects[PBEffects::ProtectRate]*=2
-    @battle.pbDisplayBrief(_INTL("{1} protected itself!",attacker.pbThis)) 
+    @battle.pbDisplayBrief(_INTL("{1} protected itself!",attacker.pbThis))
   elsif atk1.include?(move)
     if attacker.pbCanIncreaseStatStage?(PBStats::ATTACK,false)
       attacker.pbIncreaseStat(PBStats::ATTACK,1,false,nil,nil,false,true,false)
@@ -1400,9 +1493,8 @@ def pbZStatus(move,attacker)
     for i in [PBStats::ATTACK,PBStats::DEFENSE,
         PBStats::SPEED,PBStats::SPATK,PBStats::SPDEF,
         PBStats::EVASION,PBStats::ACCURACY]
-      if attacker.stages[i]<0
-        attacker.stages[i]=0
-      end
+      attacker.stages[i]=0 if attacker.stages[i]<0
+      attacker.effects[PBEffects::StatChangeHolder][i]=0 if attacker.effects[PBEffects::StatChangeHolder][i]<0
     end
     @battle.pbDisplayBrief(_INTL("{1}'s Z-Power returned its decreased stats to normal!",attacker.pbThis))
   elsif heal.include?(move)
@@ -1412,12 +1504,12 @@ def pbZStatus(move,attacker)
     attacker.effects[PBEffects::ZHeal]=true
   elsif centre.include?(move)
     attacker.effects[PBEffects::FollowMe]=true
-    if !attacker.pbPartner.isFainted?
-      attacker.pbPartner.effects[PBEffects::FollowMe]=false
-      attacker.pbPartner.effects[PBEffects::RagePowder]=false  
-      @battle.pbDisplayBrief(_INTL("{1}'s Z-Power made it the centre of attention!",attacker.pbThis))
+    attacker.sameSideLivingBattlers(false).each do |ally|
+      ally.effects[PBEffects::FollowMe]=false
+      ally.effects[PBEffects::RagePowder]=false
     end
-  end    
+    @battle.pbDisplayBrief(_INTL("{1}'s Z-Power made it the centre of attention!",attacker.pbThis))
+  end
 end
 
 end

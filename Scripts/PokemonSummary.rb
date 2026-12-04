@@ -1,3 +1,64 @@
+#DemICE>>
+class EVAllocationSprite < SpriteWrapper
+  attr_reader :preselected
+  attr_reader :index
+  
+  def initialize(viewport=nil,fifthmove=false)
+    super(viewport)
+    @EVsel=AnimatedBitmap.new("Graphics/Pictures/EVsel")    
+    @frame=0
+    @index=0
+    @fifthmove=fifthmove
+    @preselected=false
+    @updating=false
+    @spriteVisible=true
+    refresh
+  end
+  
+  def dispose
+    @EVsel.dispose
+    super
+  end
+  
+  def index=(value)
+    @index=value
+    refresh
+  end
+  
+  def preselected=(value)
+    @preselected=value
+    refresh
+  end
+  
+  def visible=(value)
+    super
+    @spriteVisible=value if !@updating
+  end
+  
+  def refresh
+    w=@EVsel.width
+    h=@EVsel.height
+    self.x=239
+    self.y=116+(self.index*32)
+    #~ self.y-=76 if @fifthmove
+    #~ self.y+=20 if @fifthmove && self.index==4
+    self.bitmap=@EVsel.bitmap
+    if self.preselected
+      self.src_rect.set(0,h,w,h)
+    else
+      self.src_rect.set(0,0,w,h)
+    end
+  end
+  
+  def update
+    @updating=true
+    super
+    @EVsel.update
+    @updating=false
+    refresh
+  end
+end
+
 class MoveSelectionSprite < SpriteWrapper
   attr_reader :preselected
   attr_reader :index
@@ -58,9 +119,103 @@ class MoveSelectionSprite < SpriteWrapper
   end
 end
 
+class Window_AbilityDesc < Window_DrawableCommand
+  def initialize(viewport=nil)
+    super(0, 0, 314, 64, viewport)
+    self.opacity = 0
+    self.contents_opacity = 0
+    self.active = false
+    self.visible = false
+  end
+
+  def set_scroll_selected(value)
+    if value
+      self.active = true
+      self.cursor_rect.set(0, 0, self.width - 32, self.height - 32)
+    else
+      self.active = false
+      self.cursor_rect.set(0, 0, 0, 0)
+    end
+  end
+end
 
 
 class PokemonSummaryScene
+  def wrapAbilityLines(text, width)
+    bmp = @sprites["overlay"].bitmap
+    pbSetSystemFont(bmp)
+    text = "" if !text
+    chunks = text.to_s.gsub("\r\n", "\n").gsub("\r", "\n").split("\n", -1)
+    out = []
+
+    chunks.each do |chunk|
+      if chunk.nil? || chunk == ""
+        out << ""
+        next
+      end
+      words = chunk.split(/\s+/)
+      line  = ""
+  
+      words.each do |w|
+        test = (line == "") ? w : "#{line} #{w}"
+        if bmp.text_size(test).width <= width
+          line = test
+        else
+          out << line if line != ""
+          line = w
+          # hard-split any single overlong word
+          if bmp.text_size(line).width > width
+            part = ""
+            line.each_char do |ch|
+              t = part + ch
+              if bmp.text_size(t).width <= width
+                part = t
+              else
+                out << part if part != ""
+                 part = ch
+              end
+            end
+            line = part
+          end
+        end
+      end
+
+      out << line if line != ""
+    end
+
+    return out
+  end
+
+  def drawAbilityBoxText(abilitydesc)
+    overlay = @sprites["overlay"].bitmap
+    pbSetSystemFont(overlay)
+
+    @ability_lines = wrapAbilityLines(abilitydesc, 282)
+    @ability_lines = [""] if !@ability_lines || @ability_lines.length == 0
+    @ability_scroll_index = 0 if !@ability_scroll_index
+    @ability_scroll_index = 0 if @ability_scroll_index < 0
+    max_start = [@ability_lines.length - 2, 0].max
+    @ability_scroll_index = max_start if @ability_scroll_index > max_start
+
+    line1 = @ability_lines[@ability_scroll_index] || ""
+    line2 = @ability_lines[@ability_scroll_index + 1] || ""
+
+	text = line1.to_s
+	text += "\n" + line2.to_s if line2 && line2 != ""
+
+	drawTextEx(
+		overlay,
+		224,
+		316,
+		282,
+		2,                      # EXACTLY like old Summary
+		text,
+		Color.new(64,64,64),
+		Color.new(176,176,176)
+		)
+
+  end
+
   def pbPokerus(pkmn)
     return pkmn.pokerusStage
   end
@@ -92,6 +247,9 @@ class PokemonSummaryScene
     @sprites["movepresel"]=MoveSelectionSprite.new(@viewport)
     @sprites["movepresel"].visible=false
     @sprites["movepresel"].preselected=true
+        #DemICE>>
+    @sprites["EVsel"]=EVAllocationSprite.new(@viewport)
+    @sprites["EVsel"].visible=false  
     @sprites["movesel"]=MoveSelectionSprite.new(@viewport)
     @sprites["movesel"].visible=false
     if @pokemon.species == 103 && @pokemon.form ==1
@@ -157,6 +315,19 @@ class PokemonSummaryScene
     bitmap.font.color=oldfontcolor
   end
 
+  #pk code
+  def addStatusIcon(imagepos,pokemon)
+    status=6 if pbPokerus(pokemon)==1
+    status=pokemon.status-1 if pokemon.status>0
+    status=5 if pokemon.hp==0
+    return if !status
+    graphic="Graphics/Pictures/statuses"
+    if pokemon.hp>0 && pokemon.status==PBStatuses::CRUSHED
+      graphic="Graphics/Pictures/Battle/battleStatuses"
+    end
+    imagepos.push([graphic,124,100,0,16*status,44,16])
+  end
+
   def drawPageOne(pokemon)
     if pokemon.isEgg?
       drawPageOneEgg(pokemon)
@@ -164,14 +335,12 @@ class PokemonSummaryScene
     end
     overlay=@sprites["overlay"].bitmap
     overlay.clear
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary1")
-    imagepos=[]
-    if pbPokerus(pokemon)==1 || pokemon.hp==0 || @pokemon.status>0
-      status=6 if pbPokerus(pokemon)==1
-      status=@pokemon.status-1 if @pokemon.status>0
-      status=5 if pokemon.hp==0
-      imagepos.push(["Graphics/Pictures/statuses",124,100,0,16*status,44,16])
+    if @sprites["abilitydesc"]
+      @sprites["abilitydesc"].visible = false
     end
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary1.png")
+    imagepos=[]
+    addStatusIcon(imagepos,pokemon)
     if pokemon.isShiny?
       imagepos.push([sprintf("Graphics/Pictures/shiny"),2,134,0,0,-1,-1])
     end
@@ -263,7 +432,10 @@ class PokemonSummaryScene
   def drawPageOneEgg(pokemon)
     overlay=@sprites["overlay"].bitmap
     overlay.clear
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summaryEgg")
+    if @sprites["abilitydesc"]
+      @sprites["abilitydesc"].visible = false
+    end
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summaryEgg.PNG")
     imagepos=[]
     ballused=@pokemon.ballused ? @pokemon.ballused : 0
     ballimage=sprintf("Graphics/Pictures/summaryball%02d",@pokemon.ballused)
@@ -308,14 +480,12 @@ class PokemonSummaryScene
   def drawPageTwo(pokemon)
     overlay=@sprites["overlay"].bitmap
     overlay.clear
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary2")
-    imagepos=[]
-    if pbPokerus(pokemon)==1 || pokemon.hp==0 || @pokemon.status>0
-      status=6 if pbPokerus(pokemon)==1
-      status=@pokemon.status-1 if @pokemon.status>0
-      status=5 if pokemon.hp==0
-      imagepos.push(["Graphics/Pictures/statuses",124,100,0,16*status,44,16])
+    if @sprites["abilitydesc"]
+      @sprites["abilitydesc"].visible = false
     end
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary2.PNG")
+    imagepos=[]
+    addStatusIcon(imagepos,pokemon)
     if pokemon.isShiny?
       imagepos.push([sprintf("Graphics/Pictures/shiny"),2,134,0,0,-1,-1])
     end
@@ -349,30 +519,40 @@ class PokemonSummaryScene
     shownature=(!(pokemon.isShadow? rescue false)) || pokemon.heartStage<=3
     if shownature
       memo+=_INTL("<c3=F83820,E09890>{1}<c3=404040,B0B0B0> nature.\n",naturename)
+      memo+=_INTL("<c3=404040,B0B0B0>{1}\n",pokemon.happinessText) if !pokemon.egg?
     end
-    if pokemon.timeReceived
-      month=pbGetAbbrevMonthName(pokemon.timeReceived.mon)
-      date=pokemon.timeReceived.day
-      year=pokemon.timeReceived.year
-      memo+=_INTL("<c3=404040,B0B0B0>{1} {2}, {3}\n",month,date,year)
-    end
-    mapname=pbGetMapNameFromId(pokemon.obtainMap)
-    if (pokemon.obtainText rescue false) && pokemon.obtainText!=""
-      mapname=pokemon.obtainText
-    end
-    if mapname && mapname!=""
-      memo+=sprintf("<c3=F83820,E09890>%s\n",mapname)
+    if pokemon.obtainMode==1 # hatched
+      mapname=pbGetMapNameFromId(pokemon.obtainMap)
+      if (pokemon.obtainText rescue false) && pokemon.obtainText!=""
+        mapname=pokemon.obtainText
+      end
+      mapname=_INTL("Faraway place") if !mapname || mapname==""
+      memo+=_INTL("<c3=F83820,E09890>{1}<c3=404040,B0B0B0>: Egg received.\n",mapname)
     else
-      memo+=_INTL("<c3=F83820,E09890>Faraway place\n")
+      if pokemon.timeReceived
+        month=pbGetAbbrevMonthName(pokemon.timeReceived.mon)
+        date=pokemon.timeReceived.day
+        year=pokemon.timeReceived.year
+        memo+=_INTL("<c3=404040,B0B0B0>{1} {2}, {3}\n",month,date,year)
+      end
+      mapname=pbGetMapNameFromId(pokemon.obtainMap)
+      if (pokemon.obtainText rescue false) && pokemon.obtainText!=""
+        mapname=pokemon.obtainText
+      end
+      if mapname && mapname!=""
+        memo+=sprintf("<c3=F83820,E09890>%s\n",mapname)
+      else
+        memo+=_INTL("<c3=F83820,E09890>Faraway place\n")
+      end
     end
     if pokemon.obtainMode
       mettext=[_INTL("Met at Lv. {1}.",pokemon.obtainLevel),
-               _INTL("Egg received."),
+               "",
                _INTL("Traded at Lv. {1}.",pokemon.obtainLevel),
                "",
                _INTL("Had a fateful encounter at Lv. {1}.",pokemon.obtainLevel)
                ][pokemon.obtainMode]
-      memo+=sprintf("<c3=404040,B0B0B0>%s\n",mettext)
+      memo+=sprintf("<c3=404040,B0B0B0>%s\n",mettext) if mettext!=""
       if pokemon.obtainMode==1 # hatched
         if pokemon.timeEggHatched
           month=pbGetAbbrevMonthName(pokemon.timeEggHatched.mon)
@@ -381,12 +561,8 @@ class PokemonSummaryScene
           memo+=_INTL("<c3=404040,B0B0B0>{1} {2}, {3}\n",month,date,year)
         end
         mapname=pbGetMapNameFromId(pokemon.hatchedMap)
-        if mapname && mapname!=""
-          memo+=sprintf("<c3=F83820,E09890>%s\n",mapname)
-        else
-          memo+=_INTL("<c3=F83820,E09890>Faraway place\n")
-        end
-        memo+=_INTL("<c3=404040,B0B0B0>Egg hatched.\n")
+        mapname=_INTL("Faraway place") if !mapname || mapname==""
+        memo+=_INTL("<c3=F83820,E09890>{1}<c3=404040,B0B0B0>: Egg hatched.\n",mapname)
       else
         memo+="<c3=404040,B0B0B0>\n"
       end
@@ -426,7 +602,7 @@ class PokemonSummaryScene
                       _INTL("Thoroughly cunning."),
                       _INTL("Often lost in thought."),
                       _INTL("Very finicky."),
-                      _INTL("Strong willed."),
+                      _INTL("Strong-willed."),
                       _INTL("Somewhat vain."),
                       _INTL("Strongly defiant."),
                       _INTL("Hates to lose."),
@@ -441,14 +617,9 @@ class PokemonSummaryScene
   def drawPageThree(pokemon)
     overlay=@sprites["overlay"].bitmap
     overlay.clear
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary3")
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary3.PNG")
     imagepos=[]
-    if pbPokerus(pokemon)==1 || pokemon.hp==0 || @pokemon.status>0
-      status=6 if pbPokerus(pokemon)==1
-      status=@pokemon.status-1 if @pokemon.status>0
-      status=5 if pokemon.hp==0
-      imagepos.push(["Graphics/Pictures/statuses",124,100,0,16*status,44,16])
-    end
+    addStatusIcon(imagepos,pokemon)
     if pokemon.isShiny?
       imagepos.push([sprintf("Graphics/Pictures/shiny"),2,134,0,0,-1,-1])
     end
@@ -475,25 +646,31 @@ class PokemonSummaryScene
     itemname=pokemon.hasItem? ? PBItems.getName(pokemon.item) : _INTL("None")
     pokename=@pokemon.name
     textpos=[
-       [_INTL("SKILLS"),26,16,0,base,shadow],
+       [_INTL("STATS & IVs"),26,16,0,base,shadow],
        [pokename,46,62,0,base,shadow],
        [pokemon.level.to_s,46,92,0,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("Item"),16,320,0,base,shadow],
        [itemname,16,352,0,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("HP"),292,76,2,base,shadow],
-       [sprintf("%3d/%3d",pokemon.hp,pokemon.totalhp),462,76,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%3d/%3d",pokemon.hp,pokemon.totalhp),446,76,1,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("Attack"),248,120,0,base,statshadows[0]],
-       [sprintf("%d",pokemon.attack),456,120,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.attack),440,120,1,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("Defense"),248,152,0,base,statshadows[1]],
-       [sprintf("%d",pokemon.defense),456,152,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.defense),440,152,1,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("Sp. Atk"),248,184,0,base,statshadows[3]],
-       [sprintf("%d",pokemon.spatk),456,184,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.spatk),440,184,1,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("Sp. Def"),248,216,0,base,statshadows[4]],
-       [sprintf("%d",pokemon.spdef),456,216,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.spdef),440,216,1,Color.new(64,64,64),Color.new(176,176,176)],
        [_INTL("Speed"),248,248,0,base,statshadows[2]],
-       [sprintf("%d",pokemon.speed),456,248,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Ability"),224,284,0,base,shadow],
+       [sprintf("%d",pokemon.speed),440,248,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [_INTL("Ability  [S]"),224,284,0,base,shadow],
        [abilityname,362,284,0,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.iv[0]),484,76,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.iv[1]),484,120,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.iv[2]),484,152,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.iv[4]),484,184,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.iv[5]),484,216,1,Color.new(64,64,64),Color.new(176,176,176)],
+       [sprintf("%d",pokemon.iv[3]),484,248,1,Color.new(64,64,64),Color.new(176,176,176)],
     ]
     if pokemon.isMale?
       textpos.push([_INTL("♂"),178,62,0,Color.new(24,112,216),Color.new(136,168,208)])
@@ -501,7 +678,18 @@ class PokemonSummaryScene
       textpos.push([_INTL("♀"),178,62,0,Color.new(248,56,32),Color.new(224,152,144)])
     end
     pbDrawTextPositions(overlay,textpos)
-    drawTextEx(overlay,224,316,282,2,abilitydesc,Color.new(64,64,64),Color.new(176,176,176))
+    # Ability description scrollable window
+    # Ability selector window (cursor/highlight only; text is drawn onto overlay like old script)
+	if !@sprites["abilitydesc"]
+	  @sprites["abilitydesc"] = Window_AbilityDesc.new(@viewport)
+	  @sprites["abilitydesc"].x = 224
+	  @sprites["abilitydesc"].y = 316
+	end
+	@sprites["abilitydesc"].visible = true
+
+	# Draw the ability text EXACTLY like the old summary did (two lines in the box)
+	drawAbilityBoxText(abilitydesc)
+
     drawMarkings(overlay,15,291,72,20,pokemon.markings)
     if pokemon.hp>0
       hpcolors=[
@@ -520,17 +708,18 @@ class PokemonSummaryScene
   def drawPageFour(pokemon)
     overlay=@sprites["overlay"].bitmap
     overlay.clear
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary4")
+    if @sprites["abilitydesc"]
+      @sprites["abilitydesc"].visible = false
+    end
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary4.PNG")
     imagepos=[]
-    if pbPokerus(pokemon)==1 || pokemon.hp==0 || @pokemon.status>0
-      status=6 if pbPokerus(pokemon)==1
-      status=@pokemon.status-1 if @pokemon.status>0
-      status=5 if pokemon.hp==0
-      imagepos.push(["Graphics/Pictures/statuses",124,100,0,16*status,44,16])
-    end
+    addStatusIcon(imagepos,pokemon)
     if pokemon.isShiny?
-      imagepos.push([sprintf("Graphics/Pictures/shiny"),2,134,0,0,-1,-1])
+      imagepos.push(["Graphics/Pictures/shiny",2,134,0,0,-1,-1])
     end
+#    if pokemon.isPULSE3?
+#      imagepos.push([sprintf("Graphics/Pictures/battlePulse3EvoBox"),0,156,0,0,-1,-1])
+#    end    
     if pbPokerus(pokemon)==2
       imagepos.push([sprintf("Graphics/Pictures/Summary/summaryPokerus"),176,100,0,0,-1,-1])
     end
@@ -541,10 +730,10 @@ class PokemonSummaryScene
     base=Color.new(248,248,248)
     shadow=Color.new(104,104,104)
     statshadows=[]
-    for i in 0...5; statshadows[i]=shadow; end
+    for i in 0...6; statshadows[i]=shadow; end
     if !(pokemon.isShadow? rescue false) || pokemon.heartStage<=3
-      natup=(pokemon.nature/5).floor
-      natdn=(pokemon.nature%5).floor
+      natup=(pokemon.nature/6).floor
+      natdn=(pokemon.nature%6).floor
       statshadows[natup]=Color.new(136,96,72) if natup!=natdn
       statshadows[natdn]=Color.new(64,120,152) if natup!=natdn
     end
@@ -556,40 +745,46 @@ class PokemonSummaryScene
     if @pokemon.name.split().last=="?" || @pokemon.name.split().last=="?"
       pokename=@pokemon.name[0..-2]
     end
+    #>>DemICE    
+    totalevs=pokemon.evPool
+    evpool=totalevs-pokemon.ev[0]-pokemon.ev[1]-pokemon.ev[2]-pokemon.ev[3]-pokemon.ev[4]-pokemon.ev[5]
     textpos=[
-       [_INTL("EV & IV"),26,16,0,base,shadow],
-       [pokename,46,62,0,base,shadow],
-       [pokemon.level.to_s,46,92,0,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Item"),16,320,0,base,shadow],
-       [itemname,16,352,0,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("HP"),292,76,2,base,shadow],
-       [_ISPRINTF("{1:3d}/{2:3d}",pokemon.ev[0],pokemon.iv[0]),462,76,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Attack"),248,120,0,base,statshadows[0]],
-       [_ISPRINTF("{1:3d}/{2:3d}",pokemon.ev[1],pokemon.iv[1]),456,120,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Defense"),248,152,0,base,statshadows[1]],
-       [_ISPRINTF("{1:3d}/{2:3d}",pokemon.ev[2],pokemon.iv[2]),456,152,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Sp. Atk"),248,184,0,base,statshadows[3]],
-       [_ISPRINTF("{1:3d}/{2:3d}",pokemon.ev[4],pokemon.iv[4]),456,184,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Sp. Def"),248,216,0,base,statshadows[4]],
-       [_ISPRINTF("{1:3d}/{2:3d}",pokemon.ev[5],pokemon.iv[5]),456,216,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Speed"),248,248,0,base,statshadows[2]],
-       [_ISPRINTF("{1:3d}/{2:3d}",pokemon.ev[3],pokemon.iv[3]),456,248,1,Color.new(64,64,64),Color.new(176,176,176)],
-       [_INTL("Ability"),224,284,0,base,shadow],
-       [abilityname,362,284,0,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("EV ALLOCATION"),26,16,0,base,shadow],
+      [pokename,46,62,0,base,shadow],
+      [_INTL("{1}",pokemon.level),46,92,0,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Item"),16,320,0,base,shadow],
+      [itemname,16,352,0,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Unused EVs"),298,76,2,base,shadow],
+      [_ISPRINTF("{1:3d}",evpool,pokemon.iv[0]),438,76,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("HP"),248,120,0,base,shadow],
+      [_ISPRINTF("{1:3d}",pokemon.ev[0],pokemon.iv[0]),438,120,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Attack"),248,152,0,base,shadow],
+      [_ISPRINTF("{1:3d}",pokemon.ev[1],pokemon.iv[1]),438,152,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Defense"),248,184,0,base,shadow],
+      [_ISPRINTF("{1:3d}",pokemon.ev[2],pokemon.iv[2]),438,184,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Sp. Atk"),248,216,0,base,shadow],
+      [_ISPRINTF("{1:3d}",pokemon.ev[4],pokemon.iv[4]),438,216,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Sp. Def"),248,248,0,base,shadow],
+      [_ISPRINTF("{1:3d}",pokemon.ev[5],pokemon.iv[5]),438,248,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("Speed"),248,280,0,base,shadow],
+      [_ISPRINTF("{1:3d}",pokemon.ev[3],pokemon.iv[3]),438,280,1,Color.new(64,64,64),Color.new(176,176,176)],
+      [_INTL("       [S] key:"),224,316,0,base,shadow],
+      ["Resets all EVs",362,316,0,Color.new(64,64,64),Color.new(176,176,176)],
     ]
+    #DemICE>>
     if pokemon.isMale?
       textpos.push([_INTL("♂"),178,62,0,Color.new(24,112,216),Color.new(136,168,208)])
     elsif pokemon.isFemale?
       textpos.push([_INTL("♀"),178,62,0,Color.new(248,56,32),Color.new(224,152,144)])
     end
     pbDrawTextPositions(overlay,textpos)
-    drawTextEx(overlay,224,316,282,2,abilitydesc,Color.new(64,64,64),Color.new(176,176,176))
+    drawTextEx(overlay,236,348,282,2,"0: [←] to max, max: [→] to 0",Color.new(64,64,64),Color.new(176,176,176))
     drawMarkings(overlay,15,291,72,20,pokemon.markings)
     if pokemon.hp>0
       hpcolors=[
-         Color.new(24,192,32),Color.new(0,144,0),     # Green
-         Color.new(248,184,0),Color.new(184,112,0),   # Orange
-         Color.new(240,80,32),Color.new(168,48,56)    # Red
+        Color.new(24,192,32),Color.new(0,144,0),     # Green
+        Color.new(248,184,0),Color.new(184,112,0),   # Orange
+        Color.new(240,80,32),Color.new(168,48,56)    # Red
       ]
       hpzone=0
       hpzone=1 if pokemon.hp<=(@pokemon.totalhp/2).floor
@@ -598,21 +793,190 @@ class PokemonSummaryScene
       overlay.fill_rect(360,112,pokemon.hp*96/pokemon.totalhp,4,hpcolors[hpzone*2])
     end      
   end
+  #DemICE>>  
+  def pbEVAllocation(pokemon)
+    @sprites["EVsel"].visible=true
+    @sprites["EVsel"].index=0
+    selEV=0
+    editev=0
+    loop do
+      evpool=pokemon.evPool
+      evcap=pokemon.evStatCap
+      evsum=pokemon.ev.sum
+      Graphics.update
+      Input.update
+      pbUpdate
+      case selEV
+      when 0
+        editev=pokemon.ev[0]
+      when 1
+        editev=pokemon.ev[1]
+      when 2
+        editev=pokemon.ev[2]
+      when 3
+        editev=pokemon.ev[4]
+      when 4
+        editev=pokemon.ev[5]
+      when 5
+        editev=pokemon.ev[3]
+      end  
+      if Input.trigger?(Input::B)
+        @sprites["EVsel"].visible=false
+        break
+      end
+      if Input.trigger?(Input::Y)
+        for i in 0...6
+          pokemon.ev[i]=0
+        end
+        pokemon.calcStats
+        Graphics.update
+        Input.update
+        pbUpdate    
+        dorefresh=true
+        drawPageFour(@pokemon)  
+      end
+      if Input.trigger?(Input::DOWN)
+        selEV+=1
+        selEV=0 if selEV>5
+        selEV=5 if selEV<0
+        @sprites["EVsel"].index=selEV
+        pbPlayCursorSE()
+      end
+      if Input.trigger?(Input::UP)
+        selEV-=1
+        selEV=0 if selEV>5
+        selEV=5 if selEV<0
+        @sprites["EVsel"].index=selEV
+        pbPlayCursorSE()
+      end
+      if Input.trigger?(Input::LEFT)
+        case selEV
+        when 0
+          pokemon.ev[0]-=4
+          if pokemon.ev[0]<0
+            pokemon.ev[0]=0
+            if (evpool-evsum)>evcap
+              pokemon.ev[0]=evcap
+            else
+              pokemon.ev[0]=evpool-evsum
+            end
+            pokemon.ev[0]=(pokemon.ev[0].div(4))*4
+          end
+          pokemon.calcStats
+        when 1
+          pokemon.ev[1]-=4
+          if pokemon.ev[1]<0
+            pokemon.ev[1]=0
+            if (evpool-evsum)>evcap
+              pokemon.ev[1]=evcap
+            else
+              pokemon.ev[1]=evpool-evsum
+            end
+            pokemon.ev[1]=(pokemon.ev[1].div(4))*4
+          end
+          pokemon.calcStats
+        when 2
+          pokemon.ev[2]-=4
+          if pokemon.ev[2]<0
+            pokemon.ev[2]=0
+            if (evpool-evsum)>evcap
+              pokemon.ev[2]=evcap
+            else
+              pokemon.ev[2]=evpool-evsum
+            end
+            pokemon.ev[2]=(pokemon.ev[2].div(4))*4
+          end
+          pokemon.calcStats
+        when 3
+          pokemon.ev[4]-=4
+          if pokemon.ev[4]<0
+            pokemon.ev[4]=0
+            if (evpool-evsum)>evcap
+              pokemon.ev[4]=evcap
+            else
+              pokemon.ev[4]=evpool-evsum
+            end
+            pokemon.ev[4]=(pokemon.ev[4].div(4))*4
+          end
+          pokemon.calcStats
+        when 4
+          pokemon.ev[5]-=4
+          if pokemon.ev[5]<0
+            pokemon.ev[5]=0
+            if (evpool-evsum)>evcap
+              pokemon.ev[5]=evcap
+            else
+              pokemon.ev[5]=evpool-evsum
+            end
+            pokemon.ev[5]=(pokemon.ev[5].div(4))*4
+          end
+          pokemon.calcStats
+        when 5
+          pokemon.ev[3]-=4
+          if pokemon.ev[3]<0
+            pokemon.ev[3]=0
+            if (evpool-evsum)>evcap
+              pokemon.ev[3]=evcap
+            else
+              pokemon.ev[3]=evpool-evsum
+            end
+            pokemon.ev[3]=(pokemon.ev[3].div(4))*4
+          end
+          pokemon.calcStats
+        end  
+        pokemon.calcStats
+        Graphics.update
+        Input.update
+        pbUpdate    
+        dorefresh=true
+        drawPageFour(@pokemon)              
+      end
+      if Input.trigger?(Input::RIGHT)
+        case selEV
+        when 0
+          pokemon.ev[0]+=4
+          pokemon.ev[0]=0 if pokemon.ev[0]>evcap || evsum+4>evpool
+        when 1
+          pokemon.ev[1]+=4
+          pokemon.ev[1]=0 if pokemon.ev[1]>evcap || evsum+4>evpool
+        when 2
+          pokemon.ev[2]+=4
+          pokemon.ev[2]=0 if pokemon.ev[2]>evcap || evsum+4>evpool
+        when 3
+          pokemon.ev[4]+=4
+          pokemon.ev[4]=0 if pokemon.ev[4]>evcap || evsum+4>evpool
+        when 4
+          pokemon.ev[5]+=4
+          pokemon.ev[5]=0 if pokemon.ev[5]>evcap || evsum+4>evpool
+        when 5
+          pokemon.ev[3]+=4
+          pokemon.ev[3]=0 if pokemon.ev[3]>evcap || evsum+4>evpool
+          pokemon.ev[3]=(pokemon.ev[3].div(4))*4
+        end  
+        pokemon.calcStats
+        Graphics.update
+        Input.update
+        pbUpdate    
+        dorefresh=true
+        drawPageFour(@pokemon)              
+      end      
+    end 
+    @sprites["EVsel"].visible=false
+  end  
+  #>>DemICE
 
 
   def drawPageFive(pokemon)
     overlay=@sprites["overlay"].bitmap
     overlay.clear
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary5")
+    if @sprites["abilitydesc"]
+      @sprites["abilitydesc"].visible = false
+    end
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary5.png")
     @sprites["pokemon"].visible=true
     @sprites["pokeicon"].visible=false
     imagepos=[]
-    if pbPokerus(pokemon)==1 || pokemon.hp==0 || @pokemon.status>0
-      status=6 if pbPokerus(pokemon)==1
-      status=@pokemon.status-1 if @pokemon.status>0
-      status=5 if pokemon.hp==0
-      imagepos.push(["Graphics/Pictures/statuses",124,100,0,16*status,44,16])
-    end
+    addStatusIcon(imagepos,pokemon)
     if pokemon.isShiny?
       imagepos.push([sprintf("Graphics/Pictures/shiny"),2,134,0,0,-1,-1])
     end
@@ -645,8 +1009,9 @@ class PokemonSummaryScene
     yPos=98
     for i in 0...pokemon.moves.length
       if pokemon.moves[i].id>0
+        movetype = pokemon.moves[i].type || 0
         imagepos.push(["Graphics/Pictures/types",248,yPos+2,0,
-           pokemon.moves[i].type*28,64,28])
+           movetype*28,64,28])
         textpos.push([PBMoves.getName(pokemon.moves[i].id),316,yPos,0,
            Color.new(64,64,64),Color.new(176,176,176)])
         if pokemon.moves[i].totalpp>0
@@ -700,9 +1065,9 @@ class PokemonSummaryScene
     overlay.clear
     base=Color.new(248,248,248)
     shadow=Color.new(104,104,104)
-    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary5details")
+    @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary5details.PNG")
     if moveToLearn!=0
-      @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary5learning")
+      @sprites["background"].setBitmap("Graphics/Pictures/Summary/summary5learning.PNG")
     end
     pbSetSystemFont(overlay)
     textpos=[
@@ -732,8 +1097,9 @@ class PokemonSummaryScene
       end
       if moveobject
         if moveobject.id!=0
+          movetype = moveobject.type || 0
           imagepos.push(["Graphics/Pictures/types",248,yPos+2,0,
-             moveobject.type*28,64,28])
+             movetype*28,64,28])
           textpos.push([PBMoves.getName(moveobject.id),316,yPos,0,
              Color.new(64,64,64),Color.new(176,176,176)])
           if moveobject.totalpp>0
@@ -821,6 +1187,7 @@ class PokemonSummaryScene
           @sprites["movepresel"].visible=false
           switching=false
         else
+          next if $game_temp&.in_battle
           if !(@pokemon.isShadow? rescue false)
             if !switching
               @sprites["movepresel"].index=selmove
@@ -926,26 +1293,76 @@ class PokemonSummaryScene
     end
   end
 
-  def pbScene
+def pbScene
     pbPlayCry(@pokemon)
     loop do
+	  @abilityScroll = false if @abilityScroll.nil?
+	  @ability_scroll_index = 0 if @ability_scroll_index.nil?
       Graphics.update
       Input.update
       pbUpdate
       if Input.trigger?(Input:: B)
-        break
+	    if @abilityScroll
+		  @abilityScroll = false
+		  @sprites["abilitydesc"].set_scroll_selected(false)
+		  pbPlayCancelSE()
+		  Input.update
+		  next
+		else
+          break
+		end
       end
       dorefresh=false
       if Input.trigger?(Input::C)
         if @page==0
           break
+        elsif @page==3
+          pbEVAllocation(@pokemon)   if !$donteditEVs
+          dorefresh=true
+          drawPageFour(@pokemon)    
         elsif @page==4
           pbMoveSelection
           dorefresh=true
           drawPageFive(@pokemon)
         end
       end
-      if Input.trigger?(Input::UP) # && @partyindex>0
+	  # Ability scroll mode on Page 3 (@page == 2)
+	  if @page == 2 && @sprites["abilitydesc"] && @sprites["abilitydesc"].visible
+		if Input.trigger?(Input::Y)  # S key
+		@abilityScroll = !@abilityScroll
+		@sprites["abilitydesc"].set_scroll_selected(@abilityScroll)
+		pbPlayDecisionSE()
+	  end
+
+  # While selected: UP/DOWN scroll the ability description (line-by-line)
+	  if @abilityScroll
+		if Input.trigger?(Input::UP)
+		max_start = [(@ability_lines ? @ability_lines.length : 0) - 2, 0].max
+		if @ability_scroll_index <= 0
+          @ability_scroll_index = max_start
+		else
+          @ability_scroll_index -= 1
+		end
+		drawPageThree(@pokemon)
+		pbPlayCursorSE()
+		Input.update
+		next
+	  elsif Input.trigger?(Input::DOWN)
+		max_start = [(@ability_lines ? @ability_lines.length : 0) - 2, 0].max
+		if @ability_scroll_index >= max_start
+		  @ability_scroll_index = 0
+		else
+		  @ability_scroll_index += 1
+        end
+        drawPageThree(@pokemon)
+        pbPlayCursorSE()
+        Input.update
+        next
+      end
+    end
+  end
+
+      if Input.trigger?(Input::UP) && !(@page == 2 && @abilityScroll) # && @partyindex>0
         pbGoToPrevious
         @pokemon=@party[@partyindex]
         @sprites["pokemon"].setPokemonBitmap(@pokemon)
@@ -957,7 +1374,7 @@ class PokemonSummaryScene
         dorefresh=true
         pbPlayCry(@pokemon)
       end
-      if Input.trigger?(Input::DOWN) #&& @partyindex<@party.length-1
+      if Input.trigger?(Input::DOWN) && !(@page == 2 && @abilityScroll) #&& @partyindex<@party.length-1
         pbGoToNext
         @pokemon=@party[@partyindex]
         @sprites["pokemon"].setPokemonBitmap(@pokemon)

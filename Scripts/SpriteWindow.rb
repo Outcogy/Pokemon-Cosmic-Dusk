@@ -1,5 +1,9 @@
 module MessageConfig
-  FontName        = "PokemonEmerald"
+  if !$MKXP
+    FontName        = "Power Green"
+  else
+    FontName        = "PokemonEmerald"
+  end
   # in Graphics/Windowskins/ (specify empty string to use the default windowskin)
   TextSkinName    = "speech hgss 1"
   ChoiceSkinName  = "choice 1"
@@ -22,6 +26,21 @@ module MessageConfig
      "Power Green Small"=>"Pokemon Emerald Small",
      "Power Clear"=>"Pokemon DP"
   }
+  #pk code
+  ModernMkxpFonts = $MKXP && defined?(System) && System.respond_to?(:default_font_family=)
+  MkxpFontSizes = {
+    "PokemonEmerald" => 30,
+    "Power Green" => 30,
+    "Power Red and Blue" => 38,
+    "Power Red and Green" => 31,
+    "Power Clear" => 38
+  }.freeze
+  MkxpClockFontSizes = {
+    "PokemonEmerald" => 20,
+    "Power Red and Blue" => 25,
+    "Power Red and Green" => 25,
+    "Power Clear" => 25
+  }.freeze
   @@systemFrame     = nil
   @@defaultTextSkin = nil
   @@systemFont      = nil
@@ -62,7 +81,8 @@ module MessageConfig
   end
 
   def self.pbDefaultWindowskin
-    skin=load_data("Data/System.rxdata").windowskin_name rescue nil
+    system=(defined?($data_system) && $data_system) ? $data_system : pbLoadRxData("Data/System")
+    skin=system.windowskin_name rescue nil
     if skin && skin!=""
       skin=pbResolveBitmap("Graphics/Windowskins/"+skin) || ""
     end
@@ -120,7 +140,7 @@ module MessageConfig
   end
 
   def self.pbSetSystemFontName(value)
-    @@systemFont=MessageConfig.pbTryFonts(value,"Arial Narrow","Arial")
+    @@systemFont=MessageConfig.pbTryFonts(value,"PokemonEmerald","Arial Narrow","Arial")
   end
 
   def self.pbSetTextSpeed(value)
@@ -439,8 +459,8 @@ module RTP
 
   def self.getSaveFolder
     if System.platform[/Windows/]
-      savefolder = ENV['USERPROFILE'] + "/Saved Games/Pokemon Rejuvenation/"
-      Dir.mkdir(savefolder) unless (File.exists?(savefolder))
+      savefolder = ENV['USERPROFILE'] + "/Saved Games/CosmicDawn/"
+      Dir.mkdir(savefolder) if !(Dir.exists?(savefolder))
       return savefolder
     else
       # MKXP makes sure that this folder has been created
@@ -449,7 +469,7 @@ module RTP
       # Windows: %APPDATA%
       # Linux: $HOME/.local/share
       # macOS (unsandboxed): $HOME/Library/Application Support
-      return System.data_directory
+      System.data_directory
     end
   end
 end
@@ -588,36 +608,21 @@ class GifBitmap
     @currentIndex=0
     @disposed=false
     bitmap=nil
-    filestring=nil
-    filestrName=nil
     file="" if !file
     file=canonicalize(file)
+    #pk code
+    if file.empty? || file.end_with?("/","\\")
+      @totalframes=1
+      @gifbitmaps=[BitmapWrapper.new(32,32)]
+      @gifdelays=[1]
+      return
+    end
     begin
       bitmap=BitmapCache.load_bitmap(file,hue)
     rescue
+      raise if pbResolveBitmap(file)
       bitmap=nil
     end
-    if !bitmap || (bitmap.width==32 && bitmap.height==32)
-      if !file || file.length<1 || file[file.length-1]!=0x2F
-        if (filestring=pbGetFileChar(file))
-          filestrName=file
-        elsif (filestring=pbGetFileChar(file+".gif"))
-          filestrName=file+".gif"
-        elsif (filestring=pbGetFileChar(file+".png"))
-          filestrName=file+".png"
-        elsif (filestring=pbGetFileChar(file+".jpg"))
-          filestrName=file+".jpg"
-        elsif (filestring=pbGetFileChar(file+".bmp"))
-          filestrName=file+".bmp"
-        end
-      end
-    end
-    if bitmap && filestring && filestring[0]==0x47 &&
-       bitmap.width==32 && bitmap.height==32
-      #File.open("debug.txt","ab"){|f| f.puts("rejecting bitmap") }
-      bitmap.dispose
-      bitmap=nil
-    end 
     if bitmap
       #File.open("debug.txt","ab"){|f| f.puts("reusing bitmap") }
       # Have a regular non-animated bitmap
@@ -626,15 +631,9 @@ class GifBitmap
       @gifbitmaps=[bitmap]
       @gifdelays=[1]
     else
-      tmpBase=File.basename(file)+"_tmp_"
-      filestring=pbGetFileString(filestrName) if filestring
-      if @gifbitmaps.length==0
-        @gifbitmaps=[BitmapWrapper.new(32,32)]
-        @gifdelays=[1]
-      end
-      if @gifbitmaps.length==1
-        BitmapCache.setKey(file,@gifbitmaps[0])
-      end
+      @totalframes=1
+      @gifbitmaps=[BitmapWrapper.new(32,32)]
+      @gifdelays=[1]
     end
   end
 
@@ -791,7 +790,7 @@ end
 # filename:volume:pitch
 # volume -- Volume of the file, up to 100
 # pitch -- Pitch of the file, normally 100
-def pbBGMPlay(param,volume=nil,pitch=nil)
+def pbBGMPlay(param,volume=nil,pitch=nil, *position)
   return if !param
   if volume and $PokemonSystem.volume
     volume = volume * ($PokemonSystem.volume/100.00)
@@ -803,7 +802,7 @@ def pbBGMPlay(param,volume=nil,pitch=nil)
   param=pbResolveAudioFile(param,volume,pitch)
   if param.name && param.name!=""
     if $game_system && $game_system.respond_to?("bgm_play")
-      $game_system.bgm_play(param)
+      $game_system.bgm_play(param,position[0])
       return
     elsif (RPG.const_defined?(:BGM) rescue false)
       b=RPG::BGM.new(param.name,param.volume,param.pitch)
@@ -1222,8 +1221,7 @@ def pbDoEnsureBitmap(bitmap,dwidth,dheight)
 end
 
 def pbUpdateSpriteHash(windows)
-  for i in windows
-    window=i[1]
+  windows.each_value do |window|
     if window 
       if window.is_a?(Sprite) || window.is_a?(Window)
         window.update if !pbDisposed?(window)
@@ -1232,7 +1230,7 @@ def pbUpdateSpriteHash(windows)
           window.update if !window.disposed?
         rescue NoMethodError
         end
-      elsif window.respond_to?("update")
+      elsif window.respond_to?(:update)
         begin
           window.update
         rescue RGSSError
@@ -1492,22 +1490,9 @@ end
 
 # Finds the real path for an image file.  This includes paths in encrypted
 # archives.  Returns nil if the path can't be found.
-def pbResolveBitmap(x)
-  return nil if !x
-  noext=x.gsub(/\.(bmp|png|gif|jpg|jpeg)$/,"")
-  filename=nil
-#  RTP.eachPathFor(x) {|path|
-#     filename=pbTryString(path) if !filename
-#     filename=pbTryString(path+".gif") if !filename
-#  }
-  RTP.eachPathFor(noext) {|path|
-     filename=pbTryString(path+".png") if !filename
-     filename=pbTryString(path+".gif") if !filename
-#     filename=pbTryString(path+".jpg") if !filename
-#     filename=pbTryString(path+".jpeg") if !filename
-#     filename=pbTryString(path+".bmp") if !filename
-  }
-  return filename
+#pk code
+def pbResolveBitmap(x,directories=nil)
+  return AzureBitmapFiles.resolve(x,directories)
 end
 
 # Adds a background to the sprite hash.
@@ -1555,17 +1540,23 @@ def addBackgroundOrColoredPlane(sprites,planename,background,color,viewport=nil)
 end
 
 # Sets a bitmap's font to the system font.
+#pk code
 def pbSetSystemFont(bitmap)
   fontname=MessageConfig.pbGetSystemFontName()
   bitmap.font.name=fontname
-  if fontname=="Pokemon FireLeaf" || fontname=="Power Red and Green"
+  modern_size=MessageConfig::MkxpFontSizes[fontname] if MessageConfig::ModernMkxpFonts
+  if modern_size
+    bitmap.font.size=modern_size
+  elsif fontname=="Pokemon FireLeaf" || fontname=="Power Red and Green"
     bitmap.font.size=29
   elsif fontname=="Pokemon Emerald Small" || fontname=="Power Green Small"
     bitmap.font.size=25
-  elsif fontname == "PokemonEmerald"
-    bitmap.font.size=36
   else
-    bitmap.font.size=31
+    if !$MKXP
+      bitmap.font.size=31
+    else
+      bitmap.font.size=36
+    end
   end
 end
 
@@ -1588,9 +1579,12 @@ def pbSetSmallFont(bitmap)
 end
 
 # Sets a bitmap's font to the system narrow font.
+#pk code
 def pbSetNarrowFont(bitmap)
-  bitmap.font.name=pbNarrowFontName()
-  bitmap.font.size=31
+  fontname=pbNarrowFontName()
+  bitmap.font.name=fontname
+  size=MessageConfig::ModernMkxpFonts && fontname=="Power Green Narrow" ? 32 : 31
+  bitmap.font.size=size
 end
 
 
@@ -2009,7 +2003,7 @@ end
 def pbGetFileChar(file)
   file=canonicalize(file)
   if !(safeExists?("./Game.rgssad") || safeExists?("./Game.rgss2a"))
-    return nil if !safeExists?(file)
+    return nil if !File.file?(file)
     begin
       File.open(file,"rb"){|f|
          return f.read(1) # read one byte
@@ -2035,7 +2029,7 @@ end
 def pbGetFileString(file)
   file=canonicalize(file)
   if !(safeExists?("./Game.rgssad") || safeExists?("./Game.rgss2a"))
-    return nil if !safeExists?(file)
+    return nil if !File.file?(file)
     begin
       File.open(file,"rb"){|f|
          return f.read # read all data
@@ -4163,7 +4157,7 @@ class Window_AdvancedTextPokemon < SpriteWindow_Base
 
   def allocPause
     if !@pausesprite
-      @pausesprite=AnimatedSprite.create("Graphics/Pictures/pause",4,3)
+      @pausesprite=AnimatedSprite.create("Graphics/Pictures/Party/pause",4,3)
       @pausesprite.z=100000
       @pausesprite.visible=false
     end
@@ -4605,7 +4599,7 @@ class LargePlane < Plane
     if value==nil
       if @__bitmap!=nil
         @__bitmap=nil
-        @__sprite.visible=(@__visible && !@__bitmap.nil?)
+        @__sprite.visible=(@__visible && !@__bitmap.nil?) if @__sprite && !@__sprite.disposed?
       end
     elsif @__bitmap!=value && !value.disposed?
       @__bitmap=value
@@ -4613,42 +4607,43 @@ class LargePlane < Plane
     elsif value.disposed?
       if @__bitmap!=nil
         @__bitmap=nil
-        @__sprite.visible=(@__visible && !@__bitmap.nil?)
+        @__sprite.visible=(@__visible && !@__bitmap.nil?) if @__sprite && !@__sprite.disposed?
       end
     end
   end
 
-  def viewport; @__sprite.viewport; end
-  def zoom_x; @__sprite.zoom_x; end
-  def zoom_y; @__sprite.zoom_y; end
-  def opacity; @__sprite.opacity; end
-  def blend_type; @__sprite.blend_type; end
+  def viewport; @__sprite && !@__sprite.disposed? ? @__sprite.viewport : nil; end
+  def zoom_x; @__sprite && !@__sprite.disposed? ? @__sprite.zoom_x : 1.0; end
+  def zoom_y; @__sprite && !@__sprite.disposed? ? @__sprite.zoom_y : 1.0; end
+  def opacity; @__sprite && !@__sprite.disposed? ? @__sprite.opacity : 255; end
+  def blend_type; @__sprite && !@__sprite.disposed? ? @__sprite.blend_type : 0; end
   def visible; @__visible; end
-  def z; @__sprite.z; end
-  def color; @__sprite.color; end
-  def tone; @__sprite.tone; end
+  def z; @__sprite && !@__sprite.disposed? ? @__sprite.z : 0; end
+  def color; @__sprite && !@__sprite.disposed? ? @__sprite.color : Color.new(0,0,0,0); end
+  def tone; @__sprite && !@__sprite.disposed? ? @__sprite.tone : Tone.new(0,0,0,0); end
 
-  def zoom_x=(v); 
-    if @__sprite.zoom_x!=v
+  def zoom_x=(v);
+    if @__sprite && !@__sprite.disposed? && @__sprite.zoom_x!=v
       @__sprite.zoom_x=v; refresh
     end
   end
 
-  def zoom_y=(v); 
-    if @__sprite.zoom_y!=v
+  def zoom_y=(v);
+    if @__sprite && !@__sprite.disposed? && @__sprite.zoom_y!=v
       @__sprite.zoom_y=v; refresh
     end
   end
 
-  def opacity=(v); @__sprite.opacity=(v); end
-  def blend_type=(v); @__sprite.blend_type=(v); end
-  def visible=(v); @__visible=v; @__sprite.visible=(@__visible && !@__bitmap.nil?); end
-  def z=(v); @__sprite.z=(v); end
-  def color=(v); @__sprite.color=(v); end
-  def tone=(v); @__sprite.tone=(v); end
+  def opacity=(v); @__sprite.opacity=(v) if @__sprite && !@__sprite.disposed?; end
+  def blend_type=(v); @__sprite.blend_type=(v) if @__sprite && !@__sprite.disposed?; end
+  def visible=(v); @__visible=v; @__sprite.visible=(@__visible && !@__bitmap.nil? && !@__bitmap.disposed?) if @__sprite && !@__sprite.disposed?; end
+  def z=(v); @__sprite.z=(v) if @__sprite && !@__sprite.disposed?; end
+  def color=(v); @__sprite.color=(v) if @__sprite && !@__sprite.disposed?; end
+  def tone=(v); @__sprite.tone=(v) if @__sprite && !@__sprite.disposed?; end
   def update; ;end
 
   def refresh
+    return if !@__sprite || @__sprite.disposed?
     @__sprite.visible=(@__visible && !@__bitmap.nil?)
     if @__bitmap
       if !@__bitmap.disposed?

@@ -1012,7 +1012,7 @@ end
 
 def pbGetBasicMapNameFromId(id)
   begin
-    map = pbLoadRxData("Data/MapInfos")
+    map = pbCachedRxData("Data/MapInfos")
     return "" if !map
     return map[id].name
     rescue
@@ -1317,6 +1317,95 @@ def pbMessageWaitForInput(msgwindow,frames,showPause=false)
   end
 end
 
+OFFSET_NAMEWINDOW_X=0
+OFFSET_NAMEWINDOW_Y=0
+DEFAULT_ALIGNMENT=1
+MIN_WIDTH=200
+DEFAULT_FONT="Power Green Narrow"
+DEFAULT_FONT_SIZE=nil
+DEFAULT_WINDOWSKIN=nil
+
+def pbDisplayNameWindow(params)
+  msgwindow = params[0]
+  raw      = params[1].to_s
+  isDark   = params[2] ? true : false
+
+  # Parse "Name,..." (same as your current code)
+  name = (raw.split(","))[0].to_s
+
+  # --- Match message color logic from pbMessageDisplay ---
+  windowskin = msgwindow ? msgwindow.windowskin : nil
+  isDarkSkin = isDarkWindowskin(windowskin)
+
+  useLightText = false
+  if ($game_message && $game_message.background > 0) ||
+     ($game_system && $game_system.respond_to?("message_frame") &&
+      $game_system.message_frame != 0)
+    useLightText = true
+  end
+  useLightText = true if isDark   # preserve your existing "isDark" override behavior
+
+  colortag = getSkinColor(windowskin, 0, useLightText ? true : isDarkSkin)
+
+  # --- Center align, but DO NOT set <fn> or <fs> (keeps same font/size as message text) ---
+  center_nudge_spaces = 4
+  display_name = name + (" " * center_nudge_spaces)
+  fullText = colortag + "<ac>" + display_name + "</ac>"
+
+  namewindow = Window_AdvancedTextPokemon.new(_INTL(fullText))
+
+  # Skin: keep same as message window unless a custom skin was provided
+  newSkin = params[10]
+  if newSkin && newSkin != "" && newSkin != "0" && newSkin != "nil"
+    namewindow.setSkin("Graphics/Windowskins/#{newSkin}")
+  elsif msgwindow
+    namewindow.send(:__setWindowskin, msgwindow.windowskin)
+  end
+
+  # Size to the text at the message font size
+  namewindow.resizeToFit(namewindow.text, Graphics.width)
+
+  # Measure text using the window's actual font
+  text_w = namewindow.contents.text_size(display_name).width
+
+  # Internal window padding (borderX covers left+right frame)
+  frame_pad = namewindow.borderX
+
+  # EXTRA visual padding on EACH SIDE (this is the key)
+  side_pad = 10   # try 10–14 if you want more breathing room
+
+  new_w = text_w + frame_pad + (side_pad * 2)
+  new_w = [new_w, Graphics.width].min
+  new_w = [new_w, 1].max
+
+  namewindow.width = new_w
+
+  # Force re-layout so <ac> recenters correctly
+  namewindow.width = new_w
+  namewindow.width = namewindow.width
+  namewindow.text  = namewindow.text   # Position above the message window (same behavior you had)
+  namewindow.y = msgwindow.y - namewindow.height if msgwindow
+
+  # Respect your forced X/Y + offsets
+  newX = params[8]
+  newY = params[9]
+  if newX && newX != "" && newX != "0"
+    namewindow.x = newX.to_i
+  else
+    namewindow.x += OFFSET_NAMEWINDOW_X
+  end
+  if newY && newY != "" && newY != "0"
+    namewindow.y = newY.to_i
+  else
+    namewindow.y += OFFSET_NAMEWINDOW_Y
+  end
+
+  namewindow.viewport = msgwindow.viewport if msgwindow
+  namewindow.z = msgwindow.z if msgwindow
+  return namewindow
+end
+
+
 def Kernel.pbMessageDisplay(msgwindow,message,letterbyletter=true,commandProc=nil)
   return if !msgwindow
   oldletterbyletter=msgwindow.letterbyletter
@@ -1328,6 +1417,7 @@ def Kernel.pbMessageDisplay(msgwindow,message,letterbyletter=true,commandProc=ni
   goldwindow=nil
   coinwindow=nil
   apwindow=nil
+  namewindow=nil
   cmdvariable=0
   cmdIfCancel=0
   msgwindow.waitcount=0
@@ -1387,7 +1477,7 @@ def Kernel.pbMessageDisplay(msgwindow,message,letterbyletter=true,commandProc=ni
   ### Controls
   textchunks=[]
   controls=[]
-  while text[/(?:\\([WwFf]|[Ff][Ff]|[Tt][Ss]|[Cc][Ll]|[Mm][Ee]|[Ss][Ee]|[Ww][Tt]|[Ww][Tt][Nn][Pp]|[Cc][Hh])\[([^\]]*)\]|\\([Gg]|[Cc][Nn]|[Aa][Pp]|[Ww][Dd]|[Ww][Mm]|[Oo][Pp]|[Ss][Hh]|[Cc][Ll]|[Ww][Uu]|[\.]|[\|]|[\!]|[\x5E])())/i]
+  while text[/(?:\\([WwFf]|[Ff][Ff]|[Tt][Ss]|[Cc][Ll]|[Mm][Ee]|[Ss][Ee]|[Ww][Tt]|[Ww][Tt][Nn][Pp]|[Cc][Hh]|[Xx][Nn]|[Dd][Xx][Nn]|[Xx][Nn][Aa]|[Xx][Nn][Bb]|[Xx][Nn][Cc])\[([^\]]*)\]|\\([Gg]|[Cc][Nn]|[Aa][Pp]|[Ww][Dd]|[Ww][Mm]|[Oo][Pp]|[Ss][Hh]|[Cc][Ll]|[Ww][Uu]|[\.]|[\|]|[\!]|[\x5E])())/i]
     textchunks.push($~.pre_match)
     if $~[1]
       controls.push([$~[1].downcase,$~[2],-1])
@@ -1521,6 +1611,43 @@ def Kernel.pbMessageDisplay(msgwindow,message,letterbyletter=true,commandProc=ni
         elsif control=="ap" # Display AP window
           apwindow.dispose if apwindow
           apwindow=pbDisplayAPWindow(msgwindow,goldwindow)
+        elsif control=="xn" || control=="dxn"
+          string=controls[i][1]
+          extra=string.split(",")
+          extra[1]="" if !extra[1]
+          extra[2]="" if !extra[2]
+          extra[3]="0" if !extra[3] || extra[3]==""
+          extra[4]="0" if !extra[4] || extra[4]==""
+          extra[5]="nil" if !extra[5] || extra[5]==""
+          extra[6]="0" if !extra[6] || extra[6]==""
+          extra[7]="0" if !extra[7] || extra[7]==""
+          extra[8]="0" if !extra[8] || extra[8]==""
+          colorBase=extra[1]
+          colorShadow=extra[2]
+          font=extra[3]
+          fontSize=extra[4]
+          alignment=extra[5]
+          forcedX=extra[6]
+          forcedY=extra[7]
+          newSkin=extra[8]
+          namewindow.dispose if namewindow
+          namewindow=pbDisplayNameWindow([msgwindow,string,control=="dxn",
+             colorBase,colorShadow,font,fontSize,alignment,forcedX,forcedY,newSkin])
+        elsif control=="xna"
+          string=controls[i][1]
+          namewindow.dispose if namewindow
+          namewindow=pbDisplayNameWindow([msgwindow,string,false,"ef2110","ffadbd",
+             "0","0",nil,"0","0","0"])
+        elsif control=="xnb"
+          string=controls[i][1]
+          namewindow.dispose if namewindow
+          namewindow=pbDisplayNameWindow([msgwindow,string,false,"0073ff","7bbdef",
+             "0","0",nil,"0","0","0"])
+        elsif control=="xnc"
+          string=controls[i][1]
+          namewindow.dispose if namewindow
+          namewindow=pbDisplayNameWindow([msgwindow,string,false,"0","0",
+             "Power Clear","0",nil,"96","96","speech frlg"])
         elsif control=="wu"
           msgwindow.y=0
           atTop=true
@@ -1614,6 +1741,7 @@ def Kernel.pbMessageDisplay(msgwindow,message,letterbyletter=true,commandProc=ni
   coinwindow.dispose if coinwindow
   apwindow.dispose if apwindow
   facewindow.dispose if facewindow
+  namewindow.dispose if namewindow
   if haveSpecialClose
     pbSEPlay(pbStringToAudioFile(specialCloseSE))
     atTop=(msgwindow.y==0)

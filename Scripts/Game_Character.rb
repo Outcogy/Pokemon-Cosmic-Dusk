@@ -117,7 +117,8 @@ class Game_Character
       return false unless self.map.passable?(x, y, d, self)
       return false unless self.map.passable?(new_x, new_y, 10 - d, self)
     end
-    for event in self.map.events.values
+    return false if self != $game_player && self.map.azure_overlay_at(new_x, new_y)
+    self.map.events.each_value do |event|
       if event.x == new_x and event.y == new_y
         unless event.through
           return false if self != $game_player || event.character_name != ""
@@ -216,18 +217,19 @@ class Game_Character
   end
 
   def bush_depth
-    if @tile_id > 0 || @always_on_top
-      return 0
-    end
-    xbehind=(@direction==4) ? @x+1 : (@direction==6) ? @x-1 : @x
-    ybehind=(@direction==8) ? @y+1 : (@direction==2) ? @y-1 : @y
-    if @jump_count <= 0 && self.map.deepBush?(@x, @y) && self.map.deepBush?(xbehind, ybehind)
-      return 32
-    elsif @jump_count <= 0 && self.map.bush?(@x, @y) && !moving?
-      return 12
-    else
-      return 0
-    end
+    return bush_depth_at(self.map,@x,@y)
+  end
+
+  def bush_depth_at(character_map,x,y)
+    return 0 if @tile_id > 0 || @always_on_top || @jump_count > 0
+    return 0 unless character_map && character_map.valid?(x,y)
+    # Encounter grass can have a terrain tag without the separate RMXP bush flag.
+    # Characters use their occupied tile while both standing and moving.
+    tag=character_map.terrain_tag(x,y)
+    return 0 if tag==PBTerrain::Bridge
+    return 32 if tag==PBTerrain::TallGrass || character_map.deepBush?(x,y)
+    return 12 if tag==PBTerrain::Grass || tag==PBTerrain::SootGrass || character_map.bush?(x,y)
+    return 0
   end
 
   def terrain_tag
@@ -294,19 +296,15 @@ class Game_Character
 
   def update_move
     distance = 2 ** @move_speed
-    realResX=Game_Map.realResX
-    realResY=Game_Map.realResY
-    if @y * realResY > @real_y
-      @real_y = [@real_y + distance, @y * realResY].min
+    target_x = @x * Game_Map.realResX
+    target_y = @y * Game_Map.realResY
+    if @real_x != target_x
+      @move_x_progress ||= []
+      @real_x = advance_movement_axis(@real_x, target_x, distance, @move_x_progress)
     end
-    if @x * realResX < @real_x
-      @real_x = [@real_x - distance, @x * realResX].max
-    end
-    if @x * realResX > @real_x
-      @real_x = [@real_x + distance, @x * realResX].min
-    end
-    if @y * realResY < @real_y
-      @real_y = [@real_y - distance, @y * realResY].max
+    if @real_y != target_y
+      @move_y_progress ||= []
+      @real_y = advance_movement_axis(@real_y, target_y, distance, @move_y_progress)
     end
     if !jumping? && !moving?
       Events.onStepTakenFieldMovement.trigger(self,self)
@@ -317,6 +315,31 @@ class Game_Character
       @anime_count += 1
     end
   end
+
+  def advance_movement_axis(position, target, distance, progress)
+    # Keep the original progression for step timing. Spread the displayed move
+    # over its remaining ticks so fractional speeds have no short last stride.
+    nominal = progress[0] == position ? progress[1] : position
+    remaining = target - nominal
+    forward = remaining > 0
+    next_nominal = forward ? nominal + distance : nominal - distance
+    arrived = forward ? next_nominal >= target : next_nominal <= target
+    if arrived
+      progress[0] = progress[1] = target
+      return target
+    end
+
+    ticks = remaining.abs.fdiv(distance).ceil
+    next_position = if position == nominal && remaining.abs == distance * ticks
+                      next_nominal
+                    else
+                      position + (target - position).fdiv(ticks)
+                    end
+    progress[0] = next_position
+    progress[1] = next_nominal
+    return next_position
+  end
+  private :advance_movement_axis
 
   def update_stop
     if @step_anime

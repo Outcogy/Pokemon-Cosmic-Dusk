@@ -1,4 +1,8 @@
 #===============================================================================
+def mkxp?
+  return defined?(MKXP) && MKXP
+end
+#===============================================================================
 # * The maximum level Pokémon can reach.
 # * The level of newly hatched Pokémon.
 # * The odds of a newly generated Pokémon being shiny (out of 65536).
@@ -8,14 +12,13 @@ MAXIMUMLEVEL       = 100
 EGGINITIALLEVEL    = 1
 SHINYPOKEMONCHANCE = 700 # = 1.07% #65535
 POKERUSCHANCE      = 3
-OVERWORLD_ENCOUNTER_SWITCH = 1299
 
 #===============================================================================
 # * The default screen width (at a zoom of 1.0; size is half this at zoom 0.5).
 # * The default screen height (at a zoom of 1.0).
 # * The default screen zoom. (1.0 means each tile is 32x32 pixels, 0.5 means
 #      each tile is 16x16 pixels, 2.0 means each tile is 64x64 pixels.)
-# * M2ap view mode (0=original, 1=custom, 2=perspective).
+# * Map view mode (0=original, 1=custom, 2=perspective).
 #===============================================================================
 DEFAULTSCREENWIDTH  = 512
 DEFAULTSCREENHEIGHT = 384
@@ -95,15 +98,31 @@ BADGESBOOSTSPATK       = 999
 BADGESBOOSTSPDEF       = 999
 HIDDENMOVESCOUNTBADGES = true
 BADGEFORCUT            = 2
-BADGEFORFLASH          = 2
-BADGEFORROCKCLIMB      = 7
-BADGEFORROCKSMASH      = 0
+BADGEFORFLASH          = 0
+BADGEFORROCKCLIMB      = 10
+BADGEFORROCKSMASH      = 1
 BADGEFORSURF           = 5
-BADGEFORFLY            = 12
-BADGEFORSTRENGTH       = 9
-BADGEFORDIVE           = 13
-BADGEFORWATERFALL      = 18
-BADGEFORLAVASURF       = 6 
+BADGEFORFLY            = 9
+BADGEFORSTRENGTH       = 4
+BADGEFORDIVE           = 6
+BADGEFORWATERFALL      = 10
+BADGEFORLAVASURF       = 12
+
+#===============================================================================
+# * HM usage is now controlled by switches instead of badges.
+# * Each switch corresponds to a specific HM ability.
+# * Turn the switch ON to allow the player to use that HM.
+#===============================================================================
+SWITCHFORCUT           = 1851
+SWITCHFORFLASH         = 1852
+SWITCHFORROCKCLIMB     = 1853
+SWITCHFORROCKSMASH     = 1854
+SWITCHFORSURF          = 1855
+SWITCHFORFLY           = 1856
+SWITCHFORSTRENGTH      = 1857
+SWITCHFORDIVE          = 1858
+SWITCHFORWATERFALL     = 1859
+SWITCHFORLAVASURF      = 1860 
 
 #===============================================================================
 # * The names of each pocket of the Bag.  Leave the first entry blank.
@@ -126,7 +145,7 @@ def pbPocketNames; return ["",
    _INTL("Key Items")
 ]; end
 MAXPOCKETSIZE  = [0,-1,-1,-1,-1,-1,-1,-1,-1]
-BAGMAXPERSLOT  = 999
+BAGMAXPERSLOT  = 20
 POCKETAUTOSORT = [0,false,false,false,true,true,false,false,false]
 BERRYPOCKET    = 5
 
@@ -135,7 +154,7 @@ BERRYPOCKET    = 5
 # * The number of boxes in Pokémon storage.
 #===============================================================================
 def pbStorageCreator
-  return _INTL("Dean")
+  return _INTL("Alice")
 end
 STORAGEBOXES = 35
 
@@ -145,7 +164,7 @@ STORAGEBOXES = 35
 #      Dex list to view when appropriate (false).
 # * The names of each Dex list in the game, in order and with National Dex at
 #      the end.  This is also the order that $PokemonGlobal.pokedexUnlocked is
-#      in, which records which Dexes have been unlocked (first is unlocked by
+#      in, which records which Dexes have been unlocked (National is unlocked by
 #      default).
 #      You can define which region a particular Dex list is linked to.  This
 #      means the area map shown while viewing that Dex list will ALWAYS be that
@@ -164,10 +183,12 @@ STORAGEBOXES = 35
 #      of 0 (e.g. Victini).
 #===============================================================================
 DEXDEPENDSONLOCATION = false
-def pbDexNames; return [
-   [_INTL("Aevium Pokédex"),0],
-   _INTL("National Pokédex")
-]; end
+def pbDexNames
+  regions=AzureRegionalDexCache.num_regions
+  names=Array.new(regions) { |index| _INTL("Regional Pokédex {1}",index+1) }
+  names.push(_INTL("National Pokédex"))
+  return names
+end
 ALWAYSSHOWALLFORMS = false
 DEXINDEXOFFSETS    = []
 #===============================================================================
@@ -278,6 +299,7 @@ SEEN_POKERUS_SWITCH       = 2
 SHINY_WILD_POKEMON_SWITCH = 31
 FATEFUL_ENCOUNTER_SWITCH  = 32
 NO_MONEY_LOSS             = 33
+NO_MONEY_GAIN             = 1351
 NO_MEGA_EVOLUTION         = 34
 NO_Z_MOVE                 = 1174
 FISHINGBEGINCOMMONEVENT   = -1
@@ -304,7 +326,6 @@ RUSTLE_NORMAL_ANIMATION_ID   = 1
 RUSTLE_VIGOROUS_ANIMATION_ID = 11
 RUSTLE_SHINY_ANIMATION_ID    = 12
 PLANT_SPARKLE_ANIMATION_ID   = 13
-POKEMON_APPEAR_ANIMATION_ID  = 69
 
 #===============================================================================
 # * An array of available languages in the game, and their corresponding
@@ -322,6 +343,6 @@ LANGUAGES = [
 #===============================================================================
 USEKEYBOARDTEXTENTRY = true
 #### SARDINES - debuglog - START
-$INTERNAL=false
+$INTERNAL=true # Change on ~release
 #### SARDINES - debuglog - END
 $VERBOSE=nil

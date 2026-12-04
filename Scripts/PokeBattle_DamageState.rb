@@ -6,13 +6,13 @@ class PokeBattle_DamageState
   attr_accessor :substitute    # A substitute took the damage
   attr_accessor :focusband     # Focus Band possible
   attr_accessor :focusbandused # Focus Band actually used
-  attr_accessor :focussash     # Focus Sash possible
   attr_accessor :focussashused # Focus Sash used
   attr_accessor :sturdy        # Sturdy ability used
   attr_accessor :endured       # Damage was endured
   attr_accessor :rampcrest     # Rampardos Crest possible
   attr_accessor :rampcrestused # Rampardos Crest used
   attr_accessor :stalwart      # Stalwart
+  attr_accessor :partialhit    # Graze
 
   def reset
     @hplost        = 0
@@ -22,12 +22,12 @@ class PokeBattle_DamageState
     @substitute    = false
     @focusband     = false
     @focusbandused = false
-    @focussash     = false
     @focussashused = false
     @sturdy        = false
     @endured       = false
     @rampcrest     = false
     @rampcrestused = false
+    @partialhit = false
   end
 
   def initialize

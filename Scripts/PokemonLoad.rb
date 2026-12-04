@@ -303,15 +303,19 @@ class PokemonLoadScene
 
   def pbSetParty(trainer)
     return if !trainer || !trainer.party
+    # Party icons look up species data before the player can choose Continue.
+    PBSpeciesData.data if !trainer.party.empty?
     meta=pbGetMetadata(0,MetadataPlayerA+trainer.metaID)
-    if meta
+    if meta && meta[1] && !meta[1].empty?
       filename=pbGetPlayerCharset(meta,1,trainer)
-      @sprites["player"]=TrainerWalkingCharSprite.new(filename,@viewport)
-      charwidth=@sprites["player"].bitmap.width
-      charheight=@sprites["player"].bitmap.height
-      @sprites["player"].x = 56*2 - charwidth/8
-      @sprites["player"].y = 56*2 - charheight/8
-      @sprites["player"].src_rect = Rect.new(0,0,charwidth/4,charheight/4)
+      player=TrainerWalkingCharSprite.new(filename,@viewport)
+      if player.bitmap
+        player.x = 56*2 - player.bitmap.width/8
+        player.y = 56*2 - player.bitmap.height/8
+        @sprites["player"]=player
+      else
+        player.dispose
+      end
     end
     for i in 0...trainer.party.length
       @sprites["party#{i}"]=PokemonIconSprite.new(trainer.party[i],@viewport)
@@ -375,6 +379,73 @@ class PokemonLoad
     return [trainer,framecount,game_system,pokemonSystem,mapid]
   end
 
+  def pbEachSavedPokemon
+    visited={}.compare_by_identity
+    visit=lambda do |pokemon|
+      next unless pokemon.is_a?(PokeBattle_Pokemon) && !visited[pokemon]
+      visited[pokemon]=true
+      yield pokemon
+      visit.call(pokemon.fused)
+    end
+    $Trainer.party.each(&visit)
+    $PokemonStorage.maxBoxes.times do |box|
+      $PokemonStorage.maxPokemon(box).times { |slot| visit.call($PokemonStorage[box,slot]) }
+    end
+    ($PokemonGlobal.daycare || []).each { |entry| visit.call(entry && entry[0]) }
+    roamers=$PokemonGlobal.roamPokemon
+    roamers=roamers.values if roamers.is_a?(Hash)
+    Array(roamers).each(&visit)
+    $PokemonGlobal.pokemonSelectionOriginalParty&.each(&visit)
+    chamber=$PokemonGlobal.instance_variable_get(:@purifyChamber)
+    if chamber
+      PurifyChamber::NUMSETS.times do |set|
+        chamber.setList(set).each(&visit)
+        visit.call(chamber.getShadow(set))
+      end
+    end
+  end
+
+  def pbMigrateDeoxysSpeciesID
+    return if $game_system.instance_variable_get(:@azure_distinct_deoxys_id)
+    old_id=PBSpecies::AGGRON
+    new_id=PBSpecies::DEOXYS
+    return if old_id==new_id
+    # Before the split, compiled data for 306 was Deoxys. Leave named Aggron
+    # records in place and migrate the old Deoxys records to their own slot.
+    pbEachSavedPokemon do |pokemon|
+      next if pokemon.species!=old_id || pokemon.name.to_s.casecmp?("Aggron")
+      pokemon.species=new_id
+      pokemon.calcStats
+      if !pokemon.isEgg?
+        pbSeenForm(pokemon)
+        $Trainer.setSeen(new_id)
+        $Trainer.setOwned(new_id)
+      end
+    end
+    $game_system.instance_variable_set(:@azure_distinct_deoxys_id,true)
+  end
+
+  def pbMigrateTributeItems
+    return if $game_system.instance_variable_get(:@azure_tribute_item_ids)
+    # The former Tangrowth and Mismagius items are now Tribute attunements.
+    replacements={1036=>:MEADOWTRIBUTE,1037=>:SPOOKYTRIBUTE}
+    migrate=lambda do |item|
+      tribute=replacements[item]
+      next item if !tribute
+      pbUnlockTributeItem(tribute)
+      getID(PBItems,tribute)
+    end
+    $PokemonBag.pbMigrateItemIDs(&migrate)
+    $PokemonGlobal.pcItemStorage&.items&.each { |slot| slot[0]=migrate.call(slot[0]) if slot }
+    $PokemonGlobal.itemBelt&.map! { |item| replacements.key?(item) ? nil : item }
+    pbEachSavedPokemon do |pokemon|
+      next if !replacements.key?(pokemon.item)
+      pokemon.setItem(migrate.call(pokemon.item))
+      pokemon.calcStats
+    end
+    $game_system.instance_variable_set(:@azure_tribute_item_ids,true)
+  end
+
   def pbStartDeleteScreen
     savefile=RTP.getSaveFileName("Game.rxdata")
     @scene.pbStartDeleteScene
@@ -398,7 +469,6 @@ class PokemonLoad
 
 
   def pbStartLoadScreen(savenum=0,auto=nil,savename="Save Slot 1")
-    $pkmn_animations = load_data_anim("Data/PkmnAnimations.rxdata") if !$pkmn_animations
     $PokemonTemp   = PokemonTemp.new
     $game_temp     = Game_Temp.new
     $game_system   = Game_System.new
@@ -437,7 +507,7 @@ class PokemonLoad
     end
     #savefile = RTP.getSaveFileName("Game.rxdata")
     FontInstaller.install if !$MKXP
-    data_system = pbLoadRxData("Data/System")
+    data_system = $data_system || pbLoadRxData("Data/System")
     mapfile=$RPGVX ? sprintf("Data/Map%03d.rvdata",data_system.start_map_id) :
                      sprintf("Data/Map%03d.rxdata",data_system.start_map_id)
     if data_system.start_map_id==0 || !pbRgssExists?(mapfile)
@@ -481,6 +551,7 @@ class PokemonLoad
           Kernel.pbMessage(_INTL("The save file was deleted."))
         end
       end
+      pbApplyFrameSkipSetting($PokemonSystem)
       if showContinue
         if !haveBackup
           begin; File.delete(savefile+".bak"); rescue; end
@@ -532,6 +603,7 @@ class PokemonLoad
           next
         end
         @scene.pbEndScene
+        pbLoadAzureRuntimeData
         metadata = nil
         File.open(savefile){|f|
           Marshal.load(f) # Trainer already loaded
@@ -549,10 +621,13 @@ class PokemonLoad
           $game_player         = Marshal.load(f)
           $PokemonGlobal       = Marshal.load(f)
           metadata             = Marshal.load(f)
-          $ItemData            = load_data("Data/pokmanitems.rxdata")
           $PokemonBag          = Marshal.load(f)
           $PokemonStorage      = Marshal.load(f)
           $achievements        = Marshal.load(f)
+          pbMigrateTributeItems
+          pbMigrateDeoxysSpeciesID
+          pbEnsureDexSlots
+          Habitats.update
           #$initialquestion        = Marshal.load(f)
           $strengthUsed        = false
           Achievements.fixAchievements
@@ -603,21 +678,43 @@ class PokemonLoad
               end
             end
           end
-          if $Trainer.initialquestion.nil?
-            if $game_switches[1409]==false
-              if $game_variables[200]==2
-                Kernel.pbMessage(_INTL("Some specific settings seem to be disabled on this savefile. These include Set Mode and Bag Item Ban for both sides, among others."))
-                askmessage=_INTL("Would you like to enable them?")
-                if Kernel.pbConfirmMessage(askmessage)
-                  $game_switches[1409]=true
-                  $PokemonSystem.battlestyle=1
-                else
-                  $game_switches[1409]=false
-                  $PokemonSystem.battlestyle=0
-                end
-                $Trainer.initialquestion=true
-              end
+#          if $Trainer.initialquestion.nil?
+#            if $game_switches[1493]==false
+#              if $game_variables[:Difficulty_Mode]==2
+#                Kernel.pbMessage(_INTL("Some specific settings seem to be disabled on this savefile. These include Set Mode and Bag Item Ban for both sides, among others."))
+#                askmessage=_INTL("Would you like to enable them?")
+#                if Kernel.pbConfirmMessage(askmessage)
+#                  $game_switches[1493]=true
+#                  $PokemonSystem.battlestyle=1
+#                else
+#                  $game_switches[1493]=false
+#                  $PokemonSystem.battlestyle=0
+#                end
+#                $Trainer.initialquestion=true
+#              end
+#            end
+#           end
+          if !$game_switches[2001]
+            $game_variables[700]=15
+            if $game_switches[1304]
+              $game_variables[700]=20
             end
+            if $game_switches[1324]
+              $game_variables[700]=25
+            end
+            if $game_switches[0005]
+              $game_variables[700]=30
+            end
+            if $game_variables[676]>25
+              $game_variables[700]=35
+            end
+            $game_switches[2001]=true
+          end
+          if !$game_switches[1701] && $game_variables[661]>9
+            $game_switches[1701]=true
+          end
+          if !$game_switches[1495]
+            $game_switches[1495]=true
           end
           magicNumberMatches=false
           if $data_system.respond_to?("magic_number")
@@ -667,10 +764,13 @@ class PokemonLoad
         $game_map.update
         auto=(auto==nil)?false:auto
         pbStoredLastPlayed($game_variables[542],auto)
+        gimmighoul_progress=$game_variables[695]
+        pbApplyMysticGimmighoulProgress(gimmighoul_progress) if gimmighoul_progress.to_i>=3
         $scene = Scene_Map.new
         return
       elsif cmdNewGame>=0 && command==cmdNewGame
         @scene.pbEndScene
+        pbLoadAzureRuntimeData
         if $game_map && $game_map.events
           for event in $game_map.events.values
             event.clear_starting
@@ -685,7 +785,6 @@ class PokemonLoad
         $game_self_switches  = Game_SelfSwitches.new
         $game_screen         = Game_Screen.new
         $game_player         = Game_Player.new
-        $ItemData            = load_data("Data/pokmanitems.rxdata")
         $PokemonMap          = PokemonMapMetadata.new
         $PokemonGlobal       = PokemonGlobalMetadata.new
         $PokemonStorage      = PokemonStorage.new
@@ -693,7 +792,6 @@ class PokemonLoad
         $strengthUsed        = false
         Achievements.resetAchievements
         $PokemonTemp.begunNewGame=true
-        $data_system         = pbLoadRxData("Data/System")
         $MapFactory          = PokemonMapFactory.new($data_system.start_map_id) # calls setMapChanged
         $game_player.moveto($data_system.start_x, $data_system.start_y)
         $game_player.refresh
@@ -719,6 +817,7 @@ class PokemonLoad
         pbStoredLastPlayed($game_variables[542],auto)
         return
       elsif cmdMysteryGift>=0 && command==cmdMysteryGift
+        pbLoadAzureRuntimeData
         pbFadeOutIn(99999){
            trainer=pbDownloadMysteryGift(trainer)
         }
@@ -859,20 +958,6 @@ class PokemonLoad
                    @selected-=1
                  end
                  @scene.pbMoveSaveSel(@selected)
-               elsif Input.trigger?(Input::PAGEUP)
-                  if @selected==0
-                    @selected=saveslots.length-10
-                  else
-                    @selected-=10
-                  end
-                  @scene.pbMoveSaveSel(@selected)
-               elsif Input.trigger?(Input::PAGEDOWN) 
-                  if @selected+10>saveslots.length-1
-                    @selected=0
-                  else
-                    @selected+=10
-                  end
-                  @scene.pbMoveSaveSel(@selected)
                elsif Input.trigger?(Input::B)
                  @scene.pbRemoveSaveCommands
                  Graphics.update
@@ -956,13 +1041,13 @@ class PokemonLoad
       # Open save directory
       elsif cmdSaveDir>=0 && command==cmdSaveDir
         if System.platform[/Windows/]
-          pathstr = ENV['USERPROFILE'] + "\\Saved Games\\Pokemon Rejuvenation\\"
+          pathstr = ENV['USERPROFILE'] + "\\Saved Games\\CosmicDawn\\"
           system("explorer #{pathstr}")
         elsif System.platform[/Mac/]
-          pathstr = "~\\Library\\Application Support\\Pokemon Rejuvenation\\"
+          pathstr = "~\\Library\\Application Support\\CosmicDawn\\"
           system("explorer #{pathstr}")
         elsif System.platform[/Linux/]
-          pathstr = "~\\.local\\share\\Pokemon Rejuvenation\\"
+          pathstr = "~\\.local\\share\\CosmicDawn\\"
           system("explorer #{pathstr}")
         end
       elsif cmdLanguage>=0 && command==cmdLanguage
@@ -991,10 +1076,162 @@ class PokemonLoad
   end
 end
 
+
 def saveinfo(savefile)
   trainer, framecount, $game_system, $PokemonSystem, mapid=pbTryLoadFile(savefile)
   info = " - #{trainer.name} - #{trainer.numbadges} badges"
   return info
+end
+
+
+################################################################################
+# Font installer
+################################################################################
+if !$MKXP
+module FontInstaller
+  # filenames of fonts to be installed
+  Filenames = [
+     'pkmnem.ttf',
+     'pkmnemn.ttf',
+     'pkmnems.ttf',
+     'pkmnrs.ttf',
+     'pkmndp.ttf',
+     'pkmnfl.ttf'
+  ]
+  # names (not filenames) of fonts to be installed
+  Names = [
+    'Power Green',
+    'Power Green Narrow',
+    'Power Green Small',
+    'Power Red and Blue',
+    'Power Clear',
+    'Power Red and Green'
+  ]
+  # whether to notify player (via pop-up message) that fonts were installed
+  Notify = true
+  # location of fonts (relative to game folder)
+  Source = 'Fonts/'
+
+  def self.getFontFolder
+    fontfolder=MiniRegistry.get(MiniRegistry::HKEY_CURRENT_USER,
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders",
+       "Fonts")
+    return fontfolder+"\\" if fontfolder
+    if ENV['SystemRoot']
+      return ENV['SystemRoot'] + '\\Fonts\\'
+    elsif ENV['windir']
+      return ENV['windir'] + '\\Fonts\\'
+    else
+      return '\\Windows\\Fonts\\'
+    end
+  end
+
+  AFR = Win32API.new('gdi32', 'AddFontResource', ['P'], 'L')
+  WPS = Win32API.new('kernel32', 'WriteProfileString', ['P'] * 3, 'L')
+  SM = Win32API.new('user32', 'PostMessage', ['L'] * 4, 'L')
+  WM_FONTCHANGE = 0x001D
+  HWND_BROADCAST = 0xffff
+
+  def self.copy_file(src,dest)
+    File.open(src,  'rb') {|r|
+       File.open(dest, 'wb') {|w|
+          while s = r.read(4096)
+            w.write s
+          end
+       }
+    }
+  end
+
+  def self.pbResolveFont(name)
+    RTP.eachPathFor(Source+name) {|file|
+       return file if safeExists?(file)
+    }
+    return Source+name
+  end
+
+  def self.install
+    success = []
+    # Check if all fonts already exist
+    filesExist=true
+    fontsExist=true
+    dest=self.getFontFolder()
+    for i in 0...Names.size
+      if !safeExists?(dest + Filenames[i])
+        filesExist=false
+      end
+      if !Font.exist?(Names[i])
+        fontsExist=false
+      end
+    end
+    return if filesExist
+    # Check if all source fonts exist
+    exist=true
+    for i in 0...Names.size
+      if !RTP.exists?(Source + Filenames[i])
+        exist=false
+        break
+      end
+    end
+    return if !exist # Exit if not all source fonts exist
+    Kernel.pbMessage(_INTL("One or more fonts used in this game do not exist on the system.\1"))
+    Kernel.pbMessage(_INTL("The game can be played, but the look of the game's text will not be optimal.\1"))
+    failed=false
+    for i in 0...Filenames.size
+      f = Filenames[i]
+      if safeExists?(dest + f) && !Font.exist?(Names[i])
+        File.delete(dest + f) rescue nil
+      end
+      # check if already installed...
+      if not safeExists?(dest + f)
+        # check to ensure font is in specified location...
+        if RTP.exists?(Source + f)
+          # copy file to fonts folder
+          succeeded=false
+          begin
+            copy_file(pbResolveFont(f), dest + f)
+            # add font resource
+            AFR.call(dest + f)
+            # add entry to win.ini/registry
+            WPS.call('Fonts', Names[i] + ' (TrueType)', f)
+            succeeded=safeExists?(dest + f)
+            rescue SystemCallError
+            # failed
+            succeeded=false
+          end
+          if succeeded
+            success.push(Names[i])
+          else
+            failed=true
+          end
+        end
+      else
+        success.push(Names[i]) # assume success
+      end
+    end
+    if success.length>0 # one or more fonts successfully installed
+      SM.call(HWND_BROADCAST,WM_FONTCHANGE,0,0)
+      if Notify
+        fonts = ''
+        success.each do |f|
+          fonts << f << ', '
+        end
+        if failed
+          Kernel.pbMessage(_INTL("Some of the fonts were successfully installed.\1"))
+          Kernel.pbMessage(_INTL("To install the other fonts, copy the files in this game's Fonts folder to the Fonts folder in Control Panel."))
+        else
+          Kernel.pbMessage(_INTL("The fonts were successfully installed.\1"))
+        end
+        if Kernel.pbConfirmMessage(_INTL("Would you like to restart the game and apply the changes?"))
+          a = Thread.new { system('Game') }
+          exit
+        end
+      end
+    else
+      # No fonts were installed.
+      Kernel.pbMessage(_INTL("To install the necessary fonts, copy the files in this game's Fonts folder to the Fonts folder in Control Panel."))
+    end
+  end
+end
 end
 
 def pbGetLastPlayed

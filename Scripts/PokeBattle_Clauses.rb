@@ -57,7 +57,6 @@ class PokeBattle_Battler
     alias __clauses__pbCanSleep? pbCanSleep?
     alias __clauses__pbCanSleepYawn? pbCanSleepYawn?
     alias __clauses__pbCanFreeze? pbCanFreeze?
-    alias __clauses__pbUseMove pbUseMove
     @__clauses__aliased=true
   end
 
@@ -142,15 +141,6 @@ end
 class PokeBattle_Move_06B # Dragon Rage
   def pbMoveFailed(attacker,opponent)
     return true if @battle.rules["sonicboomclause"]
-    return false
-  end
-end
-
-
-
-class PokeBattle_Move_070 # OHKO moves
-  def pbMoveFailed(attacker,opponent)
-    return true if @battle.rules["ohkoclause"]
     return false
   end
 end

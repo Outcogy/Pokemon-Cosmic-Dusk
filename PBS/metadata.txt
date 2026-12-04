@@ -1,44 +1,41 @@
-﻿[000]
-Home=0,0,0,0
-TrainerBattleBGM=Wild Battle - Regular.mp3
-WildVictoryME=Battle - Trainers.mp3
-TrainerVictoryME=Victory!.mp3
-SurfBGM=Victory!.mp3
-PlayerA=CHILDOFLIGHT,boy_walk,boy_bike,boy_surf,boy_run,boy_dive,fishing000,fishing000surf
-PlayerB=TRAINER_AEVIS,girl_walk,girl_bike,girl_surf,girl_run,girl_dive,fishing001,fishing001surf
-PlayerC=TRAINER_AEVIA,NB_walk,NB_bike,NB_surf,NB_run,NB_dive,fishing004,fishing004surf
-[003]
-# Maple Town
-Outdoor=true
-ShowArea=true
-SnapEdges=true
-[004]
-# Route 2
-Outdoor=true
-ShowArea=true
-Weather=Blizzard,100
-SnapEdges=true
-[008]
-# Central Maple Town
-Outdoor=true
-ShowArea=true
-Weather=Blizzard,100
-SnapEdges=true
-[014]
-# Route 1
-Outdoor=true
-ShowArea=true
-SnapEdges=true
-BattleBack=Grassy
-WildBattleBGM=Battle- Wild2.mp3
-TrainerBattleBGM=Battle- Trainers2.mp3
-WildVictoryME=Victory!.mp3
-TrainerVictoryME=Victory2.mp3
-[015]
-# Lum Town
-Outdoor=true
-ShowArea=true
-SnapEdges=true
-BattleBack=Water
-WildBattleBGM=Battle- Wild2.mp3
-TrainerBattleBGM=Battle- Trainers.mp3
+﻿[0]
+Home = 3,5,7,0
+WildBattleBGM = Battle! Wild
+TrainerBattleBGM = Battle! Trainer
+WildVictoryBGM = Victory! Wild
+TrainerVictoryBGM = Victory! Trainer
+SurfBGM = Surf.ogg
+BicycleBGM = Bicycle.mid
+#-------------------------------
+[1]
+LegacyPlayerSlot = PlayerA
+TrainerType = CHILDOFLIGHT
+WalkCharset = boy_walk
+CycleCharset = boy_bike
+SurfCharset = boy_surf
+RunCharset = boy_run
+DiveCharset = boy_dive
+FishCharset = fishing000
+SurfFishCharset = xxx
+#-------------------------------
+[2]
+LegacyPlayerSlot = PlayerB
+TrainerType = TRAINER_AEVIS
+WalkCharset = girl_walk
+CycleCharset = girl_bike
+SurfCharset = girl_surf
+RunCharset = girl_run
+DiveCharset = girl_dive
+FishCharset = fishing001
+SurfFishCharset = xxx
+#-------------------------------
+[3]
+LegacyPlayerSlot = PlayerC
+TrainerType = TRAINER_AEVIA
+WalkCharset = nb_walk
+CycleCharset = nb_bike
+SurfCharset = nb_surf
+RunCharset = nb_run
+DiveCharset = nb_dive
+FishCharset = fishing002
+SurfFishCharset = xxx
