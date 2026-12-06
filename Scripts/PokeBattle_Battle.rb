@@ -286,6 +286,7 @@ module PokeBattle_BattleCommon
           pokemon.ot=self.pbPlayer.name
           pokemon.trainerID=self.pbPlayer.id
         end
+        pbRestoreEasyOpponentStats(pokemon) if @easyOpponentStats #pk code
         BallHandlers.onCatch(ball,self,pokemon)
         pokemon.ballused=pbGetBallType(ball)
         pokemon.pbRecordFirstMoves
@@ -896,6 +897,69 @@ class PokeBattle_Battle
   def weatherduration=(duration)
     azureInvalidateJetstreamWeather
     @weatherduration=duration
+  end
+
+  #pk code
+  def azureInvalidateJetstreamWeather
+    @battlers.each { |battler| battler.azureJetstream&.delete(:weather) }
+  end
+
+  def azureJetstreamWeatherExtended?
+    return @weatherduration>0 && @battlers.any? do |battler|
+      battler && !battler.isFainted? && battler.azureJetstream &&
+        battler.azureJetstream[:weather]==[@weather,@weatherduration]
+    end
+  end
+
+  def azureJetstreamForSide?(side)
+    tailwind=@sides[side].effects[PBEffects::Tailwind]
+    return false if tailwind<=0
+    return @battlers.any? do |battler|
+      battler && !battler.isFainted? && battler.azureJetstream &&
+        battler.index%2==side && battler.azureJetstream[:tailwind]==tailwind
+    end
+  end
+
+  def azureExtendJetstream(battler)
+    state={}
+    state[:weather]=[@weather,@weatherduration] if @weather!=0 && @weatherduration>0
+    tailwind=battler.pbOwnSide.effects[PBEffects::Tailwind]
+    state[:tailwind]=tailwind if tailwind>0
+    return false if state.empty?
+    battler.azureJetstream=state
+    return true
+  end
+
+  def azureReleaseJetstream(battler)
+    state=battler.azureJetstream
+    battler.azureJetstream=nil
+    return if !state
+    side=battler.index%2
+    effects=@sides[side].effects
+    if state[:tailwind] && state[:tailwind]==effects[PBEffects::Tailwind] && !azureJetstreamForSide?(side)
+      effects[PBEffects::Tailwind]=0
+      message=side==0 ? "Your team's tailwind stopped blowing!" : "The opposing team's tailwind stopped blowing!"
+      pbDisplay(_INTL(message))
+    end
+    return if state[:weather]!=[@weather,@weatherduration] || azureJetstreamWeatherExtended?
+    restore_climate=[PBWeather::SUNNYDAY,PBWeather::RAINDANCE,PBWeather::SANDSTORM,PBWeather::HAIL].include?(@weather)
+    @weather=0
+    @weatherduration=0
+    @field.effects[PBEffects::HarshSunlight]=false
+    @field.effects[PBEffects::HeavyRain]=false
+    pbDisplay(_INTL("The weather sustained by Jetstream ended!"))
+    if restore_climate && @weatherbackup!=0
+      @weather=@weatherbackup
+      @weatherduration=-1
+      pbCommonAnimation(@weatherbackupanim,nil,nil)
+      pbDisplay(_INTL("The initial weather took over again!"))
+    end
+    if restore_climate && $febackup==34
+      $fefieldeffect=34
+      pbChangeBGSprite
+      pbDisplay(_INTL("The starry sky shone through!"))
+      seedCheck
+    end
   end
 
   def pbWeather
@@ -1610,7 +1674,7 @@ class PokeBattle_Battle
           when 2
             if battler.pbCanParalyze?(false)
               battler.pbParalyze(battler)
-              pbDisplay(_INTL("{1} is paralyzed! It may be unable to move!",battler.pbThis))
+              pbDisplay(_INTL("{1} was paralyzed!",battler.pbThis)) #pk code
             end
           when 3
             if battler.pbCanPoison?(false)
@@ -3657,7 +3721,7 @@ class PokeBattle_Battle
     end
 
     # Bruce's Normal trainer boss uses its sheet entry typing on each sendout.
-    if @opponent && pbIsOpposing?(index) && $game_variables[:Difficulty_Mode]==0 &&
+    if @opponent && pbIsOpposing?(index) && #pk code
        pokemon.bossId==:TOXICROAKBOSS_NORMAL
       boss=$bosscache[pokemon.bossId]
       pbShieldEffects(@battlers[index],boss.onEntryEffects,true) if boss && boss.onEntryEffects
@@ -3699,7 +3763,7 @@ class PokeBattle_Battle
   def pbRecallAndReplace(index,newpoke,batonpass=false)
     # Infatuated Pokemon take 1/6 HP damage when switching out
     if @battlers[index].effects[PBEffects::Attract]>=0 && !@battlers[index].isFainted?
-      pbDisplay(_INTL("{1} is hurt by leaving its love behind!",@battlers[index].pbThis))
+      pbDisplay(_INTL("{1} was hurt by the enchantment!",@battlers[index].pbThis)) #pk code
       @battlers[index].pbReduceHP((@battlers[index].totalhp/6).floor)
       if @battlers[index].isFainted?
         @battlers[index].pbFaint
@@ -5460,7 +5524,29 @@ end
 # Battle core.
 ################################################################################
 
-def pbStartBattle(canlose=false)
+  #pk code
+  def pbApplyEasyOpponentStats(pokemon)
+    return if !@easyOpponentStats || @easyOpponentStats.key?(pokemon)
+    @easyOpponentStats[pokemon]=[pokemon.iv,pokemon.ev]
+    pokemon.iv=Array.new(6,0)
+    pokemon.ev=Array.new(6,0)
+    pokemon.calcStats
+  end
+
+  #pk code
+  def pbRestoreEasyOpponentStats(pokemon)
+    values=@easyOpponentStats.delete(pokemon)
+    return if !values
+    pokemon.iv,pokemon.ev=values
+    pokemon.calcStats
+  end
+
+  def pbStartBattle(canlose=false)
+    #pk code
+    if pbEasyOpponentStats?
+      @easyOpponentStats={}.compare_by_identity
+      @party2.each { |pokemon| pbApplyEasyOpponentStats(pokemon) if pokemon }
+    end
     begin
       pbStartBattleCore(canlose)
     rescue BattleAbortedException
@@ -5468,6 +5554,16 @@ def pbStartBattle(canlose=false)
       @scene.pbEndBattle(@decision)
     end
     return @decision
+  ensure #pk code
+    if @easyOpponentStats
+      @easyOpponentStats.keys.each { |pokemon| pbRestoreEasyOpponentStats(pokemon) }
+      @easyOpponentStats=nil
+    end
+  end
+
+  #pk code
+  def pbEasyOpponentStats?
+    return $game_variables[:Difficulty_Mode]==1 && !isOnline?
   end
 
   def pbStartBattleCore(canlose)
@@ -5969,7 +6065,7 @@ def pbStartBattle(canlose=false)
                 commandDone=true
               end
             elsif cmd==1 # Bag
-              if (!@internalbattle || $game_variables[646]==65 && $game_variables[200]!=1)
+              if !@internalbattle || $game_variables[646]==65 #pk code
                 if pbOwnedByPlayer?(i)
                   pbDisplay(_INTL("Items can't be used here."))
                 end
@@ -6176,8 +6272,7 @@ def pbStartBattle(canlose=false)
           if !i.hasWorkingAbility(:RUNAWAY) && pbChoseMoveFunctionCode?(j.index,0x88) &&
              !j.effects[PBEffects::Pursuit] &&
              (@choices[j.index][3]==-1 || @choices[j.index][3]==i.index)
-            if j.status!=PBStatuses::SLEEP &&
-               j.status!=PBStatuses::FROZEN &&
+            if j.status!=PBStatuses::SLEEP && #pk code
                (!j.hasWorkingAbility(:TRUANT) || !j.effects[PBEffects::Truant])
               pursuit_choice=@choices[j.index].dup
               pursuit_choice[3]=i.index
@@ -8102,13 +8197,16 @@ def pbStartBattle(canlose=false)
         end
       end
       # Wounds - saps 1/12 HP each turn
-      if i.effects[PBEffects::Wounded]>0 && !i.hasWorkingAbility(:MAGICGUARD) && !(i.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
-        pbDisplay(_INTL("{1} is hurt by its wounds!",i.pbThis))
-        if i.effects[PBEffects::ShieldLife]>0
-          wounddamage=i.totalhp/12
-          pbShieldDamage(i,wounddamage)
-        else
-          i.pbReduceHP((i.totalhp/12).floor)
+      #pk code
+      if i.effects[PBEffects::Wounded]>0
+        if !i.hasWorkingAbility(:MAGICGUARD) && !(i.hasWorkingAbility(:WONDERGUARD) && $fefieldeffect == 44)
+          pbDisplay(_INTL("{1} is hurt by its wounds!",i.pbThis))
+          if i.effects[PBEffects::ShieldLife]>0
+            wounddamage=i.totalhp/12
+            pbShieldDamage(i,wounddamage)
+          else
+            i.pbReduceHP((i.totalhp/12).floor)
+          end
         end
         i.effects[PBEffects::Wounded]-=1
         pbDisplay(_INTL("{1}'s wounds healed!",i.pbThis)) if i.effects[PBEffects::Wounded]<=0
@@ -8322,7 +8420,7 @@ def pbStartBattle(canlose=false)
       i.effects[PBEffects::AttractTurns]-=1
       if i.effects[PBEffects::Attract]>=0 && i.effects[PBEffects::AttractTurns]==0
         i.pbCureAttract
-        pbDisplay(_INTL("{1}'s infatuation wore off!",i.pbThis))
+        pbDisplay(_INTL("{1} is no longer enchanted!",i.pbThis)) #pk code
       end
     end
     # Taunt
@@ -9366,7 +9464,7 @@ def pbStartBattle(canlose=false)
       end
       # Drowsy Orb
       if i.hasWorkingItem(:DROWSYORB) && i.effects[PBEffects::Yawn]==0 && i.pbCanSleep?(false,true)
-        i.effects[PBEffects::Yawn]=2
+        i.effects[PBEffects::Yawn]=1 #pk code
         pbDisplay(_INTL("{1} became drowsy because of its {2}!",i.pbThis,PBItems.getName(i.item)))
       end
       # Pressure Orb

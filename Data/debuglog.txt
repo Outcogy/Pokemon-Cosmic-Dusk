@@ -24783,3 +24783,6022 @@ Sand Attack: Final Score after Multi-Target Adjustment: 0
 Sand Attack: Final Score after Status-Target Adjustment: 0
 Sand Attack: Final Score after Status-Target Adjustment: 0
 
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon Cosmog is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 0
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 0
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+ 
+ 
+Scratch: initial score: 7
+Scratch: final score: 7
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 52
+Expected damage taken from partner: 95
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 95
+Expected damage taken from partner: 52
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Growlithe: Bite=0, Roar=0]
+[Prefer Bite]
+[JING lost 2 HP, now has 59 HP]
+[The wild Growlithe lost 21 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=5.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -116
+6.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=6.0, Astonish=2.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 3 HP, now has 21 HP]
+***Round 2***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 3
+Tail Whip: Final Score after Status-Target Adjustment: 3
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -100
+17.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=17.0, Astonish=5.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Aipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 5
+Aipom: final switching score: -40
+5.0 > -40, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 5
+Not using an item.
+ 
+[The foe Aipom: Scratch=5.0, Tail Whip=3.0, Astonish=2.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Aipom lost 21 HP, now has 0 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 30
+Defensive: 30
+Roles: 30
+Weather: 30
+Moves: 55
+Abilities: 55
+Items: 55
+Fields: 55
+Score: 55
+ 
+***Round 3***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 6
+Astonish: Final Score after Doubles-Target Adjustment: 4
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 24
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 31
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 24
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 182
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 19
+Astonish: final score: 19
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 49
+Fury Swipes: final score: 49
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (15)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (15)
+Aipom: initial switchscore: 15
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -68
+6.0 > -68, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=6.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=19.0, Fury Swipes=46.0, Tickle=15.0]
+[Prefer Fake Out]
+[The foe Alpha lost 46 HP, now has 21 HP]
+[The foe Alpha gained 2 HP, now has 23 HP]
+[The foe Alpha gained 2 HP, now has 25 HP]
+[The foe Alpha lost 5 HP, now has 20 HP]
+***Round 4***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 6
+Astonish: Final Score after Doubles-Target Adjustment: 4
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 31
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 19
+Astonish: final score: 19
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 49
+Fury Swipes: final score: 49
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (15)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (15)
+Aipom: initial switchscore: 15
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -51
+6.0 > -51, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=6.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-100)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (-100)
+Ambipom: initial switchscore: -100
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 46
+Ambipom: final switching score: -200
+46.0 > -200, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -98
+Highest item score: -98
+Highest move score: 46
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=19.0, Fury Swipes=46.0, Tickle=15.0]
+[Prefer Fury Swipes]
+[JING lost 10 HP, now has 51 HP]
+[JING lost 10 HP, now has 41 HP]
+[JING lost 10 HP, now has 31 HP]
+[The foe Alpha lost 20 HP, now has 0 HP]
+[JING lost 4 HP, now has 27 HP]
+[JING gained 3 HP, now has 30 HP]
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+***Round 5***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 13
+Astonish: Final Score after Doubles-Target Adjustment: 4
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 16
+Move only works on first turn, but turncount = 4. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 4. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 87
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 23
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 87
+Priority Check End
+Fake Out: final score: 182
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (15)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (15)
+Aipom: initial switchscore: 15
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 13
+Aipom: final switching score: -35
+13.0 > -35, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 13
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=13.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Astonish=13.0, Sand Attack=0.0, Fake Out=182.0, Switcheroo=1.0]
+[Prefer Fake Out]
+[JING lost 7 HP, now has 23 HP]
+[The foe Aipom lost 16 HP, now has 20 HP]
+[The foe Aipom lost 16 HP, now has 4 HP]
+[The foe Aipom lost 4 HP, now has 0 HP]
+[JING lost 4 HP, now has 19 HP]
+[JING gained 3 HP, now has 22 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 6***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 18
+Astonish: final score: 18
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 18
+Astonish: Final Score after Doubles-Target Adjustment: 4
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 22
+Move only works on first turn, but turncount = 5. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 5. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 113
+Expected damage taken from partner: 62
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 22
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 62
+Expected damage taken from partner: 113
+Priority Check End
+Fake Out: final score: 182
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (15)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (15)
+Aipom: initial switchscore: 15
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 180
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 18
+Aipom: final switching score: -165
+18.0 > -165, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 18
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=18.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=13.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+[The foe Aipom lost 19 HP, now has 12 HP]
+[The foe Aipom lost 12 HP, now has 0 HP]
+[JING gained 3 HP, now has 25 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 7***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 12
+Astonish: final score: 12
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 12
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 20
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 66
+Expected damage taken from partner: 121
+Priority Check End
+Fake Out: final score: 1093
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 121
+Expected damage taken from partner: 66
+Priority Check End
+Fake Out: final score: 779
+ 
+Fake Out: Final Score after Doubles-Target Adjustment: 1093
+Fake Out: Final Score after Doubles-Target Adjustment: 779
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 12
+Astonish: final score: 12
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 20
+Move only works on first turn, but turncount = 1. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 1093
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=12.0, Sand Attack=0.0, Fake Out=1093.0]
+[Prefer Fake Out]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 12
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=12.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+[JING lost 5 HP, now has 20 HP]
+[JING lost 3 HP, now has 17 HP]
+[JING gained 3 HP, now has 20 HP]
+[The foe Aipom lost 3 HP, now has 26 HP]
+***Round 8***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 15
+Astonish: final score: 15
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 15
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 25
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 15
+Astonish: final score: 15
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 25
+Move only works on first turn, but turncount = 2. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 15
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=15.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 15
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=15.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+[The foe Aipom lost 23 HP, now has 3 HP]
+[The foe Aipom lost 3 HP, now has 0 HP]
+[JING lost 3 HP, now has 17 HP]
+[The foe Aipom lost 31 HP, now has 0 HP]
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+[pbItemMenu called with index=2]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=1, total_items=1]
+[Choice is cancel or invalid (1), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -116
+6.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=6.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 3 HP, now has 28 HP]
+***Round 2***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 3
+Tail Whip: Final Score after Status-Target Adjustment: 3
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Aipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -40
+17.0 > -40, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=17.0, Astonish=3.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 3
+Aipom: final switching score: -100
+3.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 3
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=3.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Aipom lost 28 HP, now has 0 HP]
+[JING lost 2 HP, now has 59 HP]
+[The foe Aipom lost 24 HP, now has 0 HP]
+[JING gained 2 HP, now has 61 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 24
+Defensive: 24
+Roles: 24
+Weather: 24
+Moves: 49
+Abilities: 49
+Items: 49
+Fields: 49
+Score: 49
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 3***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 24
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 24
+Priority Check End
+Fake Out: final score: 140
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 79
+Expected damage taken from partner: 43
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 8
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 43
+Expected damage taken from partner: 79
+Priority Check End
+Fake Out: final score: 182
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=15.0, Fury Swipes=33.0, Tickle=15.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Astonish=5.0, Sand Attack=0.0, Fake Out=182.0, Switcheroo=1.0]
+[Prefer Fake Out]
+[JING lost 13 HP, now has 48 HP]
+[JING lost 5 HP, now has 43 HP]
+[The foe Aipom lost 15 HP, now has 21 HP]
+[The foe Aipom lost 15 HP, now has 6 HP]
+[The foe Aipom lost 6 HP, now has 0 HP]
+[JING gained 3 HP, now has 46 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 4***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 28
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 19
+Astonish: final score: 19
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Fury Swipes: initial score: 45
+Fury Swipes: final score: 45
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 8
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 42
+Ambipom: final switching score: -100
+42.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 42
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=19.0, Fury Swipes=42.0, Tickle=15.0]
+[Prefer Fury Swipes]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=17.0, Astonish=4.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+[The foe Alpha lost 46 HP, now has 21 HP]
+[JING gained 3 HP, now has 49 HP]
+[The foe Alpha gained 2 HP, now has 23 HP]
+[The foe Alpha gained 2 HP, now has 25 HP]
+[The foe Alpha lost 5 HP, now has 20 HP]
+***Round 5***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 26
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 2. Score set to 0.
+Astonish: initial score: 18
+Astonish: final score: 18
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Fury Swipes: initial score: 42
+Fury Swipes: final score: 42
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 1. Score set to 0.
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-100)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (-100)
+Ambipom: initial switchscore: -100
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 39
+Ambipom: final switching score: -183
+39.0 > -183, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -92
+Highest item score: -92
+Highest move score: 39
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=18.0, Fury Swipes=39.0, Tickle=15.0]
+[Prefer Fury Swipes]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -100
+17.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=17.0, Astonish=4.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+[JING lost 4 HP, now has 45 HP]
+[JING lost 4 HP, now has 41 HP]
+[JING lost 4 HP, now has 37 HP]
+[The foe Alpha lost 20 HP, now has 0 HP]
+[JING gained 3 HP, now has 40 HP]
+[The foe Aipom lost 3 HP, now has 28 HP]
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+***Round 6***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 7
+Astonish: final score: 7
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 57
+Expected damage taken from partner: 107
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 107
+Expected damage taken from partner: 57
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 7
+Astonish: final score: 7
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 12
+Move only works on first turn, but turncount = 2. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=7.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 7
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=7.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+[JING lost 4 HP, now has 36 HP]
+[The foe Aipom lost 29 HP, now has 0 HP]
+[JING lost 3 HP, now has 33 HP]
+[JING gained 3 HP, now has 36 HP]
+[The foe Aipom gained 1 HP, now has 29 HP]
+[The foe Aipom lost 3 HP, now has 26 HP]
+***Round 7***
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 8
+Astonish: final score: 8
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: initial score: 13
+Move only works on first turn, but turncount = 3. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 8
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0, Astonish=8, Sand Attack=0, Fake Out=1]
+[Prefer Astonish]
+[The foe Aipom lost 26 HP, now has 0 HP]
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -116
+6.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=6.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 3 HP, now has 21 HP]
+***Round 2***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 3
+Tail Whip: Final Score after Status-Target Adjustment: 3
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -100
+17.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=17.0, Astonish=3.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Aipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 5
+Aipom: final switching score: -40
+5.0 > -40, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 5
+Not using an item.
+ 
+[The foe Aipom: Scratch=5.0, Tail Whip=3.0, Astonish=4.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Aipom lost 31 HP, now has 0 HP]
+[Gotham Chess lost 4 HP, now has 65 HP]
+[The foe Aipom lost 21 HP, now has 0 HP]
+[Gotham Chess gained 4 HP, now has 69 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 35
+Defensive: 35
+Roles: 35
+Weather: 35
+Moves: 60
+Abilities: 60
+Items: 60
+Fields: 60
+Score: 60
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 3***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 24
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 15
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 24
+Priority Check End
+Fake Out: final score: 140
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 10
+Astonish: final score: 10
+ 
+Fury Swipes: initial score: 57
+Fury Swipes: final score: 57
+ 
+Fury Swipes: initial score: 36
+Fury Swipes: final score: 36
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 15
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 95
+Expected damage taken from partner: 52
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 8
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 52
+Expected damage taken from partner: 95
+Priority Check End
+Fake Out: final score: 182
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 24
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 15
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 24
+Priority Check End
+Fake Out: final score: 140
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 10
+Astonish: final score: 10
+ 
+Fury Swipes: initial score: 57
+Fury Swipes: final score: 57
+ 
+Fury Swipes: initial score: 36
+Fury Swipes: final score: 36
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 15
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 95
+Expected damage taken from partner: 52
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 8
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 52
+Expected damage taken from partner: 95
+Priority Check End
+Fake Out: final score: 182
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=14.0, Fury Swipes=54.0, Tickle=16.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Astonish=4.0, Sand Attack=0.0, Fake Out=182.0, Switcheroo=1.0]
+[Prefer Fake Out]
+[The foe Alpha lost 46 HP, now has 21 HP]
+[The foe Alpha gained 4 HP, now has 25 HP]
+[The foe Alpha gained 4 HP, now has 29 HP]
+***Round 4***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 15
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 10
+Astonish: final score: 10
+ 
+Fury Swipes: initial score: 57
+Fury Swipes: final score: 57
+ 
+Fury Swipes: initial score: 36
+Fury Swipes: final score: 36
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 15
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 1. Score set to 0.
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 54
+Ambipom: final switching score: -100
+54.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -98
+Highest item score: -98
+Highest move score: 54
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=14.0, Fury Swipes=54.0, Tickle=16.0]
+[Prefer Fury Swipes]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 4
+Aipom: final switching score: -100
+4.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 4
+Not using an item.
+ 
+[The foe Aipom: Astonish=4.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+[JING lost 4 HP, now has 57 HP]
+[JING lost 4 HP, now has 53 HP]
+[JING lost 4 HP, now has 49 HP]
+[JING lost 4 HP, now has 45 HP]
+[JING lost 4 HP, now has 41 HP]
+[The foe Alpha lost 29 HP, now has 0 HP]
+[JING lost 3 HP, now has 38 HP]
+[The foe Aipom lost 36 HP, now has 0 HP]
+[JING gained 3 HP, now has 41 HP]
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 5***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Tail Whip: Final Score after Status-Target Adjustment: 28
+Tail Whip: Final Score after Status-Target Adjustment: 28
+
+Astonish: initial score: 7
+Astonish: final score: 7
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 9
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Tail Whip: Final Score after Status-Target Adjustment: 5
+Tail Whip: Final Score after Status-Target Adjustment: 5
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 9
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=28.0, Astonish=7.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=5.0, Astonish=4.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+[The foe Aipom lost 31 HP, now has 0 HP]
+[JING gained 3 HP, now has 44 HP]
+***Round 6***
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 9
+Move only works on first turn, but turncount = 1. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 28
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=28, Astonish=4, Sand Attack=0, Fake Out=1]
+[Prefer Tail Whip]
+[The foe Aipom lost 29 HP, now has 0 HP]
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -116
+6.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=6.0, Astonish=2.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 31 HP, now has 0 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 40
+Defensive: 40
+Roles: 40
+Weather: 40
+Moves: 65
+Abilities: 65
+Items: 65
+Fields: 65
+Score: 65
+ 
+***Round 2***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 23
+Expected damage taken from partner: 43
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 43
+Expected damage taken from partner: 23
+Priority Check End
+Fake Out: final score: 140
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Fury Swipes: initial score: 57
+Fury Swipes: final score: 57
+ 
+Fury Swipes: initial score: 57
+Fury Swipes: final score: 57
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=15.0, Fury Swipes=55.0, Tickle=15.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -100
+17.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Scratch=5.0, Tail Whip=17.0, Astonish=2.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[JING lost 13 HP, now has 48 HP]
+[The foe Alpha lost 43 HP, now has 24 HP]
+[The foe Alpha gained 4 HP, now has 28 HP]
+[JING gained 3 HP, now has 51 HP]
+[The foe Alpha gained 4 HP, now has 32 HP]
+***Round 3***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 37
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 23
+Astonish: final score: 23
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Fury Swipes: initial score: 98
+Fury Swipes: final score: 98
+ 
+Fury Swipes: initial score: 57
+Fury Swipes: final score: 57
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 7
+Scratch: final score: 7
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 93
+Ambipom: final switching score: -100
+93.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -99
+Highest item score: -99
+Highest move score: 93
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=23.0, Fury Swipes=93.0, Tickle=15.0]
+[Prefer Fury Swipes]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 7
+Aipom: final switching score: -83
+7.0 > -83, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 7
+Not using an item.
+ 
+[The foe Aipom: Scratch=7.0, Tail Whip=0.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Scratch]
+[JING lost 10 HP, now has 41 HP]
+[JING lost 10 HP, now has 31 HP]
+[JING lost 10 HP, now has 21 HP]
+[JING lost 10 HP, now has 11 HP]
+[JING lost 10 HP, now has 1 HP]
+[The foe Alpha lost 32 HP, now has 0 HP]
+[JING lost 1 HP, now has 0 HP]
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 5
+Defensive: 5
+Roles: 5
+Weather: 5
+Moves: 30
+Abilities: 30
+Items: 30
+Fields: 30
+Score: 30
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+***Round 4***
+AI Pokemon Aipom is faster than nigg.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 11
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 37
+Expected damage taken from partner: 87
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 87
+Expected damage taken from partner: 37
+Priority Check End
+Fake Out: final score: 140
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon nigg is faster than Aipom.
+ 
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 6
+Scratch: final score: 6
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 17
+
+Tail Whip: Final Score after Status-Target Adjustment: 17
+Tail Whip: Final Score after Status-Target Adjustment: 17
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 141
+Aipom: final switching score: -116
+141.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 141
+Not using an item.
+ 
+[The foe Aipom: Astonish=6.0, Sand Attack=0.0, Fake Out=141.0, Switcheroo=1.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -66
+17.0 > -66, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Scratch=6.0, Tail Whip=17.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[Gotham Chess lost 5 HP, now has 64 HP]
+[The foe Aipom lost 24 HP, now has 0 HP]
+[Gotham Chess gained 4 HP, now has 68 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 5***
+AI Pokemon Aipom is faster than nigg.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 11
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon nigg is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Tail Whip: Final Score after Status-Target Adjustment: 28
+Tail Whip: Final Score after Status-Target Adjustment: 28
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 43
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 11
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 43
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 140
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -100
+6.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Astonish=6.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 141
+Aipom: final switching score: -116
+141.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 141
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=28.0, Astonish=6.0, Sand Attack=0.0, Fake Out=141.0]
+[Prefer Fake Out]
+[Gotham Chess lost 4 HP, now has 64 HP]
+[nigg lost 4 HP, now has 57 HP]
+[The foe Aipom lost 36 HP, now has 0 HP]
+[nigg gained 4 HP, now has 61 HP]
+[Gotham Chess gained 4 HP, now has 68 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 6***
+Player Pokemon nigg is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Tail Whip: Final Score after Status-Target Adjustment: 28
+Tail Whip: Final Score after Status-Target Adjustment: 28
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 43
+Expected damage taken from partner: 107
+Priority Check End
+Fake Out: final score: 729
+ 
+Fake Out: initial score: 2
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 107
+Expected damage taken from partner: 43
+Priority Check End
+Fake Out: final score: 684
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon nigg is faster than Aipom.
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Tail Whip: Final Score after Status-Target Adjustment: 5
+Tail Whip: Final Score after Status-Target Adjustment: 5
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 2
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 11
+Move only works on first turn, but turncount = 1. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 729
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=28.0, Astonish=4.0, Sand Attack=0.0, Fake Out=729.0]
+[Prefer Fake Out]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=5.0, Astonish=6.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+[nigg lost 5 HP, now has 56 HP]
+[The foe Aipom lost 31 HP, now has 0 HP]
+[Gotham Chess gained 1 HP, now has 69 HP]
+[nigg gained 3 HP, now has 59 HP]
+***Round 7***
+Player Pokemon nigg is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 28
+
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 2
+Move only works on first turn, but turncount = 1. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 28
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=28, Astonish=5, Sand Attack=0, Fake Out=1]
+[Prefer Tail Whip]
+[The foe Aipom lost 29 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 101
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 101
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 6
+Scratch: final score: 6
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -116
+6.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=6.0, Tail Whip=6.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Aipom lost 31 HP, now has 0 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -197
+Roles: -197
+Weather: -197
+Moves: -172
+Abilities: -172
+Items: -172
+Fields: -172
+Score: -172
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 21
+Defensive: 21
+Roles: 21
+Weather: 21
+Moves: 46
+Abilities: 46
+Items: 46
+Fields: 46
+Score: 46
+ 
+***Round 2***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 23
+Expected damage taken from partner: 43
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 15
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 43
+Expected damage taken from partner: 23
+Priority Check End
+Fake Out: final score: 140
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 10
+Astonish: final score: 10
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 21
+Fury Swipes: final score: 21
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 15
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 6
+Scratch: final score: 6
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=14.0, Fury Swipes=32.0, Tickle=16.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 34
+Aipom: final switching score: -100
+34.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 34
+Not using an item.
+ 
+[The foe Aipom: Scratch=6.0, Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[JING lost 13 HP, now has 48 HP]
+[The foe Alpha lost 43 HP, now has 24 HP]
+[The foe Alpha gained 4 HP, now has 28 HP]
+[JING gained 3 HP, now has 51 HP]
+[The foe Alpha gained 4 HP, now has 32 HP]
+***Round 3***
+AI Pokemon Alpha is faster than JING.
+AI Pokemon Alpha is faster than Gotham Chess.
+Fake Out: initial score: 37
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 23
+Astonish: final score: 23
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Fury Swipes: initial score: 58
+Fury Swipes: final score: 58
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 7
+Scratch: final score: 7
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 55
+Ambipom: final switching score: -100
+55.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -99
+Highest item score: -99
+Highest move score: 55
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=23.0, Fury Swipes=55.0, Tickle=15.0]
+[Prefer Fury Swipes]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 7
+Aipom: final switching score: -83
+7.0 > -83, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 7
+Not using an item.
+ 
+[The foe Aipom: Scratch=7.0, Tail Whip=0.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Alpha lost 32 HP, now has 0 HP]
+[JING gained 3 HP, now has 54 HP]
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+***Round 4***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 11
+Astonish: final score: 11
+ 
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 12
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 87
+Priority Check End
+Fake Out: final score: 1042
+ 
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 87
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 794
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 7
+Scratch: final score: 7
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 1042
+Aipom: final switching score: -116
+1042.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 1042
+Not using an item.
+ 
+[The foe Aipom: Astonish=11.0, Sand Attack=0.0, Fake Out=1042.0, Switcheroo=1.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 7
+Aipom: final switching score: -66
+7.0 > -66, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 7
+Not using an item.
+ 
+[The foe Aipom: Scratch=7.0, Tail Whip=0.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Scratch]
+[JING lost 7 HP, now has 47 HP]
+[The foe Aipom lost 36 HP, now has 0 HP]
+[JING lost 4 HP, now has 43 HP]
+[JING gained 3 HP, now has 46 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 5***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 52
+Expected damage taken from partner: 95
+Priority Check End
+Fake Out: final score: 1029
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 95
+Expected damage taken from partner: 52
+Priority Check End
+Fake Out: final score: 779
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 8
+Scratch: final score: 8
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 1029
+Aipom: final switching score: -116
+1029.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 1029
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=6.0, Sand Attack=0.0, Fake Out=1029.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 8
+Aipom: final switching score: -50
+8.0 > -50, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 8
+Not using an item.
+ 
+[The foe Aipom: Scratch=8.0, Tail Whip=0.0, Astonish=4.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Aipom lost 31 HP, now has 0 HP]
+[JING gained 3 HP, now has 49 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 6***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 57
+Expected damage taken from partner: 107
+Priority Check End
+Fake Out: final score: 1029
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 107
+Expected damage taken from partner: 57
+Priority Check End
+Fake Out: final score: 779
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 8
+Scratch: final score: 8
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 1029
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=6.0, Sand Attack=0.0, Fake Out=1029.0]
+[Prefer Fake Out]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 8
+Not using an item.
+ 
+[The foe Aipom: Scratch=8.0, Tail Whip=0.0, Astonish=4.0, Sand Attack=0.0]
+[Prefer Scratch]
+[JING lost 5 HP, now has 44 HP]
+[The foe Aipom lost 29 HP, now has 0 HP]
+[JING lost 4 HP, now has 40 HP]
+[JING gained 3 HP, now has 43 HP]
+***Round 7***
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 9
+Scratch: final score: 9
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 9
+Not using an item.
+ 
+[The foe Aipom: Scratch=9, Tail Whip=0, Astonish=4, Sand Attack=0]
+[Prefer Scratch]
+[JING lost 4 HP, now has 39 HP]
+[The foe Aipom lost 24 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***

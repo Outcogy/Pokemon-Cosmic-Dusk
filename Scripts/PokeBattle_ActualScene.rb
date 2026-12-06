@@ -996,7 +996,7 @@ class PokemonDataBox < SpriteWrapper
       if !$MKXP
         textpos=[[_INTL("Lv{1}",@battler.level),@spritebaseX+202,8,true,base,shadow]]
       else
-        textpos=[[_INTL("Lv{1}",@battler.level),@spritebaseX+202,12,true,base,shadow]]
+        textpos=[[_INTL("Lv{1}",@battler.level),@spritebaseX+202,8,true,base,shadow]]
       end
     end
     if @showhp
@@ -2043,6 +2043,8 @@ class PokeBattle_Scene
 
   def pbDisposeSprites
     pbDisposeSpriteHash(@sprites)
+  ensure #pk code
+    @viewport.dispose if @viewport && !@viewport.disposed?
   end
 
   def pbBeginCommandPhase
@@ -3518,7 +3520,7 @@ class PokeBattle_Scene
        _INTL("Fight"),
        _INTL("Bag"),
        _INTL("Pokémon"),
-       shadowTrainer ? _INTL("Call") : _INTL("Run") #pk code
+       shadowTrainer ? _INTL("Call") : _INTL("Run")
     ],(shadowTrainer ? 1 : 0))
     ret=4 if ret==3 && shadowTrainer   # Convert "Run" to "Call"
     return ret
@@ -3568,6 +3570,9 @@ class PokeBattle_Scene
       elsif Input.trigger?(Input::B) && @battle.pbSidePosition(index)>0 && !goodbyeb
         pbPlayDecisionSE()
         return -1
+      elsif Input.triggerex?(:E) && Input.dir4==0 #pk code
+        pbEncyclopedia
+        pbSelectBattler(index)
       end
     end 
   end
@@ -3717,6 +3722,9 @@ class PokeBattle_Scene
         battler.effects[PBEffects::Attacking]=false
         pbPlayCancelSE()
         return -1
+      elsif Input.triggerex?(:E) && Input.dir4==0 #pk code
+        pbEncyclopedia
+        pbSelectBattler(index)
       end
     end
   end
@@ -4535,15 +4543,20 @@ end
       pbGraphicsUpdate
       pbInputUpdate
     end
-    usersprite.ox=0 if usersprite
-    usersprite.oy=0 if usersprite
-    usersprite.x=olduserx if usersprite
-    usersprite.y=oldusery if usersprite
-    targetsprite.ox=0 if targetsprite
-    targetsprite.oy=0 if targetsprite
-    targetsprite.x=oldtargetx if targetsprite
-    targetsprite.y=oldtargety if targetsprite
-    animplayer.dispose
+  ensure #pk code
+    animplayer.dispose if animplayer
+    if usersprite && !usersprite.disposed?
+      usersprite.ox=0
+      usersprite.oy=0
+      usersprite.x=olduserx
+      usersprite.y=oldusery
+    end
+    if targetsprite && !targetsprite.disposed?
+      targetsprite.ox=0
+      targetsprite.oy=0
+      targetsprite.x=oldtargetx
+      targetsprite.y=oldtargety
+    end
   end
 
   def pbLevelUp(pokemon,battler,oldtotalhp,oldattack,olddefense,oldspeed,

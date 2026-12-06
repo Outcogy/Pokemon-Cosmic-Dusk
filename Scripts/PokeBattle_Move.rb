@@ -630,7 +630,7 @@ class PokeBattle_Move
   def apply_tribute_damage_modifiers(attacker, opponent, finaldamagemult, preview: false)
     return finaldamagemult if !tribute_inscribed?(attacker)
 
-    finaldamagemult = (finaldamagemult*1.2).round if tribute_attack?(attacker,:NULLTRIBUTE) #pk code
+    finaldamagemult = (finaldamagemult*1.3).round if tribute_attack?(attacker,:NULLTRIBUTE) #pk code
     if tribute_attack?(attacker,:BLANKTRIBUTE)
       blank_boost = heroic_tribute?(attacker,:HELIOLISK) ? 1.5 : 1.2
       finaldamagemult = (finaldamagemult*blank_boost).round
@@ -1208,9 +1208,8 @@ class PokeBattle_Move
     return type
   end
 
-  #pk code
   def pbIsStatus?
-    return @category==2
+    return @category==2 #pk code
   end
 
   def pbIsPhysical?(type)
@@ -1345,9 +1344,8 @@ class PokeBattle_Move
     return false
   end
 
-  #pk code
   def pbFixedDamageMove?
-    return FIXEDDAMAGEFUNCTIONS.include?(@function)
+    return FIXEDDAMAGEFUNCTIONS.include?(@function) #pk code
   end
 
   def pbTwoTurnAttack(attacker,checking=false)
@@ -2595,8 +2593,6 @@ class PokeBattle_Move
        opponent.hasWorkingAbility(:NOGUARD)
       return true
     end
-    # Blinded targets are always hit
-    return true if opponent.effects[PBEffects::Blinded]>0
     return true if opponent.effects[PBEffects::Telekinesis]>0
     return true if $fefieldeffect == 47 && id == PBMoves::FOCUSBLAST
     return true if @function==0x0D && @battle.pbWeather==PBWeather::HAIL # Blizzard
@@ -2724,6 +2720,7 @@ class PokeBattle_Move
   end
 
   def pbAccuracyCheck(attacker,opponent)
+    return true if opponent && opponent.azureGlaiveRush #pk code
     return true if pbAccuracyBypass?(attacker,opponent)
     baseaccuracy=pbBaseAccuracy(attacker,opponent)
     accstage=attacker.stages[PBStats::ACCURACY]
@@ -2839,8 +2836,7 @@ class PokeBattle_Move
       attacker.effects[PBEffects::LaserFocus]-=1
       return true
     end
-    # Infatuated Pokemon are always critically hit
-    return true if opponent.effects[PBEffects::Attract]>=0
+    return true if opponent.effects[PBEffects::Attract]>=0 || opponent.effects[PBEffects::Blinded]>0 #pk code
     return true if @function==0xA0 # Frost Breath
     return true if @function==0x26D # Lucky Star
     return true if @function==0x202 && attacker.hp<=((attacker.totalhp)*0.5).floor
@@ -6220,6 +6216,10 @@ class PokeBattle_Move
     if attacker.status==PBStatuses::BURN && pbIsPhysical?(type) && !attacker.hasWorkingAbility(:GUTS) && !(id==PBMoves::FACADE)
       damage=(damage*0.5).round
     end
+    #pk code
+    if attacker.status==PBStatuses::FROZEN && pbIsSpecial?(type)
+      damage=(damage*0.5).round
+    end
   # Crush
     if opponent.status==PBStatuses::CRUSHED
     if opponent.damagestate.critical
@@ -6455,6 +6455,25 @@ class PokeBattle_Move
     damage=(damage*finaldamagemult*1.0/0x1000).round
     opponent.damagestate.calcdamage=damage
     return damage
+  end
+
+  #pk code
+  unless method_defined?(:azure_move_compat_pbCalcDamage)
+    alias azure_move_compat_pbCalcDamage pbCalcDamage
+    def pbCalcDamage(attacker,opponent,options=0)
+      damage=azure_move_compat_pbCalcDamage(attacker,opponent,options)
+      if damage>0 && opponent && opponent.azureGlaiveRush
+        damage*=2
+      end
+      if damage>0 && @battle.field.effects[PBEffects::VileMercy]>0
+        damage=[(damage*0.8).floor,1].max
+      end
+      if damage>0 && attacker && attacker.pbOwnSide.effects[PBEffects::PressurePlate]>0
+        damage=[(damage*1.2).round,1].max
+      end
+      opponent.damagestate.calcdamage=damage if opponent
+      return damage
+    end
   end
 
   ELEMENTAL_DAMAGE_ABILITIES={PBTypes::GRASS=>:ASCETIC, PBTypes::WATER=>:WATERLOGGED, PBTypes::FIRE=>:INCENDIARY}.freeze
@@ -6792,6 +6811,37 @@ class PokeBattle_Move
     opponent.effects[PBEffects::Assassinate]=true
     opponent.lastHPLost=damage # for Revenge/Focus Punch/Metal Burst
     opponent.lastAttacker=attacker.index # for Revenge/Metal Burst
+  end
+
+  #pk code
+  unless method_defined?(:azure_move_compat_pbOnDamageLost)
+    alias azure_move_compat_pbOnDamageLost pbOnDamageLost
+    def pbOnDamageLost(damage,attacker,opponent)
+      azure_move_compat_pbOnDamageLost(damage,attacker,opponent)
+      if damage>0 && opponent && !opponent.damagestate.substitute
+        source=opponent.pbRiteOfSpringSource
+        if source && source.effects[PBEffects::HealBlock]==0
+          pbRecoverMoveHP(source,source,[damage*3/10,1].max)
+        end
+      end
+      if damage>0 && attacker && opponent && attacker.index!=opponent.index && opponent.pokemon
+        opponent.effects[PBEffects::DamagingMoveThisTurn]=true
+        counts=@battle.instance_variable_get(:@azure_hits_taken) || {}
+        key=opponent.pokemon.object_id
+        counts[key]=[counts.fetch(key,0)+1,6].min
+        @battle.instance_variable_set(:@azure_hits_taken,counts)
+      end
+      if damage>0 && attacker && opponent && isContactMove? &&
+         !attacker.hasWorkingAbility(:LONGREACH) &&
+         !attacker.hasWorkingItem(:PROTECTIVEPADS)
+        if !attacker.isFainted? &&
+           (opponent.effects[PBEffects::MoltenStance] || opponent.effects[PBEffects::FlameWreath]>0) &&
+           attacker.pbCanBurn?(false)
+          attacker.pbBurn(opponent)
+          @battle.pbDisplay(_INTL("Contact with {1} burned {2}!",opponent.pbThis,attacker.pbThis(true)))
+        end
+      end
+    end
   end
 
   def pbMoveFailed(attacker,opponent)
