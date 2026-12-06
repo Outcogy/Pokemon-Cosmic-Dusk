@@ -6205,11 +6205,11 @@ class PokeBattle_Battler
     return true if choice[0]!=1
     if (@battle.pbOwnedByPlayer?(@index) && @battle.internalbattle) || (!@battle.pbOwnedByPlayer?(@index) && @index==@battle.battlers[2].index && isConst?(self.species,PBSpecies,:CHARIZARD) && $game_variables[246]==14)
       #### SARDINES - Disobedience - START
-      #~ if !$game_switches[1512] ### Azery
-        #~ levelLimits = [20, 25, 30, 40, 42, 50, 53, 55, 58, 62, 65, 70, 75, 80, 85, 90, 90, 95, 100]
-      #~ else
-        #~ levelLimits = [20, 25, 35, 40, 45, 50, 53, 55, 58, 62, 65, 70, 75, 80, 85, 90, 90, 95, 100]
-      #~ end
+       if !$game_switches[1512] ### Azery
+         levelLimits = [25, 35, 45, 55, 65, 75, 80, 85, 85, 90, 95, 100]
+       else
+         levelLimits = [25, 35, 45, 55, 65, 75, 80, 85, 85, 90, 95, 100]
+       end
       if $game_switches[1489] == false
        badgelevel = $game_variables[700]
       else

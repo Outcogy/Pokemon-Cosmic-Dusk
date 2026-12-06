@@ -18182,3 +18182,6604 @@ Cinccino: final switching score: -1166
 [The foe Guinevere lost 2 HP, now has 322 HP]
 [Pikachu lost 47 HP, now has 0 HP]
 ***Round 2***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+0 - Test
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Me First]
+**Exception: no implicit conversion from nil to integer
+["PBMove:10:in `initialize'", "PBMove:48:in `new'", "PBMove:48:in `new'", "PokeBattle_MoveEffects:5594:in `pbEffect'", "PokeBattle_Battler:7155:in `block (2 levels) in pbProcessMoveAgainstTarget'", "PokeBattle_Battle:435:in `pbWithIcicleTributeMove'", "PokeBattle_Battler:7154:in `block in pbProcessMoveAgainstTarget'", "PokeBattle_Battler:7038:in `each'", "PokeBattle_Battler:7038:in `pbProcessMoveAgainstTarget'", "PokeBattle_Battler:8207:in `block (2 levels) in pbUseMove'", "PokeBattle_Battler:848:in `pbWithDracoTributeSelfDrops'", "PokeBattle_Battler:8197:in `block in pbUseMove'", "PokeBattle_Battler:8128:in `loop'", "PokeBattle_Battler:8128:in `pbUseMove'", "PokeBattle_Battler:9515:in `block in pbProcessTurn'", "PBDebug:4:in `logonerr'", "PokeBattle_Battler:9514:in `pbProcessTurn'", "PokeBattle_Battle:6344:in `pbProcessQueuedAttackTurn'", "PokeBattle_Battle:6353:in `pbResolveAttackTurns'", "PokeBattle_Battle:6299:in `pbAttackPhase'", "PokeBattle_Battle:5815:in `block (2 levels) in pbStartBattleCore'", "PBDebug:4:in `logonerr'", "PokeBattle_Battle:5814:in `block in pbStartBattleCore'", "PokeBattle_Battle:5798:in `loop'", "PokeBattle_Battle:5798:in `pbStartBattleCore'", "PokeBattle_Battle:5465:in `pbStartBattle'", "PokemonField:1183:in `block (2 levels) in pbWildBattle'", "PokemonField:712:in `block (2 levels) in pbSceneStandby'", "BitmapCache:251:in `with_battle_bitmaps'", "PokemonField:712:in `block in pbSceneStandby'", "BitmapCache:298:in `with_retained_map_bitmaps'", "PokemonField:707:in `pbSceneStandby'", "PokemonField:1182:in `block in pbWildBattle'", "PokemonField:1024:in `pbBattleAnimation'", "PokemonField:1181:in `pbWildBattle'", "PokemonField:1924:in `pbBattleOnStepTaken'", "PokemonField:1948:in `pbOnStepTaken'", "Game_Player_:582:in `update'", "Walk_Run:96:in `update'", "Autosave:31:in `block in update'", "Autosave:28:in `loop'", "Autosave:28:in `update'", "Scene_Map:82:in `block in main'", "Scene_Map:79:in `loop'", "Scene_Map:79:in `main'", "Main:103:in `mainFunctionDebug'", "Main:53:in `block in mainFunction'", "Compiler:38:in `pbCriticalCode'", "Main:53:in `mainFunction'", "Main:113:in `block in <main>'", "Main:112:in `loop'", "Main:112:in `<main>'", "Section000:211:in `eval'", "Section000:211:in `block in run_playtest'", "Section000:204:in `each'", "Section000:204:in `each_with_index'", "Section000:204:in `run_playtest'", "Section000:334:in `<main>'", "-e:in `eval'"]
+***Round 2***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Me First]
+**Exception: no implicit conversion from nil to integer
+["PBMove:10:in `initialize'", "PBMove:44:in `new'", "PBMove:44:in `new'", "PokeBattle_MoveEffects:5594:in `pbEffect'", "PokeBattle_Battler:7155:in `block (2 levels) in pbProcessMoveAgainstTarget'", "PokeBattle_Battle:435:in `pbWithIcicleTributeMove'", "PokeBattle_Battler:7154:in `block in pbProcessMoveAgainstTarget'", "PokeBattle_Battler:7038:in `each'", "PokeBattle_Battler:7038:in `pbProcessMoveAgainstTarget'", "PokeBattle_Battler:8207:in `block (2 levels) in pbUseMove'", "PokeBattle_Battler:848:in `pbWithDracoTributeSelfDrops'", "PokeBattle_Battler:8197:in `block in pbUseMove'", "PokeBattle_Battler:8128:in `loop'", "PokeBattle_Battler:8128:in `pbUseMove'", "PokeBattle_Battler:9515:in `block in pbProcessTurn'", "PBDebug:4:in `logonerr'", "PokeBattle_Battler:9514:in `pbProcessTurn'", "PokeBattle_Battle:6344:in `pbProcessQueuedAttackTurn'", "PokeBattle_Battle:6353:in `pbResolveAttackTurns'", "PokeBattle_Battle:6299:in `pbAttackPhase'", "PokeBattle_Battle:5815:in `block (2 levels) in pbStartBattleCore'", "PBDebug:4:in `logonerr'", "PokeBattle_Battle:5814:in `block in pbStartBattleCore'", "PokeBattle_Battle:5798:in `loop'", "PokeBattle_Battle:5798:in `pbStartBattleCore'", "PokeBattle_Battle:5465:in `pbStartBattle'", "PokemonField:1183:in `block (2 levels) in pbWildBattle'", "PokemonField:712:in `block (2 levels) in pbSceneStandby'", "BitmapCache:251:in `with_battle_bitmaps'", "PokemonField:712:in `block in pbSceneStandby'", "BitmapCache:298:in `with_retained_map_bitmaps'", "PokemonField:707:in `pbSceneStandby'", "PokemonField:1182:in `block in pbWildBattle'", "PokemonField:1024:in `pbBattleAnimation'", "PokemonField:1181:in `pbWildBattle'", "PokemonField:1924:in `pbBattleOnStepTaken'", "PokemonField:1948:in `pbOnStepTaken'", "Game_Player_:582:in `update'", "Walk_Run:96:in `update'", "Autosave:31:in `block in update'", "Autosave:28:in `loop'", "Autosave:28:in `update'", "Scene_Map:82:in `block in main'", "Scene_Map:79:in `loop'", "Scene_Map:79:in `main'", "Main:103:in `mainFunctionDebug'", "Main:53:in `block in mainFunction'", "Compiler:38:in `pbCriticalCode'", "Main:53:in `mainFunction'", "Main:113:in `block in <main>'", "Main:112:in `loop'", "Main:112:in `<main>'", "Section000:211:in `eval'", "Section000:211:in `block in run_playtest'", "Section000:204:in `each'", "Section000:204:in `each_with_index'", "Section000:204:in `run_playtest'", "Section000:334:in `<main>'", "-e:in `eval'"]
+***Round 2***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Me First]
+**Exception: no implicit conversion from nil to integer
+["PBMove:10:in `initialize'", "PBMove:44:in `new'", "PBMove:44:in `new'", "PokeBattle_MoveEffects:5594:in `pbEffect'", "PokeBattle_Battler:7155:in `block (2 levels) in pbProcessMoveAgainstTarget'", "PokeBattle_Battle:435:in `pbWithIcicleTributeMove'", "PokeBattle_Battler:7154:in `block in pbProcessMoveAgainstTarget'", "PokeBattle_Battler:7038:in `each'", "PokeBattle_Battler:7038:in `pbProcessMoveAgainstTarget'", "PokeBattle_Battler:8207:in `block (2 levels) in pbUseMove'", "PokeBattle_Battler:848:in `pbWithDracoTributeSelfDrops'", "PokeBattle_Battler:8197:in `block in pbUseMove'", "PokeBattle_Battler:8128:in `loop'", "PokeBattle_Battler:8128:in `pbUseMove'", "PokeBattle_Battler:9515:in `block in pbProcessTurn'", "PBDebug:4:in `logonerr'", "PokeBattle_Battler:9514:in `pbProcessTurn'", "PokeBattle_Battle:6344:in `pbProcessQueuedAttackTurn'", "PokeBattle_Battle:6353:in `pbResolveAttackTurns'", "PokeBattle_Battle:6299:in `pbAttackPhase'", "PokeBattle_Battle:5815:in `block (2 levels) in pbStartBattleCore'", "PBDebug:4:in `logonerr'", "PokeBattle_Battle:5814:in `block in pbStartBattleCore'", "PokeBattle_Battle:5798:in `loop'", "PokeBattle_Battle:5798:in `pbStartBattleCore'", "PokeBattle_Battle:5465:in `pbStartBattle'", "PokemonField:1183:in `block (2 levels) in pbWildBattle'", "PokemonField:712:in `block (2 levels) in pbSceneStandby'", "BitmapCache:251:in `with_battle_bitmaps'", "PokemonField:712:in `block in pbSceneStandby'", "BitmapCache:298:in `with_retained_map_bitmaps'", "PokemonField:707:in `pbSceneStandby'", "PokemonField:1182:in `block in pbWildBattle'", "PokemonField:1024:in `pbBattleAnimation'", "PokemonField:1181:in `pbWildBattle'", "PokemonField:1924:in `pbBattleOnStepTaken'", "PokemonField:1948:in `pbOnStepTaken'", "Game_Player_:582:in `update'", "Walk_Run:96:in `update'", "Autosave:31:in `block in update'", "Autosave:28:in `loop'", "Autosave:28:in `update'", "Scene_Map:82:in `block in main'", "Scene_Map:79:in `loop'", "Scene_Map:79:in `main'", "Main:103:in `mainFunctionDebug'", "Main:53:in `block in mainFunction'", "Compiler:38:in `pbCriticalCode'", "Main:53:in `mainFunction'", "Main:113:in `block in <main>'", "Main:112:in `loop'", "Main:112:in `<main>'", "Section000:211:in `eval'", "Section000:211:in `block in run_playtest'", "Section000:204:in `each'", "Section000:204:in `each_with_index'", "Section000:204:in `run_playtest'", "Section000:334:in `<main>'", "-e:in `eval'"]
+***Round 3***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Tackle]
+[ nigg lost 8 HP, now has 18 HP]
+[The wild Stantler lost 3 HP, now has 20 HP]
+***Round 2***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Tackle]
+[ nigg lost 8 HP, now has 10 HP]
+***Round 3***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Tackle]
+[ nigg lost 8 HP, now has 2 HP]
+***Round 4***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Tackle]
+[ q] lost 10 HP, now has 9 HP]
+***Round 5***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Tackle]
+[ q] lost 9 HP, now has 0 HP]
+***Round 6***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Caterpie: Pester=0, String Shot=0]
+[Prefer Pester]
+[ nigg lost 2 HP, now has 24 HP]
+***Round 2***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Me First]
+**Exception: no implicit conversion from nil to integer
+["PBMove:10:in `initialize'", "PBMove:44:in `new'", "PBMove:44:in `new'", "PokeBattle_MoveEffects:5594:in `pbEffect'", "PokeBattle_Battler:7155:in `block (2 levels) in pbProcessMoveAgainstTarget'", "PokeBattle_Battle:435:in `pbWithIcicleTributeMove'", "PokeBattle_Battler:7154:in `block in pbProcessMoveAgainstTarget'", "PokeBattle_Battler:7038:in `each'", "PokeBattle_Battler:7038:in `pbProcessMoveAgainstTarget'", "PokeBattle_Battler:8207:in `block (2 levels) in pbUseMove'", "PokeBattle_Battler:848:in `pbWithDracoTributeSelfDrops'", "PokeBattle_Battler:8197:in `block in pbUseMove'", "PokeBattle_Battler:8128:in `loop'", "PokeBattle_Battler:8128:in `pbUseMove'", "PokeBattle_Battler:9515:in `block in pbProcessTurn'", "PBDebug:4:in `logonerr'", "PokeBattle_Battler:9514:in `pbProcessTurn'", "PokeBattle_Battle:6344:in `pbProcessQueuedAttackTurn'", "PokeBattle_Battle:6353:in `pbResolveAttackTurns'", "PokeBattle_Battle:6299:in `pbAttackPhase'", "PokeBattle_Battle:5815:in `block (2 levels) in pbStartBattleCore'", "PBDebug:4:in `logonerr'", "PokeBattle_Battle:5814:in `block in pbStartBattleCore'", "PokeBattle_Battle:5798:in `loop'", "PokeBattle_Battle:5798:in `pbStartBattleCore'", "PokeBattle_Battle:5465:in `pbStartBattle'", "PokemonField:1183:in `block (2 levels) in pbWildBattle'", "PokemonField:712:in `block (2 levels) in pbSceneStandby'", "BitmapCache:251:in `with_battle_bitmaps'", "PokemonField:712:in `block in pbSceneStandby'", "BitmapCache:298:in `with_retained_map_bitmaps'", "PokemonField:707:in `pbSceneStandby'", "PokemonField:1182:in `block in pbWildBattle'", "PokemonField:1024:in `pbBattleAnimation'", "PokemonField:1181:in `pbWildBattle'", "PokemonField:1924:in `pbBattleOnStepTaken'", "PokemonField:1948:in `pbOnStepTaken'", "Game_Player_:582:in `update'", "Walk_Run:96:in `update'", "Autosave:31:in `block in update'", "Autosave:28:in `loop'", "Autosave:28:in `update'", "Scene_Map:82:in `block in main'", "Scene_Map:79:in `loop'", "Scene_Map:79:in `main'", "Main:103:in `mainFunctionDebug'", "Main:53:in `block in mainFunction'", "Compiler:38:in `pbCriticalCode'", "Main:53:in `mainFunction'", "Main:113:in `block in <main>'", "Main:112:in `loop'", "Main:112:in `<main>'", "Section000:211:in `eval'", "Section000:211:in `block in run_playtest'", "Section000:204:in `each'", "Section000:204:in `each_with_index'", "Section000:204:in `run_playtest'", "Section000:334:in `<main>'", "-e:in `eval'"]
+***Round 2***
+[The wild Stantler: Me First=0, Tackle=0, Leer=0]
+[Prefer Leer]
+***Round 3***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 26
+Tackle: final score: 26
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 26
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 6
+Priority Check End
+: final score: 26
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 26
+Rattata: final switching score: -133
+26 > -133, will not switch
+ 
+[The foe Rattata: Tackle=26, Tail Whip=17, Quick Attack=26]
+[Prefer Tackle]
+[ nigg lost 7 HP, now has 19 HP]
+[The foe Rattata lost 6 HP, now has 13 HP]
+***Round 2***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 36
+Tackle: final score: 36
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 36
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 6
+Priority Check End
+: final score: 36
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 36
+Rattata: final switching score: -125
+36 > -125, will not switch
+ 
+[The foe Rattata: Tackle=36, Tail Whip=17, Quick Attack=36]
+[Prefer Tackle]
+[ nigg lost 7 HP, now has 12 HP]
+[The foe Rattata lost 6 HP, now has 7 HP]
+***Round 3***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 58
+Tackle: final score: 58
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 58
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 6
+Priority Check End
+: final score: 58
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 58
+Rattata: final switching score: -116
+58 > -116, will not switch
+ 
+[The foe Rattata: Tackle=58, Tail Whip=17, Quick Attack=58]
+[Prefer Tackle]
+[ nigg lost 7 HP, now has 5 HP]
+[The foe Rattata lost 6 HP, now has 1 HP]
+***Round 4***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 110
+Tackle: final score: 110
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 3
+ 
+Quick Attack: initial score: 110
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 6
+Priority Check End
+: final score: 47
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (-50)
+Rattata: initial switchscore: -50
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 276
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 110
+Rattata: final switching score: -263
+110 > -263, will not switch
+ 
+[The foe Rattata: Tackle=110, Tail Whip=3, Quick Attack=47]
+[Prefer Tackle]
+[ nigg lost 5 HP, now has 0 HP]
+***Round 5***
+Player Pokemon Cosmog is faster than Rattata.
+Tackle: initial score: 25
+Tackle: final score: 25
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 25
+Priority Check Begin
+Speed tie. Speeds are equal.
+Expected damage taken: 0
+Priority Check End
+: final score: 25
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (-50)
+Rattata: initial switchscore: -50
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 25
+Rattata: final switching score: -125
+25 > -125, will not switch
+ 
+[The foe Rattata: Tackle=25, Tail Whip=17, Quick Attack=25]
+[Prefer Tackle]
+[ Cosmog lost 7 HP, now has 20 HP]
+***Round 6***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Power Trip]
+[ Strawberry lost 2 HP, now has 24 HP]
+[The wild Rookidee lost 6 HP, now has 13 HP]
+***Round 2***
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Leer]
+[The wild Rookidee lost 6 HP, now has 7 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Leer]
+***Round 4***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Peck]
+[ Strawberry lost 5 HP, now has 19 HP]
+***Round 5***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Peck]
+[ Strawberry lost 5 HP, now has 14 HP]
+***Round 6***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Peck]
+[ Strawberry lost 5 HP, now has 9 HP]
+***Round 7***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Power Trip]
+[ Strawberry lost 1 HP, now has 8 HP]
+***Round 8***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Aipom: Scratch=0, Tail Whip=0, Astonish=0]
+[Prefer Tail Whip]
+[The wild Aipom lost 7 HP, now has 9 HP]
+***Round 2***
+[The wild Aipom: Scratch=0, Tail Whip=0, Astonish=0]
+[Prefer Astonish]
+[The wild Aipom lost 7 HP, now has 2 HP]
+[nigg lost 4 HP, now has 22 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Scratch]
+[The wild Sentret lost 6 HP, now has 13 HP]
+[nigg lost 5 HP, now has 21 HP]
+***Round 2***
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Growl]
+[The wild Sentret lost 6 HP, now has 7 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Defense Curl]
+***Round 4***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Foresight]
+***Round 5***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Foresight]
+***Round 6***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Scratch]
+[nigg lost 5 HP, now has 16 HP]
+***Round 7***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Growl]
+***Round 8***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Foresight]
+***Round 9***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Defense Curl]
+***Round 10***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Defense Curl]
+***Round 11***
+[The wild Sentret: Scratch=0, Foresight=0, Growl=0, Defense Curl=0]
+[Prefer Foresight]
+[The wild Sentret lost 3 HP, now has 4 HP]
+***Round 12***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 26
+Tackle: final score: 26
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 26
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 5
+Priority Check End
+: final score: 26
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 26
+Rattata: final switching score: -133
+26 > -133, will not switch
+ 
+[The foe Rattata: Tackle=26, Tail Whip=17, Quick Attack=26]
+[Prefer Tackle]
+[nigg lost 7 HP, now has 19 HP]
+[The foe Rattata lost 5 HP, now has 14 HP]
+***Round 2***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 36
+Tackle: final score: 36
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 36
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 5
+Priority Check End
+: final score: 36
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 36
+Rattata: final switching score: -125
+36 > -125, will not switch
+ 
+[The foe Rattata: Tackle=36, Tail Whip=17, Quick Attack=36]
+[Prefer Tackle]
+[nigg lost 7 HP, now has 12 HP]
+[The foe Rattata lost 5 HP, now has 9 HP]
+***Round 3***
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 58
+Tackle: final score: 58
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 58
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 5
+Priority Check End
+: final score: 58
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 58
+Rattata: final switching score: -116
+58 > -116, will not switch
+ 
+[The foe Rattata: Tackle=58, Tail Whip=17, Quick Attack=58]
+[Prefer Tackle]
+[nigg lost 7 HP, now has 5 HP]
+[The foe Rattata lost 5 HP, now has 4 HP]
+***Round 4***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+AI Pokemon Rattata is faster than nigg.
+Tackle: initial score: 110
+Tackle: final score: 110
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 3
+ 
+Quick Attack: initial score: 110
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 5
+Priority Check End
+: final score: 47
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (-50)
+Rattata: initial switchscore: -50
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 16
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 110
+Rattata: final switching score: -133
+110 > -133, will not switch
+ 
+[The foe Rattata: Tackle=110, Tail Whip=3, Quick Attack=47]
+[Prefer Tackle]
+[nigg lost 5 HP, now has 0 HP]
+***Round 5***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 0 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 0 balls]
+[pbItemMenu user selected choice=0, total_items=0]
+[Choice is cancel or invalid (0), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+AI Pokemon Rattata is faster than idk.
+Tackle: initial score: 42
+Tackle: final score: 42
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Quick Attack: initial score: 42
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 7
+Priority Check End
+Defense Curl: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (-50)
+Rattata: initial switchscore: -50
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 42
+Rattata: final switching score: -125
+42 > -125, will not switch
+ 
+[The foe Rattata: Tackle=42, Tail Whip=17, Quick Attack=0]
+[Prefer Tackle]
+[idk lost 8 HP, now has 11 HP]
+[The foe Rattata lost 4 HP, now has 0 HP]
+***Round 6***
+AI Pokemon Skwovet is faster than idk.
+Tackle: initial score: 63
+Tackle: final score: 63
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Bite: initial score: 54
+Bite: final score: 54
+ 
+[The foe Skwovet: Tackle=63, Tail Whip=17, Bite=54]
+[Prefer Tackle]
+[idk lost 7 HP, now has 4 HP]
+***Round 7***
+AI Pokemon Skwovet is faster than idk.
+Tackle: initial score: 110
+Tackle: final score: 110
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 10
+ 
+Bite: initial score: 100
+Bite: final score: 100
+ 
+[The foe Skwovet: Tackle=110, Tail Whip=10, Bite=100]
+[Prefer Tackle]
+[idk lost 4 HP, now has 0 HP]
+***Round 8***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 18
+Tackle: final score: 18
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Bite: initial score: 33
+Bite: final score: 36
+ 
+[The foe Skwovet: Tackle=18, Tail Whip=17, Bite=36]
+[Prefer Bite]
+[Cosmog lost 11 HP, now has 16 HP]
+***Round 9***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 43
+Tackle: final score: 43
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Bite: initial score: 68
+Bite: final score: 68
+ 
+[The foe Skwovet: Tackle=43, Tail Whip=17, Bite=68]
+[Prefer Bite]
+[Cosmog lost 16 HP, now has 0 HP]
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+AI Pokemon Rattata is faster than idk.
+Tackle: initial score: 26
+Tackle: final score: 26
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 26
+Rattata: final switching score: -133
+26 > -133, will not switch
+ 
+[The foe Rattata: Tackle=26, Tail Whip=17]
+[Prefer Tackle]
+[ idk lost 7 HP, now has 12 HP]
+[The foe Rattata lost 13 HP, now has 2 HP]
+***Round 2***
+AI Pokemon Rattata is faster than idk.
+Tackle: initial score: 41
+Tackle: final score: 41
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (-50)
+Rattata: initial switchscore: -50
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 180
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 41
+Rattata: final switching score: -215
+41 > -215, will not switch
+ 
+[The foe Rattata: Tackle=41, Tail Whip=17]
+[Prefer Tackle]
+[ idk lost 7 HP, now has 5 HP]
+[The foe Rattata lost 2 HP, now has 0 HP]
+***Round 3***
+AI Pokemon Skwovet is faster than idk.
+Tackle: initial score: 100
+Tackle: final score: 100
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 3
+ 
+[The foe Skwovet: Tackle=100, Tail Whip=3]
+[Prefer Tackle]
+[ nigg lost 5 HP, now has 21 HP]
+***Round 4***
+Player Pokemon nigg is faster than Skwovet.
+Tackle: initial score: 23
+Tackle: final score: 23
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=23, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 15 HP]
+[ nigg lost 5 HP, now has 16 HP]
+***Round 5***
+Player Pokemon nigg is faster than Skwovet.
+Tackle: initial score: 31
+Tackle: final score: 31
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=31, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 10 HP]
+[ nigg lost 5 HP, now has 11 HP]
+***Round 6***
+Player Pokemon nigg is faster than Skwovet.
+Tackle: initial score: 45
+Tackle: final score: 45
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=45, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 5 HP]
+[ nigg lost 5 HP, now has 6 HP]
+***Round 7***
+Player Pokemon nigg is faster than Skwovet.
+Tackle: initial score: 83
+Tackle: final score: 83
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=83, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 0 HP]
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+AI Pokemon Tatsugiri is faster than idk.
+Water Gun: initial score: 110
+Water Gun: final score: 110
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 110
+Tatsugiri: final switching score: -33
+110 > -33, will not switch
+ 
+[The foe Tatsugiri: Water Gun=110, Splash=0]
+[Prefer Water Gun]
+[ idk lost 7 HP, now has 0 HP]
+***Round 2***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 0 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 0 balls]
+[pbItemMenu user selected choice=0, total_items=0]
+[Choice is cancel or invalid (0), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+AI Pokemon Tatsugiri is faster than idk.
+Water Gun: initial score: 23
+Water Gun: final score: 23
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 23
+Tatsugiri: final switching score: -33
+23 > -33, will not switch
+ 
+[The foe Tatsugiri: Water Gun=23, Splash=0]
+[Prefer Water Gun]
+[ idk lost 5 HP, now has 16 HP]
+[The foe Tatsugiri lost 8 HP, now has 10 HP]
+***Round 2***
+AI Pokemon Tatsugiri is faster than idk.
+Water Gun: initial score: 31
+Water Gun: final score: 31
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 31
+Tatsugiri: final switching score: -25
+31 > -25, will not switch
+ 
+[The foe Tatsugiri: Water Gun=31, Splash=0]
+[Prefer Water Gun]
+[ idk lost 5 HP, now has 11 HP]
+[The foe Tatsugiri lost 8 HP, now has 2 HP]
+***Round 3***
+AI Pokemon Tatsugiri is faster than idk.
+Water Gun: initial score: 45
+Water Gun: final score: 45
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (-50)
+Tatsugiri: initial switchscore: -50
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 45
+Tatsugiri: final switching score: -41
+45 > -41, will not switch
+ 
+[The foe Tatsugiri: Water Gun=45, Splash=0]
+[Prefer Water Gun]
+[ idk lost 5 HP, now has 6 HP]
+[The foe Tatsugiri lost 2 HP, now has 0 HP]
+Scoring for Tatsugiri switching to: Tatsugiri
+Score: -10000000
+Not switching to self.
+Scoring for Tatsugiri switching to: Feebas
+Offensive: -80
+Defensive: -5
+Roles: -5
+Weather: -5
+Moves: -5
+Abilities: -5
+Items: -5
+Fields: -5
+Score: -5
+ 
+Scoring for Tatsugiri switching to: Magikarp
+Offensive: -80
+Defensive: -5
+Roles: -5
+Weather: -5
+Moves: -5
+Abilities: -5
+Items: -5
+Fields: -5
+Score: -5
+ 
+Scoring for Tatsugiri switching to: Wishiwashi
+Offensive: 3
+Defensive: 78
+Roles: 78
+Weather: 78
+Moves: 78
+Abilities: 78
+Items: 78
+Fields: 78
+Score: 78
+ 
+***Round 4***
+Player Pokemon idk is faster than Wishiwashi.
+Water Gun: initial score: 57
+Water Gun: final score: 57
+ 
+Growl: initial score: 10
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Wishiwashi: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Wishiwashi: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Wishiwashi: highest move score: 57
+Wishiwashi: final switching score: -33
+57 > -33, will not switch
+ 
+[The foe Wishiwashi: Water Gun=57, Growl=15]
+[Prefer Water Gun]
+[The foe Wishiwashi lost 10 HP, now has 6 HP]
+[ idk lost 4 HP, now has 3 HP]
+***Round 5***
+Player Pokemon idk is faster than Wishiwashi.
+Water Gun: initial score: 110
+Water Gun: final score: 110
+ 
+Growl: initial score: 10
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Wishiwashi: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Wishiwashi: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Wishiwashi: highest move score: 110
+Wishiwashi: final switching score: -25
+110 > -25, will not switch
+ 
+[The foe Wishiwashi: Water Gun=110, Growl=15]
+[Prefer Water Gun]
+[The foe Wishiwashi lost 6 HP, now has 0 HP]
+Scoring for Wishiwashi switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Wishiwashi switching to: Feebas
+Offensive: -80
+Defensive: -5
+Roles: -5
+Weather: -5
+Moves: -5
+Abilities: -5
+Items: -5
+Fields: -5
+Score: -5
+ 
+Scoring for Wishiwashi switching to: Magikarp
+Offensive: -80
+Defensive: -5
+Roles: -5
+Weather: -5
+Moves: -5
+Abilities: -5
+Items: -5
+Fields: -5
+Score: -5
+ 
+Scoring for Wishiwashi switching to: Wishiwashi
+Score: -10000000
+Not switching to self.
+***Round 6***
+AI Pokemon Feebas is faster than idk.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Feebas: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -33
+0 > -33, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+***Round 7***
+Player Pokemon Cosmog is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Feebas: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -25
+0 > -25, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+***Round 8***
+Player Pokemon Cosmog is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (7)
+Initial switchscore building: Typing (7)
+Feebas: initial switchscore: 7
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -12
+0 > -12, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+***Round 9***
+Player Pokemon nigg is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (7)
+Initial switchscore building: Typing (7)
+Feebas: initial switchscore: 7
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 16
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -4
+0 > -4, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+[The foe Feebas lost 4 HP, now has 11 HP]
+***Round 10***
+Player Pokemon nigg is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (7)
+Initial switchscore building: Typing (7)
+Feebas: initial switchscore: 7
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: 3
+0 < 3, will switch
+ 
+Scoring for Feebas switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Feebas switching to: Feebas
+Offensive: -280
+Defensive: -480
+Roles: -480
+Weather: -480
+Moves: -480
+Abilities: -480
+Items: -480
+Fields: -480
+Score: -480
+ 
+Scoring for Feebas switching to: Magikarp
+Offensive: -280
+Defensive: -280
+Roles: -280
+Weather: -280
+Moves: -280
+Abilities: -280
+Items: -280
+Fields: -280
+Score: -280
+ 
+Scoring for Feebas switching to: Wishiwashi
+Score: -10000000
+ 
+Backing out of switching.
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+[The foe Feebas lost 4 HP, now has 7 HP]
+***Round 11***
+Player Pokemon nigg is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (7)
+Initial switchscore building: Typing (7)
+Feebas: initial switchscore: 7
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: 3
+0 < 3, will switch
+ 
+Scoring for Feebas switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Feebas switching to: Feebas
+Offensive: -280
+Defensive: -830
+Roles: -830
+Weather: -830
+Moves: -830
+Abilities: -830
+Items: -830
+Fields: -830
+Score: -830
+ 
+Scoring for Feebas switching to: Magikarp
+Offensive: -280
+Defensive: -280
+Roles: -280
+Weather: -280
+Moves: -280
+Abilities: -280
+Items: -280
+Fields: -280
+Score: -280
+ 
+Scoring for Feebas switching to: Wishiwashi
+Score: -10000000
+ 
+Backing out of switching.
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+[The foe Feebas lost 7 HP, now has 0 HP]
+Scoring for Feebas switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Feebas switching to: Feebas
+Score: -10000000
+Not switching to self.
+Scoring for Feebas switching to: Magikarp
+Offensive: -280
+Defensive: -130
+Roles: -130
+Weather: -130
+Moves: -130
+Abilities: -130
+Items: -130
+Fields: -130
+Score: -130
+ 
+Scoring for Feebas switching to: Wishiwashi
+Score: -10000000
+ 
+***Round 12***
+Player Pokemon nigg is faster than Magikarp.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+[The foe Magikarp: Splash=0]
+[Prefer Splash]
+[The foe Magikarp lost 6 HP, now has 9 HP]
+***Round 13***
+Player Pokemon nigg is faster than Magikarp.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+[The foe Magikarp: Splash=0]
+[Prefer Splash]
+[The foe Magikarp lost 3 HP, now has 6 HP]
+***Round 14***
+Player Pokemon nigg is faster than Magikarp.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+[The foe Magikarp: Splash=0]
+[Prefer Splash]
+[The foe Magikarp lost 6 HP, now has 0 HP]
+==============================
+Battle Start!
+9 - Tommy
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Leer]
+[The wild Rookidee lost 13 HP, now has 6 HP]
+***Round 2***
+[The wild Rookidee: Peck=0, Leer=0, Power Trip=0]
+[Prefer Power Trip]
+[nigg lost 1 HP, now has 39 HP]
+[The wild Rookidee lost 6 HP, now has 0 HP]
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+Player Pokemon nigg is faster than Rattata.
+Tackle: initial score: 3
+Tackle: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -133
+17 > -133, will not switch
+ 
+[The foe Rattata: Tackle=3, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Rattata lost 15 HP, now has 0 HP]
+***Round 2***
+Player Pokemon nigg is faster than Skwovet.
+Tackle: initial score: 3
+Tackle: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=3, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Skwovet lost 20 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Lotad: Astonish=0, Growl=0]
+[Prefer Growl]
+[The wild Lotad lost 16 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=1, total_items=1]
+[Choice is cancel or invalid (1), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 2 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 2 balls]
+[pbItemMenu user selected choice=0, total_items=2]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Skwovet: Tackle=0, Tail Whip=0]
+[Prefer Tail Whip]
+***Round 2***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 2 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 2 balls]
+[pbItemMenu user selected choice=0, total_items=2]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Skwovet: Tackle=0, Tail Whip=0]
+[Prefer Tackle]
+[nigg lost 2 HP, now has 59 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 2 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 2 balls]
+[pbItemMenu user selected choice=2, total_items=2]
+[Choice is cancel or invalid (2), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+[The wild Skwovet: Tackle=0, Tail Whip=0]
+[Prefer Tackle]
+[nigg lost 2 HP, now has 57 HP]
+***Round 4***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 2 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 2 balls]
+[pbItemMenu user selected choice=0, total_items=2]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Skwovet: Tackle=0, Tail Whip=0]
+[Prefer Tail Whip]
+***Round 2***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 2 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 2 balls]
+[pbItemMenu user selected choice=1, total_items=2]
+[User selected item choice=1, item=266 (Great Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=266, retindex=0]
+[pbItemMenu exited loop, ret=266, retindex=0]
+[pbItemMenu returning ret=266, retindex=0]
+[Item name: Great Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=266, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 266, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=266]
+[Registering choice for Pokemon 0]
+[The wild Jangmo-o: Tackle=0, Leer=0]
+[Prefer Leer]
+***Round 2***
+[The wild Jangmo-o: Tackle=0, Leer=0]
+[Prefer Tackle]
+[ nigg lost 2 HP, now has 55 HP]
+[The wild Jangmo-o lost 1 HP, now has 19 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 2 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 2 balls]
+[pbItemMenu user selected choice=1, total_items=2]
+[User selected item choice=1, item=266 (Great Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=266, retindex=0]
+[pbItemMenu exited loop, ret=266, retindex=0]
+[pbItemMenu returning ret=266, retindex=0]
+[Item name: Great Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=266, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 266, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=266]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[nigg lost 1 HP, now has 60 HP]
+[The wild Jangmo-o lost 1 HP, now has 15 HP]
+***Round 2***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+Player Pokemon JING is faster than Tatsugiri.
+Water Gun: initial score: 3
+Water Gun: final score: 3
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 3
+Tatsugiri: final switching score: -13
+3 > -13, will not switch
+ 
+[The foe Tatsugiri: Water Gun=3, Splash=0]
+[Prefer Water Gun]
+[JING lost 2 HP, now has 59 HP]
+[The foe Tatsugiri lost 20 HP, now has 0 HP]
+Scoring for Tatsugiri switching to: Tatsugiri
+Score: -10000000
+Not switching to self.
+Scoring for Tatsugiri switching to: Feebas
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Tatsugiri switching to: Magikarp
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Tatsugiri switching to: Wishiwashi
+Offensive: 0
+Defensive: -299
+Roles: -299
+Weather: -299
+Moves: -299
+Abilities: -299
+Items: -299
+Fields: -299
+Score: -299
+ 
+***Round 2***
+Player Pokemon JING is faster than Wishiwashi.
+Water Gun: initial score: 1
+Water Gun: final score: 1
+ 
+Growl: initial score: 10
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Wishiwashi: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Wishiwashi: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Wishiwashi: highest move score: 15
+Wishiwashi: final switching score: -33
+15 > -33, will not switch
+ 
+[The foe Wishiwashi: Water Gun=1, Growl=15]
+[Prefer Growl]
+[The foe Wishiwashi lost 18 HP, now has 0 HP]
+Scoring for Wishiwashi switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Wishiwashi switching to: Feebas
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Wishiwashi switching to: Magikarp
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Wishiwashi switching to: Wishiwashi
+Score: -10000000
+Not switching to self.
+***Round 3***
+Player Pokemon JING is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Feebas: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -33
+0 > -33, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+[The foe Feebas lost 16 HP, now has 0 HP]
+Scoring for Feebas switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Feebas switching to: Feebas
+Score: -10000000
+Not switching to self.
+Scoring for Feebas switching to: Magikarp
+Offensive: -280
+Defensive: -580
+Roles: -580
+Weather: -580
+Moves: -580
+Abilities: -580
+Items: -580
+Fields: -580
+Score: -580
+ 
+Scoring for Feebas switching to: Wishiwashi
+Score: -10000000
+ 
+***Round 4***
+Player Pokemon JING is faster than Magikarp.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+[The foe Magikarp: Splash=0]
+[Prefer Splash]
+[The foe Magikarp lost 16 HP, now has 0 HP]
+==============================
+Battle Start!
+9 - Tommy
+==============================
+***Round 1***
+Player Pokemon JING is faster than Nymble.
+Tackle: initial score: 1
+Tackle: final score: 1
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Struggle Bug: initial score: 6
+Struggle Bug: final score: 6
+ 
+[The foe Nymble: Tackle=1, Leer=11, Struggle Bug=6]
+[Prefer Leer]
+[The foe Nymble lost 19 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Vine Whip]
+[nigg lost 8 HP, now has 53 HP]
+***Round 2***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Growl]
+[The wild Chespin lost 1 HP, now has 24 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Vine Whip]
+[nigg lost 8 HP, now has 53 HP]
+***Round 2***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Growl]
+***Round 3***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Vine Whip]
+[nigg lost 8 HP, now has 45 HP]
+[The wild Chespin lost 1 HP, now has 24 HP]
+***Round 4***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Growl]
+***Round 2***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=1, total_items=1]
+[Choice is cancel or invalid (1), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Vine Whip]
+[nigg lost 8 HP, now has 53 HP]
+[The wild Chespin lost 1 HP, now has 24 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+Player Pokemon JING is faster than Tatsugiri.
+Water Gun: initial score: 3
+Water Gun: final score: 3
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 3
+Tatsugiri: final switching score: -13
+3 > -13, will not switch
+ 
+[The foe Tatsugiri: Water Gun=3, Splash=0]
+[Prefer Water Gun]
+[JING lost 2 HP, now has 59 HP]
+[The foe Tatsugiri lost 20 HP, now has 0 HP]
+Scoring for Tatsugiri switching to: Tatsugiri
+Score: -10000000
+Not switching to self.
+Scoring for Tatsugiri switching to: Feebas
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Tatsugiri switching to: Magikarp
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Tatsugiri switching to: Wishiwashi
+Offensive: 0
+Defensive: -299
+Roles: -299
+Weather: -299
+Moves: -299
+Abilities: -299
+Items: -299
+Fields: -299
+Score: -299
+ 
+***Round 2***
+Player Pokemon JING is faster than Wishiwashi.
+Water Gun: initial score: 1
+Water Gun: final score: 1
+ 
+Growl: initial score: 10
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Wishiwashi: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Wishiwashi: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Wishiwashi: highest move score: 15
+Wishiwashi: final switching score: -33
+15 > -33, will not switch
+ 
+[The foe Wishiwashi: Water Gun=1, Growl=15]
+[Prefer Growl]
+[The foe Wishiwashi lost 18 HP, now has 0 HP]
+Scoring for Wishiwashi switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Wishiwashi switching to: Feebas
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Wishiwashi switching to: Magikarp
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Wishiwashi switching to: Wishiwashi
+Score: -10000000
+Not switching to self.
+***Round 3***
+Player Pokemon JING is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Feebas: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -33
+0 > -33, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+[The foe Feebas lost 16 HP, now has 0 HP]
+Scoring for Feebas switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Feebas switching to: Feebas
+Score: -10000000
+Not switching to self.
+Scoring for Feebas switching to: Magikarp
+Offensive: -280
+Defensive: -580
+Roles: -580
+Weather: -580
+Moves: -580
+Abilities: -580
+Items: -580
+Fields: -580
+Score: -580
+ 
+Scoring for Feebas switching to: Wishiwashi
+Score: -10000000
+ 
+***Round 4***
+Player Pokemon JING is faster than Magikarp.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+[The foe Magikarp: Splash=0]
+[Prefer Splash]
+[The foe Magikarp lost 16 HP, now has 0 HP]
+==============================
+Battle Start!
+9 - Tommy
+==============================
+***Round 1***
+Player Pokemon JING is faster than Nymble.
+Tackle: initial score: 1
+Tackle: final score: 1
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Struggle Bug: initial score: 6
+Struggle Bug: final score: 6
+ 
+[The foe Nymble: Tackle=1, Leer=11, Struggle Bug=6]
+[Prefer Leer]
+[The foe Nymble lost 19 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+Player Pokemon JING is faster than Tatsugiri.
+Water Gun: initial score: 4
+Water Gun: final score: 4
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 4
+Tatsugiri: final switching score: -13
+4 > -13, will not switch
+ 
+[The foe Tatsugiri: Water Gun=4, Splash=0]
+[Prefer Water Gun]
+[JING lost 3 HP, now has 58 HP]
+[The foe Tatsugiri lost 20 HP, now has 0 HP]
+Scoring for Tatsugiri switching to: Tatsugiri
+Score: -10000000
+Not switching to self.
+Scoring for Tatsugiri switching to: Feebas
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Tatsugiri switching to: Magikarp
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Tatsugiri switching to: Wishiwashi
+Offensive: 1
+Defensive: -298
+Roles: -298
+Weather: -298
+Moves: -298
+Abilities: -298
+Items: -298
+Fields: -298
+Score: -298
+ 
+***Round 2***
+Player Pokemon JING is faster than Wishiwashi.
+Water Gun: initial score: 3
+Water Gun: final score: 3
+ 
+Growl: initial score: 10
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Wishiwashi: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Wishiwashi: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Wishiwashi: highest move score: 15
+Wishiwashi: final switching score: -33
+15 > -33, will not switch
+ 
+[The foe Wishiwashi: Water Gun=3, Growl=15]
+[Prefer Growl]
+[The foe Wishiwashi lost 18 HP, now has 0 HP]
+Scoring for Wishiwashi switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Wishiwashi switching to: Feebas
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Wishiwashi switching to: Magikarp
+Offensive: -80
+Defensive: -380
+Roles: -380
+Weather: -380
+Moves: -380
+Abilities: -380
+Items: -380
+Fields: -380
+Score: -380
+ 
+Scoring for Wishiwashi switching to: Wishiwashi
+Score: -10000000
+Not switching to self.
+***Round 3***
+Player Pokemon JING is faster than Feebas.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Feebas: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Feebas: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Feebas: highest move score: 0
+Feebas: final switching score: -33
+0 > -33, will not switch
+ 
+[The foe Feebas: Splash=0]
+[Prefer Splash]
+[The foe Feebas lost 16 HP, now has 0 HP]
+Scoring for Feebas switching to: Tatsugiri
+Score: -10000000
+ 
+Scoring for Feebas switching to: Feebas
+Score: -10000000
+Not switching to self.
+Scoring for Feebas switching to: Magikarp
+Offensive: -280
+Defensive: -580
+Roles: -580
+Weather: -580
+Moves: -580
+Abilities: -580
+Items: -580
+Fields: -580
+Score: -580
+ 
+Scoring for Feebas switching to: Wishiwashi
+Score: -10000000
+ 
+***Round 4***
+Player Pokemon JING is faster than Magikarp.
+Splash: initial score: 5
+Splash: final score: 0
+ 
+[The foe Magikarp: Splash=0]
+[Prefer Splash]
+[The foe Magikarp lost 16 HP, now has 0 HP]
+==============================
+Battle Start!
+9 - Tommy
+==============================
+***Round 1***
+Player Pokemon JING is faster than Nymble.
+Tackle: initial score: 1
+Tackle: final score: 1
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Struggle Bug: initial score: 6
+Struggle Bug: final score: 6
+ 
+[The foe Nymble: Tackle=1, Leer=11, Struggle Bug=6]
+[Prefer Leer]
+[The foe Nymble lost 19 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=1, total_items=1]
+[Choice is cancel or invalid (1), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Growl]
+***Round 2***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Growl]
+[The wild Chespin lost 1 HP, now has 20 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Vine Whip]
+[nigg lost 5 HP, now has 56 HP]
+***Round 2***
+[The wild Chespin: Growl=0, Vine Whip=0]
+[Prefer Vine Whip]
+[nigg lost 5 HP, now has 51 HP]
+[The wild Chespin lost 1 HP, now has 20 HP]
+***Round 3***
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=0, total_items=1]
+[User selected item choice=0, item=267 (Poké Ball)]
+[Item usetype=2]
+[Item is pokeball from belt, setting ret=267, retindex=0]
+[pbItemMenu exited loop, ret=267, retindex=0]
+[pbItemMenu returning ret=267, retindex=0]
+[Item name: Poké Ball, isPokeBall: true]
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[pbThrowPokeBall called with idxPokemon=0, ball=267]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Cosmog is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 17
+Astonish: final score: 17
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 62
+Expected damage taken from partner: 0
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 0
+Expected damage taken from partner: 62
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 7
+Astonish: final score: 7
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Cosmog is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 55
+Expected damage taken from partner: 0
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 0
+Expected damage taken from partner: 55
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 7
+Astonish: final score: 7
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=13.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 7
+Aipom: final switching score: -116
+7.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 7
+Not using an item.
+ 
+[The foe Aipom: Scratch=5.0, Tail Whip=6.0, Astonish=7.0, Sand Attack=0.0]
+[Prefer Astonish]
+[JING lost 4 HP, now has 57 HP]
+[Gotham Chess lost 1 HP, now has 68 HP]
+[Gotham Chess gained 1 HP, now has 69 HP]
+[JING gained 3 HP, now has 60 HP]
+***Round 2***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 2
+Move only works on first turn, but turncount = 1. Score set to 0.
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+[pbItemMenu called with index=0]
+[pbItemMenu initial: ret=0, retindex=-1]
+[pbItemMenu entering loop]
+[pbItemMenu loop iteration start, ret=0, retindex=-1]
+[Found 1 pokeballs for menu]
+[pbItemMenu showing menu with 0 belt items and 1 balls]
+[pbItemMenu user selected choice=1, total_items=1]
+[Choice is cancel or invalid (1), breaking]
+[pbItemMenu exited loop, ret=0, retindex=-1]
+[pbItemMenu returning ret=0, retindex=-1]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 34
+Aipom: final switching score: -100
+34.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 34
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -100
+6.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=6.0, Astonish=2.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 24 HP, now has 0 HP]
+[JING gained 1 HP, now has 61 HP]
+[The foe Aipom lost 3 HP, now has 28 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 50
+Defensive: 50
+Roles: 50
+Weather: 50
+Moves: 75
+Abilities: 75
+Items: 75
+Fields: 75
+Score: 75
+ 
+***Round 3***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 4
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 18
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 46
+Expected damage taken from partner: 24
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 29
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 24
+Expected damage taken from partner: 46
+Priority Check End
+Fake Out: final score: 182
+ 
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Astonish: initial score: 18
+Astonish: final score: 18
+ 
+Fury Swipes: initial score: 50
+Fury Swipes: final score: 50
+ 
+Fury Swipes: initial score: 81
+Fury Swipes: final score: 81
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Aipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 4
+Aipom: final switching score: -23
+4.0 > -23, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 4
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=4.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=18.0, Fury Swipes=76.0, Tickle=15.0]
+[Prefer Fake Out]
+[JING lost 18 HP, now has 43 HP]
+[The foe Alpha lost 46 HP, now has 21 HP]
+[JING lost 3 HP, now has 40 HP]
+[The foe Alpha gained 4 HP, now has 25 HP]
+[JING gained 3 HP, now has 43 HP]
+[The foe Aipom gained 1 HP, now has 29 HP]
+[The foe Alpha gained 4 HP, now has 29 HP]
+[The foe Aipom lost 3 HP, now has 26 HP]
+***Round 4***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 1
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 11
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 18
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 41
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Astonish: initial score: 25
+Astonish: final score: 25
+ 
+Fury Swipes: initial score: 50
+Fury Swipes: final score: 50
+ 
+Fury Swipes: initial score: 109
+Fury Swipes: final score: 109
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 2
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 2
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Aipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 2
+Aipom: final switching score: -6
+2.0 > -6, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 2
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=2.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 103
+Ambipom: final switching score: -100
+103.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -98
+Highest item score: -98
+Highest move score: 103
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=25.0, Fury Swipes=103.0, Tickle=14.0]
+[Prefer Fury Swipes]
+[JING lost 10 HP, now has 33 HP]
+[JING lost 10 HP, now has 23 HP]
+[JING lost 10 HP, now has 13 HP]
+[JING lost 10 HP, now has 3 HP]
+[JING lost 3 HP, now has 0 HP]
+[The foe Aipom lost 10 HP, now has 16 HP]
+[The foe Aipom lost 10 HP, now has 6 HP]
+[The foe Aipom lost 6 HP, now has 0 HP]
+[The foe Alpha gained 4 HP, now has 33 HP]
+[The foe Alpha gained 4 HP, now has 37 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 4
+Defensive: -195
+Roles: -195
+Weather: -195
+Moves: -170
+Abilities: -170
+Items: -170
+Fields: -170
+Score: -170
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 6
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 5***
+Player Pokemon nigg is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 8
+Astonish: final score: 8
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 8
+Astonish: Final Score after Doubles-Target Adjustment: 4
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 13
+Priority Check Begin
+Speed tie. Speeds are equal.
+Expected damage taken: 37
+Expected damage taken from partner: 95
+Speed tie, dead either way, priority doesn't KO - heavily penalize priority
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 95
+Expected damage taken from partner: 37
+Priority Check End
+Fake Out: final score: 722
+ 
+Fake Out: Final Score after Doubles-Target Adjustment: 140
+Fake Out: Final Score after Doubles-Target Adjustment: 722
+
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than nigg.
+Fake Out: initial score: 18
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 34
+Move only works on first turn, but turncount = 2. Score set to 0.
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Astonish: initial score: 21
+Astonish: final score: 21
+ 
+Fury Swipes: initial score: 50
+Fury Swipes: final score: 50
+ 
+Fury Swipes: initial score: 81
+Fury Swipes: final score: 81
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 7
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 7
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 722
+Aipom: final switching score: -116
+722.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 722
+Not using an item.
+ 
+[The foe Aipom: Astonish=8.0, Sand Attack=0.0, Fake Out=722.0, Switcheroo=1.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 76
+Ambipom: final switching score: -83
+76.0 > -83, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -98
+Highest item score: -98
+Highest move score: 76
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=21.0, Fury Swipes=76.0, Tickle=14.0]
+[Prefer Fury Swipes]
+[Gotham Chess lost 5 HP, now has 64 HP]
+[nigg lost 10 HP, now has 51 HP]
+[nigg lost 10 HP, now has 41 HP]
+[nigg lost 10 HP, now has 31 HP]
+[nigg lost 10 HP, now has 21 HP]
+[nigg lost 10 HP, now has 11 HP]
+[The foe Alpha lost 19 HP, now has 18 HP]
+[nigg gained 15 HP, now has 26 HP]
+[The foe Alpha gained 4 HP, now has 22 HP]
+[Gotham Chess gained 4 HP, now has 68 HP]
+[nigg gained 3 HP, now has 29 HP]
+[The foe Alpha gained 4 HP, now has 26 HP]
+***Round 6***
+Player Pokemon nigg is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 17
+Astonish: final score: 17
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 3
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 27
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than nigg.
+Fake Out: initial score: 14
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: initial score: 72
+Move only works on first turn, but turncount = 3. Score set to 0.
+Astonish: initial score: 8
+Astonish: final score: 8
+ 
+Astonish: initial score: 44
+Astonish: final score: 44
+ 
+Fury Swipes: initial score: 36
+Fury Swipes: final score: 36
+ 
+Fury Swipes: initial score: 109
+Fury Swipes: final score: 109
+ 
+Tickle: initial score: 15
+Tickle: final score: 15
+ 
+Tickle: initial score: 15
+Tickle: final score: 1
+ 
+Tickle: Final Score after Status-Target Adjustment: 15
+Tickle: Final Score after Status-Target Adjustment: 1
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 2
+Aipom: final switching score: -100
+2.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 2
+Not using an item.
+ 
+[The foe Aipom: Astonish=2.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 103
+Ambipom: final switching score: -66
+103.0 > -66, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -97
+Highest item score: -97
+Highest move score: 103
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=44.0, Fury Swipes=103.0, Tickle=15.0]
+[Prefer Fury Swipes]
+[nigg lost 10 HP, now has 19 HP]
+[nigg lost 10 HP, now has 9 HP]
+[nigg lost 9 HP, now has 0 HP]
+[Gotham Chess lost 2 HP, now has 66 HP]
+[The foe Alpha gained 4 HP, now has 30 HP]
+[Gotham Chess gained 3 HP, now has 69 HP]
+[The foe Alpha gained 4 HP, now has 34 HP]
+[The foe Alpha lost 8 HP, now has 26 HP]
+***Round 7***
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 17
+Astonish: final score: 17
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 17
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 14
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+
+Unaware Disrupt
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than Cosmog.
+Fake Out: initial score: 10
+Move only works on first turn, but turncount = 4. Score set to 0.
+Fake Out: initial score: 33
+Move only works on first turn, but turncount = 4. Score set to 0.
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Astonish: initial score: 44
+Astonish: final score: 44
+ 
+Fury Swipes: initial score: 28
+Fury Swipes: final score: 28
+ 
+Fury Swipes: initial score: 79
+Fury Swipes: final score: 79
+ 
+Tickle: initial score: 15
+Tickle: final score: 7
+ 
+Tickle: initial score: 15
+Tickle: final score: 7
+ 
+Tickle: Final Score after Status-Target Adjustment: 7
+Tickle: Final Score after Status-Target Adjustment: 7
+
+Unaware Disrupt
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 17
+Astonish: final score: 17
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 17
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 14
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+
+Unaware Disrupt
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than Cosmog.
+Fake Out: initial score: 10
+Move only works on first turn, but turncount = 4. Score set to 0.
+Fake Out: initial score: 33
+Move only works on first turn, but turncount = 4. Score set to 0.
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Astonish: initial score: 44
+Astonish: final score: 44
+ 
+Fury Swipes: initial score: 28
+Fury Swipes: final score: 28
+ 
+Fury Swipes: initial score: 79
+Fury Swipes: final score: 79
+ 
+Tickle: initial score: 15
+Tickle: final score: 7
+ 
+Tickle: initial score: 15
+Tickle: final score: 7
+ 
+Tickle: Final Score after Status-Target Adjustment: 7
+Tickle: Final Score after Status-Target Adjustment: 7
+
+Unaware Disrupt
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 17
+Aipom: final switching score: -83
+17.0 > -83, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 17
+Not using an item.
+ 
+[The foe Aipom: Astonish=17.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Ambipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 75
+Ambipom: final switching score: 10
+75.0 > 10, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -99
+Highest item score: -99
+Highest move score: 75
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=44.0, Fury Swipes=75.0, Tickle=8.0]
+[Prefer Fury Swipes]
+[Cosmog lost 11 HP, now has 58 HP]
+[Cosmog lost 11 HP, now has 47 HP]
+[Cosmog lost 11 HP, now has 36 HP]
+[Cosmog lost 11 HP, now has 25 HP]
+[Cosmog lost 11 HP, now has 14 HP]
+[The foe Alpha lost 26 HP, now has 0 HP]
+[Cosmog lost 12 HP, now has 2 HP]
+[Cosmog gained 4 HP, now has 6 HP]
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 18
+Defensive: 18
+Roles: 18
+Weather: 18
+Moves: 43
+Abilities: 43
+Items: 43
+Fields: 43
+Score: 43
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 13
+Defensive: 13
+Roles: 13
+Weather: 13
+Moves: 38
+Abilities: 38
+Items: 38
+Fields: 38
+Score: 38
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+***Round 8***
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 110
+Astonish: final score: 110
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 110
+Astonish: Final Score after Doubles-Target Adjustment: 1
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 110
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+Switcheroo: Final Score after Doubles-Target Adjustment: 0
+
+Unaware Disrupt
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon Cosmog is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 3
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 11
+
+Tail Whip: Final Score after Status-Target Adjustment: 11
+Tail Whip: Final Score after Status-Target Adjustment: 11
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 110
+Astonish: final score: 110
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 2
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 107
+Expected damage taken from partner: 0
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 110
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 0
+Expected damage taken from partner: 107
+Priority Check End
+Fake Out: final score: 220
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (15)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (15)
+Aipom: initial switchscore: 15
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 196
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 110
+Aipom: final switching score: -181
+110.0 > -181, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 110
+Not using an item.
+ 
+[The foe Aipom: Astonish=110.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 140
+Aipom: final switching score: -116
+140.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 140
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=11.0, Astonish=22.0, Sand Attack=0.0, Fake Out=140.0]
+[Prefer Fake Out]
+[Gotham Chess lost 2 HP, now has 67 HP]
+[Cosmog lost 6 HP, now has 0 HP]
+[Gotham Chess gained 2 HP, now has 69 HP]
+***Round 9***
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 4. Score set to 0.
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 11
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 11
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 2
+Move only works on first turn, but turncount = 1. Score set to 0.
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (15)
+Initial switchscore building: fsteak (15)
+Initial switchscore building: Specific Switches (15)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (15)
+Aipom: initial switchscore: 15
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 1
+Aipom: final switching score: -35
+1.0 > -35, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 1
+Not using an item.
+ 
+[The foe Aipom: Astonish=1.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 11
+Aipom: final switching score: -100
+11.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 11
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=11.0, Astonish=2.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 29 HP, now has 0 HP]
+[Gotham Chess lost 2 HP, now has 67 HP]
+[Gotham Chess gained 2 HP, now has 69 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 13
+Defensive: 13
+Roles: 13
+Weather: 13
+Moves: 38
+Abilities: 38
+Items: 38
+Fields: 38
+Score: 38
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 10***
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 5. Score set to 0.
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+[Not preferring status move]
+Tail Whip: final score: 10
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 10
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 2
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 113
+Opponent has no setup moves - using priority for guaranteed chip damage
+Priority Check End
+Fake Out: final score: 688
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 1
+Not using an item.
+ 
+[The foe Aipom: Astonish=1.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 688
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=10.0, Astonish=1.0, Sand Attack=0.0, Fake Out=688.0]
+[Prefer Fake Out]
+[Gotham Chess lost 2 HP, now has 67 HP]
+[Gotham Chess lost 2 HP, now has 65 HP]
+[Gotham Chess gained 4 HP, now has 69 HP]
+***Round 11***
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 6. Score set to 0.
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+[Not preferring status move]
+Tail Whip: final score: 10
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 10
+
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 2
+Move only works on first turn, but turncount = 1. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 1
+Not using an item.
+ 
+[The foe Aipom: Astonish=1.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 10
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=10.0, Astonish=1.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Tail Whip]
+[The foe Aipom lost 36 HP, now has 0 HP]
+***Round 12***
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+[Not preferring status move]
+Tail Whip: final score: 10
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 10
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=10, Astonish=2, Sand Attack=0, Fake Out=0]
+[Prefer Tail Whip]
+[The foe Aipom lost 31 HP, now has 0 HP]
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 62
+Expected damage taken from partner: 113
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 113
+Expected damage taken from partner: 62
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 2
+Scratch: final score: 2
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 182
+Aipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=34.0, Astonish=3.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -116
+6.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=3.0, Tail Whip=6.0, Astonish=3.0, Sand Attack=0.0]
+[Prefer Tail Whip]
+[JING lost 4 HP, now has 57 HP]
+[JING gained 3 HP, now has 60 HP]
+[The foe Aipom lost 3 HP, now has 28 HP]
+***Round 2***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Scratch: initial score: 5
+Scratch: final score: 5
+ 
+Scratch: initial score: 6
+Scratch: final score: 6
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Aipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 5
+Aipom: final switching score: -40
+5.0 > -40, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 5
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=5.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: -100
+6.0 > -100, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Scratch=6.0, Tail Whip=0.0, Astonish=5.0, Sand Attack=0.0]
+[Prefer Scratch]
+[The foe Aipom lost 24 HP, now has 0 HP]
+[JING lost 3 HP, now has 57 HP]
+[JING gained 3 HP, now has 60 HP]
+[The foe Aipom gained 1 HP, now has 29 HP]
+[The foe Aipom lost 3 HP, now has 26 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 30
+Defensive: 30
+Roles: 30
+Weather: 30
+Moves: 55
+Abilities: 55
+Items: 55
+Fields: 55
+Score: 55
+ 
+***Round 3***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 5
+Astonish: final score: 5
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 5
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 21
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 51
+Expected damage taken from partner: 27
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 31
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 27
+Expected damage taken from partner: 51
+Priority Check End
+Fake Out: final score: 182
+ 
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 20
+Astonish: final score: 20
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 50
+Fury Swipes: final score: 50
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (75)
+Initial switchscore building: fsteak (75)
+Initial switchscore building: Specific Switches (75)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (75)
+Aipom: initial switchscore: 75
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 5
+Aipom: final switching score: -8
+5.0 > -8, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 5
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=5.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Ambipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 182
+Ambipom: final switching score: -116
+182.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 182
+Not using an item.
+ 
+[The foe Alpha: Fake Out=182.0, Astonish=20.0, Fury Swipes=47.0, Tickle=15.0]
+[Prefer Fake Out]
+[JING lost 19 HP, now has 41 HP]
+[JING lost 3 HP, now has 38 HP]
+[The foe Aipom gained 1 HP, now has 27 HP]
+[JING gained 3 HP, now has 41 HP]
+[The foe Alpha lost 8 HP, now has 59 HP]
+[The foe Aipom lost 3 HP, now has 24 HP]
+***Round 4***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 7
+Astonish: final score: 7
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 7
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 12
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 3. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 46
+Move only works on first turn, but turncount = 1. Score set to 0.
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 29
+Astonish: final score: 29
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 73
+Fury Swipes: final score: 73
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (75)
+Initial switchscore building: fsteak (75)
+Initial switchscore building: Specific Switches (75)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (75)
+Aipom: initial switchscore: 75
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 7
+Aipom: final switching score: 8
+7.0 < 8, will switch
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -545
+Roles: -515
+Weather: -515
+Moves: -490
+Abilities: -490
+Items: -490
+Fields: -490
+Score: -490
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -520
+Roles: -520
+Weather: -520
+Moves: -495
+Abilities: -495
+Items: -495
+Fields: -495
+Score: -495
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 7
+Defensive: -518
+Roles: -518
+Weather: -518
+Moves: -493
+Abilities: -493
+Items: -493
+Fields: -493
+Score: -493
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -520
+Roles: -520
+Weather: -520
+Moves: -495
+Abilities: -495
+Items: -495
+Fields: -495
+Score: -495
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 30
+Defensive: -520
+Roles: -520
+Weather: -520
+Moves: -495
+Abilities: -495
+Items: -495
+Fields: -495
+Score: -495
+ 
+Backing out of switching.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 7
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=7.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Ambipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 100
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 69
+Ambipom: final switching score: -40
+69.0 > -40, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -99
+Highest item score: -99
+Highest move score: 69
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=29.0, Fury Swipes=69.0, Tickle=15.0]
+[Prefer Fury Swipes]
+[The foe Alpha lost 10 HP, now has 49 HP]
+[The foe Alpha lost 10 HP, now has 39 HP]
+[The foe Alpha lost 10 HP, now has 29 HP]
+[JING gained 3 HP, now has 44 HP]
+[The foe Alpha gained 4 HP, now has 33 HP]
+[The foe Aipom gained 1 HP, now has 25 HP]
+[The foe Alpha gained 4 HP, now has 37 HP]
+[The foe Alpha lost 8 HP, now has 29 HP]
+[The foe Aipom lost 3 HP, now has 22 HP]
+***Round 5***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+Tail Whip: Final Score after Doubles-Target Adjustment: 0
+
+Astonish: initial score: 6
+Astonish: final score: 6
+ 
+Astonish: initial score: 2
+Astonish: final score: 2
+ 
+Astonish: Final Score after Doubles-Target Adjustment: 6
+Astonish: Final Score after Doubles-Target Adjustment: 2
+
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+Sand Attack: Final Score after Doubles-Target Adjustment: 0
+
+Fake Out: initial score: 11
+Move only works on first turn, but turncount = 4. Score set to 0.
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 4. Score set to 0.
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+Fake Out: Final Score after Doubles-Target Adjustment: 0
+
+AI Pokemon Alpha is faster than Gotham Chess.
+AI Pokemon Alpha is faster than JING.
+Fake Out: initial score: 21
+Move only works on first turn, but turncount = 2. Score set to 0.
+Fake Out: initial score: 43
+Move only works on first turn, but turncount = 2. Score set to 0.
+Astonish: initial score: 14
+Astonish: final score: 14
+ 
+Astonish: initial score: 27
+Astonish: final score: 27
+ 
+Fury Swipes: initial score: 34
+Fury Swipes: final score: 34
+ 
+Fury Swipes: initial score: 68
+Fury Swipes: final score: 68
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: initial score: 15
+Tickle: final score: 14
+ 
+Tickle: Final Score after Status-Target Adjustment: 14
+Tickle: Final Score after Status-Target Adjustment: 14
+
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (75)
+Initial switchscore building: fsteak (75)
+Initial switchscore building: Specific Switches (75)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (75)
+Aipom: initial switchscore: 75
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 6
+Aipom: final switching score: 25
+6.0 < 25, will switch
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -545
+Roles: -515
+Weather: -515
+Moves: -490
+Abilities: -490
+Items: -490
+Fields: -490
+Score: -490
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -520
+Roles: -520
+Weather: -520
+Moves: -495
+Abilities: -495
+Items: -495
+Fields: -495
+Score: -495
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 7
+Defensive: -518
+Roles: -518
+Weather: -518
+Moves: -493
+Abilities: -493
+Items: -493
+Fields: -493
+Score: -493
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -520
+Roles: -520
+Weather: -520
+Moves: -495
+Abilities: -495
+Items: -495
+Fields: -495
+Score: -495
+ 
+Scoring for Aipom switching to: Ambipom
+Offensive: 30
+Defensive: -520
+Roles: -520
+Weather: -520
+Moves: -495
+Abilities: -495
+Items: -495
+Fields: -495
+Score: -495
+ 
+Backing out of switching.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 6
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=6.0, Sand Attack=0.0, Fake Out=1.0]
+[Prefer Astonish]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (60)
+Initial switchscore building: Healing (60)
+Initial switchscore building: fsteak (60)
+Initial switchscore building: Specific Switches (60)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (60)
+Ambipom: initial switchscore: 60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Ambipom: initial noswitchscore: 83
+ 
+{
+ 
+}
+ 
+Ambipom: highest move score: 64
+Ambipom: final switching score: -23
+64.0 > -23, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -99
+Highest item score: -99
+Highest move score: 64
+Not using an item.
+ 
+[The foe Alpha: Fake Out=1.0, Astonish=27.0, Fury Swipes=64.0, Tickle=15.0]
+[Prefer Fury Swipes]
+[JING lost 10 HP, now has 34 HP]
+[JING lost 10 HP, now has 24 HP]
+[JING lost 10 HP, now has 14 HP]
+[The foe Alpha lost 29 HP, now has 0 HP]
+[JING lost 3 HP, now has 11 HP]
+[The foe Aipom lost 22 HP, now has 0 HP]
+[JING gained 3 HP, now has 14 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 5
+Defensive: -194
+Roles: -194
+Weather: -194
+Moves: -169
+Abilities: -169
+Items: -169
+Fields: -169
+Score: -169
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Ambipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Ambipom switching to: Ambipom
+Score: -10000000
+Not switching to self.
+***Round 6***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 28
+Astonish: final score: 28
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 50
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 52
+Expected damage taken from partner: 95
+Priority Check End
+Fake Out: final score: 1447
+ 
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 95
+Expected damage taken from partner: 52
+Priority Check End
+Fake Out: final score: 794
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 21
+Astonish: final score: 21
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 113
+Expected damage taken from partner: 62
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 35
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 62
+Expected damage taken from partner: 113
+Priority Check End
+Fake Out: final score: 745
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 246
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 1447
+Aipom: final switching score: -246
+1447.0 > -246, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 1447
+Not using an item.
+ 
+[The foe Aipom: Astonish=28.0, Sand Attack=0.0, Fake Out=1447.0, Switcheroo=1.0]
+[Prefer Fake Out]
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Aipom: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Aipom: initial noswitchscore: 116
+ 
+{
+ 
+}
+ 
+Aipom: highest move score: 745
+Aipom: final switching score: -116
+745.0 > -116, will not switch
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 745
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=21.0, Sand Attack=0.0, Fake Out=745.0]
+[Prefer Fake Out]
+[The foe Aipom lost 31 HP, now has 0 HP]
+[JING gained 3 HP, now has 17 HP]
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Offensive: 3
+Defensive: -196
+Roles: -196
+Weather: -196
+Moves: -171
+Abilities: -171
+Items: -171
+Fields: -171
+Score: -171
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+ 
+Scoring for Aipom switching to: Aipom
+Score: -10000000
+Not switching to self.
+Scoring for Aipom switching to: Ambipom
+Score: -10000000
+ 
+***Round 7***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Gotham Chess is faster than Aipom.
+Astonish: initial score: 23
+Astonish: final score: 23
+ 
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 41
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 7
+Move only works on first turn, but turncount = 1. Score set to 0.
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: initial score: 25
+Switcheroo: final score: 0
+ 
+Switcheroo: Final Score after Status-Target Adjustment: 0
+Switcheroo: Final Score after Status-Target Adjustment: 0
+
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Tail Whip: Final Score after Status-Target Adjustment: 0
+Tail Whip: Final Score after Status-Target Adjustment: 0
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 23
+Astonish: final score: 23
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 107
+Expected damage taken from partner: 57
+Priority Check End
+Fake Out: final score: 140
+ 
+Fake Out: initial score: 29
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 57
+Expected damage taken from partner: 107
+Priority Check End
+Fake Out: final score: 182
+ 
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: -100
+Highest item score: -100
+Highest move score: 23
+Not using an item.
+ 
+[The foe Aipom: Astonish=23.0, Sand Attack=0.0, Fake Out=1.0, Switcheroo=1.0]
+[Prefer Astonish]
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 182
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0.0, Astonish=23.0, Sand Attack=0.0, Fake Out=182.0]
+[Prefer Fake Out]
+[JING lost 5 HP, now has 12 HP]
+[The foe Aipom lost 36 HP, now has 0 HP]
+[JING gained 3 HP, now has 15 HP]
+***Round 8***
+Player Pokemon Gotham Chess is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+ 
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 0
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 0
+
+Astonish: initial score: 4
+Astonish: final score: 4
+ 
+Astonish: initial score: 26
+Astonish: final score: 26
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Fake Out: initial score: 5
+Move only works on first turn, but turncount = 1. Score set to 0.
+Fake Out: initial score: 33
+Move only works on first turn, but turncount = 1. Score set to 0.
+Beginning AI Item use check.
+ 
+This is a HP-healing item.
+Grassy Terrain Disrupt
+Score for Super Potion: 0
+Highest item score: 0
+Highest move score: 26
+Not using an item.
+ 
+[The foe Aipom: Tail Whip=0, Astonish=26, Sand Attack=0, Fake Out=1]
+[Prefer Astonish]
+[The foe Aipom lost 29 HP, now has 0 HP]
+==============================
+Battle Start!
+25 - Aipoms
+==============================
+***Round 1***
+Player Pokemon JING is faster than Aipom.
+Player Pokemon Cosmog is faster than Aipom.
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 34
+Tail Whip: Final Score after Status-Target Adjustment: 34
+
+Astonish: initial score: 3
+Astonish: final score: 3
+ 
+Astonish: initial score: 13
+Astonish: final score: 13
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+
+Fake Out: initial score: 6
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 62
+Expected damage taken from partner: 0
+Priority Check End
+Fake Out: final score: 182
+ 
+Fake Out: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 0
+Expected damage taken from partner: 62
+Priority Check End
+Fake Out: final score: 140
+ 
+Player Pokemon Cosmog is faster than Aipom.
+Player Pokemon JING is faster than Aipom.
+ 
+ 
+Scratch: initial score: 7
+Scratch: final score: 7
+ 
+Scratch: initial score: 3
+Scratch: final score: 3
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Tail Whip: Final Score after Multi-Target Adjustment: 34
+
+Tail Whip: Final Score after Status-Target Adjustment: 6
+Tail Whip: Final Score after Status-Target Adjustment: 6
+
+Astonish: initial score: 10
+Astonish: final score: 10
+ 
+Astonish: initial score: 1
+Astonish: final score: 1
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: initial score: 5
+Sand Attack: final score: 0
+ 
+Sand Attack: Final Score after Multi-Target Adjustment: 0
+
+Sand Attack: Final Score after Status-Target Adjustment: 0
+Sand Attack: Final Score after Status-Target Adjustment: 0
+

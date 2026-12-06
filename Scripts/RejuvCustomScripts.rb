@@ -343,8 +343,8 @@ end
 
 # Exp to level limit (get full exp if doesn't touch level limit)
 def LevelLimitExpGain(pokemon, exp)
- # levelLimits = [15, 20, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 85, 90]
- # leadersDefeated = $Trainer.numbadges
+  levelLimits = [25, 35, 45, 55, 65, 75, 80, 85, 85, 90, 95, 100]
+  leadersDefeated = $Trainer.numbadges
     
   if pokemon.level>=$game_variables[700]
     return -1
@@ -642,19 +642,20 @@ def characterSwitch(character)
     $PokemonBag.pbStoreItem(PBItems::REVIVE,4)
     $PokemonBag.pbStoreItem(PBItems::MAXREVIVE,1)
   end
-=begin
-with the changes to the nightmare academy, i'm not sure this is necessary
+begin
+#with the changes to the nightmare academy, i'm not sure this is necessary
   badgearray = []
   maxlevel = 0
   for mon in $Trainer.party
     maxlevel = mon.level if maxlevel < mon.level
   end
-  badgelevels = [15, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 85, 90]
+  badgelevels = [25, 35, 45, 55, 65, 75, 80, 85, 85, 90, 95]
   for i in 0...badgelevels.length
     badgearray[i]= maxlevel > badgelevels[i] ? true : nil
   end
   $Trainer.badges = badgearray
-=end
+end
+
 end
 
 def teamSwap(trainertype,trainername,partyid=nil)

@@ -1,66 +1,48 @@
-﻿# Generated from the legacy encounter slot format.
-#-------------------------------
-[001]
-SuperRod
-    40,FEEBAS,3,6
-    40,FINNEON,3,6
-    15,TYNAMO,3,6
-    4,BUIZEL,3,6
-    1,BUIZEL,3,6
-HeadbuttLow
-    30,EXEGGCUTE,3,6
-    25,EXEGGCUTE,3,6
-    20,EXEGGCUTE,3,6
-    10,EXEGGCUTE,3,6
-    5,EXEGGCUTE,3,6
-    5,BURMY,3,6
-    4,BURMY,3,6
-    1,BURMY,3,6
-HeadbuttHigh
-    30,EXEGGCUTE,3,6
-    25,EXEGGCUTE,3,6
-    20,EXEGGCUTE,3,6
-    10,EXEGGCUTE,3,6
-    5,EXEGGCUTE,3,6
-    5,BURMY,3,6
-    4,BURMY,3,6
-    1,BURMY,3,6
-LandDay,8
-    20,SANDYGAST,3,6
-    20,WIGLETT,3,6
-    10,SANDYGAST,3,6
-    10,WIGLETT,3,6
-    10,BURMY,3,6
-    10,BURMY,3,6
-    5,SANDYGAST,3,6
-    5,BURMY,3,6
-    4,WIGLETT,3,6
-    4,BURMY,3,6
-    1,TYNAMO,3,6
-    1,TYNAMO,3,6
-LandNight,8
-    20,SANDYGAST,3,6
-    20,KRABBY,3,6
-    10,SANDYGAST,3,6
-    10,KRABBY,3,6
-    10,BURMY,3,6
-    10,BURMY,3,6
-    5,SANDYGAST,3,6
-    5,BURMY,3,6
-    4,KRABBY,3,6
-    4,BURMY,3,6
-    1,TYNAMO,3,6
-    1,TYNAMO,3,6
-WaterDay,5
-    60,BUIZEL,3,6
-    30,BUIZEL,3,6
-    5,BUIZEL,3,6
-    4,BUIZEL,3,6
-    1,BUIZEL,3,6
-WaterNight,5
-    60,FINNEON,3,6
-    30,FINNEON,3,6
-    5,FINNEON,3,6
-    4,FINNEON,3,6
-    1,FINNEON,3,6
-
+#########################
+014 # Route 1
+25,10,10
+Land
+SKWOVET,2,5
+NYMBLE,2,5
+ROOKIDEE,3,6
+AIPOM,2,5
+LOTAD,2,5
+MAREEP,2,5
+PSYDUCK,3
+SENTRET,2,5
+FOONGUS,2,5
+JANGMOO,3,6
+POOCHYENA,3,6
+JANGMOO,3,6
+#########################
+020 # Route 1 Caverns
+25,10,10
+Land
+BURMY,3,6
+DEERLING,2,5
+YUNGOOS,2,5
+WOOBAT,2,5
+DEERLING,2,5
+BURMY,3,6
+YUNGOOS,2,5
+BURMY,3,6
+WOOBAT,2,5
+GROWLITHE,3,6
+ROWLET,2,5
+BAGON,3,6
+#########################
+021 # Route 1 Caverns
+25,10,10
+Land
+BURMY,3,6
+DEERLING,2,5
+YUNGOOS,2,5
+WOOBAT,2,5
+DEERLING,2,5
+BURMY,3,6
+YUNGOOS,2,5
+BURMY,3,6
+WOOBAT,2,5
+GROWLITHE,3,6
+ROWLET,2,5
+BAGON,3,6

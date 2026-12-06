@@ -30,7 +30,6 @@ module MessageConfig
   ModernMkxpFonts = $MKXP && defined?(System) && System.respond_to?(:default_font_family=)
   MkxpFontSizes = {
     "PokemonEmerald" => 30,
-    "Power Green" => 30,
     "Power Red and Blue" => 38,
     "Power Red and Green" => 31,
     "Power Clear" => 38
@@ -140,7 +139,7 @@ module MessageConfig
   end
 
   def self.pbSetSystemFontName(value)
-    @@systemFont=MessageConfig.pbTryFonts(value,"PokemonEmerald","Arial Narrow","Arial")
+    @@systemFont=MessageConfig.pbTryFonts(value,"Arial Narrow","Arial")
   end
 
   def self.pbSetTextSpeed(value)

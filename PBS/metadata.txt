@@ -9,7 +9,7 @@ BicycleBGM = Bicycle.mid
 #-------------------------------
 [1]
 LegacyPlayerSlot = PlayerA
-TrainerType = CHILDOFLIGHT
+TrainerType = TRAINER_MALE
 WalkCharset = boy_walk
 CycleCharset = boy_bike
 SurfCharset = boy_surf
@@ -20,7 +20,7 @@ SurfFishCharset = xxx
 #-------------------------------
 [2]
 LegacyPlayerSlot = PlayerB
-TrainerType = TRAINER_AEVIS
+TrainerType = TRAINER_GIRL
 WalkCharset = girl_walk
 CycleCharset = girl_bike
 SurfCharset = girl_surf
@@ -31,7 +31,7 @@ SurfFishCharset = xxx
 #-------------------------------
 [3]
 LegacyPlayerSlot = PlayerC
-TrainerType = TRAINER_AEVIA
+TrainerType = TRAINER_NB
 WalkCharset = nb_walk
 CycleCharset = nb_bike
 SurfCharset = nb_surf

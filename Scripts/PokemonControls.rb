@@ -28,7 +28,24 @@ module Mouse
 
   # Returns the position of the mouse relative to the game window.
   def getMousePos(catch_anywhere = false)
-    return nil unless System.mouse_in_window || catch_anywhere
-    return Input.mouse_x, Input.mouse_y
+    # Check whether mouse coordinates are supported.
+    return nil unless Input.respond_to?(:mouse_x)
+    return nil unless Input.respond_to?(:mouse_y)
+
+    x = Input.mouse_x
+    y = Input.mouse_y
+
+    # Check whether the mouse is inside the game window.
+    unless catch_anywhere
+      if System.respond_to?(:mouse_in_window)
+        return nil unless System.mouse_in_window
+      else
+        # Fallback for MKXP versions without mouse_in_window.
+        return nil if x < 0 || y < 0
+        return nil if x >= Graphics.width || y >= Graphics.height
+      end
+    end
+
+    return x, y
   end
 end

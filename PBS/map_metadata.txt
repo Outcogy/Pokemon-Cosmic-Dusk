@@ -30,4 +30,33 @@ TrainerVictoryBGM = Victory2.mp3
 #-------------------------------
 [015]
 Name = Lum Town
+Outdoor = true
+ShowArea = true
 Weather = Rain,50
+SnapEdges = true
+BattleBack = Water
+WildBattleBGM = Battle- Wild3.mp3
+WildVictoryBGM = Victory!.mp3
+#-------------------------------
+[016]
+Name = Caspian's Cave
+SnapEdges = true
+BattleBack = Water
+#-------------------------------
+[020]
+Name = Maple Caverns
+ShowArea = true
+BattleBack = Grassy
+WildBattleBGM = Battle- Wild3.mp3
+TrainerBattleBGM = Battle- Trainers.mp3
+WildVictoryBGM = Victory!.mp3
+TrainerVictoryBGM = Victory2.mp3
+#-------------------------------
+[021]
+Name = Maple Caverns
+ShowArea = true
+BattleBack = Grassy
+WildBattleBGM = Battle- Wild2.mp3
+TrainerBattleBGM = Battle- Trainers.mp3
+WildVictoryBGM = Victory!.mp3
+TrainerVictoryBGM = Victory2.mp3

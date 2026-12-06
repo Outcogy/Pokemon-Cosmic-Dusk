@@ -21,3 +21,144 @@ Name = PkMn Trainer
 BaseMoney = 100
 Gender = Mixed
 SkillLevel = 255
+#-------------------------------
+[RESERVED_TRAINER_MALE]
+LegacyTrainerTypeID = 3
+Name = Reserved trainer
+BaseMoney = 100
+Gender = Male
+SkillLevel = 255
+#-------------------------------
+[RESERVED_TRAINER_FEMALE]
+LegacyTrainerTypeID = 4
+Name = Reserved trainer
+BaseMoney = 100
+Gender = Female
+SkillLevel = 255
+#-------------------------------
+[YOUNGSTER]
+LegacyTrainerTypeID = 5
+Name = Youngster
+BaseMoney = 16
+Gender = Male
+#-------------------------------
+[LASS]
+LegacyTrainerTypeID = 6
+Name = Lass
+BaseMoney = 16
+Gender = Female
+#-------------------------------
+[SCHOOLKID_M]
+LegacyTrainerTypeID = 7
+Name = School Kid
+BaseMoney = 20
+Gender = Male
+#-------------------------------
+[SCHOOLKID_F]
+LegacyTrainerTypeID = 8
+Name = School Kid
+BaseMoney = 20
+Gender = Female
+#-------------------------------
+[BUGCATCHER]
+LegacyTrainerTypeID = 9
+Name = Bug Catcher
+BaseMoney = 16
+Gender = Male
+#-------------------------------
+[CAMPER]
+LegacyTrainerTypeID = 10
+Name = Camper
+BaseMoney = 16
+Gender = Male
+#-------------------------------
+[PICNICKER]
+LegacyTrainerTypeID = 11
+Name = Picnicker
+BaseMoney = 16
+Gender = Female
+#-------------------------------
+[POKEKID]
+LegacyTrainerTypeID = 12
+Name = Poké Kid
+BaseMoney = 8
+Gender = Female
+#-------------------------------
+[TUBER_M]
+LegacyTrainerTypeID = 13
+Name = Tuber
+BaseMoney = 4
+Gender = Male
+#-------------------------------
+[TUBER_F]
+LegacyTrainerTypeID = 14
+Name = Tuber
+BaseMoney = 4
+Gender = Female
+#-------------------------------
+[SWIMMER_M]
+LegacyTrainerTypeID = 15
+Name = Swimmer
+BaseMoney = 16
+Gender = Male
+#-------------------------------
+[SWIMMER_F]
+LegacyTrainerTypeID = 16
+Name = Swimmer
+BaseMoney = 16
+Gender = Female
+#-------------------------------
+[FISHERMAN]
+LegacyTrainerTypeID = 17
+Name = Fisherman
+BaseMoney = 32
+Gender = Male
+#-------------------------------
+[BLACKBELT]
+LegacyTrainerTypeID = 18
+Name = Black Belt
+BaseMoney = 24
+Gender = Male
+#-------------------------------
+[BATTLEGIRL]
+LegacyTrainerTypeID = 19
+Name = Battle Girl
+BaseMoney = 16
+Gender = Female
+#-------------------------------
+[HIKER]
+LegacyTrainerTypeID = 20
+Name = Hiker
+BaseMoney = 32
+Gender = Male
+#-------------------------------
+[BACKPACKER_M]
+LegacyTrainerTypeID = 21
+Name = Backpacker
+BaseMoney = 32
+Gender = Male
+#-------------------------------
+[BACKPACKER_F]
+LegacyTrainerTypeID = 22
+Name = Backpacker
+BaseMoney = 32
+Gender = Female
+#-------------------------------
+[SCIENTIST_M]
+LegacyTrainerTypeID = 23
+Name = Scientist
+BaseMoney = 32
+Gender = Male
+#-------------------------------
+[SCIENTIST_F]
+LegacyTrainerTypeID = 24
+Name = Scientist
+BaseMoney = 32
+Gender = Male
+#-------------------------------
+[POKEMON_HORDE_1]
+LegacyTrainerTypeID = 25
+Name = A horde of
+BattleBGM = Battle- Gaunlet
+BaseMoney = 100
+SkillLevel = 255

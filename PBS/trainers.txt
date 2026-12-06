@@ -105,3 +105,33 @@ Pokemon = PRIMARINA,95
     SpeedEV = 252
     SpecialAttackEV = 252
     SpecialDefenseEV = 252
+#-------------------------------
+[YOUNGSTER,Joey]
+LegacyTrainerTypeID = 1
+Pokemon = RATTATA,3
+Pokemon = SKWOVET,4
+#-------------------------------
+[FISHERMAN,Bob]
+LegacyTrainerTypeID = 2
+Pokemon = TATSUGIRI,4
+Pokemon = FEEBAS,4
+Pokemon = MAGIKARP,4
+Pokemon = WISHIWASHI,4
+#-------------------------------
+[BUGCATCHER,Tommy]
+LegacyTrainerTypeID = 2
+Pokemon = NYMBLE,5
+#-------------------------------
+[POKEMON_HORDE_1,Aipoms]
+LegacyTrainerTypeID = 2
+Items = SUPERPOTION
+Pokemon = AIPOM,9
+Pokemon = AIPOM,6
+Pokemon = AIPOM,8
+Pokemon = AIPOM,11
+Pokemon = AIPOM,9
+Pokemon = AMBIPOM,20
+    Item = LEFTOVERS
+    Moves = FAKEOUT,ASTONISH,FURYSWIPES,TICKLE
+    Gender = male
+    Name = Alpha
