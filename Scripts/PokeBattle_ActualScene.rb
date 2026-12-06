@@ -3732,203 +3732,272 @@ class PokeBattle_Scene
 # Use this method to display the inventory
 # The return value is the item chosen, or 0 if the choice was canceled.
 def pbItemMenu(index)
-  PBDebug.log("[pbItemMenu called with index=#{index}]")
   ret=0
   retindex=-1
-  move_index=nil
   pkmnid=-1
-  belt_items=pbBattleBeltItems
-  PBDebug.log("[pbItemMenu initial: ret=#{ret}, retindex=#{retindex}]")
-
-  # Helper to get pokeballs from bag
-  getBallsFromBag = proc do
-    balls = []
-    if $PokemonBag
-      for pocket in $PokemonBag.pockets
-        next if !pocket
-        for slot in pocket
-          next if !slot
-          itm = slot[0]
-          qty = slot[1]
-          next if !itm || qty.to_i <= 0
-          next if !pbIsPokeBall?(itm)
-          balls << itm
-        end
-      end
-      balls.uniq!
-    end
-    balls
-  end
-#  if belt_items.empty?
-#    pbDisplayMessage(_INTL("No belt items are available!"))
-#    pbFadeInAndShow(@sprites,oldsprites)
-#    return [ret,retindex]
-#  end
-  PBDebug.log("[pbItemMenu entering loop]")
+  endscene=true
+  oldsprites=pbFadeOutAndHide(@sprites)
+  itemscene=PokemonBag_Scene.new
+  itemscene.pbStartScene($PokemonBag)
   loop do
-    PBDebug.log("[pbItemMenu loop iteration start, ret=#{ret}, retindex=#{retindex}]")
-    belt_items=pbBattleBeltItems
-
-	# Build commands list with belt items and pokeballs
-	commands = belt_items.map { |itm| _INTL("{1} (x{2})", PBItems.getName(itm), $PokemonBag.pbQuantity(itm)) }
-	item_mapping = belt_items.dup
-
-	# Add pokeballs directly to the menu
-	balls = getBallsFromBag.call
-	PBDebug.log("[Found #{balls.length} pokeballs for menu]")
-	for ball in balls
-	  commands << _INTL("{1} (x{2})", PBItems.getName(ball), $PokemonBag.pbQuantity(ball))
-	  item_mapping << ball
-	end
-
-	commands << _INTL("Cancel")
-	PBDebug.log("[pbItemMenu showing menu with #{belt_items.length} belt items and #{balls.length} balls]")
-	choice = pbShowCommands(_INTL("Choose an item."), commands, commands.length - 1)
-	PBDebug.log("[pbItemMenu user selected choice=#{choice}, total_items=#{item_mapping.length}]")
-
-	# Check if cancel was selected
-    if choice<0 || choice>=item_mapping.length
-      PBDebug.log("[Choice is cancel or invalid (#{choice}), breaking]")
-      break
-    end
-
-	# Get the selected item
-    item=item_mapping[choice]
-    PBDebug.log("[User selected item choice=#{choice}, item=#{item} (#{PBItems.getName(item)})]")
-    next if $PokemonBag.pbQuantity(item)<=0
+    item=itemscene.pbChooseItem
+    break if item==0
     usetype=$ItemData[item][ITEMBATTLEUSE]
-    PBDebug.log("[Item usetype=#{usetype}]")
-    next if usetype==0
-    if (usetype==1 || usetype==3)
-      if (($game_variables[:Difficulty_Mode]==2) && @battle.opponent) && $game_switches[1493]
-        pbDisplayMessage(_INTL("Use of items in Trainer battles is not allowed on Intense mode."))
-      elsif ($game_variables[:Difficulty_Mode]==2) && @battle.isBossBattle? && $game_switches[1493]
-        pbDisplayMessage(_INTL("Use of items in Boss battles is not allowed on Intense mode."))
-      else
-        modparty=[]
-        for i in 0...6
-          modparty.push(@battle.party1[@battle.partyorder[i]])
-        end
-        pkmnlist=PokemonScreen_Scene.new
-        pkmnscreen=PokemonScreen.new(pkmnlist,modparty)
-        pkmnscreen.pbStartScene(_INTL("Use on which Pokémon?"),@battle.doublebattle)
-        activecmd=pkmnscreen.pbChoosePokemon
-        pkmnid=@battle.partyorder[activecmd] if activecmd && activecmd>=0
-        if activecmd!=-1 && !pbCanUseBattleItem(pkmnid, item)
-          pkmnscreen.pbDisplay(_INTL("It won't have any effect."))
+    cmdUse=-1
+    commands=[]
+    if usetype==0
+      commands[commands.length]=_INTL("Cancel")
+    else
+      commands[cmdUse=commands.length]=_INTL("Use")
+      commands[commands.length]=_INTL("Cancel")
+    end
+    itemname=PBItems.getName(item)
+    command=itemscene.pbShowCommands(_INTL("{1} is selected.",itemname),commands)
+    if cmdUse>=0 && command==cmdUse
+      if (usetype==1 || usetype==3) 
+        if (($game_variables[200]==2) && @battle.opponent) && $game_switches[1409]==true
+          itemscene.pbDisplay(_INTL("Use of items in Trainer battles is not allowed on Intense mode."))
+        elsif ($game_variables[200]==2) && $game_switches[1500]==true && $game_switches[1409]==true
+          itemscene.pbDisplay(_INTL("Use of items in Boss battles is not allowed on Intense mode."))
         else
-          if activecmd && activecmd>=0 && pkmnid && ItemHandlers.hasBattleUseOnPokemon(item)
-            pkmnlist.pbEndScene
-            if ItemHandlers.single_move_pp_item?(item)
-              pokemon=@battle.party1[pkmnid]
-              move_index=pbChooseMove(pokemon,_INTL("Restore which move?"))
-              next if move_index<0
-              move=pokemon.moves[move_index]
-              if !move || move.id==0 || move.pp>=move.totalpp
-                pbDisplayMessage(_INTL("It won't have any effect."))
-                next
-              end
+          modparty=[]
+          for i in 0...6
+            modparty.push(@battle.party1[@battle.partyorder[i]])
+          end
+          pkmnlist=PokemonScreen_Scene.new
+          pkmnscreen=PokemonScreen.new(pkmnlist,modparty)
+          itemscene.pbEndScene
+          pkmnscreen.pbStartScene(_INTL("Use on which Pokémon?"),@battle.doublebattle)
+          activecmd=pkmnscreen.pbChoosePokemon
+          pkmnid=@battle.partyorder[activecmd]
+          if activecmd!=-1 && !pbCanUseBattleItem(pkmnid, item)
+            pkmnscreen.pbDisplay(_INTL("It won't have any effect."))
+          else
+            if activecmd>=0 && pkmnid>=0 && ItemHandlers.hasBattleUseOnPokemon(item)
+              pkmnlist.pbEndScene
+              ret=item
+              retindex=pkmnid
+              endscene=false
+              break
             end
+          end
+          pkmnlist.pbEndScene
+          itemscene.pbStartScene($PokemonBag)
+        end
+      elsif (usetype==2 || usetype==4) 
+        if ($game_variables[200]==2 && $game_switches[1409]==true) && (@battle.opponent || $game_switches[1500]==true)
+          if pbIsPokeBall?(item)
+            if ItemHandlers.hasBattleUseOnBattler(item)
+              ret=item
+              retindex=index
+              break
+            end
+          else
+            itemscene.pbDisplay(_INTL("Use of items in trainer battles is not allowed on Intense mode."))
+          end
+        else
+          if ItemHandlers.hasBattleUseOnBattler(item)
             ret=item
-            retindex=pkmnid
+            retindex=index
             break
           end
         end
-        pkmnlist.pbEndScene
-      end
-    elsif (usetype==2 || usetype==4)
-      if $game_switches[1493] && (@battle.opponent || @battle.isBossBattle?)
-        if pbIsPokeBall?(item)
-          pbDisplayMessage(_INTL("You can't use items."))
-		  next
-        end
-      end
-	  if pbIsPokeBall?(item)
-		PBDebug.log("[Item is pokeball from belt, setting ret=#{item}, retindex=#{index}]")
-		ret = item
-		retindex = index
-        break
-      end
-      if ItemHandlers.hasBattleUseOnBattler(item)
-        retindex=index
-        if [:RESETURGE,:ABILITYURGE,:ITEMURGE,:ITEMDROP].any? { |name| isConst?(item,PBItems,name) }
-          allies=@battle.battlers[index].sameSideLivingBattlers(true)
-          if allies.length>1
-            choices=allies.map(&:name)
-            choices.push(_INTL("Cancel"))
-            selection=pbShowCommands(_INTL("Use on which Pokémon?"),choices,choices.length-1)
-            next if selection<0 || selection>=allies.length
-            retindex=allies[selection].index
-          end
-        end
-        ret=item
-        break
       end
     end
   end
-  PBDebug.log("[pbItemMenu exited loop, ret=#{ret}, retindex=#{retindex}]")
-  pbShowWindow(BLANK)
-  pbSetMessageMode(false)
-  pbShowWindow(BLANK)
-  pbSetMessageMode(false)
-  PBDebug.log("[pbItemMenu returning ret=#{ret}, retindex=#{retindex}]")
   if ret > 0
-    PBDebug.log("[Item name: #{PBItems.getName(ret)}, isPokeBall: #{pbIsPokeBall?(ret)}]")
+    pbConsumeItemInBattle($PokemonBag,ret) 
   end
-  return [ret,retindex,move_index]
+  itemscene.pbEndScene if endscene
+  pbFadeInAndShow(@sprites,oldsprites)
+  return [ret,retindex]
 end
 
 # Tests whether or not the battle item will have any effect  
-  def pbCanUseBattleItem(pkmnid,item)
-    return false if !pkmnid || pkmnid<0 || !ItemHandlers.hasBattleUseOnPokemon(item)
-    pokemon=@battle.party1[pkmnid]
-    return false if !pokemon || pokemon.isEgg?
-    battler=@battle.battlers.find do |active|
-      active && active.pokemon.equal?(pokemon)
-    end
-    if battler && (battler.effects[PBEffects::Embargo]>0 ||
-                   battler.effects[PBEffects::MultiTurnAttack]==PBMoves::BINDINGWORD)
+  def pbCanUseBattleItem(pkmnid, item) 
+      pokemon = @battle.party1[pkmnid]
+      #battler = @battle.battlers[pkmnid]
+      battler = false
+      for i in @battle.battlers
+        moncheck = i.pokemon
+        if pokemon == moncheck
+          battler = i
+        end
+      end
+    if battler && battler.effects[PBEffects::Embargo]>0
       return false
+    end       
+    if  pokemon.hp < pokemon.totalhp && pokemon.hp>0 &&
+        (isConst?(item,PBItems,:POTION)      ||
+         isConst?(item,PBItems,:SUPERPOTION) ||
+         isConst?(item,PBItems,:CHINESEFOOD) ||
+         isConst?(item,PBItems,:ULTRAPOTION) ||
+         isConst?(item,PBItems,:HYPERPOTION) ||
+         isConst?(item,PBItems,:MAXPOTION) ||
+         isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:BERRYJUICE) ||
+         isConst?(item,PBItems,:RAGECANDYBAR) ||
+         isConst?(item,PBItems,:SWEETHEART) ||
+         isConst?(item,PBItems,:FRESHWATER) ||
+         isConst?(item,PBItems,:SODAPOP) ||
+         isConst?(item,PBItems,:LEMONADE) ||
+         isConst?(item,PBItems,:MOOMOOMILK) ||
+         isConst?(item,PBItems,:ENERGYPOWDER) ||
+         isConst?(item,PBItems,:ENERGYROOT) ||
+         isConst?(item,PBItems,:ORANBERRY) ||
+         isConst?(item,PBItems,:SITRUSBERRY) ||
+         isConst?(item,PBItems,:CHOCOLATEIC) ||
+         isConst?(item,PBItems,:VANILLAIC) ||
+         isConst?(item,PBItems,:STRAWBIC) ||
+         isConst?(item,PBItems,:STRAWCAKE) ||
+         isConst?(item,PBItems,:BLUEMIC))
+           return true
     end
-
-    healing=[:POTION,:SUPERPOTION,:CHINESEFOOD,:ULTRAPOTION,:HYPERPOTION,:MAXPOTION,
-             :FULLRESTORE,:BERRYJUICE,:RAGECANDYBAR,:SWEETHEART,:FRESHWATER,:SODAPOP,
-             :LEMONADE,:MOOMOOMILK,:ENERGYPOWDER,:ENERGYROOT,:ORANBERRY,:SITRUSBERRY,
-             :CHOCOLATEIC,:VANILLAIC,:STRAWBIC,:STRAWCAKE,:BLUEMIC,:CHESTNUT]
-    if pokemon.hp>0 && pokemon.hp<pokemon.totalhp && healing.any? { |name| isConst?(item,PBItems,name) }
-      return true
+    if  pokemon.status == PBStatuses::POISON &&
+        (isConst?(item,PBItems,:ANTIDOTE) ||
+         isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:PECHABERRY) ||
+         isConst?(item,PBItems,:PEPPERMINT) ||
+         isConst?(item,PBItems,:FULLHEAL) ||
+         isConst?(item,PBItems,:LAVACOOKIE) ||
+         isConst?(item,PBItems,:OLDGATEAU) ||
+         isConst?(item,PBItems,:CASTELIACONE) ||
+         isConst?(item,PBItems,:HEALPOWDER) ||
+         isConst?(item,PBItems,:LUMBERRY) ||
+         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
+         isConst?(item,PBItems,:RAZZTART) ||
+         isConst?(item,PBItems,:BIGMALASADA))              
+           return true
     end
-    revives=[:REVIVE,:MAXREVIVE,:FUNNELCAKE,:REVIVALHERB,:COTTONCANDY,:HERBALTEA]
-    if pokemon.hp<=0
-      invalid_form=[PBSpecies::PARAS,PBSpecies::PARASECT].include?(pokemon.species) && pokemon.form==2
-      return !invalid_form && revives.any? { |name| isConst?(item,PBItems,name) }
+    if  pokemon.status == PBStatuses::PARALYSIS &&
+        (isConst?(item,PBItems,:PARLYZHEAL) ||
+         isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:CHERIBERRY) ||
+         isConst?(item,PBItems,:CHEWINGGUM) ||
+         isConst?(item,PBItems,:FULLHEAL) ||
+         isConst?(item,PBItems,:LAVACOOKIE) ||
+         isConst?(item,PBItems,:OLDGATEAU) ||
+         isConst?(item,PBItems,:CASTELIACONE) ||
+         isConst?(item,PBItems,:HEALPOWDER) ||
+         isConst?(item,PBItems,:LUMBERRY) ||
+         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
+         isConst?(item,PBItems,:RAZZTART) ||
+         isConst?(item,PBItems,:BIGMALASADA))
+           return true
     end
-
-    universal=[:FULLRESTORE,:FULLHEAL,:LAVACOOKIE,:OLDGATEAU,:CASTELIACONE,:HEALPOWDER,
-               :LUMBERRY,:LUMIOSEGALETTE,:RAZZTART,:BIGMALASADA]
-    cures={
-      PBStatuses::POISON=>[:ANTIDOTE,:PECHABERRY,:PEPPERMINT],
-      PBStatuses::PARALYSIS=>[:PARLYZHEAL,:CHERIBERRY,:CHEWINGGUM],
-      PBStatuses::BURN=>[:BURNHEAL,:RAWSTBERRY,:SALTWATERTAFFY],
-      PBStatuses::SLEEP=>[:AWAKENING,:CHESTOBERRY,:POPROCKS,:BLUEFLUTE,:POKEFLUTE],
-      PBStatuses::FROZEN=>[:ICEHEAL,:ASPEARBERRY,:REDHOTS],
-      PBStatuses::CRUSHED=>[:LEVIABERRY]
-    }
-    if pokemon.status!=0 && (universal+cures.fetch(pokemon.status,[])).any? { |name| isConst?(item,PBItems,name) }
-      return true
+    if  pokemon.status == PBStatuses::BURN &&
+        (isConst?(item,PBItems,:BURNHEAL) ||
+         isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:RAWSTBERRY) ||
+         isConst?(item,PBItems,:SALTWATERTAFFY) ||
+         isConst?(item,PBItems,:FULLHEAL) ||
+         isConst?(item,PBItems,:LAVACOOKIE) ||
+         isConst?(item,PBItems,:OLDGATEAU) ||
+         isConst?(item,PBItems,:CASTELIACONE) ||
+         isConst?(item,PBItems,:HEALPOWDER) ||
+         isConst?(item,PBItems,:LUMBERRY) ||
+         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
+         isConst?(item,PBItems,:RAZZTART) ||
+         isConst?(item,PBItems,:BIGMALASADA))
+           return true
     end
-    if battler && battler.effects[PBEffects::Confusion]>0 &&
-       (universal+[:PERSIMBERRY,:YELLOWFLUTE]).any? { |name| isConst?(item,PBItems,name) }
-      return true
+    if  pokemon.status == PBStatuses::SLEEP &&
+        (isConst?(item,PBItems,:AWAKENING) ||
+         isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:CHESTOBERRY) ||
+         isConst?(item,PBItems,:POPROCKS) ||
+         isConst?(item,PBItems,:FULLHEAL) ||
+         isConst?(item,PBItems,:LAVACOOKIE) ||
+         isConst?(item,PBItems,:OLDGATEAU) ||
+         isConst?(item,PBItems,:CASTELIACONE) ||
+         isConst?(item,PBItems,:HEALPOWDER) ||
+         isConst?(item,PBItems,:LUMBERRY) ||
+         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
+         isConst?(item,PBItems,:RAZZTART) ||
+         isConst?(item,PBItems,:BIGMALASADA))
+           return true
     end
-    return !!(battler && battler.effects[PBEffects::Attract]>=0) if isConst?(item,PBItems,:REDFLUTE)
-    return !!(battler && battler.pbShieldHP<battler.totalhp) if isConst?(item,PBItems,:COCONBERRY)
-    if ItemHandlers.single_move_pp_item?(item) || [:ELIXIR,:MAXELIXIR,:HOPOBERRY].any? { |name| isConst?(item,PBItems,name) }
-      return pokemon.moves.any? { |move| move && move.id>0 && move.pp<move.totalpp }
+    if  pokemon.status == PBStatuses::FROZEN &&
+        (isConst?(item,PBItems,:ICEHEAL) ||
+         isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:ASPEARBERRY) ||
+         isConst?(item,PBItems,:REDHOTS) ||
+         isConst?(item,PBItems,:FULLHEAL) ||
+         isConst?(item,PBItems,:LAVACOOKIE) ||
+         isConst?(item,PBItems,:OLDGATEAU) ||
+         isConst?(item,PBItems,:CASTELIACONE) ||
+         isConst?(item,PBItems,:HEALPOWDER) ||
+         isConst?(item,PBItems,:LUMBERRY) ||
+         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
+         isConst?(item,PBItems,:RAZZTART) ||
+         isConst?(item,PBItems,:BIGMALASADA))
+           return true
     end
+    if  battler &&  battler.effects[PBEffects::Confusion]>0 &&
+        (isConst?(item,PBItems,:FULLRESTORE) ||
+         isConst?(item,PBItems,:PERSIMBERRY) ||
+         isConst?(item,PBItems,:FULLHEAL) ||
+         isConst?(item,PBItems,:LAVACOOKIE) ||
+         isConst?(item,PBItems,:OLDGATEAU) ||
+         isConst?(item,PBItems,:CASTELIACONE) ||
+         isConst?(item,PBItems,:HEALPOWDER) ||
+         isConst?(item,PBItems,:LUMBERRY) ||
+         isConst?(item,PBItems,:LUMIOSEGALETTE) ||
+         isConst?(item,PBItems,:RAZZTART) ||
+         isConst?(item,PBItems,:BIGMALASADA))
+           return true
+    end
+    if  pokemon.hp<=0 && !((pokemon.species==PBSpecies::PARAS && pokemon.form==2) || (pokemon.species==PBSpecies::PARASECT && pokemon.form==2))
+        (isConst?(item,PBItems,:REVIVE) ||
+         isConst?(item,PBItems,:MAXREVIVE) ||
+         isConst?(item,PBItems,:FUNNELCAKE) ||
+         isConst?(item,PBItems,:REVIVALHERB) ||
+         isConst?(item,PBItems,:COTTONCANDY) ||
+         isConst?(item,PBItems,:HERBALTEA))              
+           return true
+    end
+     if (isConst?(item,PBItems,:ETHER) ||
+         isConst?(item,PBItems,:MAXETHER) ||
+         isConst?(item,PBItems,:ELIXIR) ||
+         isConst?(item,PBItems,:MAXELIXIR) ||
+         isConst?(item,PBItems,:LEPPABERRY))
+           ppcheck = false
+           for i in pokemon.moves 
+             if i.pp != i.totalpp  
+              if (isConst?(item,PBItems,:ETHER) ||
+                  isConst?(item,PBItems,:LEPPABERRY)) 
+                  move=pbChooseMove(pokemon,_INTL("Restore which move?"))
+                   if move>=0
+                     if pbBattleRestorePP(pokemon,battler,move,10)==0
+                        ppcheck=false
+                     else
+                        return true #ppcheck=true
+                     end                        
+                   else
+                      ppcheck=false
+                   end                      
+              elsif isConst?(item,PBItems,:MAXETHER)
+                  move=pbChooseMove(pokemon,_INTL("Restore which move?"))
+                   if move>=0
+                     if pbBattleRestorePP(pokemon,battler,move,pokemon.moves[move].totalpp-pokemon.moves[move].pp)==0
+                        ppcheck=false
+                     else
+                        return true #ppcheck=true
+                     end                        
+                   else
+                      ppcheck=false
+                   end 
+              else                      
+               ppcheck = true
+              end             
+             end
+           end  
+           return ppcheck
+     end
+      
+         
     return false
   end
-  
 # Called whenever a Pokémon should forget a move.  It should return -1 if the
 # selection is canceled, or 0 to 3 to indicate the move to forget.  The function
 # should not allow HM moves to be forgotten.

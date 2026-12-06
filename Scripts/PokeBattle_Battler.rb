@@ -57,7 +57,6 @@ class PokeBattle_Battler
   attr_accessor :sleeptalkUsed
   attr_accessor :missed
   attr_accessor :missAcc
-  attr_accessor :grazed  # Track when attack misses accuracy but still deals partial damage
   attr_accessor :statLowered
   attr_accessor :hasmegad
   attr_accessor :passing
@@ -936,7 +935,6 @@ class PokeBattle_Battler
     @sleeptalk    = false
     @missed       = true
     @missAcc      = false
-    @grazed       = false
     @statLowered  = false
     @hasmegad     = false
     @capturable   = false
@@ -995,7 +993,6 @@ class PokeBattle_Battler
     pbInitializeTributeDraco if initialize_tribute
     @missed       = true
     @missAcc      = false
-    @grazed       = false
     @statLowered  = false
     @startform = @form
   end
@@ -1032,7 +1029,6 @@ class PokeBattle_Battler
     @weight       = nil
     @missed       = true
     @missAcc      = false
-    @grazed       = false
     @statLowered  = false
     @isBoss       = false
   end
@@ -6655,84 +6651,57 @@ class PokeBattle_Battler
         end
       end
       #### KUROTSUNE - 029 - START
-      if !headstrong && target.hasWorkingAbility(:WONDERGUARD) &&
-        typemod<=4 &&
-        type>=0  &&
+      if target.hasWorkingAbility(:WONDERGUARD) && 
+        typemod<=4 && 
+        type>=0  && 
         !(target.moldbroken)
-        #### KUROTSUNE - 029 - END
+        #### KUROTSUNE - 029 - END         
         @battle.pbDisplay(_INTL("{1} avoided damage with Wonder Guard!",target.pbThis))
-        return false
+        return false 
       end
-      if !headstrong && typemod==0 && thismove.function!=0x111 && thismove.id!=PBMoves::OVERCHARGE
+      if (typemod==0 && !thismove.function==0x111) || (typemod==0 && thismove.function==0x10B)
         @battle.pbDisplay(_INTL("It doesn't affect\r\n{1}...",target.pbThis(true)))
-        return false
+        return false 
       end
     end
-    if accuracy && !thismove.pbIsStatus? #pk code
-      # Blinded attackers always miss (grazing blow) with damaging moves
-      if blinded #pk code
-        @battle.pbDisplay(_INTL("{1} can't see through its blindness!",user.pbThis))
-        user.missAcc = true
-        return false if thismove.pbCrashOnAccuracyMiss?
-        @battle.pbDisplay(_INTL("{1}'s attack grazed!",user.pbThis))
-        user.grazed = true
-        self.missed = false
-        return true
-      end
-      #pk code
+    if accuracy
       if target.effects[PBEffects::LockOn]>0 && target.effects[PBEffects::LockOnPos]==user.index
         self.missed = false
         return true
       end
       if !thismove.pbAccuracyCheck(user,target) # Includes Counter/Mirror Coat
-        # For damaging moves (not OHKO, not status), allow grazing blow with half damage and no secondary effects
-        if thismove.basedamage > 0 && thismove.function != 0xDC &&
-          !thismove.pbCrashOnAccuracyMiss?
-          # Handle Sky Drop release
+        if thismove.target==PBTargets::AllOpposing && 
+          (!user.pbOpposing1.isFainted? ? 1 : 0) + (!user.pbOpposing2.isFainted? ? 1 : 0) > 1
+          # All opposing Pokémon
+          @battle.pbDisplay(_INTL("{1} avoided the attack!",target.pbThis))          
+        elsif thismove.target==PBTargets::AllNonUsers && 
+          (!user.pbOpposing1.isFainted? ? 1 : 0) + (!user.pbOpposing2.isFainted? ? 1 : 0) + (!user.pbPartner.isFainted? ? 1 : 0) > 1
+          # All non-users
+          @battle.pbDisplay(_INTL("{1} avoided the attack!",target.pbThis))
+        elsif thismove.function==0xDC # Leech Seed
+          @battle.pbDisplay(_INTL("{1} evaded the attack!",target.pbThis))
+        elsif thismove.function==0x70 && (((target.hasWorkingAbility(:STURDY)) && !(target.moldbroken)) || (user.level<target.level))
+          @battle.pbDisplay(_INTL("{1} is unaffected!",target.pbThis))
+        elsif thismove.function==0x70 && !((target.hasWorkingAbility(:STURDY)) || (user.level<target.level))
+          @battle.pbDisplay(_INTL("{1} avoided the attack!",target.pbThis))
+        else
+          @battle.pbDisplay(_INTL("{1}'s attack missed!",user.pbThis))
           if user.effects[PBEffects::SkyDroppee]!=nil
             target.effects[PBEffects::SkyDrop]=false
             @battle.scene.pbUnVanishSprite(target)
             @battle.pbDisplay(_INTL("{1} is freed from the Sky Drop effect!",target.pbThis))
           end
-          # Mirror Field reflection check
-          if $fefieldeffect == 30 && (thismove.flags&0x01)==0 && thismove.pbIsSpecial?(type) &&
+          if $fefieldeffect == 30 && thismove.basedamage>0 &&
+            (thismove.flags&0x01)==0 && thismove.pbIsSpecial?(type) &&
             @battle.pbRandom(10)<5
             @battle.pbDisplay(_INTL("The attack was reflected by the mirror!",user.pbThis))
             $fecounter = 1
             self.missed = false
             return true
           end
-          # Grazing blow - half damage, no secondary effects
-          @battle.pbDisplay(_INTL("{1}'s attack grazed!",user.pbThis))
-          user.missAcc = true
-          user.grazed = true
-          self.missed = false
-          return true
-        else
-          # Non-damaging moves and OHKO moves still fully miss
-          opposingCount=user.opposingBattlers.count { |battler| battler && !battler.isFainted? }
-          nonUserCount=opposingCount + user.sameSideBattlers(false).count { |battler| battler && !battler.isFainted? }
-          if thismove.target==PBTargets::AllOpposing &&
-            opposingCount > 1
-            # All opposing PokÃ©mon
-            @battle.pbDisplay(_INTL("{1} avoided the attack!",target.pbThis))
-          elsif thismove.target==PBTargets::AllNonUsers &&
-            nonUserCount > 1
-            # All non-users
-            @battle.pbDisplay(_INTL("{1} avoided the attack!",target.pbThis))
-          elsif thismove.function==0xDC # Leech Seed
-            @battle.pbDisplay(_INTL("{1} evaded the attack!",target.pbThis))
-          else
-            @battle.pbDisplay(_INTL("{1}'s attack missed!",user.pbThis))
-            if user.effects[PBEffects::SkyDroppee]!=nil
-              target.effects[PBEffects::SkyDrop]=false
-              @battle.scene.pbUnVanishSprite(target)
-              @battle.pbDisplay(_INTL("{1} is freed from the Sky Drop effect!",target.pbThis))
-            end
-          end
-          user.missAcc = true
-          return false
         end
+        user.missAcc = true
+        return false
       end
     end
     self.missed = false
@@ -7033,10 +7002,9 @@ class PokeBattle_Battler
     stalwartDamaged=false
     destinybond=false
     wimpcheck=false
-    user.grazed = false  # Reset graze flag for each target
-    if $fefieldeffect == 5
-      user.effects[PBEffects::SusCrit] = false
-      target.effects[PBEffects::SusCrit] = false
+    if $fefieldeffect == 5  
+      user.effects[PBEffects::SusCrit] = false  
+      target.effects[PBEffects::SusCrit] = false  
     end
     $feshutup=0
     $feshutup2=0
@@ -7123,7 +7091,12 @@ class PokeBattle_Battler
         user.effects[PBEffects::Stockpile]=0 if thismove.function==0x113 # Spit Up
         return 0
       end
-      user.pbUseBlunderPolicy if user.grazed
+      # Add to counters for moves which increase them when used in succession
+      if thismove.id == user.movesUsed[-2] && user.hasWorkingItem(:METRONOME)
+        user.effects[PBEffects::Metronome]+=1
+      else
+        user.effects[PBEffects::Metronome]=0
+      end
       if thismove.function==0x91 # Fury Cutter
         #### JERICHO - 011 - START
         user.effects[PBEffects::FuryCutter]+=1 if user.effects[PBEffects::FuryCutter]<3
@@ -7201,8 +7174,7 @@ class PokeBattle_Battler
       end
       return if numhits>1 && target.damagestate.calcdamage<=0
       @battle.pbJudgeCheckpoint(user,thismove)
-      # Additional effect - skip if attack grazed (missed accuracy but dealt partial damage)
-      if target.damagestate.calcdamage>0 && !user.grazed &&
+      if target.damagestate.calcdamage>0 &&
         !(user.hasWorkingAbility(:SHEERFORCE) || @battle.SilvallyCheck(user,PBTypes::GROUND)) &&
         ((!target.hasWorkingAbility(:SHIELDDUST) || target.moldbroken) || thismove.hasFlags?("m"))
         addleffect=thismove.addlEffect
@@ -7231,8 +7203,6 @@ class PokeBattle_Battler
         addleffect=0 if (isConst?(user.species,PBSpecies,:LEDIAN) && user.hasWorkingItem(:LEDICREST) && i>1)
         # Lucky Chant prevents secondary effects
         addleffect=0 if target.pbOwnSide.effects[PBEffects::LuckyChant]>0
-        # Grazing blow prevents all secondary effects
-        addleffect=0 if target.damagestate.partialhit
         thismove.pbApplyAdditionalEffects(user,target,addleffect) if user==target || !target.hasWorkingItem(:COVERTCLOAK)
         # Meloetta
         if isConst?(self.species, PBSpecies, :MELOETTA) && !self.isFainted? && thismove.id == 286
@@ -7277,14 +7247,13 @@ class PokeBattle_Battler
           end
         end
       end
-      thismove.pbApplyTributeAdditionalEffect(user,target) if thismove.respond_to?(:pbApplyTributeAdditionalEffect) && target.damagestate.calcdamage>0 && !user.grazed
+      thismove.pbApplyTributeAdditionalEffect(user,target) if thismove.respond_to?(:pbApplyTributeAdditionalEffect) && target.damagestate.calcdamage>0
       # Ability effects
       pbEffectsOnDealingDamage(thismove,user,target,damage,innardsOutHp,previous_hp)
       target.pbRestoreTributePigState if target!=user && target.hp<previous_hp && target.effects[PBEffects::TributeSpookyPig]
       stalwartDamaged ||= damage>0 && !target.damagestate.substitute
       # Mana Echoes - Special attacks deal an additional 1/8th of user's max HP damage
       if user.hasWorkingAbility(:MANAECHOES) && damage>0 && !target.isFainted? &&
-         !user.grazed &&
          thismove.pbIsSpecial?(thismove.pbType(thismove.type,user,target))
         echoesdamage = (user.totalhp/8).floor
         echoesdamage = [echoesdamage, target.hp].min
@@ -7297,7 +7266,6 @@ class PokeBattle_Battler
       end
       # Abyssal - Attacks crush during intense gravity
       if user.hasWorkingAbility(:ABYSSAL) && damage>0 && !target.isFainted? &&
-         !user.grazed &&
          @battle.field.effects[PBEffects::Gravity] > 0
         if target.pbCanCrush?(false)
           target.pbCrush(user)
@@ -7449,17 +7417,6 @@ class PokeBattle_Battler
       end
       target.pbUpdateTargetedMove(thismove,user)
       break if target.damagestate.calcdamage<=0
-    end
-    recklessfunctions = [0xFA,0xFB,0xFC,0xFD,0xFE,0x10B,0x130,0x3CD,0xBB9,0xBBA]
-    if user.grazed && recklessfunctions.include?(thismove.function)
-      @battle.pbDisplay(_INTL("{1} kept going and crashed!",user.pbThis))
-      damage=[1,(user.totalhp/2).floor].max
-      damage=user.pbAdjustAbilityRecoilCrashDamage(damage)
-      if damage>0
-        @battle.scene.pbDamageAnimation(user,0)
-        user.pbReduceHP(damage)
-      end
-      user.pbFaint if user.isFainted?
     end
     if totaldamage>0
       turneffects[PBEffects::TotalDamage]+=totaldamage
@@ -9474,7 +9431,6 @@ class PokeBattle_Battler
     @effects[PBEffects::ThunderRaidHit]=0
     self.missed = true
     self.missAcc = false
-    self.grazed = false
     self.statLowered = false
   end
 

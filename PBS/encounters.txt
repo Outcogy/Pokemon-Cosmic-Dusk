@@ -15,7 +15,7 @@ JANGMOO,3,6
 POOCHYENA,3,6
 JANGMOO,3,6
 #########################
-020 # Route 1 Caverns
+020 # REMOVED
 25,10,10
 Land
 BURMY,3,6
@@ -31,7 +31,39 @@ GROWLITHE,3,6
 ROWLET,2,5
 BAGON,3,6
 #########################
-021 # Route 1 Caverns
+021 # REMOVED
+25,10,10
+Land
+BURMY,3,6
+DEERLING,2,5
+YUNGOOS,2,5
+WOOBAT,2,5
+DEERLING,2,5
+BURMY,3,6
+YUNGOOS,2,5
+BURMY,3,6
+WOOBAT,2,5
+GROWLITHE,3,6
+ROWLET,2,5
+BAGON,3,6
+#########################
+023 # Maple Caverns
+25,10,10
+Land
+BURMY,3,6
+DEERLING,2,5
+YUNGOOS,2,5
+WOOBAT,2,5
+DEERLING,2,5
+BURMY,3,6
+YUNGOOS,2,5
+BURMY,3,6
+WOOBAT,2,5
+GROWLITHE,3,6
+ROWLET,2,5
+BAGON,3,6
+#########################
+024 # Maple Caverns
 25,10,10
 Land
 BURMY,3,6

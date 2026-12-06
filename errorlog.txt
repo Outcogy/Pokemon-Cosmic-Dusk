@@ -26,3 +26,325 @@ Export/Import Scripts:204:in `each_with_index'
 Export/Import Scripts:204:in `run_playtest'
 Export/Import Scripts:334:in `<main>'
 -e:in `eval'
+Exception: SyntaxError
+Message: SpriteWindow:300: module definition in method body
+module Graphics
+^~~~~~~~~~~~~~~
+SpriteWindow:315: module definition in method body
+module MiniRegistry
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:316: dynamic constant assignment
+  HKEY_CLASSES_ROOT = 0x80000000
+  ^~~~~~~~~~~~~~~~~
+SpriteWindow:317: dynamic constant assignment
+  HKEY_CURRENT_USER = 0x80000001
+  ^~~~~~~~~~~~~~~~~
+SpriteWindow:318: dynamic constant assignment
+  HKEY_LOCAL_MACHINE = 0x80000002
+  ^~~~~~~~~~~~~~~~~~
+SpriteWindow:319: dynamic constant assignment
+  HKEY_USERS = 0x80000003
+  ^~~~~~~~~~
+SpriteWindow:320: dynamic constant assignment
+  FormatMessageA=Win32API.new("kernel32","For...
+  ^~~~~~~~~~~~~~
+SpriteWindow:321: dynamic constant assignment
+  RegOpenKeyExA=Win32API.new("advapi32","Reg...
+  ^~~~~~~~~~~~~
+SpriteWindow:322: dynamic constant assignment
+  RegCloseKey=Win32API.new("advapi32","Reg...
+  ^~~~~~~~~~~
+SpriteWindow:323: dynamic constant assignment
+  RegQueryValueExA=Win32API.new("advapi32","Reg...
+  ^~~~~~~~~~~~~~~~
+SpriteWindow:385: module definition in method body
+module RTP
+^~~~~~~~~~
+SpriteWindow:475: module definition in method body
+module FileTest
+^~~~~~~~~~~~~~~
+SpriteWindow:476: dynamic constant assignment
+  Image_ext = ['.bmp', '.png', '.jpg', '...
+  ^~~~~~~~~
+SpriteWindow:477: dynamic constant assignment
+  Audio_ext = ['.mp3', '.mid', '.midi', ...
+  ^~~~~~~~~
+SpriteWindow:490: class definition in method body
+SpriteWindow:600: class definition in method body
+SpriteWindow:1308: class definition in method body
+class Game_Temp
+^~~~~~~~~~~~~~~
+SpriteWindow:1593: class definition in method body
+class SpriteWrapper < Sprite
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:1799: class definition in method body
+class StringInput
+^~~~~~~~~~~~~~~~~
+SpriteWindow:1918: module definition in method body
+module ::Marshal
+^~~~~~~~~~~~~~~~
+SpriteWindow:2058: class definition in method body
+class SpriteWindowCursorRect < Rect
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:2114: class definition in method body
+class SpriteWindow < Window
+^~~~~~~~~~~~~~~~~~
+SpriteWindow:2147: module definition in method body
+  module CompatBits 
+  ^~~~~~~~~~~~~~~~~
+SpriteWindow:2148: dynamic constant assignment
+    CorrectZ=1
+    ^~~~~~~~
+SpriteWindow:2149: dynamic constant assignment
+    ExpandBack=2
+    ^~~~~~~~~~
+SpriteWindow:2150: dynamic constant assignment
+    ShowScrollArrows=4
+    ^~~~~~~~~~~~~~~~
+SpriteWindow:2151: dynamic constant assignment
+    StretchSides=8
+    ^~~~~~~~~~~~
+SpriteWindow:2152: dynamic constant assignment
+    ShowPause=16
+    ^~~~~~~~~
+SpriteWindow:2153: dynamic constant assignment
+    ShowCursor=32
+    ^~~~~~~~~~
+SpriteWindow:2938: class definition in method body
+class SpriteWindow_Base < SpriteWindow
+^~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:2939: dynamic constant assignment
+  TEXTPADDING=4 # In pixels
+  ^~~~~~~~~~~
+SpriteWindow:3048: class definition in method body
+class SpriteWindow_Selectable < SpriteWindow_Base
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3270: module definition in method body
+module UpDownArrowMixin
+^~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3330: class definition in method body
+class SpriteWindow_SelectableEx < SpriteWindow_Selectable
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3341: class definition in method body
+class Window_DrawableCommand < SpriteWindow_SelectableEx
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3434: class definition in method body
+class Window_CommandPokemon < Window_DrawableCommand
+^~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3523: class definition in method body
+...s Window_AdvancedCommandPokemon < Window_DrawableCommand
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3637: class definition in method body
+...s Window_UnformattedTextPokemon < SpriteWindow_Base
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3720: class definition in method body
+...lass Window_AdvancedTextPokemon < SpriteWindow_Base
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4194: class definition in method body
+class Window_InputNumberPokemon < SpriteWindow_Base
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4315: class definition in method body
+class AnimatedSprite < SpriteWrapper
+^~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4437: class definition in method body
+class IconSprite < SpriteWrapper
+^~~~~~~~~~~~~~~~
+SpriteWindow:4508: class definition in method body
+class GifSprite < IconSprite
+^~~~~~~~~~~~~~~
+SpriteWindow:4519: class definition in method body
+class BitmapSprite < SpriteWrapper
+^~~~~~~~~~~~~~~~~~
+SpriteWindow:4538: class definition in method body
+class Plane
+^~~~~~~~~~~
+SpriteWindow:4547: class definition in method body
+class LargePlane < Plane
+^~~~~~~~~~~~~~~~
+SpriteWindow:4694: class definition in method body
+class ColoredPlane < LargePlane
+^~~~~~~~~~~~~~~~~~
+SpriteWindow:4717: class definition in method body
+class AnimatedPlane < LargePlane
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:4764: class definition in method body
+class IconWindow < SpriteWindow_Base
+^~~~~~~~~~~~~~~~
+SpriteWindow:4818: class definition in method body
+class PictureWindow < SpriteWindow_Base
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:4883: class definition in method body
+class Window_CommandPokemonEx < Window_CommandPokemon
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4888: class definition in method body
+...Window_AdvancedCommandPokemonEx < Window_AdvancedCommandPoke...
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4889: syntax error, unexpected end-of-input, expecting `end'
+000:Export/Import Scripts:211:in `eval'
+000:Export/Import Scripts:211:in `block in run_playtest'
+000:Export/Import Scripts:204:in `each'
+000:Export/Import Scripts:204:in `each_with_index'
+000:Export/Import Scripts:204:in `run_playtest'
+000:Export/Import Scripts:334:in `<main>'
+-e:in `eval'
+Exception: SyntaxError
+Message: SpriteWindow:300: module definition in method body
+module Graphics
+^~~~~~~~~~~~~~~
+SpriteWindow:315: module definition in method body
+module MiniRegistry
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:316: dynamic constant assignment
+  HKEY_CLASSES_ROOT = 0x80000000
+  ^~~~~~~~~~~~~~~~~
+SpriteWindow:317: dynamic constant assignment
+  HKEY_CURRENT_USER = 0x80000001
+  ^~~~~~~~~~~~~~~~~
+SpriteWindow:318: dynamic constant assignment
+  HKEY_LOCAL_MACHINE = 0x80000002
+  ^~~~~~~~~~~~~~~~~~
+SpriteWindow:319: dynamic constant assignment
+  HKEY_USERS = 0x80000003
+  ^~~~~~~~~~
+SpriteWindow:320: dynamic constant assignment
+  FormatMessageA=Win32API.new("kernel32","For...
+  ^~~~~~~~~~~~~~
+SpriteWindow:321: dynamic constant assignment
+  RegOpenKeyExA=Win32API.new("advapi32","Reg...
+  ^~~~~~~~~~~~~
+SpriteWindow:322: dynamic constant assignment
+  RegCloseKey=Win32API.new("advapi32","Reg...
+  ^~~~~~~~~~~
+SpriteWindow:323: dynamic constant assignment
+  RegQueryValueExA=Win32API.new("advapi32","Reg...
+  ^~~~~~~~~~~~~~~~
+SpriteWindow:385: module definition in method body
+module RTP
+^~~~~~~~~~
+SpriteWindow:475: module definition in method body
+module FileTest
+^~~~~~~~~~~~~~~
+SpriteWindow:476: dynamic constant assignment
+  Image_ext = ['.bmp', '.png', '.jpg', '...
+  ^~~~~~~~~
+SpriteWindow:477: dynamic constant assignment
+  Audio_ext = ['.mp3', '.mid', '.midi', ...
+  ^~~~~~~~~
+SpriteWindow:490: class definition in method body
+SpriteWindow:600: class definition in method body
+SpriteWindow:1308: class definition in method body
+class Game_Temp
+^~~~~~~~~~~~~~~
+SpriteWindow:1593: class definition in method body
+class SpriteWrapper < Sprite
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:1799: class definition in method body
+class StringInput
+^~~~~~~~~~~~~~~~~
+SpriteWindow:1918: module definition in method body
+module ::Marshal
+^~~~~~~~~~~~~~~~
+SpriteWindow:2058: class definition in method body
+class SpriteWindowCursorRect < Rect
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:2114: class definition in method body
+class SpriteWindow < Window
+^~~~~~~~~~~~~~~~~~
+SpriteWindow:2147: module definition in method body
+  module CompatBits 
+  ^~~~~~~~~~~~~~~~~
+SpriteWindow:2148: dynamic constant assignment
+    CorrectZ=1
+    ^~~~~~~~
+SpriteWindow:2149: dynamic constant assignment
+    ExpandBack=2
+    ^~~~~~~~~~
+SpriteWindow:2150: dynamic constant assignment
+    ShowScrollArrows=4
+    ^~~~~~~~~~~~~~~~
+SpriteWindow:2151: dynamic constant assignment
+    StretchSides=8
+    ^~~~~~~~~~~~
+SpriteWindow:2152: dynamic constant assignment
+    ShowPause=16
+    ^~~~~~~~~
+SpriteWindow:2153: dynamic constant assignment
+    ShowCursor=32
+    ^~~~~~~~~~
+SpriteWindow:2938: class definition in method body
+class SpriteWindow_Base < SpriteWindow
+^~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:2939: dynamic constant assignment
+  TEXTPADDING=4 # In pixels
+  ^~~~~~~~~~~
+SpriteWindow:3048: class definition in method body
+class SpriteWindow_Selectable < SpriteWindow_Base
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3270: module definition in method body
+module UpDownArrowMixin
+^~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3330: class definition in method body
+class SpriteWindow_SelectableEx < SpriteWindow_Selectable
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3341: class definition in method body
+class Window_DrawableCommand < SpriteWindow_SelectableEx
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3434: class definition in method body
+class Window_CommandPokemon < Window_DrawableCommand
+^~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3523: class definition in method body
+...s Window_AdvancedCommandPokemon < Window_DrawableCommand
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3637: class definition in method body
+...s Window_UnformattedTextPokemon < SpriteWindow_Base
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:3720: class definition in method body
+...lass Window_AdvancedTextPokemon < SpriteWindow_Base
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4194: class definition in method body
+class Window_InputNumberPokemon < SpriteWindow_Base
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4315: class definition in method body
+class AnimatedSprite < SpriteWrapper
+^~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4437: class definition in method body
+class IconSprite < SpriteWrapper
+^~~~~~~~~~~~~~~~
+SpriteWindow:4508: class definition in method body
+class GifSprite < IconSprite
+^~~~~~~~~~~~~~~
+SpriteWindow:4519: class definition in method body
+class BitmapSprite < SpriteWrapper
+^~~~~~~~~~~~~~~~~~
+SpriteWindow:4538: class definition in method body
+class Plane
+^~~~~~~~~~~
+SpriteWindow:4547: class definition in method body
+class LargePlane < Plane
+^~~~~~~~~~~~~~~~
+SpriteWindow:4694: class definition in method body
+class ColoredPlane < LargePlane
+^~~~~~~~~~~~~~~~~~
+SpriteWindow:4717: class definition in method body
+class AnimatedPlane < LargePlane
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:4764: class definition in method body
+class IconWindow < SpriteWindow_Base
+^~~~~~~~~~~~~~~~
+SpriteWindow:4818: class definition in method body
+class PictureWindow < SpriteWindow_Base
+^~~~~~~~~~~~~~~~~~~
+SpriteWindow:4883: class definition in method body
+class Window_CommandPokemonEx < Window_CommandPokemon
+^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4888: class definition in method body
+...Window_AdvancedCommandPokemonEx < Window_AdvancedCommandPoke...
+...^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SpriteWindow:4889: syntax error, unexpected end-of-input, expecting `end'
+000:Export/Import Scripts:211:in `eval'
+000:Export/Import Scripts:211:in `block in run_playtest'
+000:Export/Import Scripts:204:in `each'
+000:Export/Import Scripts:204:in `each_with_index'
+000:Export/Import Scripts:204:in `run_playtest'
+000:Export/Import Scripts:334:in `<main>'
+-e:in `eval'

@@ -123,7 +123,7 @@ module PokeBattle_BattleCommon
 
   def pbBallFetch(pokeball)
     if !pbInSafari?
-      eachActiveBattlerIndex do |i|
+      for i in 0...4
         if self.battlers[i].ability==PBAbilities::BALLFETCH && !self.abilitynulled && self.battlers[i].item==0
           if $fefieldeffect == 28
             self.battlers[i].effects[PBEffects::BallFetch]=getID(PBItems,:SNOWBALL)
@@ -134,9 +134,8 @@ module PokeBattle_BattleCommon
       end
     end
   end
-
+  
   def pbThrowPokeBall(idxPokemon,ball,rareness=nil,showplayer=false)
-    PBDebug.log("[pbThrowPokeBall called with idxPokemon=#{idxPokemon}, ball=#{ball}]")
     itemname=PBItems.getName(ball)
     battler=nil
     if pbIsOpposing?(idxPokemon)
@@ -144,19 +143,23 @@ module PokeBattle_BattleCommon
     else
       battler=self.battlers[idxPokemon].pbOppositeOpposing
     end
-    battler=battler.firstLivingAlly if battler && battler.isFainted?
+    aboveLimit = false
+    if battler.hp > (battler.totalhp * 0.25)
+      aboveLimit = true
+    end
+    if battler.isFainted?
+      battler=battler.pbPartner
+    end
     pbDisplayBrief(_INTL("{1} threw one {2}!",self.pbPlayer.name,itemname))
     $game_variables[536] += 1
-    if !battler
+    if battler.isFainted?
       pbDisplay(_INTL("But there was no target..."))
       pbBallFetch(ball)
       return
     end
-    aboveLimit=battler.hp > (battler.totalhp * 0.25)
-    no_catch = ($game_switches[290] || $game_switches[:No_Catch])
     if @opponent && ((!pbIsSnagBall?(ball) || !battler.isShadow?) || ((pbIsSnagBall?(ball) || battler.isShadow?) && $game_switches[1235]==true))
       @scene.pbThrowAndDeflect(ball,1)
-      if !(no_catch || battler.isbossmon || battler.issossmon)
+      if $game_switches[290]==false 
         pbDisplay(_INTL("The Trainer blocked the Ball!\nDon't be a thief!"))
       else
         pbDisplay(_INTL("The Pokémon knocked the ball away!"))
@@ -166,13 +169,12 @@ module PokeBattle_BattleCommon
       pbDisplay(_INTL("The Pokémon knocked the ball away!"))
       pbBallFetch(ball)
     else
-      if $game_switches[1998]==true
+      if $game_switches[1500]==true
         pbDisplay(_INTL("The Ball didn't work!"))
         return
       end
-      if no_catch || battler.issossmon || (battler.isbossmon && (!battler.capturable || battler.shieldCount > 0))
+      if $game_switches[290]==true
         pbDisplay(_INTL("The Pokémon knocked the ball away!"))
-        pbBallFetch(ball)
         return
       end
       pokemon=battler.pokemon
@@ -186,21 +188,17 @@ module PokeBattle_BattleCommon
         formrarity = MultipleForms.call("catchrate",pokemon)
         if formrarity!=nil
           rareness = formrarity
-        end
-        # Check if Pokemon can be caught based on new rules
-        trapped = (battler.effects[PBEffects::MeanLook]>=0 ||
-                   battler.effects[PBEffects::MultiTurn]>0)
-        hasStatus = (battler.status!=0)
-        conditionMet = BallHandlers.isUnconditional?(ball,self,battler)
-
-        # Pokemon can only be caught if trapped, has status, or ball condition met
-        canCatch = (trapped || hasStatus || conditionMet)
-
+        end         
         a=battler.totalhp
         b=battler.hp
-        guaranteed=pbGuaranteedCatch?(ball,battler)
         rareness=BallHandlers.modifyCatchRate(ball,rareness,self,battler)
         x=(((a*3-b*2)*rareness)/(a*3)).floor
+        if battler.status==PBStatuses::SLEEP || battler.status==PBStatuses::FROZEN ||
+           battler.status==PBStatuses::PARALYSIS
+          x=(x*2.5).floor
+        elsif battler.status!=0
+          x=(x*1.5).floor
+        end
         #Critical Capture chances based on caught species'
         c=0
         if $Trainer
@@ -220,34 +218,27 @@ module PokeBattle_BattleCommon
           c=(c*2.0).floor # 2.0 is a placeholder value, adjust later
         end
         shakes=0; critical=false; critsuccess=false
-        if guaranteed
+        if x>255 || BallHandlers.isUnconditional?(ball,self,battler)
           shakes=4
-        elsif !canCatch
-          # Pokemon cannot be caught - not trapped, no status, condition not met
-          shakes=0
         else
-          if x>255
-            shakes=4
-          else
-            x=1 if x<1
-            y = (65536/((255.0/x)**0.1875) ).floor
-            if pbRandom(256)<c
-              critical=true
-              if pbRandom(65536)<y
-                critsuccess=true
-                shakes=4
-              end
-            else
-              shakes+=1 if pbRandom(65536)<y
-              shakes+=1 if pbRandom(65536)<y
-              shakes+=1 if pbRandom(65536)<y
-              shakes+=1 if pbRandom(65536)<y
-            end
-          end
+          x=1 if x<1
+          y = (65536/((255.0/x)**0.1875) ).floor
+          if pbRandom(256)<c
+            critical=true
+            if pbRandom(65536)<y 
+              critsuccess=true
+              shakes=4 
+            end            
+          else          
+            shakes+=1 if pbRandom(65536)<y
+            shakes+=1 if pbRandom(65536)<y
+            shakes+=1 if pbRandom(65536)<y
+            shakes+=1 if pbRandom(65536)<y 
+          end        
         end
       end
       @scene.pbThrow(ball,(critical) ? 1 : shakes,critical,critsuccess,battler.index,showplayer)
-
+      
       case shakes
       when 0
         pbDisplay(_INTL("Oh no! The Pokémon broke free!"))
@@ -272,13 +263,6 @@ module PokeBattle_BattleCommon
           pbRemoveFromParty(battler.index,battler.pokemonIndex)
           battler.pbReset
           battler.participants=[]
-        elsif !@opponent && !singleBattle?
-          #pk code
-          party_index=@party2.index { |pkmn| pkmn.equal?(pokemon) }
-          pbRemoveFromParty(battler.index,party_index) if party_index
-          battler.pbReset
-          battler.participants=[]
-          @decision=4 if !battler.firstLivingAlly
         else
           @decision=4
         end
@@ -286,17 +270,14 @@ module PokeBattle_BattleCommon
           pokemon.ot=self.pbPlayer.name
           pokemon.trainerID=self.pbPlayer.id
         end
-        pbRestoreEasyOpponentStats(pokemon) if @easyOpponentStats #pk code
         BallHandlers.onCatch(ball,self,pokemon)
         pokemon.ballused=pbGetBallType(ball)
         pokemon.pbRecordFirstMoves
-        self.pbPlayer.setSeen(species)
-        pbSeenForm(pokemon) if self.pbPlayer.equal?($Trainer)
         if !self.pbPlayer.owned[species]
-          self.pbPlayer.setOwned(species)
+          self.pbPlayer.owned[species]=true
           if $Trainer.pokedex
             pbDisplayPaused(_INTL("{1}'s data was added to the Pokédex.",pokemon.name))
-            @scene.pbShowPokedex(pokemon)
+            @scene.pbShowPokedex(species)
           end
         end
         @scene.pbHideCaptureBall
@@ -310,25 +291,6 @@ module PokeBattle_BattleCommon
     end
   end
 end
-
-def pbIsTrappedForCatch?(battler)
-  return false if !battler
-  return true if battler.effects[PBEffects::MeanLook]>=0
-  return true if battler.effects[PBEffects::MultiTurn]>0
-  return true if battler.effects[PBEffects::Ingrain]
-  return false
-end
-
-def pbGuaranteedCatch?(ball,battler)
-  return false if !battler
-  return true if BallHandlers.isUnconditional?(ball,self,battler)
-  return false if @opponent # Don't auto-capture in trainer battles
-  return true if battler.status!=0
-  return true if pbIsTrappedForCatch?(battler)
-  return false
-end
-
-
 
 ################################################################################
 # Main battle class.
@@ -6065,16 +6027,19 @@ end
                 commandDone=true
               end
             elsif cmd==1 # Bag
-              if !@internalbattle || $game_variables[646]==65 #pk code
+              if (!@internalbattle || $game_variables[646]==65 && $game_variables[200]!=1)
                 if pbOwnedByPlayer?(i)
                   pbDisplay(_INTL("Items can't be used here."))
                 end
               else
                 item=pbItemMenu(i)
-                if item[0]>0 && pbRegisterItem(i,item[0],item[1],item[2])
-                  pbConsumeItemInBattle($PokemonBag,item[0])
-                  pbCleanupItemBelt
-                  commandDone=true
+                if item[0]>0
+                  if pbRegisterItem(i,item[0],item[1])
+                    if (item[1]==@battlers[0].pokemonIndex || @doublebattle && item[1]==@battlers[2].pokemonIndex)
+                      @battlers[i].effects[PBEffects::UsingItem]=[item[0],item[1]]
+                    end
+                    commandDone=true
+                  end
                 end
               end
             elsif cmd==2 # PokÃ©mon

@@ -1906,7 +1906,6 @@ Events.onStepTakenFieldMovement+=proc{|sender,e|
 }
 
 def pbBattleOnStepTaken(repel=false)
-  return if $game_switches[75]
   return if $Trainer.ablePokemonCount==0
   encounterType = $PokemonEncounters.pbEncounterType
   return if encounterType<0
@@ -1949,22 +1948,17 @@ def Kernel.pbOnStepTaken(eventTriggered)
   end
 end
 
+# This method causes a lot of lag when the game is encrypted
 def pbGetPlayerCharset(meta,charset,trainer=nil)
   trainer=$Trainer if !trainer
   outfit=trainer ? trainer.outfit : 0
-  base=meta[charset]
-  base=meta[1] if !base || base==""
-  # Resolve outfit assets once during play, including debug playtests.
-  cache=$PokemonTemp.playerCharsetCache if $PokemonTemp && !$INEDITOR
-  if cache
-    key=[base,outfit]
-    cached=cache[key]
-    return cached if cached
+  ret=meta[charset]
+  ret=meta[1] if !ret || ret==""
+#  if FileTest.image_exist?("Graphics/Characters/"+ret+"_"+outfit.to_s)
+  if pbResolveBitmap("Graphics/Characters/"+ret+"_"+outfit.to_s)
+    ret=ret+"_"+outfit.to_s
   end
-  outfitCharset=base+"_"+outfit.to_s
-  resolved=pbResolveBitmap("Graphics/Characters/#{outfitCharset}") ? outfitCharset : base
-  cache[key]=resolved if cache
-  return resolved
+  return ret
 end
 
 def Kernel.pbUpdateVehicle
@@ -1974,8 +1968,6 @@ def Kernel.pbUpdateVehicle
       $game_player.character_name=pbGetPlayerCharset(meta,5) # Diving graphic
     elsif $PokemonGlobal.surfing
       $game_player.character_name=pbGetPlayerCharset(meta,3) # Surfing graphic
-    elsif $PokemonGlobal.respond_to?(:swimming) && $PokemonGlobal.swimming
-      $game_player.character_name=pbGetPlayerCharset(meta,3) # Swimming graphic
     elsif $PokemonGlobal.bicycle
       $game_player.character_name=pbGetPlayerCharset(meta,2) # Bicycle graphic
     elsif $PokemonGlobal.lavasurfing
@@ -1986,10 +1978,8 @@ def Kernel.pbUpdateVehicle
   end
 end
 
-
 def Kernel.pbCancelVehicles(destination=nil)
   $PokemonGlobal.surfing=false
-  $PokemonGlobal.swimming=false if $PokemonGlobal.respond_to?(:swimming)
   $game_switches[999]=false
   $PokemonGlobal.lavasurfing=false
   $PokemonGlobal.diving=false
@@ -1998,7 +1988,6 @@ def Kernel.pbCancelVehicles(destination=nil)
   end
   Kernel.pbUpdateVehicle
 end
-
 
 def pbCanUseBike?(mapid)
   return true if pbGetMetadata(mapid,MetadataBicycleAlways)
@@ -2010,7 +1999,7 @@ end
 def Kernel.pbMountBike
   return if $PokemonGlobal.bicycle
   if $game_switches[999]
-       Kernel.pbMessage(_INTL("You can't bike while riding on a Pokémon!"))
+       Kernel.pbMessage(_INTL("You can't bike while riding on a Pokemon!"))
   else
   $PokemonGlobal.bicycle=true
   Kernel.pbUpdateVehicle

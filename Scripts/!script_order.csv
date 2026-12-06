@@ -94,7 +94,6 @@ PokeBattle_Effects
 PokeBattle_Move
 PokeBattle_ZMoves
 PokeBattle_MoveEffects
-PokeBattle_MoveEffectCompatibility
 PokeBattle_Battle
 PokeBattle_AI
 AzureBattleAICoordination

@@ -44,7 +44,7 @@ SnapEdges = true
 BattleBack = Water
 #-------------------------------
 [020]
-Name = Maple Caverns
+Name = REMOVED
 ShowArea = true
 BattleBack = Grassy
 WildBattleBGM = Battle- Wild3.mp3
@@ -53,10 +53,29 @@ WildVictoryBGM = Victory!.mp3
 TrainerVictoryBGM = Victory2.mp3
 #-------------------------------
 [021]
-Name = Maple Caverns
+Name = REMOVED
 ShowArea = true
 BattleBack = Grassy
 WildBattleBGM = Battle- Wild2.mp3
+TrainerBattleBGM = Battle- Trainers.mp3
+WildVictoryBGM = Victory!.mp3
+TrainerVictoryBGM = Victory2.mp3
+#-------------------------------
+[023]
+Name = Maple Caverns
+ShowArea = true
+BattleBack = Grassy
+WildBattleBGM = Battle- Wild3.mp3
+TrainerBattleBGM = Battle- Trainers.mp3
+WildVictoryBGM = Victory!.mp3
+TrainerVictoryBGM = Victory2.mp3
+#-------------------------------
+[024]
+Name = Maple Caverns
+Outdoor = false
+ShowArea = true
+BattleBack = Grassy
+WildBattleBGM = Battle- Wild3.mp3
 TrainerBattleBGM = Battle- Trainers.mp3
 WildVictoryBGM = Victory!.mp3
 TrainerVictoryBGM = Victory2.mp3

@@ -2721,7 +2721,6 @@ class PokeBattle_Move
 
   def pbAccuracyCheck(attacker,opponent)
     return true if opponent && opponent.azureGlaiveRush #pk code
-    return true if pbAccuracyBypass?(attacker,opponent)
     baseaccuracy=pbBaseAccuracy(attacker,opponent)
     accstage=attacker.stages[PBStats::ACCURACY]
     accstage=0 if (opponent.hasWorkingAbility(:UNAWARE) || @battle.SilvallyCheck(opponent,PBTypes::FAIRY)) && !(opponent.moldbroken)
@@ -3063,8 +3062,6 @@ class PokeBattle_Move
     opponent.damagestate.calcdamage=0
     opponent.damagestate.hplost=0
     opponent.damagestate.partialhit = false
-    # Grazing blow - half damage when accuracy check failed
-    opponent.damagestate.partialhit = true if attacker.grazed
     pixie_power = pixie_tribute_power(attacker,opponent)
     return 0 if @basedamage==0 && pixie_power<=0
     if (options&NOCRITICAL)==0

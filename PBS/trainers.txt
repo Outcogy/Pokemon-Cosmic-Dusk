@@ -119,11 +119,11 @@ Pokemon = MAGIKARP,4
 Pokemon = WISHIWASHI,4
 #-------------------------------
 [BUGCATCHER,Tommy]
-LegacyTrainerTypeID = 2
+LegacyTrainerTypeID = 3
 Pokemon = NYMBLE,5
 #-------------------------------
 [POKEMON_HORDE_1,Aipoms]
-LegacyTrainerTypeID = 2
+LegacyTrainerTypeID = 3
 Items = SUPERPOTION
 Pokemon = AIPOM,9
 Pokemon = AIPOM,6
@@ -135,3 +135,28 @@ Pokemon = AMBIPOM,20
     Moves = FAKEOUT,ASTONISH,FURYSWIPES,TICKLE
     Gender = male
     Name = Alpha
+#-------------------------------
+[YOUNGSTER,Tony]
+LegacyTrainerTypeID = 4
+Pokemon = YUNGOOS,4
+Pokemon = DEERLING,3
+#-------------------------------
+[HIKER,Cliff]
+LegacyTrainerTypeID = 5
+Pokemon = BURMY,4
+Pokemon = WOOLOO,4
+#-------------------------------
+[CAMPER,Nick]
+LegacyTrainerTypeID = 6
+Pokemon = ZORUA,5
+Form = 1
+#-------------------------------
+[LASS,Rose]
+LegacyTrainerTypeID = 7
+Pokemon = ROSELIA,4
+Pokemon = CHIKORITA,4
+Pokemon = SPRIGATITO,3
+#-------------------------------
+[FISHERMAN,David]
+LegacyTrainerTypeID = 8
+Pokemon = HORSEA,5

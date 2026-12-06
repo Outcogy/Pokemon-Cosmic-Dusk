@@ -166,6 +166,7 @@ begin
     FriskLock         = 210
     ForewarnDisable   = 211
     ForewarnDisableMove = 212
+    UsingItem         = 213
     # 213-214 reserved for retired legacy tribute shield effects
     KingsRockGuardUsed = 215
     HeartLocketUsed   = 216
