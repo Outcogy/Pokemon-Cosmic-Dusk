@@ -25,14 +25,16 @@ BACKPACKER_F=22
 SCIENTIST_M=23
 SCIENTIST_F=24
 POKEMON_HORDE_1=25
+SILVER_KNIGHT_GRUNT=26
+POKEMONBREEDER_M=27
 
 def self.getName(id)
 return pbGetMessage(MessageTypes::TrainerTypes,id)
 end
 def self.getCount
-return 26
+return 28
 end
 def self.maxValue
-return 25
+return 27
 end
 end

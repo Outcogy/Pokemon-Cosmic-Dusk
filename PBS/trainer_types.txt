@@ -162,3 +162,16 @@ Name = A horde of
 BattleBGM = Battle- Gaunlet
 BaseMoney = 100
 SkillLevel = 255
+#-------------------------------
+[SILVER_KNIGHT_GRUNT]
+LegacyTrainerTypeID = 26
+Name = Silver Knight
+BattleBGM = Battle- SilverKnights
+BaseMoney = 100
+SkillLevel = 255
+#-------------------------------
+[POKEMONBREEDER_M]
+LegacyTrainerTypeID = 27
+Name = Pokémon Breeder
+BaseMoney = 16
+Gender = Male

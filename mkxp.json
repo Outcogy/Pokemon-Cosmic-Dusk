@@ -334,7 +334,7 @@
 	
 	"bindingNames": {"c": "Use",
                      "b": "Back",
-                     "a": "Action",
+                     "d": "Action",
                      "x": "(cass doesn't remember)",
                      "y": "Autorun",
                      "z": "Quicksave,Special",

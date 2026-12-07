@@ -164,7 +164,7 @@ module Input
     if trigger?(:F7)
       pbDebugF7
     end
-    if triggerex?(:F)
+    if triggerex?(:LALT) || triggerex?(:M)
       pbTurbo()
     end
     if triggerex?(:F10) && $DEBUG

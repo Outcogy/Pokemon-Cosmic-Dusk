@@ -160,3 +160,42 @@ Pokemon = SPRIGATITO,3
 [FISHERMAN,David]
 LegacyTrainerTypeID = 8
 Pokemon = HORSEA,5
+#-------------------------------
+[POKEMONBREEDER_M,Chem]
+LegacyTrainerTypeID = 9
+Pokemon = AUDINO,8
+    Moves = BABYDOLLEYES,DISARMINGVOICE,ENCHANT
+    AbilityIndex = 1
+    Nature = BOLD
+    IV = 15,15,15,15,15,15
+    LegacyIV = 15
+Pokemon = AUDINO,8
+    Moves = BABYDOLLEYES,DISARMINGVOICE,ENCHANT
+    AbilityIndex = 1
+    Nature = BOLD
+    IV = 15,15,15,15,15,15
+    LegacyIV = 15
+Pokemon = AUDINO,8
+    Moves = BABYDOLLEYES,DISARMINGVOICE,ENCHANT
+    AbilityIndex = 1
+    Nature = BOLD
+    IV = 15,15,15,15,15,15
+    LegacyIV = 15
+Pokemon = AUDINO,8
+    Moves = BABYDOLLEYES,DISARMINGVOICE,ENCHANT
+    AbilityIndex = 1
+    Nature = BOLD
+    IV = 15,15,15,15,15,15
+    LegacyIV = 15
+#-------------------------------
+[SILVER_KNIGHT_GRUNT,Liam]
+LegacyTrainerTypeID = 10
+Pokemon = SNEASEL,16
+    Moves = ICESHARD,QUICKATTACK,FAKEOUT,TAUNT
+    AbilityIndex = 2
+Pokemon = GREAVARD,18
+    Moves = BITE,SHADOWSNEAK,YAWN,DISABLE
+    AbilityIndex = 1
+Pokemon = FRIGIBAX,19
+    Moves = DRAGONTAIL,ICICLESPEAR,AQUATAIL,LEER
+    AbilityIndex = 1
