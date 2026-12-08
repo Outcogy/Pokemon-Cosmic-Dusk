@@ -40623,3 +40623,2606 @@ Frigibax: final switching score: -10
 [nigg lost 11 HP, now has 17 HP]
 [nigg lost 11 HP, now has 6 HP]
 [nigg lost 6 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+[The wild Rowlet: Tackle=0, Leafage=0, Growl=0]
+[Prefer Leafage]
+[JING lost 1 HP, now has 52 HP]
+[JING gained 3 HP, now has 55 HP]
+***Round 2***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+26 - Liam
+==============================
+***Round 1***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 32
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 37
+Priority Check End
+Protect: final score: 35
+ 
+Quick Attack: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 37
+Priority Check End
+Protect: final score: 9
+ 
+Fake Out: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 37
+Priority Check End
+Protect: final score: 9
+ 
+Taunt: initial score: 25
+Taunt: final score: 39
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 39
+Sneasel: final switching score: -66
+39 > -66, will not switch
+ 
+[The foe Sneasel: Ice Shard=35, Quick Attack=9, Fake Out=9, Taunt=39]
+[Prefer Taunt]
+[The foe Sneasel lost 29 HP, now has 20 HP]
+***Round 2***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 22
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 37
+Priority Check End
+Protect: final score: 36
+ 
+Quick Attack: initial score: 6
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 37
+Priority Check End
+Protect: final score: 9
+ 
+Fake Out: initial score: 6
+Move only works on first turn, but turncount = 1. Score set to 0.
+Taunt: initial score: 25
+Taunt: final score: 32
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 36
+Sneasel: final switching score: -50
+36 > -50, will not switch
+ 
+[The foe Sneasel: Ice Shard=36, Quick Attack=9, Fake Out=0, Taunt=32]
+[Prefer Ice Shard]
+[JING lost 14 HP, now has 47 HP]
+[The foe Sneasel lost 20 HP, now has 0 HP]
+Scoring for Sneasel switching to: Sneasel
+Score: -10000000
+Not switching to self.
+Scoring for Sneasel switching to: Greavard
+Offensive: 5
+Defensive: 80
+Roles: 90
+Weather: 90
+Moves: 90
+Abilities: 90
+Items: 90
+Fields: 90
+Score: 90
+ 
+Scoring for Sneasel switching to: Frigibax
+Offensive: 24
+Defensive: -275
+Roles: -265
+Weather: -265
+Moves: -265
+Abilities: -265
+Items: -265
+Fields: -265
+Score: -265
+ 
+***Round 3***
+Player Pokemon JING is faster than Greavard.
+Bite: initial score: 10
+Bite: final score: 10
+ 
+Shadow Sneak: initial score: 14
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 29
+Priority Check End
+Protect: final score: 15
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Greavard: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Greavard: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Greavard: highest move score: 16
+Greavard: final switching score: -66
+16 > -66, will not switch
+ 
+[The foe Greavard: Bite=10, Shadow Sneak=15, Yawn=10, Disable=16]
+[Prefer Disable]
+***Round 4***
+Player Pokemon JING is faster than Greavard.
+Bite: initial score: 10
+Bite: final score: 10
+ 
+Shadow Sneak: initial score: 14
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 29
+Priority Check End
+Protect: final score: 15
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 3
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Greavard: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Greavard: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Greavard: highest move score: 15
+Greavard: final switching score: -50
+15 > -50, will not switch
+ 
+[The foe Greavard: Bite=10, Shadow Sneak=15, Yawn=10, Disable=3]
+[Prefer Shadow Sneak]
+[JING lost 7 HP, now has 40 HP]
+[The foe Greavard lost 29 HP, now has 23 HP]
+***Round 5***
+Player Pokemon JING is faster than Frigibax.
+Dragon Tail: initial score: 50
+Dragon Tail: final score: 35
+ 
+Icicle Spear: initial score: 82
+Icicle Spear: final score: 82
+ 
+Aqua Tail: initial score: 17
+Aqua Tail: final score: 17
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 77
+Frigibax: final switching score: -26
+77 > -26, will not switch
+ 
+[The foe Frigibax: Dragon Tail=33, Icicle Spear=77, Aqua Tail=17, Leer=11]
+[Prefer Icicle Spear]
+[JING lost 11 HP, now has 29 HP]
+[JING lost 11 HP, now has 18 HP]
+[JING lost 11 HP, now has 7 HP]
+[The foe Frigibax lost 60 HP, now has 0 HP]
+Scoring for Frigibax switching to: Sneasel
+Score: -10000000
+ 
+Scoring for Frigibax switching to: Greavard
+Offensive: 10
+Defensive: 10
+Roles: 20
+Weather: 20
+Moves: 20
+Abilities: 20
+Items: 20
+Fields: 20
+Score: 20
+ 
+Scoring for Frigibax switching to: Frigibax
+Score: -10000000
+Not switching to self.
+***Round 6***
+Player Pokemon JING is faster than Greavard.
+Bite: initial score: 71
+Bite: final score: 71
+ 
+Shadow Sneak: initial score: 100
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 43
+Priority move would KO - using priority
+Priority Check End
+Protect: final score: 330
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=71, Shadow Sneak=330, Yawn=10, Disable=16]
+[Prefer Shadow Sneak]
+[JING lost 7 HP, now has 0 HP]
+***Round 7***
+Player Pokemon Gotham Chess is faster than Greavard.
+Bite: initial score: 8
+Bite: final score: 8
+ 
+Shadow Sneak: initial score: 10
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 54
+Opponent has no setup moves - using priority for guaranteed chip damage
+Priority Check End
+Bite: final score: 160
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 11
+ 
+[The foe Greavard: Bite=8, Shadow Sneak=160, Yawn=10, Disable=11]
+[Prefer Shadow Sneak]
+[Gotham Chess lost 5 HP, now has 64 HP]
+***Round 8***
+Player Pokemon Gotham Chess is faster than Greavard.
+Bite: initial score: 6
+Bite: final score: 6
+ 
+Shadow Sneak: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 54
+Opponent has no setup moves - using priority for guaranteed chip damage
+Priority Check End
+Bite: final score: 157
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 3
+ 
+[The foe Greavard: Bite=6, Shadow Sneak=157, Yawn=10, Disable=3]
+[Prefer Shadow Sneak]
+[Gotham Chess lost 4 HP, now has 60 HP]
+[The foe Greavard lost 23 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+26 - Liam
+==============================
+***Round 1***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 32
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 35
+ 
+Quick Attack: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 9
+ 
+Fake Out: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 9
+ 
+Taunt: initial score: 25
+Taunt: final score: 39
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 39
+Sneasel: final switching score: -66
+39 > -66, will not switch
+ 
+[The foe Sneasel: Ice Shard=35, Quick Attack=9, Fake Out=9, Taunt=39]
+[Prefer Taunt]
+[The foe Sneasel lost 26 HP, now has 23 HP]
+***Round 2***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 32
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 52
+ 
+Quick Attack: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 14
+ 
+Fake Out: initial score: 9
+Move only works on first turn, but turncount = 1. Score set to 0.
+Taunt: initial score: 25
+Taunt: final score: 32
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 52
+Sneasel: final switching score: -50
+52 > -50, will not switch
+ 
+[The foe Sneasel: Ice Shard=52, Quick Attack=14, Fake Out=0, Taunt=32]
+[Prefer Ice Shard]
+[JING lost 20 HP, now has 41 HP]
+[The foe Sneasel lost 23 HP, now has 0 HP]
+Scoring for Sneasel switching to: Sneasel
+Score: -10000000
+Not switching to self.
+Scoring for Sneasel switching to: Greavard
+Offensive: 6
+Defensive: 81
+Roles: 81
+Weather: 81
+Moves: 81
+Abilities: 81
+Items: 81
+Fields: 81
+Score: 81
+ 
+Scoring for Sneasel switching to: Frigibax
+Offensive: 63
+Defensive: 63
+Roles: 123
+Weather: 123
+Moves: 123
+Abilities: 123
+Items: 123
+Fields: 123
+Score: 123
+ 
+***Round 3***
+AI Pokemon Frigibax is faster than JING.
+Dragon Tail: initial score: 60
+Dragon Tail: final score: 30
+ 
+Icicle Spear: initial score: 102
+Icicle Spear: final score: 102
+ 
+Aqua Tail: initial score: 14
+Aqua Tail: final score: 14
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 196
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 96
+Frigibax: final switching score: -156
+96 > -156, will not switch
+ 
+[The foe Frigibax: Dragon Tail=28, Icicle Spear=96, Aqua Tail=14, Leer=11]
+[Prefer Icicle Spear]
+[JING lost 14 HP, now has 27 HP]
+[JING lost 14 HP, now has 13 HP]
+[JING lost 13 HP, now has 0 HP]
+***Round 4***
+AI Pokemon Frigibax is faster than nigg.
+Dragon Tail: initial score: 1
+Dragon Tail: final score: 0
+ 
+Icicle Spear: initial score: 49
+Icicle Spear: final score: 49
+ 
+Aqua Tail: initial score: 32
+Aqua Tail: final score: 32
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 46
+Frigibax: final switching score: -10
+46 > -10, will not switch
+ 
+[The foe Frigibax: Dragon Tail=0, Icicle Spear=46, Aqua Tail=32, Leer=11]
+[Prefer Icicle Spear]
+[nigg lost 10 HP, now has 51 HP]
+[nigg lost 10 HP, now has 41 HP]
+[nigg lost 10 HP, now has 31 HP]
+[The foe Frigibax lost 53 HP, now has 7 HP]
+[nigg gained 30 HP, now has 61 HP]
+***Round 5***
+AI Pokemon Frigibax is faster than nigg.
+Dragon Tail: initial score: 1
+Dragon Tail: final score: 0
+ 
+Icicle Spear: initial score: 49
+Icicle Spear: final score: 49
+ 
+Aqua Tail: initial score: 32
+Aqua Tail: final score: 32
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-100)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (-100)
+Frigibax: initial switchscore: -60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 46
+Frigibax: final switching score: -93
+46 > -93, will not switch
+ 
+[The foe Frigibax: Dragon Tail=0, Icicle Spear=46, Aqua Tail=32, Leer=11]
+[Prefer Icicle Spear]
+[The foe Frigibax lost 7 HP, now has 0 HP]
+Scoring for Frigibax switching to: Sneasel
+Score: -10000000
+ 
+Scoring for Frigibax switching to: Greavard
+Offensive: 9
+Defensive: 159
+Roles: 159
+Weather: 159
+Moves: 159
+Abilities: 159
+Items: 159
+Fields: 159
+Score: 159
+ 
+Scoring for Frigibax switching to: Frigibax
+Score: -10000000
+Not switching to self.
+***Round 6***
+Player Pokemon nigg is faster than Greavard.
+Bite: initial score: 9
+Bite: final score: 9
+ 
+Shadow Sneak: initial score: 21
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 24
+Priority Check End
+Draining Kiss: final score: 21
+ 
+Yawn: initial score: 20
+Yawn: final score: 0
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=9, Shadow Sneak=21, Yawn=0, Disable=16]
+[Prefer Shadow Sneak]
+[Gotham Chess lost 5 HP, now has 64 HP]
+***Round 7***
+Player Pokemon Gotham Chess is faster than Greavard.
+Bite: initial score: 6
+Bite: final score: 6
+ 
+Shadow Sneak: initial score: 7
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 54
+Opponent has no setup moves - using priority for guaranteed chip damage
+Priority Check End
+Bite: final score: 157
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=6, Shadow Sneak=157, Yawn=10, Disable=16]
+[Prefer Shadow Sneak]
+[Gotham Chess lost 4 HP, now has 60 HP]
+[The foe Greavard lost 52 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+26 - Liam
+==============================
+***Round 1***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 26
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 28
+ 
+Quick Attack: initial score: 8
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 8
+ 
+Fake Out: initial score: 8
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 8
+ 
+Taunt: initial score: 25
+Taunt: final score: 39
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 39
+Sneasel: final switching score: -66
+39 > -66, will not switch
+ 
+[The foe Sneasel: Ice Shard=28, Quick Attack=8, Fake Out=8, Taunt=39]
+[Prefer Taunt]
+[The foe Sneasel lost 26 HP, now has 23 HP]
+***Round 2***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 26
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 42
+ 
+Quick Attack: initial score: 8
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 34
+Priority Check End
+Protect: final score: 13
+ 
+Fake Out: initial score: 8
+Move only works on first turn, but turncount = 1. Score set to 0.
+Taunt: initial score: 25
+Taunt: final score: 32
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 42
+Sneasel: final switching score: -50
+42 > -50, will not switch
+ 
+[The foe Sneasel: Ice Shard=42, Quick Attack=13, Fake Out=0, Taunt=32]
+[Prefer Ice Shard]
+[JING lost 16 HP, now has 45 HP]
+[The foe Sneasel lost 23 HP, now has 0 HP]
+Scoring for Sneasel switching to: Sneasel
+Score: -10000000
+Not switching to self.
+Scoring for Sneasel switching to: Greavard
+Offensive: 6
+Defensive: 81
+Roles: 81
+Weather: 81
+Moves: 81
+Abilities: 81
+Items: 81
+Fields: 81
+Score: 81
+ 
+Scoring for Sneasel switching to: Frigibax
+Offensive: 31
+Defensive: -268
+Roles: -268
+Weather: -268
+Moves: -268
+Abilities: -268
+Items: -268
+Fields: -268
+Score: -268
+ 
+***Round 3***
+Player Pokemon JING is faster than Greavard.
+Bite: initial score: 17
+Bite: final score: 17
+ 
+Shadow Sneak: initial score: 17
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 29
+Priority Check End
+Protect: final score: 18
+ 
+Yawn: initial score: 20
+Yawn: final score: 10
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Greavard: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Greavard: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Greavard: highest move score: 18
+Greavard: final switching score: -66
+18 > -66, will not switch
+ 
+[The foe Greavard: Bite=17, Shadow Sneak=18, Yawn=10, Disable=16]
+[Prefer Shadow Sneak]
+[JING lost 8 HP, now has 37 HP]
+[The foe Greavard lost 29 HP, now has 23 HP]
+***Round 4***
+Player Pokemon JING is faster than Frigibax.
+Dragon Tail: initial score: 83
+Dragon Tail: final score: 53
+ 
+Icicle Spear: initial score: 109
+Icicle Spear: final score: 109
+ 
+Aqua Tail: initial score: 18
+Aqua Tail: final score: 18
+ 
+Leer: initial score: 10
+Leer: final score: 2
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 103
+Frigibax: final switching score: -26
+103 > -26, will not switch
+ 
+[The foe Frigibax: Dragon Tail=50, Icicle Spear=103, Aqua Tail=18, Leer=2]
+[Prefer Icicle Spear]
+[JING lost 14 HP, now has 23 HP]
+[JING lost 14 HP, now has 9 HP]
+[JING lost 9 HP, now has 0 HP]
+***Round 5***
+AI Pokemon Frigibax is faster than nigg.
+Dragon Tail: initial score: 1
+Dragon Tail: final score: 0
+ 
+Icicle Spear: initial score: 59
+Icicle Spear: final score: 59
+ 
+Aqua Tail: initial score: 39
+Aqua Tail: final score: 39
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 56
+Frigibax: final switching score: -10
+56 > -10, will not switch
+ 
+[The foe Frigibax: Dragon Tail=0, Icicle Spear=56, Aqua Tail=39, Leer=11]
+[Prefer Icicle Spear]
+[nigg lost 12 HP, now has 49 HP]
+[nigg lost 12 HP, now has 37 HP]
+[nigg lost 12 HP, now has 25 HP]
+[The foe Frigibax lost 53 HP, now has 7 HP]
+[nigg gained 36 HP, now has 61 HP]
+***Round 6***
+AI Pokemon Frigibax is faster than nigg.
+Dragon Tail: initial score: 1
+Dragon Tail: final score: 0
+ 
+Icicle Spear: initial score: 59
+Icicle Spear: final score: 59
+ 
+Aqua Tail: initial score: 39
+Aqua Tail: final score: 39
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-100)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (-100)
+Frigibax: initial switchscore: -60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 56
+Frigibax: final switching score: -93
+56 > -93, will not switch
+ 
+[The foe Frigibax: Dragon Tail=0, Icicle Spear=56, Aqua Tail=39, Leer=11]
+[Prefer Icicle Spear]
+[The foe Frigibax lost 7 HP, now has 0 HP]
+Scoring for Frigibax switching to: Sneasel
+Score: -10000000
+ 
+Scoring for Frigibax switching to: Greavard
+Offensive: 9
+Defensive: -190
+Roles: -190
+Weather: -190
+Moves: -190
+Abilities: -190
+Items: -190
+Fields: -190
+Score: -190
+ 
+Scoring for Frigibax switching to: Frigibax
+Score: -10000000
+Not switching to self.
+***Round 7***
+Player Pokemon nigg is faster than Greavard.
+Bite: initial score: 9
+Bite: final score: 9
+ 
+Shadow Sneak: initial score: 21
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 24
+Opponent has no setup moves - using priority for guaranteed chip damage
+Priority Check End
+Draining Kiss: final score: 310
+ 
+Yawn: initial score: 20
+Yawn: final score: 0
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=9, Shadow Sneak=310, Yawn=0, Disable=16]
+[Prefer Shadow Sneak]
+[nigg lost 13 HP, now has 48 HP]
+[The foe Greavard lost 23 HP, now has 0 HP]
+[nigg gained 13 HP, now has 61 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+26 - Liam
+==============================
+***Round 1***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 32
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 35
+ 
+Quick Attack: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 9
+ 
+Fake Out: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 9
+ 
+Taunt: initial score: 25
+Taunt: final score: 39
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 39
+Sneasel: final switching score: -66
+39 > -66, will not switch
+ 
+[The foe Sneasel: Ice Shard=35, Quick Attack=9, Fake Out=9, Taunt=39]
+[Prefer Taunt]
+[The foe Sneasel lost 24 HP, now has 25 HP]
+***Round 2***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 32
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 35
+ 
+Quick Attack: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 9
+ 
+Fake Out: initial score: 9
+Move only works on first turn, but turncount = 1. Score set to 0.
+Taunt: initial score: 25
+Taunt: final score: 32
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Sneasel: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 35
+Sneasel: final switching score: -50
+35 > -50, will not switch
+ 
+[The foe Sneasel: Ice Shard=35, Quick Attack=9, Fake Out=0, Taunt=32]
+[Prefer Ice Shard]
+[JING lost 20 HP, now has 41 HP]
+[The foe Sneasel lost 24 HP, now has 1 HP]
+***Round 3***
+AI Pokemon Sneasel is faster than JING.
+Ice Shard: initial score: 34
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 56
+ 
+Quick Attack: initial score: 9
+Priority Check Begin
+AI Pokemon is faster.
+Expected damage taken: 32
+Priority Check End
+Protect: final score: 14
+ 
+Fake Out: initial score: 9
+Move only works on first turn, but turncount = 2. Score set to 0.
+Taunt: initial score: 25
+Taunt: final score: 29
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-100)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (-100)
+Sneasel: initial switchscore: -100
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Sneasel: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Sneasel: highest move score: 56
+Sneasel: final switching score: -133
+56 > -133, will not switch
+ 
+[The foe Sneasel: Ice Shard=56, Quick Attack=14, Fake Out=0, Taunt=29]
+[Prefer Ice Shard]
+[JING lost 14 HP, now has 27 HP]
+[The foe Sneasel lost 1 HP, now has 0 HP]
+Scoring for Sneasel switching to: Sneasel
+Score: -10000000
+Not switching to self.
+Scoring for Sneasel switching to: Greavard
+Offensive: 3
+Defensive: 78
+Roles: 88
+Weather: 88
+Moves: 88
+Abilities: 88
+Items: 88
+Fields: 88
+Score: 88
+ 
+Scoring for Sneasel switching to: Frigibax
+Offensive: 49
+Defensive: 49
+Roles: 119
+Weather: 119
+Moves: 119
+Abilities: 119
+Items: 119
+Fields: 119
+Score: 119
+ 
+***Round 4***
+AI Pokemon Frigibax is faster than JING.
+Dragon Tail: initial score: 74
+Dragon Tail: final score: 41
+ 
+Icicle Spear: initial score: 109
+Icicle Spear: final score: 109
+ 
+Aqua Tail: initial score: 14
+Aqua Tail: final score: 14
+ 
+Leer: initial score: 10
+Leer: final score: 2
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 196
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 103
+Frigibax: final switching score: -156
+103 > -156, will not switch
+ 
+[The foe Frigibax: Dragon Tail=38, Icicle Spear=103, Aqua Tail=14, Leer=2]
+[Prefer Icicle Spear]
+[JING lost 11 HP, now has 16 HP]
+[JING lost 11 HP, now has 5 HP]
+[JING lost 5 HP, now has 0 HP]
+***Round 5***
+AI Pokemon Frigibax is faster than nigg.
+Dragon Tail: initial score: 1
+Dragon Tail: final score: 0
+ 
+Icicle Spear: initial score: 49
+Icicle Spear: final score: 49
+ 
+Aqua Tail: initial score: 32
+Aqua Tail: final score: 32
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Frigibax: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 46
+Frigibax: final switching score: -10
+46 > -10, will not switch
+ 
+[The foe Frigibax: Dragon Tail=0, Icicle Spear=46, Aqua Tail=32, Leer=11]
+[Prefer Icicle Spear]
+[nigg lost 10 HP, now has 51 HP]
+[nigg lost 10 HP, now has 41 HP]
+[nigg lost 10 HP, now has 31 HP]
+[The foe Frigibax lost 53 HP, now has 7 HP]
+[nigg gained 30 HP, now has 61 HP]
+***Round 6***
+AI Pokemon Frigibax is faster than nigg.
+Dragon Tail: initial score: 1
+Dragon Tail: final score: 0
+ 
+Icicle Spear: initial score: 49
+Icicle Spear: final score: 49
+ 
+Aqua Tail: initial score: 32
+Aqua Tail: final score: 32
+ 
+Leer: initial score: 10
+Leer: final score: 11
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-100)
+Initial switchscore building: AI Safe Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (-100)
+Frigibax: initial switchscore: -60
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Frigibax: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Frigibax: highest move score: 46
+Frigibax: final switching score: -93
+46 > -93, will not switch
+ 
+[The foe Frigibax: Dragon Tail=0, Icicle Spear=46, Aqua Tail=32, Leer=11]
+[Prefer Icicle Spear]
+[nigg lost 10 HP, now has 51 HP]
+[nigg lost 10 HP, now has 41 HP]
+[nigg lost 10 HP, now has 31 HP]
+[The foe Frigibax lost 7 HP, now has 0 HP]
+[nigg gained 6 HP, now has 37 HP]
+Scoring for Frigibax switching to: Sneasel
+Score: -10000000
+ 
+Scoring for Frigibax switching to: Greavard
+Offensive: 9
+Defensive: 159
+Roles: 159
+Weather: 159
+Moves: 159
+Abilities: 159
+Items: 159
+Fields: 159
+Score: 159
+ 
+Scoring for Frigibax switching to: Frigibax
+Score: -10000000
+Not switching to self.
+***Round 7***
+Player Pokemon nigg is faster than Greavard.
+Bite: initial score: 16
+Bite: final score: 16
+ 
+Shadow Sneak: initial score: 32
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 24
+Priority Check End
+Draining Kiss: final score: 32
+ 
+Yawn: initial score: 20
+Yawn: final score: 0
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=16, Shadow Sneak=32, Yawn=0, Disable=16]
+[Prefer Shadow Sneak]
+[nigg lost 12 HP, now has 25 HP]
+[The foe Greavard lost 24 HP, now has 28 HP]
+[nigg gained 18 HP, now has 43 HP]
+***Round 8***
+Player Pokemon nigg is faster than Greavard.
+Bite: initial score: 13
+Bite: final score: 13
+ 
+Shadow Sneak: initial score: 27
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 24
+Priority Check End
+Draining Kiss: final score: 31
+ 
+Yawn: initial score: 20
+Yawn: final score: 0
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=13, Shadow Sneak=31, Yawn=0, Disable=16]
+[Prefer Shadow Sneak]
+[nigg lost 12 HP, now has 31 HP]
+[The foe Greavard lost 24 HP, now has 4 HP]
+[nigg gained 18 HP, now has 49 HP]
+***Round 9***
+Player Pokemon nigg is faster than Greavard.
+Bite: initial score: 12
+Bite: final score: 12
+ 
+Shadow Sneak: initial score: 24
+Priority Check Begin
+Player Pokemon is faster.
+Expected damage taken: 24
+Opponent has no setup moves - using priority for guaranteed chip damage
+Priority Check End
+Draining Kiss: final score: 393
+ 
+Yawn: initial score: 20
+Yawn: final score: 0
+ 
+Disable: initial score: 25
+Disable: final score: 16
+ 
+[The foe Greavard: Bite=12, Shadow Sneak=393, Yawn=0, Disable=16]
+[Prefer Shadow Sneak]
+[nigg lost 12 HP, now has 37 HP]
+[The foe Greavard lost 4 HP, now has 0 HP]
+[nigg gained 3 HP, now has 40 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+27 - Chem
+==============================
+***Round 1***
+Player Pokemon JING is faster than Audino.
+Baby-Doll Eyes: initial score: 15
+Priority Check End
+Baby-Doll Eyes: final score: 15
+ 
+Disarming Voice: initial score: 13
+Disarming Voice: final score: 13
+ 
+Enchant: initial score: 25
+Enchant: final score: 30
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Audino: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Audino: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Audino: highest move score: 30
+Audino: final switching score: -133
+30 > -133, will not switch
+ 
+[The foe Audino: Baby-Doll Eyes=15, Disarming Voice=13, Enchant=30]
+[Prefer Enchant]
+[The foe Audino lost 35 HP, now has 0 HP]
+***Round 2***
+Player Pokemon JING is faster than Audino.
+Baby-Doll Eyes: initial score: 15
+Priority Check End
+Baby-Doll Eyes: final score: 15
+ 
+Disarming Voice: initial score: 13
+Disarming Voice: final score: 13
+ 
+Enchant: initial score: 25
+Enchant: final score: 30
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Audino: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Audino: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Audino: highest move score: 30
+Audino: final switching score: -133
+30 > -133, will not switch
+ 
+[The foe Audino: Baby-Doll Eyes=15, Disarming Voice=13, Enchant=30]
+[Prefer Enchant]
+[The foe Audino lost 35 HP, now has 0 HP]
+***Round 3***
+Player Pokemon JING is faster than Audino.
+Baby-Doll Eyes: initial score: 15
+Priority Check End
+Baby-Doll Eyes: final score: 15
+ 
+Disarming Voice: initial score: 13
+Disarming Voice: final score: 13
+ 
+Enchant: initial score: 25
+Enchant: final score: 30
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Audino: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Audino: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Audino: highest move score: 30
+Audino: final switching score: -133
+30 > -133, will not switch
+ 
+[The foe Audino: Baby-Doll Eyes=15, Disarming Voice=13, Enchant=30]
+[Prefer Enchant]
+[The foe Audino lost 35 HP, now has 0 HP]
+***Round 4***
+Player Pokemon JING is faster than Audino.
+Baby-Doll Eyes: initial score: 15
+Priority Check End
+Baby-Doll Eyes: final score: 7
+ 
+Disarming Voice: initial score: 13
+Disarming Voice: final score: 13
+ 
+Enchant: initial score: 25
+Enchant: final score: 30
+ 
+[The foe Audino: Baby-Doll Eyes=7, Disarming Voice=13, Enchant=30]
+[Prefer Enchant]
+[The foe Audino lost 35 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -133
+17 > -133, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Rattata lost 7 HP, now has 8 HP]
+***Round 2***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -125
+17 > -125, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Rattata lost 7 HP, now has 1 HP]
+***Round 3***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (10)
+Rattata: initial switchscore: 10
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -111
+17 > -111, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Rattata lost 1 HP, now has 0 HP]
+***Round 4***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 19
+Tackle: final score: 19
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=19, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 15 HP]
+[Milk lost 5 HP, now has 21 HP]
+***Round 5***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 23
+Tackle: final score: 23
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=23, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 10 HP]
+[Milk lost 5 HP, now has 16 HP]
+***Round 6***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 31
+Tackle: final score: 31
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=31, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 5 HP]
+[Milk lost 5 HP, now has 11 HP]
+***Round 7***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 45
+Tackle: final score: 45
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=45, Tail Whip=17]
+[Prefer Tackle]
+[The foe Skwovet lost 5 HP, now has 0 HP]
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[The wild Aipom: Scratch=0, Tail Whip=0, Astonish=0, Sand Attack=0]
+[Prefer Sand Attack]
+***Round 2***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[Milk lost 3 HP, now has 23 HP]
+***Round 2***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[Milk lost 3 HP, now has 20 HP]
+***Round 3***
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[The wild Jangmo-o lost 5 HP, now has 13 HP]
+[Milk lost 3 HP, now has 17 HP]
+***Round 4***
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[The wild Jangmo-o lost 5 HP, now has 8 HP]
+[Milk lost 3 HP, now has 14 HP]
+***Round 5***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[Milk lost 3 HP, now has 11 HP]
+***Round 6***
+[pbRegisterItem called with idxPokemon=0, idxItem=267, idxTarget=0]
+[Item has UseInBattle handler]
+[BattleUseOnBattler returned true, calling UseInBattle]
+[UseInBattle handler called for pokeball 267, battler.index=0]
+[Registering choice for Pokemon 0]
+[The wild Jangmo-o: Tackle=0]
+[Prefer Tackle]
+[Milk lost 3 HP, now has 8 HP]
+***Round 7***
+==============================
+Battle Start!
+Wild Battle
+==============================
+***Round 1***
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+AI Pokemon Tatsugiri is faster than Milk.
+Water Gun: initial score: 100
+Water Gun: final score: 100
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 100
+Tatsugiri: final switching score: -13
+100 > -13, will not switch
+ 
+[The foe Tatsugiri: Water Gun=100, Splash=0]
+[Prefer Water Gun]
+[Milk lost 8 HP, now has 0 HP]
+==============================
+Battle Start!
+5 - Joey
+==============================
+***Round 1***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -133
+17 > -133, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+***Round 2***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -125
+17 > -125, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+***Round 3***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -116
+17 > -116, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+***Round 4***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Rattata: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 16
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -108
+17 > -108, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Rattata lost 12 HP, now has 3 HP]
+***Round 5***
+Player Pokemon Milk is faster than Rattata.
+Tackle: initial score: 15
+Tackle: final score: 15
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (-100)
+Initial switchscore building: Healing (-100)
+Initial switchscore building: fsteak (-100)
+Initial switchscore building: Specific Switches (-50)
+Initial switchscore building: Typing (10)
+Rattata: initial switchscore: 10
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Rattata: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Rattata: highest move score: 17
+Rattata: final switching score: -95
+17 > -95, will not switch
+ 
+[The foe Rattata: Tackle=15, Tail Whip=17]
+[Prefer Tail Whip]
+[The foe Rattata lost 3 HP, now has 0 HP]
+***Round 6***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 19
+Tackle: final score: 19
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=19, Tail Whip=17]
+[Prefer Tackle]
+[Milk lost 5 HP, now has 21 HP]
+***Round 7***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 23
+Tackle: final score: 23
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=23, Tail Whip=17]
+[Prefer Tackle]
+[Milk lost 5 HP, now has 16 HP]
+***Round 8***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 31
+Tackle: final score: 31
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=31, Tail Whip=17]
+[Prefer Tackle]
+[Milk lost 5 HP, now has 11 HP]
+***Round 9***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 45
+Tackle: final score: 45
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=45, Tail Whip=17]
+[Prefer Tackle]
+[Milk lost 5 HP, now has 6 HP]
+***Round 10***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 83
+Tackle: final score: 83
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=83, Tail Whip=17]
+[Prefer Tackle]
+[Milk lost 5 HP, now has 1 HP]
+***Round 11***
+Player Pokemon Milk is faster than Skwovet.
+Tackle: initial score: 110
+Tackle: final score: 110
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 10
+ 
+[The foe Skwovet: Tackle=110, Tail Whip=10]
+[Prefer Tackle]
+[Milk lost 1 HP, now has 0 HP]
+***Round 12***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 18
+Tackle: final score: 18
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=18, Tail Whip=17]
+[Prefer Tackle]
+[Cosmog lost 5 HP, now has 22 HP]
+***Round 13***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 22
+Tackle: final score: 22
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=22, Tail Whip=17]
+[Prefer Tackle]
+[Cosmog lost 5 HP, now has 17 HP]
+***Round 14***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 29
+Tackle: final score: 29
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=29, Tail Whip=17]
+[Prefer Tackle]
+[Cosmog lost 5 HP, now has 12 HP]
+***Round 15***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 41
+Tackle: final score: 41
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=41, Tail Whip=17]
+[Prefer Tackle]
+[Cosmog lost 5 HP, now has 7 HP]
+***Round 16***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 71
+Tackle: final score: 71
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 17
+ 
+[The foe Skwovet: Tackle=71, Tail Whip=17]
+[Prefer Tackle]
+[Cosmog lost 5 HP, now has 2 HP]
+***Round 17***
+Player Pokemon Cosmog is faster than Skwovet.
+Tackle: initial score: 110
+Tackle: final score: 110
+ 
+Tail Whip: initial score: 10
+Tail Whip: final score: 3
+ 
+[The foe Skwovet: Tackle=110, Tail Whip=3]
+[Prefer Tackle]
+[Cosmog lost 2 HP, now has 0 HP]
+==============================
+Battle Start!
+0 - Test
+==============================
+***Round 1***
+AI Pokemon Guinevere is faster than Milk.
+Tail Slap: initial score: 109
+Tail Slap: final score: 109
+ 
+Rock Blast: initial score: 109
+Rock Blast: final score: 109
+ 
+Bullet Seed: initial score: 109
+Bullet Seed: final score: 109
+ 
+Sing: initial score: 25
+Sing: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Cinccino: initial switchscore: -1100
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Cinccino: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Cinccino: highest move score: 108
+Cinccino: final switching score: -1166
+108 > -1166, will not switch
+ 
+[The foe Guinevere: Tail Slap=108, Rock Blast=108, Bullet Seed=108, Sing=0]
+[Prefer Tail Slap]
+[Milk lost 26 HP, now has 0 HP]
+***Round 2***
+AI Pokemon Guinevere is faster than Cosmog.
+Tail Slap: initial score: 109
+Tail Slap: final score: 109
+ 
+Rock Blast: initial score: 109
+Rock Blast: final score: 109
+ 
+Bullet Seed: initial score: 109
+Bullet Seed: final score: 109
+ 
+Sing: initial score: 25
+Sing: final score: 7
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: worthsaving not activated
+Initial switchscore building: Typing (0)
+Cinccino: initial switchscore: -1100
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Cinccino: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Cinccino: highest move score: 108
+Cinccino: final switching score: -1150
+108 > -1150, will not switch
+ 
+[The foe Guinevere: Tail Slap=108, Rock Blast=108, Bullet Seed=108, Sing=7]
+[Prefer Tail Slap]
+[Cosmog lost 27 HP, now has 0 HP]
+==============================
+Battle Start!
+17 - Bob
+==============================
+***Round 1***
+AI Pokemon Tatsugiri is faster than Milk.
+Water Gun: initial score: 30
+Water Gun: final score: 30
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 66
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 30
+Tatsugiri: final switching score: -13
+30 > -13, will not switch
+ 
+[The foe Tatsugiri: Water Gun=30, Splash=0]
+[Prefer Water Gun]
+[Milk lost 8 HP, now has 18 HP]
+***Round 2***
+AI Pokemon Tatsugiri is faster than Milk.
+Water Gun: initial score: 44
+Water Gun: final score: 44
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 50
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 44
+Tatsugiri: final switching score: -5
+44 > -5, will not switch
+ 
+[The foe Tatsugiri: Water Gun=44, Splash=0]
+[Prefer Water Gun]
+[Milk lost 8 HP, now has 10 HP]
+***Round 3***
+AI Pokemon Tatsugiri is faster than Milk.
+Water Gun: initial score: 80
+Water Gun: final score: 80
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 33
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 80
+Tatsugiri: final switching score: 3
+80 > 3, will not switch
+ 
+[The foe Tatsugiri: Water Gun=80, Splash=0]
+[Prefer Water Gun]
+[Milk lost 8 HP, now has 2 HP]
+***Round 4***
+AI Pokemon Tatsugiri is faster than Milk.
+Water Gun: initial score: 110
+Water Gun: final score: 110
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 40
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 16
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 110
+Tatsugiri: final switching score: 11
+110 > 11, will not switch
+ 
+[The foe Tatsugiri: Water Gun=110, Splash=0]
+[Prefer Water Gun]
+[Milk lost 2 HP, now has 0 HP]
+***Round 5***
+Player Pokemon Cosmog is faster than Tatsugiri.
+Water Gun: initial score: 40
+Water Gun: final score: 40
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 40
+Tatsugiri: final switching score: 0
+40 > 0, will not switch
+ 
+[The foe Tatsugiri: Water Gun=40, Splash=0]
+[Prefer Water Gun]
+[Cosmog lost 11 HP, now has 16 HP]
+***Round 6***
+Player Pokemon Cosmog is faster than Tatsugiri.
+Water Gun: initial score: 68
+Water Gun: final score: 68
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 68
+Tatsugiri: final switching score: 0
+68 > 0, will not switch
+ 
+[The foe Tatsugiri: Water Gun=68, Splash=0]
+[Prefer Water Gun]
+[Cosmog lost 11 HP, now has 5 HP]
+***Round 7***
+Player Pokemon Cosmog is faster than Tatsugiri.
+Water Gun: initial score: 110
+Water Gun: final score: 110
+ 
+Splash: initial score: 5
+Splash: final score: 0
+ 
+Initial switchscore building: Statuses (0)
+Initial switchscore building: Stat Stages (0)
+Initial switchscore building: Healing (0)
+Initial switchscore building: fsteak (0)
+Initial switchscore building: Specific Switches (0)
+Initial switchscore building: Typing (0)
+Tatsugiri: initial switchscore: 0
+ 
+Initial noswitchscore building: Stat Stages (0)
+Initial noswitchscore building: Entry Hazards (0)
+Initial noswitchscore building: Better Switching Options (0)
+Initial noswitchscore building: Second Wind Situations (0)
+Tatsugiri: initial noswitchscore: 0
+ 
+{
+ 
+}
+ 
+Tatsugiri: highest move score: 110
+Tatsugiri: final switching score: 0
+110 > 0, will not switch
+ 
+[The foe Tatsugiri: Water Gun=110, Splash=0]
+[Prefer Water Gun]
+[Cosmog lost 5 HP, now has 0 HP]

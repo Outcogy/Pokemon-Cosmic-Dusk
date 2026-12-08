@@ -1,9 +1,0 @@
-game:
-    name: CosmicDawn
-    url: https://github.com/pkthedragon/azure-pokemon/archive/refs/heads/playtest-branch.zip
-    version: COSMICDAWN.1.0.0.0
-    version_url: https://github.com/pkthedragon/azure-patch/raw/main/_version.txt
-    patch_url: https://github.com/pkthedragon/azure-patch/raw/main/patch.zip
-    format: zip
-    password: null
-mods: []

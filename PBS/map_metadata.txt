@@ -79,3 +79,7 @@ WildBattleBGM = Battle- Wild3.mp3
 TrainerBattleBGM = Battle- Trainers.mp3
 WildVictoryBGM = Victory!.mp3
 TrainerVictoryBGM = Victory2.mp3
+#-------------------------------
+[028]
+Name = Caspian's Cave
+SnapEdges = true
